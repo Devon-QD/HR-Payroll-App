@@ -63,6 +63,12 @@ export type User = Prisma.UserModel
  */
 export type UserHomeLayout = Prisma.UserHomeLayoutModel
 /**
+ * Model KindNote
+ * A private thank-you, or a work anniversary its owner shared or put away.
+ * Only the receiver sees it unless they share it with their department.
+ */
+export type KindNote = Prisma.KindNoteModel
+/**
  * Model UserReportMark
  * A person's own favourite reports and when they last opened one. Only
  * decides what Reports shows first; access is never decided here.
@@ -792,6 +798,16 @@ export type Notification = Prisma.NotificationModel
  * 
  */
 export type NotificationRecipient = Prisma.NotificationRecipientModel
+/**
+ * Model PhoneAlertKey
+ * The key this server signs phone alerts with. One row, made on first use.
+ */
+export type PhoneAlertKey = Prisma.PhoneAlertKeyModel
+/**
+ * Model PhoneAlertDevice
+ * A phone or browser where a person turned alerts on. An alert carries no text.
+ */
+export type PhoneAlertDevice = Prisma.PhoneAlertDeviceModel
 /**
  * Model EmailDelivery
  * 

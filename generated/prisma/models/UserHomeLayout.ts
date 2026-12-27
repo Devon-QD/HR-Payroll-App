@@ -27,12 +27,14 @@ export type AggregateUserHomeLayout = {
 
 export type UserHomeLayoutMinAggregateOutputType = {
   userId: string | null
+  celebrations: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
 
 export type UserHomeLayoutMaxAggregateOutputType = {
   userId: string | null
+  celebrations: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -41,6 +43,9 @@ export type UserHomeLayoutCountAggregateOutputType = {
   userId: number
   hiddenCards: number
   alertRotation: number
+  gettingStarted: number
+  celebrations: number
+  displayChoices: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -49,12 +54,14 @@ export type UserHomeLayoutCountAggregateOutputType = {
 
 export type UserHomeLayoutMinAggregateInputType = {
   userId?: true
+  celebrations?: true
   createdAt?: true
   updatedAt?: true
 }
 
 export type UserHomeLayoutMaxAggregateInputType = {
   userId?: true
+  celebrations?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -63,6 +70,9 @@ export type UserHomeLayoutCountAggregateInputType = {
   userId?: true
   hiddenCards?: true
   alertRotation?: true
+  gettingStarted?: true
+  celebrations?: true
+  displayChoices?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -144,6 +154,9 @@ export type UserHomeLayoutGroupByOutputType = {
   userId: string
   hiddenCards: string[]
   alertRotation: runtime.JsonValue | null
+  gettingStarted: string[]
+  celebrations: boolean
+  displayChoices: runtime.JsonValue | null
   createdAt: Date
   updatedAt: Date
   _count: UserHomeLayoutCountAggregateOutputType | null
@@ -173,6 +186,9 @@ export type UserHomeLayoutWhereInput = {
   userId?: Prisma.StringFilter<"UserHomeLayout"> | string
   hiddenCards?: Prisma.StringNullableListFilter<"UserHomeLayout">
   alertRotation?: Prisma.JsonNullableFilter<"UserHomeLayout">
+  gettingStarted?: Prisma.StringNullableListFilter<"UserHomeLayout">
+  celebrations?: Prisma.BoolFilter<"UserHomeLayout"> | boolean
+  displayChoices?: Prisma.JsonNullableFilter<"UserHomeLayout">
   createdAt?: Prisma.DateTimeFilter<"UserHomeLayout"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"UserHomeLayout"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -182,6 +198,9 @@ export type UserHomeLayoutOrderByWithRelationInput = {
   userId?: Prisma.SortOrder
   hiddenCards?: Prisma.SortOrder
   alertRotation?: Prisma.SortOrderInput | Prisma.SortOrder
+  gettingStarted?: Prisma.SortOrder
+  celebrations?: Prisma.SortOrder
+  displayChoices?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
@@ -194,6 +213,9 @@ export type UserHomeLayoutWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.UserHomeLayoutWhereInput | Prisma.UserHomeLayoutWhereInput[]
   hiddenCards?: Prisma.StringNullableListFilter<"UserHomeLayout">
   alertRotation?: Prisma.JsonNullableFilter<"UserHomeLayout">
+  gettingStarted?: Prisma.StringNullableListFilter<"UserHomeLayout">
+  celebrations?: Prisma.BoolFilter<"UserHomeLayout"> | boolean
+  displayChoices?: Prisma.JsonNullableFilter<"UserHomeLayout">
   createdAt?: Prisma.DateTimeFilter<"UserHomeLayout"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"UserHomeLayout"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -203,6 +225,9 @@ export type UserHomeLayoutOrderByWithAggregationInput = {
   userId?: Prisma.SortOrder
   hiddenCards?: Prisma.SortOrder
   alertRotation?: Prisma.SortOrderInput | Prisma.SortOrder
+  gettingStarted?: Prisma.SortOrder
+  celebrations?: Prisma.SortOrder
+  displayChoices?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.UserHomeLayoutCountOrderByAggregateInput
@@ -217,6 +242,9 @@ export type UserHomeLayoutScalarWhereWithAggregatesInput = {
   userId?: Prisma.StringWithAggregatesFilter<"UserHomeLayout"> | string
   hiddenCards?: Prisma.StringNullableListFilter<"UserHomeLayout">
   alertRotation?: Prisma.JsonNullableWithAggregatesFilter<"UserHomeLayout">
+  gettingStarted?: Prisma.StringNullableListFilter<"UserHomeLayout">
+  celebrations?: Prisma.BoolWithAggregatesFilter<"UserHomeLayout"> | boolean
+  displayChoices?: Prisma.JsonNullableWithAggregatesFilter<"UserHomeLayout">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"UserHomeLayout"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"UserHomeLayout"> | Date | string
 }
@@ -224,6 +252,9 @@ export type UserHomeLayoutScalarWhereWithAggregatesInput = {
 export type UserHomeLayoutCreateInput = {
   hiddenCards?: Prisma.UserHomeLayoutCreatehiddenCardsInput | string[]
   alertRotation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  gettingStarted?: Prisma.UserHomeLayoutCreategettingStartedInput | string[]
+  celebrations?: boolean
+  displayChoices?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutHomeLayoutInput
@@ -233,6 +264,9 @@ export type UserHomeLayoutUncheckedCreateInput = {
   userId: string
   hiddenCards?: Prisma.UserHomeLayoutCreatehiddenCardsInput | string[]
   alertRotation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  gettingStarted?: Prisma.UserHomeLayoutCreategettingStartedInput | string[]
+  celebrations?: boolean
+  displayChoices?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -240,6 +274,9 @@ export type UserHomeLayoutUncheckedCreateInput = {
 export type UserHomeLayoutUpdateInput = {
   hiddenCards?: Prisma.UserHomeLayoutUpdatehiddenCardsInput | string[]
   alertRotation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  gettingStarted?: Prisma.UserHomeLayoutUpdategettingStartedInput | string[]
+  celebrations?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  displayChoices?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutHomeLayoutNestedInput
@@ -249,6 +286,9 @@ export type UserHomeLayoutUncheckedUpdateInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   hiddenCards?: Prisma.UserHomeLayoutUpdatehiddenCardsInput | string[]
   alertRotation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  gettingStarted?: Prisma.UserHomeLayoutUpdategettingStartedInput | string[]
+  celebrations?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  displayChoices?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -257,6 +297,9 @@ export type UserHomeLayoutCreateManyInput = {
   userId: string
   hiddenCards?: Prisma.UserHomeLayoutCreatehiddenCardsInput | string[]
   alertRotation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  gettingStarted?: Prisma.UserHomeLayoutCreategettingStartedInput | string[]
+  celebrations?: boolean
+  displayChoices?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -264,6 +307,9 @@ export type UserHomeLayoutCreateManyInput = {
 export type UserHomeLayoutUpdateManyMutationInput = {
   hiddenCards?: Prisma.UserHomeLayoutUpdatehiddenCardsInput | string[]
   alertRotation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  gettingStarted?: Prisma.UserHomeLayoutUpdategettingStartedInput | string[]
+  celebrations?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  displayChoices?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -272,6 +318,9 @@ export type UserHomeLayoutUncheckedUpdateManyInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   hiddenCards?: Prisma.UserHomeLayoutUpdatehiddenCardsInput | string[]
   alertRotation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  gettingStarted?: Prisma.UserHomeLayoutUpdategettingStartedInput | string[]
+  celebrations?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  displayChoices?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -293,18 +342,23 @@ export type UserHomeLayoutCountOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   hiddenCards?: Prisma.SortOrder
   alertRotation?: Prisma.SortOrder
+  gettingStarted?: Prisma.SortOrder
+  celebrations?: Prisma.SortOrder
+  displayChoices?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type UserHomeLayoutMaxOrderByAggregateInput = {
   userId?: Prisma.SortOrder
+  celebrations?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type UserHomeLayoutMinOrderByAggregateInput = {
   userId?: Prisma.SortOrder
+  celebrations?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -345,7 +399,16 @@ export type UserHomeLayoutCreatehiddenCardsInput = {
   set: string[]
 }
 
+export type UserHomeLayoutCreategettingStartedInput = {
+  set: string[]
+}
+
 export type UserHomeLayoutUpdatehiddenCardsInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
+export type UserHomeLayoutUpdategettingStartedInput = {
   set?: string[]
   push?: string | string[]
 }
@@ -353,6 +416,9 @@ export type UserHomeLayoutUpdatehiddenCardsInput = {
 export type UserHomeLayoutCreateWithoutUserInput = {
   hiddenCards?: Prisma.UserHomeLayoutCreatehiddenCardsInput | string[]
   alertRotation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  gettingStarted?: Prisma.UserHomeLayoutCreategettingStartedInput | string[]
+  celebrations?: boolean
+  displayChoices?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -360,6 +426,9 @@ export type UserHomeLayoutCreateWithoutUserInput = {
 export type UserHomeLayoutUncheckedCreateWithoutUserInput = {
   hiddenCards?: Prisma.UserHomeLayoutCreatehiddenCardsInput | string[]
   alertRotation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  gettingStarted?: Prisma.UserHomeLayoutCreategettingStartedInput | string[]
+  celebrations?: boolean
+  displayChoices?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -383,6 +452,9 @@ export type UserHomeLayoutUpdateToOneWithWhereWithoutUserInput = {
 export type UserHomeLayoutUpdateWithoutUserInput = {
   hiddenCards?: Prisma.UserHomeLayoutUpdatehiddenCardsInput | string[]
   alertRotation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  gettingStarted?: Prisma.UserHomeLayoutUpdategettingStartedInput | string[]
+  celebrations?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  displayChoices?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -390,6 +462,9 @@ export type UserHomeLayoutUpdateWithoutUserInput = {
 export type UserHomeLayoutUncheckedUpdateWithoutUserInput = {
   hiddenCards?: Prisma.UserHomeLayoutUpdatehiddenCardsInput | string[]
   alertRotation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  gettingStarted?: Prisma.UserHomeLayoutUpdategettingStartedInput | string[]
+  celebrations?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  displayChoices?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -400,6 +475,9 @@ export type UserHomeLayoutSelect<ExtArgs extends runtime.Types.Extensions.Intern
   userId?: boolean
   hiddenCards?: boolean
   alertRotation?: boolean
+  gettingStarted?: boolean
+  celebrations?: boolean
+  displayChoices?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -409,6 +487,9 @@ export type UserHomeLayoutSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   userId?: boolean
   hiddenCards?: boolean
   alertRotation?: boolean
+  gettingStarted?: boolean
+  celebrations?: boolean
+  displayChoices?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -418,6 +499,9 @@ export type UserHomeLayoutSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   userId?: boolean
   hiddenCards?: boolean
   alertRotation?: boolean
+  gettingStarted?: boolean
+  celebrations?: boolean
+  displayChoices?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -427,11 +511,14 @@ export type UserHomeLayoutSelectScalar = {
   userId?: boolean
   hiddenCards?: boolean
   alertRotation?: boolean
+  gettingStarted?: boolean
+  celebrations?: boolean
+  displayChoices?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type UserHomeLayoutOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"userId" | "hiddenCards" | "alertRotation" | "createdAt" | "updatedAt", ExtArgs["result"]["userHomeLayout"]>
+export type UserHomeLayoutOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"userId" | "hiddenCards" | "alertRotation" | "gettingStarted" | "celebrations" | "displayChoices" | "createdAt" | "updatedAt", ExtArgs["result"]["userHomeLayout"]>
 export type UserHomeLayoutInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -455,6 +542,18 @@ export type $UserHomeLayoutPayload<ExtArgs extends runtime.Types.Extensions.Inte
      * person chooses: Home then uses the organisation's earlier choice.
      */
     alertRotation: runtime.JsonValue | null
+    /**
+     * Getting started on My Profile: the steps looked at, and "skip" once put away.
+     */
+    gettingStarted: string[]
+    /**
+     * Small celebrations and thank-you notices, for this person.
+     */
+    celebrations: boolean
+    /**
+     * Theme, text size and animations ({ scheme, density, motion }), once chosen.
+     */
+    displayChoices: runtime.JsonValue | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["userHomeLayout"]>
@@ -884,6 +983,9 @@ export interface UserHomeLayoutFieldRefs {
   readonly userId: Prisma.FieldRef<"UserHomeLayout", 'String'>
   readonly hiddenCards: Prisma.FieldRef<"UserHomeLayout", 'String[]'>
   readonly alertRotation: Prisma.FieldRef<"UserHomeLayout", 'Json'>
+  readonly gettingStarted: Prisma.FieldRef<"UserHomeLayout", 'String[]'>
+  readonly celebrations: Prisma.FieldRef<"UserHomeLayout", 'Boolean'>
+  readonly displayChoices: Prisma.FieldRef<"UserHomeLayout", 'Json'>
   readonly createdAt: Prisma.FieldRef<"UserHomeLayout", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"UserHomeLayout", 'DateTime'>
 }

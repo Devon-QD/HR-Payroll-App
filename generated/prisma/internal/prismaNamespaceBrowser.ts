@@ -55,6 +55,7 @@ export const ModelName = {
   OrganizationHoliday: 'OrganizationHoliday',
   User: 'User',
   UserHomeLayout: 'UserHomeLayout',
+  KindNote: 'KindNote',
   UserReportMark: 'UserReportMark',
   UserSession: 'UserSession',
   UserMfaFactor: 'UserMfaFactor',
@@ -186,6 +187,8 @@ export const ModelName = {
   EmployeePayrollRecurringItem: 'EmployeePayrollRecurringItem',
   Notification: 'Notification',
   NotificationRecipient: 'NotificationRecipient',
+  PhoneAlertKey: 'PhoneAlertKey',
+  PhoneAlertDevice: 'PhoneAlertDevice',
   EmailDelivery: 'EmailDelivery',
   EmailDeliveryAttempt: 'EmailDeliveryAttempt',
   AuditEvent: 'AuditEvent',
@@ -415,11 +418,30 @@ export const UserHomeLayoutScalarFieldEnum = {
   userId: 'userId',
   hiddenCards: 'hiddenCards',
   alertRotation: 'alertRotation',
+  gettingStarted: 'gettingStarted',
+  celebrations: 'celebrations',
+  displayChoices: 'displayChoices',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type UserHomeLayoutScalarFieldEnum = (typeof UserHomeLayoutScalarFieldEnum)[keyof typeof UserHomeLayoutScalarFieldEnum]
+
+
+export const KindNoteScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  kind: 'kind',
+  toUserId: 'toUserId',
+  fromUserId: 'fromUserId',
+  message: 'message',
+  years: 'years',
+  seenAt: 'seenAt',
+  sharedAt: 'sharedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type KindNoteScalarFieldEnum = (typeof KindNoteScalarFieldEnum)[keyof typeof KindNoteScalarFieldEnum]
 
 
 export const UserReportMarkScalarFieldEnum = {
@@ -3449,6 +3471,27 @@ export const NotificationRecipientScalarFieldEnum = {
 } as const
 
 export type NotificationRecipientScalarFieldEnum = (typeof NotificationRecipientScalarFieldEnum)[keyof typeof NotificationRecipientScalarFieldEnum]
+
+
+export const PhoneAlertKeyScalarFieldEnum = {
+  id: 'id',
+  publicKey: 'publicKey',
+  privateKeyEncrypted: 'privateKeyEncrypted',
+  createdAt: 'createdAt'
+} as const
+
+export type PhoneAlertKeyScalarFieldEnum = (typeof PhoneAlertKeyScalarFieldEnum)[keyof typeof PhoneAlertKeyScalarFieldEnum]
+
+
+export const PhoneAlertDeviceScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  endpoint: 'endpoint',
+  lastSentAt: 'lastSentAt',
+  createdAt: 'createdAt'
+} as const
+
+export type PhoneAlertDeviceScalarFieldEnum = (typeof PhoneAlertDeviceScalarFieldEnum)[keyof typeof PhoneAlertDeviceScalarFieldEnum]
 
 
 export const EmailDeliveryScalarFieldEnum = {

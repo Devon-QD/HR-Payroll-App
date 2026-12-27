@@ -431,6 +431,9 @@ export type UserWhereInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionListRelationFilter
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionListRelationFilter
   homeLayout?: Prisma.XOR<Prisma.UserHomeLayoutNullableScalarRelationFilter, Prisma.UserHomeLayoutWhereInput> | null
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceListRelationFilter
+  kindNotesReceived?: Prisma.KindNoteListRelationFilter
+  kindNotesSent?: Prisma.KindNoteListRelationFilter
   reportMarks?: Prisma.UserReportMarkListRelationFilter
 }
 
@@ -553,6 +556,9 @@ export type UserOrderByWithRelationInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionOrderByRelationAggregateInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionOrderByRelationAggregateInput
   homeLayout?: Prisma.UserHomeLayoutOrderByWithRelationInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceOrderByRelationAggregateInput
+  kindNotesReceived?: Prisma.KindNoteOrderByRelationAggregateInput
+  kindNotesSent?: Prisma.KindNoteOrderByRelationAggregateInput
   reportMarks?: Prisma.UserReportMarkOrderByRelationAggregateInput
 }
 
@@ -678,6 +684,9 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionListRelationFilter
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionListRelationFilter
   homeLayout?: Prisma.XOR<Prisma.UserHomeLayoutNullableScalarRelationFilter, Prisma.UserHomeLayoutWhereInput> | null
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceListRelationFilter
+  kindNotesReceived?: Prisma.KindNoteListRelationFilter
+  kindNotesSent?: Prisma.KindNoteListRelationFilter
   reportMarks?: Prisma.UserReportMarkListRelationFilter
 }, "id" | "email" | "employeeId">
 
@@ -850,6 +859,9 @@ export type UserCreateInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -970,6 +982,9 @@ export type UserUncheckedCreateInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -1090,6 +1105,9 @@ export type UserUpdateInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -1210,6 +1228,9 @@ export type UserUncheckedUpdateInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -1431,6 +1452,36 @@ export type UserUpdateOneRequiredWithoutHomeLayoutNestedInput = {
   upsert?: Prisma.UserUpsertWithoutHomeLayoutInput
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutHomeLayoutInput, Prisma.UserUpdateWithoutHomeLayoutInput>, Prisma.UserUncheckedUpdateWithoutHomeLayoutInput>
+}
+
+export type UserCreateNestedOneWithoutKindNotesReceivedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutKindNotesReceivedInput, Prisma.UserUncheckedCreateWithoutKindNotesReceivedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutKindNotesReceivedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutKindNotesSentInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutKindNotesSentInput, Prisma.UserUncheckedCreateWithoutKindNotesSentInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutKindNotesSentInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutKindNotesReceivedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutKindNotesReceivedInput, Prisma.UserUncheckedCreateWithoutKindNotesReceivedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutKindNotesReceivedInput
+  upsert?: Prisma.UserUpsertWithoutKindNotesReceivedInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutKindNotesReceivedInput, Prisma.UserUpdateWithoutKindNotesReceivedInput>, Prisma.UserUncheckedUpdateWithoutKindNotesReceivedInput>
+}
+
+export type UserUpdateOneWithoutKindNotesSentNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutKindNotesSentInput, Prisma.UserUncheckedCreateWithoutKindNotesSentInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutKindNotesSentInput
+  upsert?: Prisma.UserUpsertWithoutKindNotesSentInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutKindNotesSentInput, Prisma.UserUpdateWithoutKindNotesSentInput>, Prisma.UserUncheckedUpdateWithoutKindNotesSentInput>
 }
 
 export type UserCreateNestedOneWithoutReportMarksInput = {
@@ -2787,6 +2838,20 @@ export type UserUpdateOneRequiredWithoutNotificationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutNotificationsInput, Prisma.UserUpdateWithoutNotificationsInput>, Prisma.UserUncheckedUpdateWithoutNotificationsInput>
 }
 
+export type UserCreateNestedOneWithoutPhoneAlertDevicesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPhoneAlertDevicesInput, Prisma.UserUncheckedCreateWithoutPhoneAlertDevicesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPhoneAlertDevicesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutPhoneAlertDevicesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPhoneAlertDevicesInput, Prisma.UserUncheckedCreateWithoutPhoneAlertDevicesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPhoneAlertDevicesInput
+  upsert?: Prisma.UserUpsertWithoutPhoneAlertDevicesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPhoneAlertDevicesInput, Prisma.UserUpdateWithoutPhoneAlertDevicesInput>, Prisma.UserUncheckedUpdateWithoutPhoneAlertDevicesInput>
+}
+
 export type UserCreateNestedOneWithoutRecipientUserEmailDeliverysInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutRecipientUserEmailDeliverysInput, Prisma.UserUncheckedCreateWithoutRecipientUserEmailDeliverysInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutRecipientUserEmailDeliverysInput
@@ -3107,6 +3172,9 @@ export type UserCreateWithoutOrganizationInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -3226,6 +3294,9 @@ export type UserUncheckedCreateWithoutOrganizationInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -3396,6 +3467,9 @@ export type UserCreateWithoutHomeLayoutInput = {
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -3515,6 +3589,9 @@ export type UserUncheckedCreateWithoutHomeLayoutInput = {
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -3650,6 +3727,9 @@ export type UserUpdateWithoutHomeLayoutInput = {
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -3769,6 +3849,1017 @@ export type UserUncheckedUpdateWithoutHomeLayoutInput = {
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutKindNotesReceivedInput = {
+  id?: string
+  email: string
+  firstName: string
+  lastName: string
+  passwordHash?: string | null
+  mustChangePassword?: boolean
+  status?: $Enums.UserAccountStatus
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  failedLoginAttempts?: number
+  lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationRecipientCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditEventCreateNestedManyWithoutUserInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutSupervisorInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutCreatedByInput
+  createdLeaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutCreatedByInput
+  finalLeaveDecisions?: Prisma.LeaveRequestCreateNestedManyWithoutFinalDecisionByInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
+  returnToDutyConfirmations?: Prisma.LeaveRequestCreateNestedManyWithoutReturnConfirmedByInput
+  leaveDocumentWaivers?: Prisma.LeaveRequestCreateNestedManyWithoutDocumentWaivedByInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutAssumptionOfDutyConfirmedByInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutRequestedByInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutResolvedByInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseCreateNestedManyWithoutReviewedByInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutApprovedByInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepCreateNestedManyWithoutApproverUserInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutApprovedByInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutVoidedByInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutTaxRemittedByInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutPostedByInput
+  uploadedStoredFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutOpenedByInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutOpenedByInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutOwnerInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutOwnerInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskCreateNestedManyWithoutCompletedByInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskCreateNestedManyWithoutCompletedByInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskCreateNestedManyWithoutAssigneeInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskCreateNestedManyWithoutAssigneeInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutCreatedByInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutAssignedByInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutReceiptAcknowledgedByInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutUploadedByInput
+  reportedAssetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutReportedByInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignCreateNestedManyWithoutCreatedByInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignCreateNestedManyWithoutClosedByInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutObservedByInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutReconciledByInput
+  employee?: Prisma.EmployeeCreateNestedOneWithoutUserInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutUpdatedByUserInput
+  createdEmployeeTd1Revisions?: Prisma.EmployeeTd1RevisionCreateNestedManyWithoutCreatedByUserInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutUpdatedByUserInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutUploadedByUserInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutRequestedByUserInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutApprovedByUserInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutApprovedByUserInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutCreatedByUserInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutCreatedByUserInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutApprovedByUserInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationCreateNestedManyWithoutResolvedByUserInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutPreparedByUserInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutApprovedByUserInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutReleasedByUserInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutReconciledByUserInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateCreateNestedManyWithoutUpdatedByUserInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigCreateNestedManyWithoutApprovedByUserInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodCreateNestedManyWithoutCreatedByInput
+  approvedByPayRuns?: Prisma.PayRunCreateNestedManyWithoutApprovedByInput
+  postedByPayRuns?: Prisma.PayRunCreateNestedManyWithoutPostedByInput
+  createdByPayRuns?: Prisma.PayRunCreateNestedManyWithoutCreatedByInput
+  excludedByUserPayslips?: Prisma.PayslipCreateNestedManyWithoutExcludedByUserInput
+  releasedByPayslips?: Prisma.PayslipCreateNestedManyWithoutReleasedByInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutCreatedByInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
+  employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
+  probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutKindNotesReceivedInput = {
+  id?: string
+  organizationId: string
+  email: string
+  firstName: string
+  lastName: string
+  passwordHash?: string | null
+  mustChangePassword?: boolean
+  status?: $Enums.UserAccountStatus
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  failedLoginAttempts?: number
+  lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  employeeId?: string | null
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationRecipientUncheckedCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutUserInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutSupervisorInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdLeaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCreatedByInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutFinalDecisionByInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
+  returnToDutyConfirmations?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutReturnConfirmedByInput
+  leaveDocumentWaivers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDocumentWaivedByInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutAssumptionOfDutyConfirmedByInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedCreateNestedManyWithoutReviewedByInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutApprovedByInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutApprovedByInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutVoidedByInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutTaxRemittedByInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutPostedByInput
+  uploadedStoredFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutOpenedByInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutOpenedByInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutOwnerInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutOwnerInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedCreateNestedManyWithoutCompletedByInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedCreateNestedManyWithoutCompletedByInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutReceiptAcknowledgedByInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutUploadedByInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutReportedByInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedCreateNestedManyWithoutClosedByInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedCreateNestedManyWithoutObservedByInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedCreateNestedManyWithoutReconciledByInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  createdEmployeeTd1Revisions?: Prisma.EmployeeTd1RevisionUncheckedCreateNestedManyWithoutCreatedByUserInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutRequestedByUserInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutApprovedByUserInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutApprovedByUserInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutCreatedByUserInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutApprovedByUserInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedCreateNestedManyWithoutResolvedByUserInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutPreparedByUserInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutApprovedByUserInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReleasedByUserInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReconciledByUserInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUncheckedCreateNestedManyWithoutCreatedByInput
+  approvedByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutApprovedByInput
+  postedByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutPostedByInput
+  createdByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutCreatedByInput
+  excludedByUserPayslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutExcludedByUserInput
+  releasedByPayslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutReleasedByInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutCreatedByInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
+  employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
+  probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutKindNotesReceivedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutKindNotesReceivedInput, Prisma.UserUncheckedCreateWithoutKindNotesReceivedInput>
+}
+
+export type UserCreateWithoutKindNotesSentInput = {
+  id?: string
+  email: string
+  firstName: string
+  lastName: string
+  passwordHash?: string | null
+  mustChangePassword?: boolean
+  status?: $Enums.UserAccountStatus
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  failedLoginAttempts?: number
+  lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationRecipientCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditEventCreateNestedManyWithoutUserInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutSupervisorInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutCreatedByInput
+  createdLeaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutCreatedByInput
+  finalLeaveDecisions?: Prisma.LeaveRequestCreateNestedManyWithoutFinalDecisionByInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
+  returnToDutyConfirmations?: Prisma.LeaveRequestCreateNestedManyWithoutReturnConfirmedByInput
+  leaveDocumentWaivers?: Prisma.LeaveRequestCreateNestedManyWithoutDocumentWaivedByInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutAssumptionOfDutyConfirmedByInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutRequestedByInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutResolvedByInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseCreateNestedManyWithoutReviewedByInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutApprovedByInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepCreateNestedManyWithoutApproverUserInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutApprovedByInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutVoidedByInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutTaxRemittedByInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutPostedByInput
+  uploadedStoredFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutOpenedByInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutOpenedByInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutOwnerInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutOwnerInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskCreateNestedManyWithoutCompletedByInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskCreateNestedManyWithoutCompletedByInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskCreateNestedManyWithoutAssigneeInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskCreateNestedManyWithoutAssigneeInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutCreatedByInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutAssignedByInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutReceiptAcknowledgedByInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutUploadedByInput
+  reportedAssetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutReportedByInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignCreateNestedManyWithoutCreatedByInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignCreateNestedManyWithoutClosedByInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutObservedByInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutReconciledByInput
+  employee?: Prisma.EmployeeCreateNestedOneWithoutUserInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutUpdatedByUserInput
+  createdEmployeeTd1Revisions?: Prisma.EmployeeTd1RevisionCreateNestedManyWithoutCreatedByUserInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutUpdatedByUserInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutUploadedByUserInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutRequestedByUserInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutApprovedByUserInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutApprovedByUserInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutCreatedByUserInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutCreatedByUserInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutApprovedByUserInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationCreateNestedManyWithoutResolvedByUserInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutPreparedByUserInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutApprovedByUserInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutReleasedByUserInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutReconciledByUserInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateCreateNestedManyWithoutUpdatedByUserInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigCreateNestedManyWithoutApprovedByUserInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodCreateNestedManyWithoutCreatedByInput
+  approvedByPayRuns?: Prisma.PayRunCreateNestedManyWithoutApprovedByInput
+  postedByPayRuns?: Prisma.PayRunCreateNestedManyWithoutPostedByInput
+  createdByPayRuns?: Prisma.PayRunCreateNestedManyWithoutCreatedByInput
+  excludedByUserPayslips?: Prisma.PayslipCreateNestedManyWithoutExcludedByUserInput
+  releasedByPayslips?: Prisma.PayslipCreateNestedManyWithoutReleasedByInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutCreatedByInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
+  employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
+  probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutKindNotesSentInput = {
+  id?: string
+  organizationId: string
+  email: string
+  firstName: string
+  lastName: string
+  passwordHash?: string | null
+  mustChangePassword?: boolean
+  status?: $Enums.UserAccountStatus
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  failedLoginAttempts?: number
+  lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  employeeId?: string | null
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationRecipientUncheckedCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutUserInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutSupervisorInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdLeaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCreatedByInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutFinalDecisionByInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
+  returnToDutyConfirmations?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutReturnConfirmedByInput
+  leaveDocumentWaivers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDocumentWaivedByInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutAssumptionOfDutyConfirmedByInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedCreateNestedManyWithoutReviewedByInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutApprovedByInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutApprovedByInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutVoidedByInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutTaxRemittedByInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutPostedByInput
+  uploadedStoredFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutOpenedByInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutOpenedByInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutOwnerInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutOwnerInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedCreateNestedManyWithoutCompletedByInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedCreateNestedManyWithoutCompletedByInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutReceiptAcknowledgedByInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutUploadedByInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutReportedByInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedCreateNestedManyWithoutClosedByInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedCreateNestedManyWithoutObservedByInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedCreateNestedManyWithoutReconciledByInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  createdEmployeeTd1Revisions?: Prisma.EmployeeTd1RevisionUncheckedCreateNestedManyWithoutCreatedByUserInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutRequestedByUserInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutApprovedByUserInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutApprovedByUserInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutCreatedByUserInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutApprovedByUserInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedCreateNestedManyWithoutResolvedByUserInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutPreparedByUserInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutApprovedByUserInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReleasedByUserInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReconciledByUserInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUncheckedCreateNestedManyWithoutCreatedByInput
+  approvedByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutApprovedByInput
+  postedByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutPostedByInput
+  createdByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutCreatedByInput
+  excludedByUserPayslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutExcludedByUserInput
+  releasedByPayslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutReleasedByInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutCreatedByInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
+  employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
+  probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutKindNotesSentInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutKindNotesSentInput, Prisma.UserUncheckedCreateWithoutKindNotesSentInput>
+}
+
+export type UserUpsertWithoutKindNotesReceivedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutKindNotesReceivedInput, Prisma.UserUncheckedUpdateWithoutKindNotesReceivedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutKindNotesReceivedInput, Prisma.UserUncheckedCreateWithoutKindNotesReceivedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutKindNotesReceivedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutKindNotesReceivedInput, Prisma.UserUncheckedUpdateWithoutKindNotesReceivedInput>
+}
+
+export type UserUpdateWithoutKindNotesReceivedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserAccountStatusFieldUpdateOperationsInput | $Enums.UserAccountStatus
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationRecipientUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditEventUpdateManyWithoutUserNestedInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutSupervisorNestedInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutCreatedByNestedInput
+  createdLeaveRequests?: Prisma.LeaveRequestUpdateManyWithoutCreatedByNestedInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUpdateManyWithoutFinalDecisionByNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
+  returnToDutyConfirmations?: Prisma.LeaveRequestUpdateManyWithoutReturnConfirmedByNestedInput
+  leaveDocumentWaivers?: Prisma.LeaveRequestUpdateManyWithoutDocumentWaivedByNestedInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutAssumptionOfDutyConfirmedByNestedInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutRequestedByNestedInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutResolvedByNestedInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUpdateManyWithoutReviewedByNestedInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUpdateManyWithoutApprovedByNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUpdateManyWithoutApproverUserNestedInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutApprovedByNestedInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutVoidedByNestedInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutTaxRemittedByNestedInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUpdateManyWithoutPostedByNestedInput
+  uploadedStoredFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutOpenedByNestedInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutOpenedByNestedInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutOwnerNestedInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutOwnerNestedInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUpdateManyWithoutCompletedByNestedInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUpdateManyWithoutCompletedByNestedInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUpdateManyWithoutAssigneeNestedInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUpdateManyWithoutAssigneeNestedInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutCreatedByNestedInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutAssignedByNestedInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutReceiptAcknowledgedByNestedInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUpdateManyWithoutUploadedByNestedInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUpdateManyWithoutReportedByNestedInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUpdateManyWithoutCreatedByNestedInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUpdateManyWithoutClosedByNestedInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutObservedByNestedInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutReconciledByNestedInput
+  employee?: Prisma.EmployeeUpdateOneWithoutUserNestedInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutUpdatedByUserNestedInput
+  createdEmployeeTd1Revisions?: Prisma.EmployeeTd1RevisionUpdateManyWithoutCreatedByUserNestedInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutUpdatedByUserNestedInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutUploadedByUserNestedInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutRequestedByUserNestedInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutApprovedByUserNestedInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutApprovedByUserNestedInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutCreatedByUserNestedInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutCreatedByUserNestedInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutApprovedByUserNestedInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUpdateManyWithoutResolvedByUserNestedInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutPreparedByUserNestedInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutApprovedByUserNestedInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutReleasedByUserNestedInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutReconciledByUserNestedInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUpdateManyWithoutUpdatedByUserNestedInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUpdateManyWithoutApprovedByUserNestedInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUpdateManyWithoutCreatedByNestedInput
+  approvedByPayRuns?: Prisma.PayRunUpdateManyWithoutApprovedByNestedInput
+  postedByPayRuns?: Prisma.PayRunUpdateManyWithoutPostedByNestedInput
+  createdByPayRuns?: Prisma.PayRunUpdateManyWithoutCreatedByNestedInput
+  excludedByUserPayslips?: Prisma.PayslipUpdateManyWithoutExcludedByUserNestedInput
+  releasedByPayslips?: Prisma.PayslipUpdateManyWithoutReleasedByNestedInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutCreatedByNestedInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
+  employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
+  probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutKindNotesReceivedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserAccountStatusFieldUpdateOperationsInput | $Enums.UserAccountStatus
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationRecipientUncheckedUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutUserNestedInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutSupervisorNestedInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdLeaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCreatedByNestedInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUncheckedUpdateManyWithoutFinalDecisionByNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
+  returnToDutyConfirmations?: Prisma.LeaveRequestUncheckedUpdateManyWithoutReturnConfirmedByNestedInput
+  leaveDocumentWaivers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDocumentWaivedByNestedInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutAssumptionOfDutyConfirmedByNestedInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedUpdateManyWithoutReviewedByNestedInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutApprovedByNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutApprovedByNestedInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutVoidedByNestedInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutTaxRemittedByNestedInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutPostedByNestedInput
+  uploadedStoredFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutOpenedByNestedInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutOpenedByNestedInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutOwnerNestedInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutOwnerNestedInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedUpdateManyWithoutCompletedByNestedInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedUpdateManyWithoutCompletedByNestedInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutReceiptAcknowledgedByNestedInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutReportedByNestedInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedUpdateManyWithoutClosedByNestedInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedUpdateManyWithoutObservedByNestedInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedUpdateManyWithoutReconciledByNestedInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  createdEmployeeTd1Revisions?: Prisma.EmployeeTd1RevisionUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedUpdateManyWithoutResolvedByUserNestedInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutPreparedByUserNestedInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReleasedByUserNestedInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReconciledByUserNestedInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUncheckedUpdateManyWithoutCreatedByNestedInput
+  approvedByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutApprovedByNestedInput
+  postedByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutPostedByNestedInput
+  createdByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutCreatedByNestedInput
+  excludedByUserPayslips?: Prisma.PayslipUncheckedUpdateManyWithoutExcludedByUserNestedInput
+  releasedByPayslips?: Prisma.PayslipUncheckedUpdateManyWithoutReleasedByNestedInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
+  employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
+  probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserUpsertWithoutKindNotesSentInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutKindNotesSentInput, Prisma.UserUncheckedUpdateWithoutKindNotesSentInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutKindNotesSentInput, Prisma.UserUncheckedCreateWithoutKindNotesSentInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutKindNotesSentInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutKindNotesSentInput, Prisma.UserUncheckedUpdateWithoutKindNotesSentInput>
+}
+
+export type UserUpdateWithoutKindNotesSentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserAccountStatusFieldUpdateOperationsInput | $Enums.UserAccountStatus
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationRecipientUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditEventUpdateManyWithoutUserNestedInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutSupervisorNestedInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutCreatedByNestedInput
+  createdLeaveRequests?: Prisma.LeaveRequestUpdateManyWithoutCreatedByNestedInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUpdateManyWithoutFinalDecisionByNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
+  returnToDutyConfirmations?: Prisma.LeaveRequestUpdateManyWithoutReturnConfirmedByNestedInput
+  leaveDocumentWaivers?: Prisma.LeaveRequestUpdateManyWithoutDocumentWaivedByNestedInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutAssumptionOfDutyConfirmedByNestedInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutRequestedByNestedInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutResolvedByNestedInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUpdateManyWithoutReviewedByNestedInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUpdateManyWithoutApprovedByNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUpdateManyWithoutApproverUserNestedInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutApprovedByNestedInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutVoidedByNestedInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutTaxRemittedByNestedInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUpdateManyWithoutPostedByNestedInput
+  uploadedStoredFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutOpenedByNestedInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutOpenedByNestedInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutOwnerNestedInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutOwnerNestedInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUpdateManyWithoutCompletedByNestedInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUpdateManyWithoutCompletedByNestedInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUpdateManyWithoutAssigneeNestedInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUpdateManyWithoutAssigneeNestedInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutCreatedByNestedInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutAssignedByNestedInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutReceiptAcknowledgedByNestedInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUpdateManyWithoutUploadedByNestedInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUpdateManyWithoutReportedByNestedInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUpdateManyWithoutCreatedByNestedInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUpdateManyWithoutClosedByNestedInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutObservedByNestedInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutReconciledByNestedInput
+  employee?: Prisma.EmployeeUpdateOneWithoutUserNestedInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutUpdatedByUserNestedInput
+  createdEmployeeTd1Revisions?: Prisma.EmployeeTd1RevisionUpdateManyWithoutCreatedByUserNestedInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutUpdatedByUserNestedInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutUploadedByUserNestedInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutRequestedByUserNestedInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutApprovedByUserNestedInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutApprovedByUserNestedInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutCreatedByUserNestedInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutCreatedByUserNestedInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutApprovedByUserNestedInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUpdateManyWithoutResolvedByUserNestedInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutPreparedByUserNestedInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutApprovedByUserNestedInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutReleasedByUserNestedInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutReconciledByUserNestedInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUpdateManyWithoutUpdatedByUserNestedInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUpdateManyWithoutApprovedByUserNestedInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUpdateManyWithoutCreatedByNestedInput
+  approvedByPayRuns?: Prisma.PayRunUpdateManyWithoutApprovedByNestedInput
+  postedByPayRuns?: Prisma.PayRunUpdateManyWithoutPostedByNestedInput
+  createdByPayRuns?: Prisma.PayRunUpdateManyWithoutCreatedByNestedInput
+  excludedByUserPayslips?: Prisma.PayslipUpdateManyWithoutExcludedByUserNestedInput
+  releasedByPayslips?: Prisma.PayslipUpdateManyWithoutReleasedByNestedInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutCreatedByNestedInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
+  employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
+  probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutKindNotesSentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserAccountStatusFieldUpdateOperationsInput | $Enums.UserAccountStatus
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationRecipientUncheckedUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutUserNestedInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutSupervisorNestedInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdLeaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCreatedByNestedInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUncheckedUpdateManyWithoutFinalDecisionByNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
+  returnToDutyConfirmations?: Prisma.LeaveRequestUncheckedUpdateManyWithoutReturnConfirmedByNestedInput
+  leaveDocumentWaivers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDocumentWaivedByNestedInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutAssumptionOfDutyConfirmedByNestedInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedUpdateManyWithoutReviewedByNestedInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutApprovedByNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutApprovedByNestedInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutVoidedByNestedInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutTaxRemittedByNestedInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutPostedByNestedInput
+  uploadedStoredFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutOpenedByNestedInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutOpenedByNestedInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutOwnerNestedInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutOwnerNestedInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedUpdateManyWithoutCompletedByNestedInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedUpdateManyWithoutCompletedByNestedInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutReceiptAcknowledgedByNestedInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutReportedByNestedInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedUpdateManyWithoutClosedByNestedInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedUpdateManyWithoutObservedByNestedInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedUpdateManyWithoutReconciledByNestedInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  createdEmployeeTd1Revisions?: Prisma.EmployeeTd1RevisionUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedUpdateManyWithoutResolvedByUserNestedInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutPreparedByUserNestedInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReleasedByUserNestedInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReconciledByUserNestedInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUncheckedUpdateManyWithoutCreatedByNestedInput
+  approvedByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutApprovedByNestedInput
+  postedByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutPostedByNestedInput
+  createdByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutCreatedByNestedInput
+  excludedByUserPayslips?: Prisma.PayslipUncheckedUpdateManyWithoutExcludedByUserNestedInput
+  releasedByPayslips?: Prisma.PayslipUncheckedUpdateManyWithoutReleasedByNestedInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
+  employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
+  probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -3889,6 +4980,9 @@ export type UserCreateWithoutReportMarksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
 }
 
 export type UserUncheckedCreateWithoutReportMarksInput = {
@@ -4008,6 +5102,9 @@ export type UserUncheckedCreateWithoutReportMarksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
 }
 
 export type UserCreateOrConnectWithoutReportMarksInput = {
@@ -4143,6 +5240,9 @@ export type UserUpdateWithoutReportMarksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReportMarksInput = {
@@ -4262,6 +5362,9 @@ export type UserUncheckedUpdateWithoutReportMarksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -4380,6 +5483,9 @@ export type UserCreateWithoutSessionsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -4499,6 +5605,9 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -4634,6 +5743,9 @@ export type UserUpdateWithoutSessionsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -4753,6 +5865,9 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -4872,6 +5987,9 @@ export type UserCreateWithoutMfaFactorsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -4991,6 +6109,9 @@ export type UserUncheckedCreateWithoutMfaFactorsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -5115,6 +6236,9 @@ export type UserCreateWithoutResetMfaFactorsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -5234,6 +6358,9 @@ export type UserUncheckedCreateWithoutResetMfaFactorsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -5369,6 +6496,9 @@ export type UserUpdateWithoutMfaFactorsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -5488,6 +6618,9 @@ export type UserUncheckedUpdateWithoutMfaFactorsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -5618,6 +6751,9 @@ export type UserUpdateWithoutResetMfaFactorsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -5737,6 +6873,9 @@ export type UserUncheckedUpdateWithoutResetMfaFactorsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -5856,6 +6995,9 @@ export type UserCreateWithoutMfaRecoveryCodesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -5975,6 +7117,9 @@ export type UserUncheckedCreateWithoutMfaRecoveryCodesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -6110,6 +7255,9 @@ export type UserUpdateWithoutMfaRecoveryCodesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -6229,6 +7377,9 @@ export type UserUncheckedUpdateWithoutMfaRecoveryCodesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -6348,6 +7499,9 @@ export type UserCreateWithoutAuthTokensInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -6467,6 +7621,9 @@ export type UserUncheckedCreateWithoutAuthTokensInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -6591,6 +7748,9 @@ export type UserCreateWithoutIssuedAuthTokensInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -6710,6 +7870,9 @@ export type UserUncheckedCreateWithoutIssuedAuthTokensInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -6845,6 +8008,9 @@ export type UserUpdateWithoutAuthTokensInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -6964,6 +8130,9 @@ export type UserUncheckedUpdateWithoutAuthTokensInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -7094,6 +8263,9 @@ export type UserUpdateWithoutIssuedAuthTokensInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -7213,6 +8385,9 @@ export type UserUncheckedUpdateWithoutIssuedAuthTokensInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -7332,6 +8507,9 @@ export type UserCreateWithoutRolesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -7451,6 +8629,9 @@ export type UserUncheckedCreateWithoutRolesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -7586,6 +8767,9 @@ export type UserUpdateWithoutRolesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -7705,6 +8889,9 @@ export type UserUncheckedUpdateWithoutRolesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -7824,6 +9011,9 @@ export type UserCreateWithoutEmployeeInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -7943,6 +9133,9 @@ export type UserUncheckedCreateWithoutEmployeeInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -8078,6 +9271,9 @@ export type UserUpdateWithoutEmployeeInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -8197,6 +9393,9 @@ export type UserUncheckedUpdateWithoutEmployeeInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -8316,6 +9515,9 @@ export type UserCreateWithoutCreatedLeaveTransactionsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -8435,6 +9637,9 @@ export type UserUncheckedCreateWithoutCreatedLeaveTransactionsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -8570,6 +9775,9 @@ export type UserUpdateWithoutCreatedLeaveTransactionsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -8689,6 +9897,9 @@ export type UserUncheckedUpdateWithoutCreatedLeaveTransactionsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -8808,6 +10019,9 @@ export type UserCreateWithoutFinalLeaveDecisionsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -8927,6 +10141,9 @@ export type UserUncheckedCreateWithoutFinalLeaveDecisionsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -9051,6 +10268,9 @@ export type UserCreateWithoutCreatedLeaveRequestsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -9170,6 +10390,9 @@ export type UserUncheckedCreateWithoutCreatedLeaveRequestsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -9294,6 +10517,9 @@ export type UserCreateWithoutPhysicalLeaveDocumentsReceivedInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -9413,6 +10639,9 @@ export type UserUncheckedCreateWithoutPhysicalLeaveDocumentsReceivedInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -9537,6 +10766,9 @@ export type UserCreateWithoutReturnToDutyConfirmationsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -9656,6 +10888,9 @@ export type UserUncheckedCreateWithoutReturnToDutyConfirmationsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -9780,6 +11015,9 @@ export type UserCreateWithoutLeaveDocumentWaiversInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -9899,6 +11137,9 @@ export type UserUncheckedCreateWithoutLeaveDocumentWaiversInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -10034,6 +11275,9 @@ export type UserUpdateWithoutFinalLeaveDecisionsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -10153,6 +11397,9 @@ export type UserUncheckedUpdateWithoutFinalLeaveDecisionsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -10283,6 +11530,9 @@ export type UserUpdateWithoutCreatedLeaveRequestsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -10402,6 +11652,9 @@ export type UserUncheckedUpdateWithoutCreatedLeaveRequestsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -10532,6 +11785,9 @@ export type UserUpdateWithoutPhysicalLeaveDocumentsReceivedInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -10651,6 +11907,9 @@ export type UserUncheckedUpdateWithoutPhysicalLeaveDocumentsReceivedInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -10781,6 +12040,9 @@ export type UserUpdateWithoutReturnToDutyConfirmationsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -10900,6 +12162,9 @@ export type UserUncheckedUpdateWithoutReturnToDutyConfirmationsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -11030,6 +12295,9 @@ export type UserUpdateWithoutLeaveDocumentWaiversInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -11149,6 +12417,9 @@ export type UserUncheckedUpdateWithoutLeaveDocumentWaiversInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -11268,6 +12539,9 @@ export type UserCreateWithoutLeaveApprovalStepsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -11387,6 +12661,9 @@ export type UserUncheckedCreateWithoutLeaveApprovalStepsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -11522,6 +12799,9 @@ export type UserUpdateWithoutLeaveApprovalStepsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -11641,6 +12921,9 @@ export type UserUncheckedUpdateWithoutLeaveApprovalStepsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -11760,6 +13043,9 @@ export type UserCreateWithoutLeaveAcknowledgementsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -11879,6 +13165,9 @@ export type UserUncheckedCreateWithoutLeaveAcknowledgementsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -12014,6 +13303,9 @@ export type UserUpdateWithoutLeaveAcknowledgementsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -12133,6 +13425,9 @@ export type UserUncheckedUpdateWithoutLeaveAcknowledgementsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -12252,6 +13547,9 @@ export type UserCreateWithoutUploadedLeaveAttachmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -12371,6 +13669,9 @@ export type UserUncheckedCreateWithoutUploadedLeaveAttachmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -12506,6 +13807,9 @@ export type UserUpdateWithoutUploadedLeaveAttachmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -12625,6 +13929,9 @@ export type UserUncheckedUpdateWithoutUploadedLeaveAttachmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -12744,6 +14051,9 @@ export type UserCreateWithoutIssuedCorrespondencesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -12863,6 +14173,9 @@ export type UserUncheckedCreateWithoutIssuedCorrespondencesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -12987,6 +14300,9 @@ export type UserCreateWithoutAcknowledgedCorrespondencesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -13106,6 +14422,9 @@ export type UserUncheckedCreateWithoutAcknowledgedCorrespondencesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -13241,6 +14560,9 @@ export type UserUpdateWithoutIssuedCorrespondencesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -13360,6 +14682,9 @@ export type UserUncheckedUpdateWithoutIssuedCorrespondencesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -13490,6 +14815,9 @@ export type UserUpdateWithoutAcknowledgedCorrespondencesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -13609,6 +14937,9 @@ export type UserUncheckedUpdateWithoutAcknowledgedCorrespondencesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -13728,6 +15059,9 @@ export type UserCreateWithoutConfirmedAssumptionOfDutyItemsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -13847,6 +15181,9 @@ export type UserUncheckedCreateWithoutConfirmedAssumptionOfDutyItemsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -13982,6 +15319,9 @@ export type UserUpdateWithoutConfirmedAssumptionOfDutyItemsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -14101,6 +15441,9 @@ export type UserUncheckedUpdateWithoutConfirmedAssumptionOfDutyItemsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -14220,6 +15563,9 @@ export type UserCreateWithoutRequestedFileUpdatesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -14339,6 +15685,9 @@ export type UserUncheckedCreateWithoutRequestedFileUpdatesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -14463,6 +15812,9 @@ export type UserCreateWithoutResolvedFileUpdatesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -14582,6 +15934,9 @@ export type UserUncheckedCreateWithoutResolvedFileUpdatesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -14717,6 +16072,9 @@ export type UserUpdateWithoutRequestedFileUpdatesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -14836,6 +16194,9 @@ export type UserUncheckedUpdateWithoutRequestedFileUpdatesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -14966,6 +16327,9 @@ export type UserUpdateWithoutResolvedFileUpdatesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -15085,6 +16449,9 @@ export type UserUncheckedUpdateWithoutResolvedFileUpdatesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -15204,6 +16571,9 @@ export type UserCreateWithoutUploadedCorrespondenceAttachmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -15323,6 +16693,9 @@ export type UserUncheckedCreateWithoutUploadedCorrespondenceAttachmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -15458,6 +16831,9 @@ export type UserUpdateWithoutUploadedCorrespondenceAttachmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -15577,6 +16953,9 @@ export type UserUncheckedUpdateWithoutUploadedCorrespondenceAttachmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -15696,6 +17075,9 @@ export type UserCreateWithoutReviewedCorrespondenceResponsesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -15815,6 +17197,9 @@ export type UserUncheckedCreateWithoutReviewedCorrespondenceResponsesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -15950,6 +17335,9 @@ export type UserUpdateWithoutReviewedCorrespondenceResponsesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -16069,6 +17457,9 @@ export type UserUncheckedUpdateWithoutReviewedCorrespondenceResponsesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -16188,6 +17579,9 @@ export type UserCreateWithoutSupervisedAppraisalsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -16307,6 +17701,9 @@ export type UserUncheckedCreateWithoutSupervisedAppraisalsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -16442,6 +17839,9 @@ export type UserUpdateWithoutSupervisedAppraisalsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -16561,6 +17961,9 @@ export type UserUncheckedUpdateWithoutSupervisedAppraisalsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -16680,6 +18083,9 @@ export type UserCreateWithoutApprovedEmploymentContractsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -16799,6 +18205,9 @@ export type UserUncheckedCreateWithoutApprovedEmploymentContractsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -16934,6 +18343,9 @@ export type UserUpdateWithoutApprovedEmploymentContractsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -17053,6 +18465,9 @@ export type UserUncheckedUpdateWithoutApprovedEmploymentContractsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -17172,6 +18587,9 @@ export type UserCreateWithoutProbationDecisionsMadeInput = {
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -17291,6 +18709,9 @@ export type UserUncheckedCreateWithoutProbationDecisionsMadeInput = {
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -17415,6 +18836,9 @@ export type UserCreateWithoutProbationDecisionsVoidedInput = {
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -17534,6 +18958,9 @@ export type UserUncheckedCreateWithoutProbationDecisionsVoidedInput = {
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -17669,6 +19096,9 @@ export type UserUpdateWithoutProbationDecisionsMadeInput = {
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -17788,6 +19218,9 @@ export type UserUncheckedUpdateWithoutProbationDecisionsMadeInput = {
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -17918,6 +19351,9 @@ export type UserUpdateWithoutProbationDecisionsVoidedInput = {
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -18037,6 +19473,9 @@ export type UserUncheckedUpdateWithoutProbationDecisionsVoidedInput = {
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -18156,6 +19595,9 @@ export type UserCreateWithoutContractApprovalStepsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -18275,6 +19717,9 @@ export type UserUncheckedCreateWithoutContractApprovalStepsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -18410,6 +19855,9 @@ export type UserUpdateWithoutContractApprovalStepsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -18529,6 +19977,9 @@ export type UserUncheckedUpdateWithoutContractApprovalStepsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -18648,6 +20099,9 @@ export type UserCreateWithoutUploadedStoredFilesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -18767,6 +20221,9 @@ export type UserUncheckedCreateWithoutUploadedStoredFilesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -18902,6 +20359,9 @@ export type UserUpdateWithoutUploadedStoredFilesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -19021,6 +20481,9 @@ export type UserUncheckedUpdateWithoutUploadedStoredFilesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -19140,6 +20603,9 @@ export type UserCreateWithoutOpenedOnboardingCasesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -19259,6 +20725,9 @@ export type UserUncheckedCreateWithoutOpenedOnboardingCasesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -19383,6 +20852,9 @@ export type UserCreateWithoutOwnedOnboardingCasesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -19502,6 +20974,9 @@ export type UserUncheckedCreateWithoutOwnedOnboardingCasesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -19637,6 +21112,9 @@ export type UserUpdateWithoutOpenedOnboardingCasesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -19756,6 +21234,9 @@ export type UserUncheckedUpdateWithoutOpenedOnboardingCasesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -19886,6 +21367,9 @@ export type UserUpdateWithoutOwnedOnboardingCasesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -20005,6 +21489,9 @@ export type UserUncheckedUpdateWithoutOwnedOnboardingCasesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -20124,6 +21611,9 @@ export type UserCreateWithoutAssignedOnboardingTasksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -20243,6 +21733,9 @@ export type UserUncheckedCreateWithoutAssignedOnboardingTasksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -20367,6 +21860,9 @@ export type UserCreateWithoutCompletedOnboardingTasksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -20486,6 +21982,9 @@ export type UserUncheckedCreateWithoutCompletedOnboardingTasksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -20621,6 +22120,9 @@ export type UserUpdateWithoutAssignedOnboardingTasksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -20740,6 +22242,9 @@ export type UserUncheckedUpdateWithoutAssignedOnboardingTasksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -20870,6 +22375,9 @@ export type UserUpdateWithoutCompletedOnboardingTasksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -20989,6 +22497,9 @@ export type UserUncheckedUpdateWithoutCompletedOnboardingTasksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -21108,6 +22619,9 @@ export type UserCreateWithoutOpenedOffboardingCasesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -21227,6 +22741,9 @@ export type UserUncheckedCreateWithoutOpenedOffboardingCasesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -21351,6 +22868,9 @@ export type UserCreateWithoutOwnedOffboardingCasesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -21470,6 +22990,9 @@ export type UserUncheckedCreateWithoutOwnedOffboardingCasesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -21605,6 +23128,9 @@ export type UserUpdateWithoutOpenedOffboardingCasesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -21724,6 +23250,9 @@ export type UserUncheckedUpdateWithoutOpenedOffboardingCasesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -21854,6 +23383,9 @@ export type UserUpdateWithoutOwnedOffboardingCasesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -21973,6 +23505,9 @@ export type UserUncheckedUpdateWithoutOwnedOffboardingCasesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -22092,6 +23627,9 @@ export type UserCreateWithoutAssignedOffboardingTasksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -22211,6 +23749,9 @@ export type UserUncheckedCreateWithoutAssignedOffboardingTasksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -22335,6 +23876,9 @@ export type UserCreateWithoutCompletedOffboardingTasksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -22454,6 +23998,9 @@ export type UserUncheckedCreateWithoutCompletedOffboardingTasksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -22589,6 +24136,9 @@ export type UserUpdateWithoutAssignedOffboardingTasksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -22708,6 +24258,9 @@ export type UserUncheckedUpdateWithoutAssignedOffboardingTasksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -22838,6 +24391,9 @@ export type UserUpdateWithoutCompletedOffboardingTasksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -22957,6 +24513,9 @@ export type UserUncheckedUpdateWithoutCompletedOffboardingTasksInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -23076,6 +24635,9 @@ export type UserCreateWithoutCreatedByUserEmployeeTaxProfilesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -23195,6 +24757,9 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeeTaxProfilesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -23319,6 +24884,9 @@ export type UserCreateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -23438,6 +25006,9 @@ export type UserUncheckedCreateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -23573,6 +25144,9 @@ export type UserUpdateWithoutCreatedByUserEmployeeTaxProfilesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -23692,6 +25266,9 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeeTaxProfilesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -23822,6 +25399,9 @@ export type UserUpdateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -23941,6 +25521,9 @@ export type UserUncheckedUpdateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -24060,6 +25643,9 @@ export type UserCreateWithoutCreatedEmployeeTd1RevisionsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -24179,6 +25765,9 @@ export type UserUncheckedCreateWithoutCreatedEmployeeTd1RevisionsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -24314,6 +25903,9 @@ export type UserUpdateWithoutCreatedEmployeeTd1RevisionsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -24433,6 +26025,9 @@ export type UserUncheckedUpdateWithoutCreatedEmployeeTd1RevisionsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -24552,6 +26147,9 @@ export type UserCreateWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -24671,6 +26269,9 @@ export type UserUncheckedCreateWithoutVerifiedByUserEmployeePriorEmploymentYtdsI
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -24795,6 +26396,9 @@ export type UserCreateWithoutCreatedByUserEmployeePriorEmploymentYtdsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -24914,6 +26518,9 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeePriorEmploymentYtdsIn
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -25038,6 +26645,9 @@ export type UserCreateWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -25157,6 +26767,9 @@ export type UserUncheckedCreateWithoutUpdatedByUserEmployeePriorEmploymentYtdsIn
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -25292,6 +26905,9 @@ export type UserUpdateWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -25411,6 +27027,9 @@ export type UserUncheckedUpdateWithoutVerifiedByUserEmployeePriorEmploymentYtdsI
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -25541,6 +27160,9 @@ export type UserUpdateWithoutCreatedByUserEmployeePriorEmploymentYtdsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -25660,6 +27282,9 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeePriorEmploymentYtdsIn
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -25790,6 +27415,9 @@ export type UserUpdateWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -25909,6 +27537,9 @@ export type UserUncheckedUpdateWithoutUpdatedByUserEmployeePriorEmploymentYtdsIn
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -26028,6 +27659,9 @@ export type UserCreateWithoutVerifiedByUserEmployeeOpeningYtdBalancesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -26147,6 +27781,9 @@ export type UserUncheckedCreateWithoutVerifiedByUserEmployeeOpeningYtdBalancesIn
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -26271,6 +27908,9 @@ export type UserCreateWithoutCreatedByUserEmployeeOpeningYtdBalancesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -26390,6 +28030,9 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeeOpeningYtdBalancesInp
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -26514,6 +28157,9 @@ export type UserCreateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -26633,6 +28279,9 @@ export type UserUncheckedCreateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInp
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -26768,6 +28417,9 @@ export type UserUpdateWithoutVerifiedByUserEmployeeOpeningYtdBalancesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -26887,6 +28539,9 @@ export type UserUncheckedUpdateWithoutVerifiedByUserEmployeeOpeningYtdBalancesIn
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -27017,6 +28672,9 @@ export type UserUpdateWithoutCreatedByUserEmployeeOpeningYtdBalancesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -27136,6 +28794,9 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeeOpeningYtdBalancesInp
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -27266,6 +28927,9 @@ export type UserUpdateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -27385,6 +29049,9 @@ export type UserUncheckedUpdateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInp
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -27504,6 +29171,9 @@ export type UserCreateWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -27623,6 +29293,9 @@ export type UserUncheckedCreateWithoutUploadedByUserEmployeePriorEmploymentDocum
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -27758,6 +29431,9 @@ export type UserUpdateWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -27877,6 +29553,9 @@ export type UserUncheckedUpdateWithoutUploadedByUserEmployeePriorEmploymentDocum
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -27996,6 +29675,9 @@ export type UserCreateWithoutRequestedByUserEmployeePayrollStatutoryOverridesInp
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -28115,6 +29797,9 @@ export type UserUncheckedCreateWithoutRequestedByUserEmployeePayrollStatutoryOve
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -28239,6 +29924,9 @@ export type UserCreateWithoutApprovedByUserEmployeePayrollStatutoryOverridesInpu
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -28358,6 +30046,9 @@ export type UserUncheckedCreateWithoutApprovedByUserEmployeePayrollStatutoryOver
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -28493,6 +30184,9 @@ export type UserUpdateWithoutRequestedByUserEmployeePayrollStatutoryOverridesInp
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -28612,6 +30306,9 @@ export type UserUncheckedUpdateWithoutRequestedByUserEmployeePayrollStatutoryOve
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -28742,6 +30439,9 @@ export type UserUpdateWithoutApprovedByUserEmployeePayrollStatutoryOverridesInpu
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -28861,6 +30561,9 @@ export type UserUncheckedUpdateWithoutApprovedByUserEmployeePayrollStatutoryOver
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -28980,6 +30683,9 @@ export type UserCreateWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInpu
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -29099,6 +30805,9 @@ export type UserUncheckedCreateWithoutGeneratedByUserEmployeeAnnualPayrollProjec
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -29223,6 +30932,9 @@ export type UserCreateWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -29342,6 +31054,9 @@ export type UserUncheckedCreateWithoutApprovedByUserEmployeeAnnualPayrollProject
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -29477,6 +31192,9 @@ export type UserUpdateWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInpu
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -29596,6 +31314,9 @@ export type UserUncheckedUpdateWithoutGeneratedByUserEmployeeAnnualPayrollProjec
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -29726,6 +31447,9 @@ export type UserUpdateWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -29845,6 +31569,9 @@ export type UserUncheckedUpdateWithoutApprovedByUserEmployeeAnnualPayrollProject
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -29964,6 +31691,9 @@ export type UserCreateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -30083,6 +31813,9 @@ export type UserUncheckedCreateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInp
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -30207,6 +31940,9 @@ export type UserCreateWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -30326,6 +32062,9 @@ export type UserUncheckedCreateWithoutApprovedByUserEmployeeTaxYearAdjustmentsIn
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -30461,6 +32200,9 @@ export type UserUpdateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -30580,6 +32322,9 @@ export type UserUncheckedUpdateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInp
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -30710,6 +32455,9 @@ export type UserUpdateWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -30829,6 +32577,9 @@ export type UserUncheckedUpdateWithoutApprovedByUserEmployeeTaxYearAdjustmentsIn
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -30948,6 +32699,9 @@ export type UserCreateWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -31067,6 +32821,9 @@ export type UserUncheckedCreateWithoutEnteredByUserEmployeeEarningTreatmentOverr
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -31191,6 +32948,9 @@ export type UserCreateWithoutApprovedByUserEmployeeEarningTreatmentOverridesInpu
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -31310,6 +33070,9 @@ export type UserUncheckedCreateWithoutApprovedByUserEmployeeEarningTreatmentOver
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -31445,6 +33208,9 @@ export type UserUpdateWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -31564,6 +33330,9 @@ export type UserUncheckedUpdateWithoutEnteredByUserEmployeeEarningTreatmentOverr
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -31694,6 +33463,9 @@ export type UserUpdateWithoutApprovedByUserEmployeeEarningTreatmentOverridesInpu
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -31813,6 +33585,9 @@ export type UserUncheckedUpdateWithoutApprovedByUserEmployeeEarningTreatmentOver
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -31932,6 +33707,9 @@ export type UserCreateWithoutVerifiedByUserEmployeeBankAccountsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -32051,6 +33829,9 @@ export type UserUncheckedCreateWithoutVerifiedByUserEmployeeBankAccountsInput = 
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -32175,6 +33956,9 @@ export type UserCreateWithoutCreatedByUserEmployeeBankAccountsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -32294,6 +34078,9 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeeBankAccountsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -32429,6 +34216,9 @@ export type UserUpdateWithoutVerifiedByUserEmployeeBankAccountsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -32548,6 +34338,9 @@ export type UserUncheckedUpdateWithoutVerifiedByUserEmployeeBankAccountsInput = 
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -32678,6 +34471,9 @@ export type UserUpdateWithoutCreatedByUserEmployeeBankAccountsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -32797,6 +34593,9 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeeBankAccountsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -32916,6 +34715,9 @@ export type UserCreateWithoutCreatedByUserEmployeePayrollAllocationsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -33035,6 +34837,9 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeePayrollAllocationsInp
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -33170,6 +34975,9 @@ export type UserUpdateWithoutCreatedByUserEmployeePayrollAllocationsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -33289,6 +35097,9 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeePayrollAllocationsInp
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -33408,6 +35219,9 @@ export type UserCreateWithoutGeneratedByUserPayrollPaymentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -33527,6 +35341,9 @@ export type UserUncheckedCreateWithoutGeneratedByUserPayrollPaymentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -33651,6 +35468,9 @@ export type UserCreateWithoutApprovedByUserPayrollPaymentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -33770,6 +35590,9 @@ export type UserUncheckedCreateWithoutApprovedByUserPayrollPaymentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -33905,6 +35728,9 @@ export type UserUpdateWithoutGeneratedByUserPayrollPaymentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -34024,6 +35850,9 @@ export type UserUncheckedUpdateWithoutGeneratedByUserPayrollPaymentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -34154,6 +35983,9 @@ export type UserUpdateWithoutApprovedByUserPayrollPaymentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -34273,6 +36105,9 @@ export type UserUncheckedUpdateWithoutApprovedByUserPayrollPaymentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -34392,6 +36227,9 @@ export type UserCreateWithoutResolvedByUserPayrollPaymentAllocationsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -34511,6 +36349,9 @@ export type UserUncheckedCreateWithoutResolvedByUserPayrollPaymentAllocationsInp
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -34646,6 +36487,9 @@ export type UserUpdateWithoutResolvedByUserPayrollPaymentAllocationsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -34765,6 +36609,9 @@ export type UserUncheckedUpdateWithoutResolvedByUserPayrollPaymentAllocationsInp
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -34884,6 +36731,9 @@ export type UserCreateWithoutPreparedByUserAchPaymentBatchsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -35003,6 +36853,9 @@ export type UserUncheckedCreateWithoutPreparedByUserAchPaymentBatchsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -35127,6 +36980,9 @@ export type UserCreateWithoutApprovedByUserAchPaymentBatchsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -35246,6 +37102,9 @@ export type UserUncheckedCreateWithoutApprovedByUserAchPaymentBatchsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -35370,6 +37229,9 @@ export type UserCreateWithoutReleasedByUserAchPaymentBatchsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -35489,6 +37351,9 @@ export type UserUncheckedCreateWithoutReleasedByUserAchPaymentBatchsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -35613,6 +37478,9 @@ export type UserCreateWithoutReconciledByUserAchPaymentBatchsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -35732,6 +37600,9 @@ export type UserUncheckedCreateWithoutReconciledByUserAchPaymentBatchsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -35867,6 +37738,9 @@ export type UserUpdateWithoutPreparedByUserAchPaymentBatchsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -35986,6 +37860,9 @@ export type UserUncheckedUpdateWithoutPreparedByUserAchPaymentBatchsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -36116,6 +37993,9 @@ export type UserUpdateWithoutApprovedByUserAchPaymentBatchsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -36235,6 +38115,9 @@ export type UserUncheckedUpdateWithoutApprovedByUserAchPaymentBatchsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -36365,6 +38248,9 @@ export type UserUpdateWithoutReleasedByUserAchPaymentBatchsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -36484,6 +38370,9 @@ export type UserUncheckedUpdateWithoutReleasedByUserAchPaymentBatchsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -36614,6 +38503,9 @@ export type UserUpdateWithoutReconciledByUserAchPaymentBatchsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -36733,6 +38625,9 @@ export type UserUncheckedUpdateWithoutReconciledByUserAchPaymentBatchsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -36852,6 +38747,9 @@ export type UserCreateWithoutCreatedByUserNisClassZRatesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -36971,6 +38869,9 @@ export type UserUncheckedCreateWithoutCreatedByUserNisClassZRatesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -37095,6 +38996,9 @@ export type UserCreateWithoutUpdatedByUserNisClassZRatesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -37214,6 +39118,9 @@ export type UserUncheckedCreateWithoutUpdatedByUserNisClassZRatesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -37349,6 +39256,9 @@ export type UserUpdateWithoutCreatedByUserNisClassZRatesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -37468,6 +39378,9 @@ export type UserUncheckedUpdateWithoutCreatedByUserNisClassZRatesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -37598,6 +39511,9 @@ export type UserUpdateWithoutUpdatedByUserNisClassZRatesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -37717,6 +39633,9 @@ export type UserUncheckedUpdateWithoutUpdatedByUserNisClassZRatesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -37836,6 +39755,9 @@ export type UserCreateWithoutApprovedByUserPayeTaxConfigsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -37955,6 +39877,9 @@ export type UserUncheckedCreateWithoutApprovedByUserPayeTaxConfigsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -38090,6 +40015,9 @@ export type UserUpdateWithoutApprovedByUserPayeTaxConfigsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -38209,6 +40137,9 @@ export type UserUncheckedUpdateWithoutApprovedByUserPayeTaxConfigsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -38328,6 +40259,9 @@ export type UserCreateWithoutApprovedGratuitySettlementsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -38447,6 +40381,9 @@ export type UserUncheckedCreateWithoutApprovedGratuitySettlementsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -38571,6 +40508,9 @@ export type UserCreateWithoutVoidedGratuitySettlementsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -38690,6 +40630,9 @@ export type UserUncheckedCreateWithoutVoidedGratuitySettlementsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -38814,6 +40757,9 @@ export type UserCreateWithoutRemittedGratuityTaxSettlementsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -38933,6 +40879,9 @@ export type UserUncheckedCreateWithoutRemittedGratuityTaxSettlementsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -39068,6 +41017,9 @@ export type UserUpdateWithoutApprovedGratuitySettlementsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -39187,6 +41139,9 @@ export type UserUncheckedUpdateWithoutApprovedGratuitySettlementsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -39317,6 +41272,9 @@ export type UserUpdateWithoutVoidedGratuitySettlementsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -39436,6 +41394,9 @@ export type UserUncheckedUpdateWithoutVoidedGratuitySettlementsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -39566,6 +41527,9 @@ export type UserUpdateWithoutRemittedGratuityTaxSettlementsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -39685,6 +41649,9 @@ export type UserUncheckedUpdateWithoutRemittedGratuityTaxSettlementsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -39804,6 +41771,9 @@ export type UserCreateWithoutPostedGratuityAccrualsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -39923,6 +41893,9 @@ export type UserUncheckedCreateWithoutPostedGratuityAccrualsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -40058,6 +42031,9 @@ export type UserUpdateWithoutPostedGratuityAccrualsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -40177,6 +42153,9 @@ export type UserUncheckedUpdateWithoutPostedGratuityAccrualsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -40296,6 +42275,9 @@ export type UserCreateWithoutCreatedByPayrollPeriodsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -40415,6 +42397,9 @@ export type UserUncheckedCreateWithoutCreatedByPayrollPeriodsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -40550,6 +42535,9 @@ export type UserUpdateWithoutCreatedByPayrollPeriodsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -40669,6 +42657,9 @@ export type UserUncheckedUpdateWithoutCreatedByPayrollPeriodsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -40788,6 +42779,9 @@ export type UserCreateWithoutPreparedStatutoryRemittanceLedgerEntriesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -40907,6 +42901,9 @@ export type UserUncheckedCreateWithoutPreparedStatutoryRemittanceLedgerEntriesIn
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -41031,6 +43028,9 @@ export type UserCreateWithoutPaidFiledStatutoryRemittanceLedgerEntriesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -41150,6 +43150,9 @@ export type UserUncheckedCreateWithoutPaidFiledStatutoryRemittanceLedgerEntriesI
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -41285,6 +43288,9 @@ export type UserUpdateWithoutPreparedStatutoryRemittanceLedgerEntriesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -41404,6 +43410,9 @@ export type UserUncheckedUpdateWithoutPreparedStatutoryRemittanceLedgerEntriesIn
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -41534,6 +43543,9 @@ export type UserUpdateWithoutPaidFiledStatutoryRemittanceLedgerEntriesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -41653,6 +43665,9 @@ export type UserUncheckedUpdateWithoutPaidFiledStatutoryRemittanceLedgerEntriesI
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -41772,6 +43787,9 @@ export type UserCreateWithoutApprovedByPayRunsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -41891,6 +43909,9 @@ export type UserUncheckedCreateWithoutApprovedByPayRunsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -42015,6 +44036,9 @@ export type UserCreateWithoutPostedByPayRunsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -42134,6 +44158,9 @@ export type UserUncheckedCreateWithoutPostedByPayRunsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -42258,6 +44285,9 @@ export type UserCreateWithoutCreatedByPayRunsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -42377,6 +44407,9 @@ export type UserUncheckedCreateWithoutCreatedByPayRunsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -42512,6 +44545,9 @@ export type UserUpdateWithoutApprovedByPayRunsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -42631,6 +44667,9 @@ export type UserUncheckedUpdateWithoutApprovedByPayRunsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -42761,6 +44800,9 @@ export type UserUpdateWithoutPostedByPayRunsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -42880,6 +44922,9 @@ export type UserUncheckedUpdateWithoutPostedByPayRunsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -43010,6 +45055,9 @@ export type UserUpdateWithoutCreatedByPayRunsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -43129,6 +45177,9 @@ export type UserUncheckedUpdateWithoutCreatedByPayRunsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -43248,6 +45299,9 @@ export type UserCreateWithoutExcludedByUserPayslipsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -43367,6 +45421,9 @@ export type UserUncheckedCreateWithoutExcludedByUserPayslipsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -43491,6 +45548,9 @@ export type UserCreateWithoutReleasedByPayslipsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -43610,6 +45670,9 @@ export type UserUncheckedCreateWithoutReleasedByPayslipsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -43745,6 +45808,9 @@ export type UserUpdateWithoutExcludedByUserPayslipsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -43864,6 +45930,9 @@ export type UserUncheckedUpdateWithoutExcludedByUserPayslipsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -43994,6 +46063,9 @@ export type UserUpdateWithoutReleasedByPayslipsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -44113,6 +46185,9 @@ export type UserUncheckedUpdateWithoutReleasedByPayslipsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -44232,6 +46307,9 @@ export type UserCreateWithoutCreatedByPayrollLineItemsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -44351,6 +46429,9 @@ export type UserUncheckedCreateWithoutCreatedByPayrollLineItemsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -44486,6 +46567,9 @@ export type UserUpdateWithoutCreatedByPayrollLineItemsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -44605,6 +46689,9 @@ export type UserUncheckedUpdateWithoutCreatedByPayrollLineItemsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -44724,6 +46811,9 @@ export type UserCreateWithoutCreatedPayrollRecurringItemsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -44843,6 +46933,9 @@ export type UserUncheckedCreateWithoutCreatedPayrollRecurringItemsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -44978,6 +47071,9 @@ export type UserUpdateWithoutCreatedPayrollRecurringItemsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -45097,6 +47193,9 @@ export type UserUncheckedUpdateWithoutCreatedPayrollRecurringItemsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -45216,6 +47315,9 @@ export type UserCreateWithoutNotificationsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -45335,6 +47437,9 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -45470,6 +47575,9 @@ export type UserUpdateWithoutNotificationsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -45589,6 +47697,513 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
+  reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutPhoneAlertDevicesInput = {
+  id?: string
+  email: string
+  firstName: string
+  lastName: string
+  passwordHash?: string | null
+  mustChangePassword?: boolean
+  status?: $Enums.UserAccountStatus
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  failedLoginAttempts?: number
+  lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationRecipientCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditEventCreateNestedManyWithoutUserInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutSupervisorInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutCreatedByInput
+  createdLeaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutCreatedByInput
+  finalLeaveDecisions?: Prisma.LeaveRequestCreateNestedManyWithoutFinalDecisionByInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
+  returnToDutyConfirmations?: Prisma.LeaveRequestCreateNestedManyWithoutReturnConfirmedByInput
+  leaveDocumentWaivers?: Prisma.LeaveRequestCreateNestedManyWithoutDocumentWaivedByInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutAssumptionOfDutyConfirmedByInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutRequestedByInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutResolvedByInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseCreateNestedManyWithoutReviewedByInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutApprovedByInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepCreateNestedManyWithoutApproverUserInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutApprovedByInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutVoidedByInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutTaxRemittedByInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutPostedByInput
+  uploadedStoredFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutOpenedByInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutOpenedByInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutOwnerInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutOwnerInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskCreateNestedManyWithoutCompletedByInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskCreateNestedManyWithoutCompletedByInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskCreateNestedManyWithoutAssigneeInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskCreateNestedManyWithoutAssigneeInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutCreatedByInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutAssignedByInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutReceiptAcknowledgedByInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutUploadedByInput
+  reportedAssetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutReportedByInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignCreateNestedManyWithoutCreatedByInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignCreateNestedManyWithoutClosedByInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutObservedByInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutReconciledByInput
+  employee?: Prisma.EmployeeCreateNestedOneWithoutUserInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutUpdatedByUserInput
+  createdEmployeeTd1Revisions?: Prisma.EmployeeTd1RevisionCreateNestedManyWithoutCreatedByUserInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutUpdatedByUserInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutUploadedByUserInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutRequestedByUserInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutApprovedByUserInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutApprovedByUserInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutCreatedByUserInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutCreatedByUserInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutApprovedByUserInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationCreateNestedManyWithoutResolvedByUserInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutPreparedByUserInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutApprovedByUserInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutReleasedByUserInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutReconciledByUserInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateCreateNestedManyWithoutUpdatedByUserInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigCreateNestedManyWithoutApprovedByUserInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodCreateNestedManyWithoutCreatedByInput
+  approvedByPayRuns?: Prisma.PayRunCreateNestedManyWithoutApprovedByInput
+  postedByPayRuns?: Prisma.PayRunCreateNestedManyWithoutPostedByInput
+  createdByPayRuns?: Prisma.PayRunCreateNestedManyWithoutCreatedByInput
+  excludedByUserPayslips?: Prisma.PayslipCreateNestedManyWithoutExcludedByUserInput
+  releasedByPayslips?: Prisma.PayslipCreateNestedManyWithoutReleasedByInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutCreatedByInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
+  employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
+  probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
+  reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutPhoneAlertDevicesInput = {
+  id?: string
+  organizationId: string
+  email: string
+  firstName: string
+  lastName: string
+  passwordHash?: string | null
+  mustChangePassword?: boolean
+  status?: $Enums.UserAccountStatus
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  failedLoginAttempts?: number
+  lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  employeeId?: string | null
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationRecipientUncheckedCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutUserInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutSupervisorInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdLeaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCreatedByInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutFinalDecisionByInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
+  returnToDutyConfirmations?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutReturnConfirmedByInput
+  leaveDocumentWaivers?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutDocumentWaivedByInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutAssumptionOfDutyConfirmedByInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedCreateNestedManyWithoutReviewedByInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutApprovedByInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutApprovedByInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutVoidedByInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutTaxRemittedByInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutPostedByInput
+  uploadedStoredFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutOpenedByInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutOpenedByInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutOwnerInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutOwnerInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedCreateNestedManyWithoutCompletedByInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedCreateNestedManyWithoutCompletedByInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutReceiptAcknowledgedByInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutUploadedByInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutReportedByInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedCreateNestedManyWithoutClosedByInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedCreateNestedManyWithoutObservedByInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedCreateNestedManyWithoutReconciledByInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  createdEmployeeTd1Revisions?: Prisma.EmployeeTd1RevisionUncheckedCreateNestedManyWithoutCreatedByUserInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutRequestedByUserInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutApprovedByUserInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutApprovedByUserInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutCreatedByUserInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutApprovedByUserInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedCreateNestedManyWithoutResolvedByUserInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutPreparedByUserInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutApprovedByUserInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReleasedByUserInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReconciledByUserInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUncheckedCreateNestedManyWithoutCreatedByInput
+  approvedByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutApprovedByInput
+  postedByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutPostedByInput
+  createdByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutCreatedByInput
+  excludedByUserPayslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutExcludedByUserInput
+  releasedByPayslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutReleasedByInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutCreatedByInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
+  employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
+  probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
+  reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutPhoneAlertDevicesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutPhoneAlertDevicesInput, Prisma.UserUncheckedCreateWithoutPhoneAlertDevicesInput>
+}
+
+export type UserUpsertWithoutPhoneAlertDevicesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutPhoneAlertDevicesInput, Prisma.UserUncheckedUpdateWithoutPhoneAlertDevicesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutPhoneAlertDevicesInput, Prisma.UserUncheckedCreateWithoutPhoneAlertDevicesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutPhoneAlertDevicesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutPhoneAlertDevicesInput, Prisma.UserUncheckedUpdateWithoutPhoneAlertDevicesInput>
+}
+
+export type UserUpdateWithoutPhoneAlertDevicesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserAccountStatusFieldUpdateOperationsInput | $Enums.UserAccountStatus
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationRecipientUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditEventUpdateManyWithoutUserNestedInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutSupervisorNestedInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutCreatedByNestedInput
+  createdLeaveRequests?: Prisma.LeaveRequestUpdateManyWithoutCreatedByNestedInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUpdateManyWithoutFinalDecisionByNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
+  returnToDutyConfirmations?: Prisma.LeaveRequestUpdateManyWithoutReturnConfirmedByNestedInput
+  leaveDocumentWaivers?: Prisma.LeaveRequestUpdateManyWithoutDocumentWaivedByNestedInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutAssumptionOfDutyConfirmedByNestedInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutRequestedByNestedInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutResolvedByNestedInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUpdateManyWithoutReviewedByNestedInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUpdateManyWithoutApprovedByNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUpdateManyWithoutApproverUserNestedInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutApprovedByNestedInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutVoidedByNestedInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutTaxRemittedByNestedInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUpdateManyWithoutPostedByNestedInput
+  uploadedStoredFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutOpenedByNestedInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutOpenedByNestedInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutOwnerNestedInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutOwnerNestedInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUpdateManyWithoutCompletedByNestedInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUpdateManyWithoutCompletedByNestedInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUpdateManyWithoutAssigneeNestedInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUpdateManyWithoutAssigneeNestedInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutCreatedByNestedInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutAssignedByNestedInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutReceiptAcknowledgedByNestedInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUpdateManyWithoutUploadedByNestedInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUpdateManyWithoutReportedByNestedInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUpdateManyWithoutCreatedByNestedInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUpdateManyWithoutClosedByNestedInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutObservedByNestedInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutReconciledByNestedInput
+  employee?: Prisma.EmployeeUpdateOneWithoutUserNestedInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutUpdatedByUserNestedInput
+  createdEmployeeTd1Revisions?: Prisma.EmployeeTd1RevisionUpdateManyWithoutCreatedByUserNestedInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutUpdatedByUserNestedInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutUploadedByUserNestedInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutRequestedByUserNestedInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutApprovedByUserNestedInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutApprovedByUserNestedInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutCreatedByUserNestedInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutCreatedByUserNestedInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutApprovedByUserNestedInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUpdateManyWithoutResolvedByUserNestedInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutPreparedByUserNestedInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutApprovedByUserNestedInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutReleasedByUserNestedInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutReconciledByUserNestedInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUpdateManyWithoutUpdatedByUserNestedInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUpdateManyWithoutApprovedByUserNestedInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUpdateManyWithoutCreatedByNestedInput
+  approvedByPayRuns?: Prisma.PayRunUpdateManyWithoutApprovedByNestedInput
+  postedByPayRuns?: Prisma.PayRunUpdateManyWithoutPostedByNestedInput
+  createdByPayRuns?: Prisma.PayRunUpdateManyWithoutCreatedByNestedInput
+  excludedByUserPayslips?: Prisma.PayslipUpdateManyWithoutExcludedByUserNestedInput
+  releasedByPayslips?: Prisma.PayslipUpdateManyWithoutReleasedByNestedInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutCreatedByNestedInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
+  employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
+  probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
+  reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutPhoneAlertDevicesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserAccountStatusFieldUpdateOperationsInput | $Enums.UserAccountStatus
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationRecipientUncheckedUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutUserNestedInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutSupervisorNestedInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdLeaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCreatedByNestedInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUncheckedUpdateManyWithoutFinalDecisionByNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
+  returnToDutyConfirmations?: Prisma.LeaveRequestUncheckedUpdateManyWithoutReturnConfirmedByNestedInput
+  leaveDocumentWaivers?: Prisma.LeaveRequestUncheckedUpdateManyWithoutDocumentWaivedByNestedInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutAssumptionOfDutyConfirmedByNestedInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedUpdateManyWithoutReviewedByNestedInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutApprovedByNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutApprovedByNestedInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutVoidedByNestedInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutTaxRemittedByNestedInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutPostedByNestedInput
+  uploadedStoredFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutOpenedByNestedInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutOpenedByNestedInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutOwnerNestedInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutOwnerNestedInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedUpdateManyWithoutCompletedByNestedInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedUpdateManyWithoutCompletedByNestedInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutReceiptAcknowledgedByNestedInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutReportedByNestedInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedUpdateManyWithoutClosedByNestedInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedUpdateManyWithoutObservedByNestedInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedUpdateManyWithoutReconciledByNestedInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  createdEmployeeTd1Revisions?: Prisma.EmployeeTd1RevisionUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedUpdateManyWithoutResolvedByUserNestedInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutPreparedByUserNestedInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReleasedByUserNestedInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReconciledByUserNestedInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUncheckedUpdateManyWithoutCreatedByNestedInput
+  approvedByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutApprovedByNestedInput
+  postedByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutPostedByNestedInput
+  createdByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutCreatedByNestedInput
+  excludedByUserPayslips?: Prisma.PayslipUncheckedUpdateManyWithoutExcludedByUserNestedInput
+  releasedByPayslips?: Prisma.PayslipUncheckedUpdateManyWithoutReleasedByNestedInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
+  employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
+  probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -45708,6 +48323,9 @@ export type UserCreateWithoutRecipientUserEmailDeliverysInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -45827,6 +48445,9 @@ export type UserUncheckedCreateWithoutRecipientUserEmailDeliverysInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -45962,6 +48583,9 @@ export type UserUpdateWithoutRecipientUserEmailDeliverysInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -46081,6 +48705,9 @@ export type UserUncheckedUpdateWithoutRecipientUserEmailDeliverysInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -46200,6 +48827,9 @@ export type UserCreateWithoutAuditEventsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -46319,6 +48949,9 @@ export type UserUncheckedCreateWithoutAuditEventsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -46454,6 +49087,9 @@ export type UserUpdateWithoutAuditEventsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -46573,6 +49209,9 @@ export type UserUncheckedUpdateWithoutAuditEventsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -46692,6 +49331,9 @@ export type UserCreateWithoutAssignedAssetAssignmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -46811,6 +49453,9 @@ export type UserUncheckedCreateWithoutAssignedAssetAssignmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -46935,6 +49580,9 @@ export type UserCreateWithoutAcknowledgedAssetAssignmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -47054,6 +49702,9 @@ export type UserUncheckedCreateWithoutAcknowledgedAssetAssignmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -47189,6 +49840,9 @@ export type UserUpdateWithoutAssignedAssetAssignmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -47308,6 +49962,9 @@ export type UserUncheckedUpdateWithoutAssignedAssetAssignmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -47438,6 +50095,9 @@ export type UserUpdateWithoutAcknowledgedAssetAssignmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -47557,6 +50217,9 @@ export type UserUncheckedUpdateWithoutAcknowledgedAssetAssignmentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -47676,6 +50339,9 @@ export type UserCreateWithoutReportedAssetEssReportsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -47795,6 +50461,9 @@ export type UserUncheckedCreateWithoutReportedAssetEssReportsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -47930,6 +50599,9 @@ export type UserUpdateWithoutReportedAssetEssReportsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -48049,6 +50721,9 @@ export type UserUncheckedUpdateWithoutReportedAssetEssReportsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -48168,6 +50843,9 @@ export type UserCreateWithoutUploadedAssetDocumentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -48287,6 +50965,9 @@ export type UserUncheckedCreateWithoutUploadedAssetDocumentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -48422,6 +51103,9 @@ export type UserUpdateWithoutUploadedAssetDocumentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -48541,6 +51225,9 @@ export type UserUncheckedUpdateWithoutUploadedAssetDocumentsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -48660,6 +51347,9 @@ export type UserCreateWithoutCreatedAssetVerificationCampaignsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -48779,6 +51469,9 @@ export type UserUncheckedCreateWithoutCreatedAssetVerificationCampaignsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -48903,6 +51596,9 @@ export type UserCreateWithoutClosedAssetVerificationCampaignsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -49022,6 +51718,9 @@ export type UserUncheckedCreateWithoutClosedAssetVerificationCampaignsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -49157,6 +51856,9 @@ export type UserUpdateWithoutCreatedAssetVerificationCampaignsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -49276,6 +51978,9 @@ export type UserUncheckedUpdateWithoutCreatedAssetVerificationCampaignsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -49406,6 +52111,9 @@ export type UserUpdateWithoutClosedAssetVerificationCampaignsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -49525,6 +52233,9 @@ export type UserUncheckedUpdateWithoutClosedAssetVerificationCampaignsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -49644,6 +52355,9 @@ export type UserCreateWithoutObservedAssetVerificationLinesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -49763,6 +52477,9 @@ export type UserUncheckedCreateWithoutObservedAssetVerificationLinesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -49887,6 +52604,9 @@ export type UserCreateWithoutReconciledAssetVerificationLinesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -50006,6 +52726,9 @@ export type UserUncheckedCreateWithoutReconciledAssetVerificationLinesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -50141,6 +52864,9 @@ export type UserUpdateWithoutObservedAssetVerificationLinesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -50260,6 +52986,9 @@ export type UserUncheckedUpdateWithoutObservedAssetVerificationLinesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -50390,6 +53119,9 @@ export type UserUpdateWithoutReconciledAssetVerificationLinesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -50509,6 +53241,9 @@ export type UserUncheckedUpdateWithoutReconciledAssetVerificationLinesInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -50628,6 +53363,9 @@ export type UserCreateWithoutAssetAccessGrantsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -50747,6 +53485,9 @@ export type UserUncheckedCreateWithoutAssetAccessGrantsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -50882,6 +53623,9 @@ export type UserUpdateWithoutAssetAccessGrantsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -51001,6 +53745,9 @@ export type UserUncheckedUpdateWithoutAssetAccessGrantsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -51120,6 +53867,9 @@ export type UserCreateWithoutAssetGroupMembershipsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -51239,6 +53989,9 @@ export type UserUncheckedCreateWithoutAssetGroupMembershipsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -51374,6 +54127,9 @@ export type UserUpdateWithoutAssetGroupMembershipsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -51493,6 +54249,9 @@ export type UserUncheckedUpdateWithoutAssetGroupMembershipsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -51612,6 +54371,9 @@ export type UserCreateWithoutEmploymentRegisterViewsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkCreateNestedManyWithoutUserInput
 }
 
@@ -51731,6 +54493,9 @@ export type UserUncheckedCreateWithoutEmploymentRegisterViewsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutDecidedByInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutVoidedByInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedCreateNestedManyWithoutUserInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedCreateNestedManyWithoutToInput
+  kindNotesSent?: Prisma.KindNoteUncheckedCreateNestedManyWithoutFromInput
   reportMarks?: Prisma.UserReportMarkUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -51866,6 +54631,9 @@ export type UserUpdateWithoutEmploymentRegisterViewsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -51985,6 +54753,9 @@ export type UserUncheckedUpdateWithoutEmploymentRegisterViewsInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -52125,6 +54896,9 @@ export type UserUpdateWithoutOrganizationInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUpdateManyWithoutUserNestedInput
 }
 
@@ -52244,6 +55018,9 @@ export type UserUncheckedUpdateWithoutOrganizationInput = {
   probationDecisionsMade?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutDecidedByNestedInput
   probationDecisionsVoided?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutVoidedByNestedInput
   homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
+  phoneAlertDevices?: Prisma.PhoneAlertDeviceUncheckedUpdateManyWithoutUserNestedInput
+  kindNotesReceived?: Prisma.KindNoteUncheckedUpdateManyWithoutToNestedInput
+  kindNotesSent?: Prisma.KindNoteUncheckedUpdateManyWithoutFromNestedInput
   reportMarks?: Prisma.UserReportMarkUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -52370,6 +55147,9 @@ export type UserCountOutputType = {
   employmentRegisterViews: number
   probationDecisionsMade: number
   probationDecisionsVoided: number
+  phoneAlertDevices: number
+  kindNotesReceived: number
+  kindNotesSent: number
   reportMarks: number
 }
 
@@ -52470,6 +55250,9 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   employmentRegisterViews?: boolean | UserCountOutputTypeCountEmploymentRegisterViewsArgs
   probationDecisionsMade?: boolean | UserCountOutputTypeCountProbationDecisionsMadeArgs
   probationDecisionsVoided?: boolean | UserCountOutputTypeCountProbationDecisionsVoidedArgs
+  phoneAlertDevices?: boolean | UserCountOutputTypeCountPhoneAlertDevicesArgs
+  kindNotesReceived?: boolean | UserCountOutputTypeCountKindNotesReceivedArgs
+  kindNotesSent?: boolean | UserCountOutputTypeCountKindNotesSentArgs
   reportMarks?: boolean | UserCountOutputTypeCountReportMarksArgs
 }
 
@@ -53158,6 +55941,27 @@ export type UserCountOutputTypeCountProbationDecisionsVoidedArgs<ExtArgs extends
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountPhoneAlertDevicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PhoneAlertDeviceWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountKindNotesReceivedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.KindNoteWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountKindNotesSentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.KindNoteWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountReportMarksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.UserReportMarkWhereInput
 }
@@ -53282,6 +56086,9 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   probationDecisionsMade?: boolean | Prisma.User$probationDecisionsMadeArgs<ExtArgs>
   probationDecisionsVoided?: boolean | Prisma.User$probationDecisionsVoidedArgs<ExtArgs>
   homeLayout?: boolean | Prisma.User$homeLayoutArgs<ExtArgs>
+  phoneAlertDevices?: boolean | Prisma.User$phoneAlertDevicesArgs<ExtArgs>
+  kindNotesReceived?: boolean | Prisma.User$kindNotesReceivedArgs<ExtArgs>
+  kindNotesSent?: boolean | Prisma.User$kindNotesSentArgs<ExtArgs>
   reportMarks?: boolean | Prisma.User$reportMarksArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
@@ -53457,6 +56264,9 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   probationDecisionsMade?: boolean | Prisma.User$probationDecisionsMadeArgs<ExtArgs>
   probationDecisionsVoided?: boolean | Prisma.User$probationDecisionsVoidedArgs<ExtArgs>
   homeLayout?: boolean | Prisma.User$homeLayoutArgs<ExtArgs>
+  phoneAlertDevices?: boolean | Prisma.User$phoneAlertDevicesArgs<ExtArgs>
+  kindNotesReceived?: boolean | Prisma.User$kindNotesReceivedArgs<ExtArgs>
+  kindNotesSent?: boolean | Prisma.User$kindNotesSentArgs<ExtArgs>
   reportMarks?: boolean | Prisma.User$reportMarksArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -53571,6 +56381,9 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     probationDecisionsMade: Prisma.$EmploymentProbationDecisionPayload<ExtArgs>[]
     probationDecisionsVoided: Prisma.$EmploymentProbationDecisionPayload<ExtArgs>[]
     homeLayout: Prisma.$UserHomeLayoutPayload<ExtArgs> | null
+    phoneAlertDevices: Prisma.$PhoneAlertDevicePayload<ExtArgs>[]
+    kindNotesReceived: Prisma.$KindNotePayload<ExtArgs>[]
+    kindNotesSent: Prisma.$KindNotePayload<ExtArgs>[]
     reportMarks: Prisma.$UserReportMarkPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -54090,6 +56903,9 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   probationDecisionsMade<T extends Prisma.User$probationDecisionsMadeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$probationDecisionsMadeArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmploymentProbationDecisionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   probationDecisionsVoided<T extends Prisma.User$probationDecisionsVoidedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$probationDecisionsVoidedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmploymentProbationDecisionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   homeLayout<T extends Prisma.User$homeLayoutArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$homeLayoutArgs<ExtArgs>>): Prisma.Prisma__UserHomeLayoutClient<runtime.Types.Result.GetResult<Prisma.$UserHomeLayoutPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  phoneAlertDevices<T extends Prisma.User$phoneAlertDevicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$phoneAlertDevicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PhoneAlertDevicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  kindNotesReceived<T extends Prisma.User$kindNotesReceivedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$kindNotesReceivedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$KindNotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  kindNotesSent<T extends Prisma.User$kindNotesSentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$kindNotesSentArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$KindNotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reportMarks<T extends Prisma.User$reportMarksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reportMarksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserReportMarkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -56879,6 +59695,78 @@ export type User$homeLayoutArgs<ExtArgs extends runtime.Types.Extensions.Interna
    */
   include?: Prisma.UserHomeLayoutInclude<ExtArgs> | null
   where?: Prisma.UserHomeLayoutWhereInput
+}
+
+/**
+ * User.phoneAlertDevices
+ */
+export type User$phoneAlertDevicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PhoneAlertDevice
+   */
+  select?: Prisma.PhoneAlertDeviceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PhoneAlertDevice
+   */
+  omit?: Prisma.PhoneAlertDeviceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PhoneAlertDeviceInclude<ExtArgs> | null
+  where?: Prisma.PhoneAlertDeviceWhereInput
+  orderBy?: Prisma.PhoneAlertDeviceOrderByWithRelationInput | Prisma.PhoneAlertDeviceOrderByWithRelationInput[]
+  cursor?: Prisma.PhoneAlertDeviceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PhoneAlertDeviceScalarFieldEnum | Prisma.PhoneAlertDeviceScalarFieldEnum[]
+}
+
+/**
+ * User.kindNotesReceived
+ */
+export type User$kindNotesReceivedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the KindNote
+   */
+  select?: Prisma.KindNoteSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the KindNote
+   */
+  omit?: Prisma.KindNoteOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.KindNoteInclude<ExtArgs> | null
+  where?: Prisma.KindNoteWhereInput
+  orderBy?: Prisma.KindNoteOrderByWithRelationInput | Prisma.KindNoteOrderByWithRelationInput[]
+  cursor?: Prisma.KindNoteWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.KindNoteScalarFieldEnum | Prisma.KindNoteScalarFieldEnum[]
+}
+
+/**
+ * User.kindNotesSent
+ */
+export type User$kindNotesSentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the KindNote
+   */
+  select?: Prisma.KindNoteSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the KindNote
+   */
+  omit?: Prisma.KindNoteOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.KindNoteInclude<ExtArgs> | null
+  where?: Prisma.KindNoteWhereInput
+  orderBy?: Prisma.KindNoteOrderByWithRelationInput | Prisma.KindNoteOrderByWithRelationInput[]
+  cursor?: Prisma.KindNoteWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.KindNoteScalarFieldEnum | Prisma.KindNoteScalarFieldEnum[]
 }
 
 /**

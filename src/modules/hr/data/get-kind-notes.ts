@@ -1,5 +1,6 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { staffOnlyUserWhere } from "@/src/modules/hr/lib/staff-only";
 import { workAnniversary } from "@/src/lib/celebrations";
 import { isoDateInTimeZone, todayIsoDate } from "@/src/lib/today";
 import { isCommunicationEligible } from "@/src/modules/communication/announcements/lib/announcement-rules";
@@ -63,13 +64,13 @@ export async function findPeopleToThank(viewer: { userId: string; organizationId
       isActive: true,
       archivedAt: null,
       id: { not: viewer.userId },
-      AND: words.map((word) => ({
+      AND: [staffOnlyUserWhere(), ...words.map((word) => ({
         OR: [
           { firstName: { contains: word, mode: "insensitive" as const } },
           { lastName: { contains: word, mode: "insensitive" as const } },
           { employee: { preferredName: { contains: word, mode: "insensitive" as const } } },
         ],
-      })),
+      }))],
     },
     select: personSelect,
     orderBy: [{ firstName: "asc" }, { lastName: "asc" }],
