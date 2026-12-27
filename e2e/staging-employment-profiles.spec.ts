@@ -77,7 +77,9 @@ test("a profile changes the leave one person is offered, and nobody else's", asy
   await expect(assign.getByTestId("employment-profile-impact")).toBeVisible();
   await assign.getByLabel("Reason").fill("Browser check of employment profiles");
   await assign.getByLabel(/I have checked what changes/).check();
-  await expect(page.locator("header").getByText("Employment profiles").first()).toBeVisible();
+  const trail = page.locator("header").getByText("Employment profiles").filter({ visible: true });
+  await expect(trail).toHaveCount(1);
+  await expect(page.locator("header").getByText(name).filter({ visible: true })).toHaveCount(1);
   await picture(page, "assign");
   await assign.getByRole("button", { name: "Add person" }).click();
   await expect(page.getByText(/^1 person added from/)).toBeVisible({ timeout: SETTLE });

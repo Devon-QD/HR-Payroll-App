@@ -88,6 +88,9 @@ Step 8 waits for Workflow Studio step 4. Until then this branch leaves `src/modu
 - A returned request can be corrected for the same leave even if the profile has since dropped it. HR sees left-out types on the form, marked, to record past approved leave.
 - Offering a type without a balance is allowed, with a note that the form cannot list it until step 2.
 
+- Staging check 2026-12-27, on top of v0.269.0: `e2e/staging-employment-profiles.spec.ts` passed, with the leave, workflow and settings specs. Run it after `staging-leave-no-double`: the profile it gives the test employee ends that same day, so the new names still show until midnight.
+- Notes under a balance ("Sick leave does not roll over…") still use the standard names.
+
 Tests share one database. Payroll database tests change shared rates, so run `*.db.test.ts` with `--no-file-parallelism` and `BANK_ACCOUNT_ENCRYPTION_KEY` set.
 
 ## 6. Rolling back
