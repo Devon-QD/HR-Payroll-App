@@ -458,7 +458,7 @@ export function WhosOutLive({
                     <div
                       key={label}
                       className={cn(
-                        "px-3 py-2.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase",
+                        "px-3 py-2.5 text-[0.6875rem] font-semibold tracking-wide text-muted-foreground uppercase",
                         index >= 5 && "bg-muted text-foreground/70",
                       )}
                     >
@@ -604,7 +604,7 @@ export function WhosOutLive({
               />
               <div className="overflow-x-auto px-3 py-3" tabIndex={0} role="region" aria-label="Cover by team">
                 <div
-                  className="grid gap-[3px] text-[11px]"
+                  className="grid gap-[3px] text-[0.6875rem]"
                   style={{
                     gridTemplateColumns: `8rem repeat(${coverDays.length}, minmax(1.25rem, 1fr))`,
                     minWidth: `${8 + coverDays.length * 1.5}rem`,
@@ -615,7 +615,7 @@ export function WhosOutLive({
                     <div
                       key={day}
                       className={cn(
-                        "text-center text-[10px] tabular-nums text-muted-foreground",
+                        "text-center text-[0.625rem] tabular-nums text-muted-foreground",
                         day === today && "font-bold text-primary",
                       )}
                     >
@@ -694,7 +694,7 @@ export function WhosOutLive({
                           {entry.leaveTypeName}
                         </span>
                       </span>
-                      <span className="text-right text-[11px] font-semibold whitespace-nowrap tabular-nums">
+                      <span className="text-right text-[0.6875rem] font-semibold whitespace-nowrap tabular-nums">
                         Back {fmtShort(progress.backOn)}
                         <span className="block font-medium text-muted-foreground">
                           {progress.left === 0 ? "last day today" : `${plural(progress.left, "working day")} left`}
@@ -736,9 +736,9 @@ export function WhosOutLive({
                         onClick={(ev) => openEntry(entry.id, ev.currentTarget)}
                         className="grid w-full grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-2.5 rounded-lg p-2 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
                       >
-                        <span className="rounded-lg border border-border py-1 text-center text-[10px] leading-tight font-semibold text-muted-foreground uppercase">
+                        <span className="rounded-lg border border-border py-1 text-center text-[0.625rem] leading-tight font-semibold text-muted-foreground uppercase">
                           {shortDate.formatToParts(parseIsoDay(entry.startDate)).find((p) => p.type === "month")?.value}
-                          <span className="block text-[15px] text-foreground tabular-nums">
+                          <span className="block text-[0.9375rem] text-foreground tabular-nums">
                             {Number(entry.startDate.slice(8))}
                           </span>
                         </span>
@@ -746,7 +746,7 @@ export function WhosOutLive({
                           <span className="flex items-center gap-1.5 truncate text-sm font-semibold">
                             {entry.employeeName}
                             {isPendingLeave(entry.status) ? (
-                              <span className="rounded-full bg-warning-bg px-1.5 text-[10px] font-semibold text-warning-ink">
+                              <span className="rounded-full bg-warning-bg px-1.5 text-[0.625rem] font-semibold text-warning-ink">
                                 pending
                               </span>
                             ) : null}
@@ -906,7 +906,7 @@ function Avatar({ name, size, live }: { name: string; size: "sm" | "md" | "lg"; 
         "wo-avatar relative inline-flex shrink-0 items-center justify-center rounded-full font-bold text-white",
         size === "sm" && "size-4 text-[9px]",
         size === "md" && "size-9 text-xs",
-        size === "lg" && "size-10 text-[13px]",
+        size === "lg" && "size-10 text-[0.8125rem]",
       )}
       // A shade deeper than the bar, so the white initials clear 4.5:1 on every leave colour.
       style={{ background: "color-mix(in srgb, var(--wo-c) 70%, #000000)" }}
@@ -994,7 +994,7 @@ function DayCell({
         {working && out > 0 ? (
           <span
             className={cn(
-              "shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums",
+              "shrink-0 rounded-full px-1.5 py-0.5 text-[0.625rem] font-semibold tabular-nums",
               worst === "below"
                 ? "bg-destructive-bg text-destructive"
                 : worst === "atMinimum"
@@ -1015,7 +1015,7 @@ function DayCell({
       </div>
       {holiday ? (
         <span
-          className="mt-auto mb-1.5 line-clamp-2 text-[11px] leading-tight font-semibold text-warning-ink"
+          className="mt-auto mb-1.5 line-clamp-2 text-[0.6875rem] leading-tight font-semibold text-warning-ink"
           title={holiday}
         >
           {holiday}
@@ -1025,7 +1025,7 @@ function DayCell({
         <button
           type="button"
           onClick={(ev) => onMore(ev.currentTarget)}
-          className={cn(!holiday && "mt-auto", "mb-1 self-start rounded px-1 text-[11px] font-medium text-muted-foreground hover:text-primary focus-visible:outline-2 focus-visible:outline-ring")}
+          className={cn(!holiday && "mt-auto", "mb-1 self-start rounded px-1 text-[0.6875rem] font-medium text-muted-foreground hover:text-primary focus-visible:outline-2 focus-visible:outline-ring")}
         >
           +{hidden} more
         </button>
@@ -1154,7 +1154,7 @@ function CalendarSwitches({
                     data-testid={`calendar-switch-${kind}`}
                     onClick={() => onChange(on ? [...hidden, kind] : hidden.filter((other) => other !== kind))}
                     style={kindVar(kind)}
-                    className="inline-flex min-h-8 items-center gap-2 rounded text-[13px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    className="inline-flex min-h-8 items-center gap-2 rounded text-[0.8125rem] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
                     <span
                       aria-hidden
@@ -1264,9 +1264,9 @@ function EventSummary({ event }: { event: CalendarEvent }) {
       <div className="grid grid-cols-[2.25rem_minmax(0,1fr)_auto] gap-2.5 px-3.5 py-3.5">
         <EventBadge kind={event.kind} />
         <div className="min-w-0">
-          <Popover.Title className="text-[15px] leading-snug font-semibold">{event.title}</Popover.Title>
+          <Popover.Title className="text-[0.9375rem] leading-snug font-semibold">{event.title}</Popover.Title>
           <p className="text-xs text-muted-foreground">{fmtDay(event.startDate)}</p>
-          {event.detail && event.kind !== "birthday" ? <p className="mt-1 text-[13px]">{event.detail}</p> : null}
+          {event.detail && event.kind !== "birthday" ? <p className="mt-1 text-[0.8125rem]">{event.detail}</p> : null}
         </div>
         <Popover.Close
           aria-label="Close summary"
@@ -1319,7 +1319,7 @@ function CoverRow({
             key={day}
             title={`${fmtDay(day)} · ${team.name}: ${c.atWork} of ${team.members.length} at work${minimum}${names ? `\nOut: ${names}` : ""}`}
             className={cn(
-              "flex h-[22px] items-center justify-center rounded text-[10px] font-semibold tabular-nums",
+              "flex h-[22px] items-center justify-center rounded text-[0.625rem] font-semibold tabular-nums",
               c.out.length === 0 && c.level === "covered" ? "bg-muted text-muted-foreground" : COVER_STYLES[c.level],
               day === today && "outline-2 outline-offset-1 outline-primary",
             )}
@@ -1359,7 +1359,7 @@ function TeamToday({
       <div className="flex items-center justify-between gap-2 text-sm">
         <span className="truncate font-semibold">{team.name}</span>
         {team.minimumOnDuty !== null || cover.level === "below" ? (
-          <span className={cn("shrink-0 rounded-full px-2 text-[11px] font-semibold", COVER_STYLES[cover.level])}>
+          <span className={cn("shrink-0 rounded-full px-2 text-[0.6875rem] font-semibold", COVER_STYLES[cover.level])}>
             {team.minimumOnDuty === null && cover.level === "below" ? "Everyone out" : COVER_LABELS[cover.level]}
           </span>
         ) : null}
@@ -1386,12 +1386,12 @@ function TeamToday({
           );
         })}
         {ordered.length > seats.length ? (
-          <span className="inline-flex h-[22px] items-center px-1 text-[11px] font-semibold text-muted-foreground">
+          <span className="inline-flex h-[22px] items-center px-1 text-[0.6875rem] font-semibold text-muted-foreground">
             +{ordered.length - seats.length}
           </span>
         ) : null}
       </div>
-      <span className="text-[11.5px] text-muted-foreground">
+      <span className="text-[0.71875rem] text-muted-foreground">
         {cover.atWork} of {team.members.length} at work
         {team.minimumOnDuty !== null ? ` · needs ${team.minimumOnDuty}` : " · minimum not set"}
       </span>
@@ -1423,13 +1423,13 @@ function EntrySummary({
       <div className="grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-2.5 rounded-t-xl border-b border-border bg-[linear-gradient(180deg,color-mix(in_srgb,var(--wo-c)_10%,var(--popover)),var(--popover))] px-3.5 pt-3.5 pb-2.5">
         <Avatar name={entry.employeeName} size="lg" />
         <div className="min-w-0">
-          <Popover.Title className="truncate text-[15px] font-semibold">{entry.employeeName}</Popover.Title>
+          <Popover.Title className="truncate text-[0.9375rem] font-semibold">{entry.employeeName}</Popover.Title>
           <p className="truncate text-xs text-muted-foreground">
             {[entry.positionTitle, entry.departmentName].filter(Boolean).join(" · ") || "—"}
           </p>
           <span
             className={cn(
-              "mt-1 inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold",
+              "mt-1 inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold",
               PHASE_STYLE[phase],
             )}
           >
@@ -1445,7 +1445,7 @@ function EntrySummary({
         </Popover.Close>
       </div>
       <div className="grid gap-2.5 px-3.5 py-3">
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[13px]">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[0.8125rem]">
           {entry.limited ? null : (
             <>
               <dt className="text-muted-foreground">Leave type</dt>
@@ -1548,7 +1548,7 @@ function DaySummary({
     <div>
       <div className="flex items-center justify-between gap-2 border-b border-border px-3.5 py-3">
         <div>
-          <Popover.Title className="text-[15px] font-semibold">{fmtDay(day)}</Popover.Title>
+          <Popover.Title className="text-[0.9375rem] font-semibold">{fmtDay(day)}</Popover.Title>
           <p className="text-xs text-muted-foreground">
             {[
               entries.length > 0 ? `${plural(entries.length, "person")} off` : null,

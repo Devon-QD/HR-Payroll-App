@@ -58,7 +58,7 @@ export function NotificationBell() {
         {total > 0 && (
           // Sits on the button's corner (inside the header, never clipped).
           <span
-            className="pointer-events-none absolute top-0 right-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] leading-none font-semibold text-destructive-foreground tabular-nums ring-2 ring-[var(--ec-frame)]"
+            className="pointer-events-none absolute top-0 right-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[0.625rem] leading-none font-semibold text-destructive-foreground tabular-nums ring-2 ring-[var(--ec-frame)]"
             data-testid="notification-bell-count"
           >
             {total > 99 ? "99+" : total}

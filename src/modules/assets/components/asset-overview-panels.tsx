@@ -74,7 +74,7 @@ export function StatTile({
         <Icon className="size-3.5" aria-hidden />
         {label}
       </span>
-      <span className="mt-1.5 flex min-w-0 items-center gap-2 text-[15px] font-semibold text-foreground">
+      <span className="mt-1.5 flex min-w-0 items-center gap-2 text-[0.9375rem] font-semibold text-foreground">
         <span className={cn("size-2 shrink-0 rounded-full", TONE_DOT[tone])} aria-hidden />
         <span className="truncate">{value}</span>
       </span>
@@ -167,7 +167,7 @@ export function IdentifiersCard({
             <dd className="flex min-w-0 items-center gap-0.5 text-sm font-medium">
               {row.value ? (
                 <>
-                  <span className="truncate font-mono text-[13px]">{row.value}</span>
+                  <span className="truncate font-mono text-[0.8125rem]">{row.value}</span>
                   <CopyValueButton value={row.value} label={row.copyLabel} />
                 </>
               ) : (

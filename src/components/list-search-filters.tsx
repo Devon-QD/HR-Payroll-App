@@ -305,7 +305,7 @@ export function ListSearchFilters({
             {openControls ? (
               <kbd
                 aria-hidden
-                className="pointer-events-none absolute top-1/2 right-2.5 hidden -translate-y-1/2 rounded border border-border px-1.5 text-[10px] leading-4 text-muted-foreground sm:inline"
+                className="pointer-events-none absolute top-1/2 right-2.5 hidden -translate-y-1/2 rounded border border-border px-1.5 text-[0.625rem] leading-4 text-muted-foreground sm:inline"
               >
                 /
               </kbd>
@@ -365,7 +365,7 @@ export function ListSearchFilters({
                     {activeFilterCount > 0 && !openControls ? (
                       <span
                         aria-hidden
-                        className="absolute -top-1.5 -right-2 inline-flex min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] leading-4 font-semibold text-primary-foreground"
+                        className="absolute -top-1.5 -right-2 inline-flex min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[0.625rem] leading-4 font-semibold text-primary-foreground"
                       >
                         {activeFilterCount}
                       </span>

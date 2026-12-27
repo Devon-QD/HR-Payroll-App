@@ -9,9 +9,10 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
 } from "@/components/ui/dropdown-menu";
+import { rememberDisplayChoice } from "@/src/modules/appearance/actions/remember-display-choice";
 import { applyDensity, DENSITIES, DENSITY_LABELS, type Density, parseDensity } from "@/src/lib/theme/density";
 
-/** Account menu: Comfortable, Compact or Larger text, saved per browser and applied at once. */
+/** Account menu: Comfortable, Compact or Larger text, applied at once and remembered on every device. */
 export function DensityMenuGroup() {
   const [density, setDensity] = useState<Density>(() =>
     typeof document === "undefined" ? "comfortable" : parseDensity(document.documentElement.getAttribute("data-density")),
@@ -24,6 +25,7 @@ export function DensityMenuGroup() {
         onValueChange={(value) => {
           const next = parseDensity(value);
           applyDensity(next);
+          void rememberDisplayChoice({ density: next }).catch(() => undefined);
           setDensity(next);
         }}
       >

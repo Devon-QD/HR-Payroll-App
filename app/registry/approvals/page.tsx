@@ -3,10 +3,12 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { CalmCard } from "@/src/components/record/detail";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { formatDisplayDate, formatDisplayDateTime } from "@/src/lib/format";
+import { getRequisitionTypeId } from "@/src/modules/inventory/data/get-reorder";
 import { getRegistryViewer } from "@/src/modules/registry/data/registry-access";
 import { REQUISITION_STATUS_LABELS, capabilityOn } from "@/src/modules/registry/lib/registry-rules";
 import { listApprovalsFor, listMyRequisitions } from "@/src/modules/registry/services/registry-requisitions";
@@ -21,9 +23,14 @@ export default async function RequisitionApprovalsPage() {
   // Switched off: only people with approvals still waiting (or their own requisitions) keep the page.
   const [waiting, mine] = await Promise.all([listApprovalsFor(viewer), listMyRequisitions(viewer)]);
   if (!capabilityOn(viewer.settings, "requisitions") && waiting.length === 0 && mine.length === 0) notFound();
+  const typeId = await getRequisitionTypeId();
   return (
     <PageShell size="lg">
-      <PageHeader title="Requisitions" description="Requisitions waiting for your approval, and the ones you raised." />
+      <PageHeader
+        title="Requisitions"
+        description="Requisitions waiting for your approval, and the ones you raised."
+        actions={typeId ? <Button size="sm" nativeButton={false} render={<Link href={`/registry/new?type=${typeId}`} />}>Raise a requisition</Button> : null}
+      />
       <div className="space-y-6">
         <CalmCard title={`Waiting for you (${waiting.length})`}>
           {waiting.length === 0 ? (

@@ -9,6 +9,7 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
 } from "@/components/ui/dropdown-menu";
+import { rememberDisplayChoice } from "@/src/modules/appearance/actions/remember-display-choice";
 import {
   applyColorScheme,
   COLOR_SCHEME_LABELS,
@@ -29,8 +30,8 @@ function readScheme(): ColorScheme {
 }
 
 /**
- * Theme picker for the account menu: Light, Dark or Match system. Saved per
- * browser in a cookie and applied instantly (no reload). Only rendered while
+ * Theme picker for the account menu: Light, Dark or Match system. Applied
+ * instantly (no reload), and remembered for the person on every device. Only rendered while
  * the menu is open, so reading <html> on first render is safe.
  */
 export function ColorSchemeMenuGroup() {
@@ -44,6 +45,7 @@ export function ColorSchemeMenuGroup() {
         onValueChange={(value) => {
           const next = parseColorScheme(value);
           applyColorScheme(next);
+          void rememberDisplayChoice({ scheme: next }).catch(() => undefined);
           setScheme(next);
         }}
       >

@@ -4,12 +4,14 @@ import { cookies } from "next/headers";
 import { Geist_Mono, Inter, Manrope, Plus_Jakarta_Sans } from "next/font/google";
 
 import { cn } from "@/lib/utils";
+import { KeepDisplayChoices } from "@/src/components/layout/keep-display-choices";
 import { OrgBranding } from "@/src/components/layout/org-branding";
 import { appConfig } from "@/src/config/app.config";
 import { AppProviders } from "@/src/core/providers/app-providers";
 import { getAreaColours } from "@/src/modules/appearance/data/get-area-colours";
 import { getMotionMode } from "@/src/modules/appearance/data/get-motion-mode";
 import { MOTION_COOKIE, MOTION_SCRIPT, parseMotionPreference } from "@/src/lib/theme/motion";
+import { parseDisplayChoices } from "@/src/lib/theme/display-choices";
 import { getOrgTheme } from "@/src/modules/appearance/data/get-org-theme";
 import { getSessionContext } from "@/src/modules/auth/data/get-session-context";
 import { DutyGateLoader } from "@/src/modules/hr/components/duty-gate-loader";
@@ -62,6 +64,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  themeColor: "#f5f6f8",
 };
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -77,6 +80,8 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s · ${titleBase}`,
     },
     description: appConfig.description,
+    // Added to a phone's home screen, it opens like an app.
+    appleWebApp: { capable: true, title: titleBase, statusBarStyle: "default" },
   };
 }
 
@@ -92,9 +97,11 @@ export default async function RootLayout({
     getMotionMode(),
     cookies(),
   ]);
-  const motionPreference = parseMotionPreference(cookieStore.get(MOTION_COOKIE)?.value);
-  const colorScheme = parseColorScheme(cookieStore.get(COLOR_SCHEME_COOKIE)?.value);
-  const density = parseDensity(cookieStore.get(DENSITY_COOKIE)?.value);
+  // What this person chose follows them; until they choose, this browser's cookies decide.
+  const chosen = parseDisplayChoices(user?.homeLayout?.displayChoices);
+  const motionPreference = chosen.motion ?? parseMotionPreference(cookieStore.get(MOTION_COOKIE)?.value);
+  const colorScheme = chosen.scheme ?? parseColorScheme(cookieStore.get(COLOR_SCHEME_COOKIE)?.value);
+  const density = chosen.density ?? parseDensity(cookieStore.get(DENSITY_COOKIE)?.value);
   const navMode = parseNavMode(cookieStore.get(NAV_MODE_COOKIE)?.value);
 
   // The organisation palette and the user's light/dark choice are rendered
@@ -136,6 +143,7 @@ export default async function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: MOTION_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col font-sans">
+        <KeepDisplayChoices scheme={chosen.scheme} density={chosen.density} motion={chosen.motion} />
         <OrgBranding theme={orgTheme} areaColours={areaColours} />
         <AppProviders
           user={user}

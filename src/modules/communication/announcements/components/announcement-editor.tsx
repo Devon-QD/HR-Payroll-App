@@ -231,7 +231,7 @@ export function AnnouncementEditor({
             maxLength={ANNOUNCEMENT_BODY_MAX_LENGTH}
             value={body}
             onChange={(e) => setBody(e.target.value)}
-            className={cn("min-h-56 rounded-none border-0 font-mono text-[13px] leading-relaxed shadow-none focus-visible:ring-0", preview && "hidden")}
+            className={cn("min-h-56 rounded-none border-0 font-mono text-[0.8125rem] leading-relaxed shadow-none focus-visible:ring-0", preview && "hidden")}
             placeholder={"## What’s changing\nFrom 1 February, …\n\n## What you need to do\n- Read the policy (attached)\n- Acknowledge below"}
           />
         </div>

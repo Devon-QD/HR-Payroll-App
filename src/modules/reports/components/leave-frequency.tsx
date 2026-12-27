@@ -30,7 +30,7 @@ function Tile({ label, value, hint }: { label: string; value: React.ReactNode; h
     <div className="rounded-lg border border-border bg-card px-3 py-2.5">
       <p className="text-xs text-muted-foreground">{label}</p>
       <p className="mt-0.5 text-lg font-semibold tabular-nums text-heading">{value}</p>
-      {hint ? <p className="text-[11px] text-muted-foreground">{hint}</p> : null}
+      {hint ? <p className="text-[0.6875rem] text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }

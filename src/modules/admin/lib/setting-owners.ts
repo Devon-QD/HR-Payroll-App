@@ -45,6 +45,7 @@ const SETTING_OWNERS: Readonly<Record<string, SettingOwner>> = {
   "backup.offsite": { label: "Backups", href: "/settings/backups" },
   "helpdesk.settings": { label: "Help desk", href: "/settings/help-desk" },
   "messages.enabled": { label: "Direct messages", href: "/administration/messages" },
+  "notifications.phone_alerts": { label: "Phone alerts", href: "/administration/notifications/phone" },
   "notifications.digest": { label: "Daily digest", href: "/administration/notifications/email/digest" },
   "notifications.smtp": { label: "Mail server", href: "/administration/notifications/email/setup" },
   "payroll.accounting_export": { label: "Accounting export", href: "/payroll/settings/accounting" },

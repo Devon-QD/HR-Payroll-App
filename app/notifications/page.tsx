@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontal, Smartphone } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -100,10 +100,16 @@ export default async function NotificationsPage({ searchParams }: NotificationsP
         title="Notifications"
         description="What is waiting on you, and what happened. Approvals still happen with their usual checks."
         actions={
-          <Button nativeButton={false} variant="outline" size="sm" render={<Link href="/notifications/preferences" />}>
-            <SlidersHorizontal />
-            Preferences
-          </Button>
+          <>
+            <Button nativeButton={false} variant="outline" size="sm" render={<Link href="/notifications/phone" />}>
+              <Smartphone />
+              On your phone
+            </Button>
+            <Button nativeButton={false} variant="outline" size="sm" render={<Link href="/notifications/preferences" />}>
+              <SlidersHorizontal />
+              Preferences
+            </Button>
+          </>
         }
       />
       {tabs}

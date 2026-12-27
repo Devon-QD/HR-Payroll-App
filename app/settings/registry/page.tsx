@@ -31,7 +31,7 @@ function Step({ number, done, title, intro, children }: { number: number; done: 
         </span>
         <div className="min-w-0 flex-1 space-y-3">
           <div>
-            <h2 className="text-[15px] font-semibold">
+            <h2 className="text-[0.9375rem] font-semibold">
               {title}
               {done ? <span className="sr-only"> (done)</span> : null}
             </h2>

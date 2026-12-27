@@ -142,7 +142,7 @@ export function ShellHeader() {
       >
         <Search className="size-4 shrink-0" aria-hidden />
         <span className="truncate">Search people, records, apps…</span>
-        <kbd className="ml-auto shrink-0 rounded-[5px] border border-border-strong bg-card px-1.5 py-px font-sans text-[11px] leading-4 font-medium text-muted-foreground">
+        <kbd className="ml-auto shrink-0 rounded-[5px] border border-border-strong bg-card px-1.5 py-px font-sans text-[0.6875rem] leading-4 font-medium text-muted-foreground">
           Ctrl K
         </kbd>
       </Button>

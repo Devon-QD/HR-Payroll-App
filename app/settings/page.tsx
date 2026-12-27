@@ -7,6 +7,7 @@ import {
   HubShortcutGrid,
   HubShortcutLink,
 } from "@/src/components/layout/hub-ui";
+import { SettingsSearch } from "@/src/components/settings/settings-search";
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { filterSettingsGroups } from "@/src/config/settings-nav.config";
@@ -26,10 +27,11 @@ export default async function SettingsPage() {
     redirect("/login");
   }
 
+  const assetsEnabled = await isFeatureEnabled("assets");
   const groups = filterSettingsGroups({
     canAny: capabilities.canAny,
     isSystemAdmin: capabilities.isSystemAdmin,
-    assetsEnabled: await isFeatureEnabled("assets"),
+    assetsEnabled,
   });
 
   if (groups.length === 0) {
@@ -42,6 +44,7 @@ export default async function SettingsPage() {
       description="Everything that controls how the app behaves, in one place. You only see the areas your role can open."
       icon={Settings}
     >
+      <SettingsSearch assetsEnabled={assetsEnabled}>
       {groups.length > 1 ? (
         <HubSectionNav
           items={groups.map((group) => ({
@@ -81,6 +84,7 @@ export default async function SettingsPage() {
           </section>
         ))}
       </div>
+      </SettingsSearch>
     </SettingsSectionChrome>
   );
 }

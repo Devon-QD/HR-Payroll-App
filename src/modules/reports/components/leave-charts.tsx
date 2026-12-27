@@ -672,7 +672,7 @@ export function AbsenceTimeline({
               );
             })}
           </div>
-          <div className="relative mt-1 h-4 text-[10px] text-muted-foreground">
+          <div className="relative mt-1 h-4 text-[0.625rem] text-muted-foreground">
             {months.map((month, i) =>
               i % labelEvery === 0 && (i === 0 || pos(`${month}-01`) > 6) ? (
                 <span key={month} className="absolute" style={{ left: `${pos(month < periodFrom.slice(0, 7) ? periodFrom : `${month}-01`)}%` }}>

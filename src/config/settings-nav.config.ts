@@ -38,6 +38,7 @@ import {
   Scale,
   Settings2,
   ShieldCheck,
+  Smartphone,
   Sparkles,
   Tags,
   ToggleRight,
@@ -580,6 +581,14 @@ export const settingsGroups: readonly SettingsGroup[] = [
           { label: "Mail server", href: "/administration/notifications/email/setup" },
           { label: "Daily digest", href: "/administration/notifications/email/digest" },
         ],
+      },
+      {
+        label: "Phone alerts",
+        description:
+          "Whether people can be alerted on their phone. An alert says only that something is new, never what.",
+        href: "/administration/notifications/phone",
+        icon: Smartphone,
+        anyOf: ADMINISTRATION_VIEW,
       },
       {
         label: "Direct messages",

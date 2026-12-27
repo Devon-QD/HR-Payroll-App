@@ -27,6 +27,11 @@ import { ACTION_LABEL, END, SCOPE_LABEL, START, STAGE_ACTIONS, type ScopeType, t
 import type { RouteView } from "@/src/modules/governance/services/impact";
 
 const CARD = { w: 264, h: 92, gapX: 56, gapY: 60, side: 228 };
+const LEVEL_NOTE: Record<Mode, string> = {
+  quick: "Who does each step, in order. Choose Custom for reminders, conditions and side-by-side steps.",
+  custom: "The whole route drawn out, with reminders and conditions for each step.",
+  advanced: "Everything, including what happens when an officer can't sign, and where each step goes next.",
+};
 type Tab = "designer" | "rules" | "coverage" | "simulation" | "history";
 const TABS: [Tab, string][] = [["designer", "Designer"], ["rules", "Rules"], ["coverage", "Coverage"], ["simulation", "Simulation"], ["history", "History"]];
 
@@ -35,7 +40,7 @@ export function WorkflowStudio({ data, canEdit, canPublish }: { data: StudioData
   const change = useChange();
   const [confirm, confirmDialog] = useConfirm();
   const [tab, setTab] = useState<Tab>("designer");
-  const [mode, setMode] = useState<Mode>("custom");
+  const [mode, setMode] = useState<Mode>("quick");
   const [past, setPast] = useState<WorkflowGraph[]>([]);
   const [future, setFuture] = useState<WorkflowGraph[]>([]);
   const [graph, setGraph] = useState(data.graph);
@@ -103,6 +108,7 @@ export function WorkflowStudio({ data, canEdit, canPublish }: { data: StudioData
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_23rem]">
           <div className="space-y-3">
             <div role="group" aria-label="Editing level" className="flex w-fit rounded-md border border-border bg-card p-0.5 text-sm">{(["quick", "custom", "advanced"] as const).map((m) => <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)} className="rounded-md px-3 py-1 capitalize outline-none focus-visible:ring-2 focus-visible:ring-ring/40 aria-pressed:bg-tint aria-pressed:font-medium aria-pressed:text-primary">{m}</button>)}</div>
+            <p className="text-xs text-muted-foreground">{LEVEL_NOTE[mode]}</p>
             {mode === "quick" ? <QuickList graph={graph} ordered={ordered.map((s) => s.key)} data={data} disabled={!canEdit} onChange={edit} onSelect={setSelected} /> : <Canvas graph={graph} data={data} route={live?.route ?? null} stale={live?.key !== key} selected={selected} disabled={!canEdit} advanced={mode === "advanced"} issues={quickIssues} onSelect={setSelected} onChange={edit} />}
           </div>
           <aside className="self-start rounded-xl border border-border bg-card p-4">
@@ -187,7 +193,7 @@ function Canvas({ graph, data, route, stale, selected, disabled, advanced, issue
               {graph.stages.map((s) => { const r = route?.stages.find((x) => x.key === s.key); if (!r?.officers.some((o) => o.onBehalfOf)) return null; const p = place(s.key); return <path key={s.key} d={`M${p.x + CARD.w},${p.y + CARD.h / 2} h28`} className="fill-none stroke-primary" strokeWidth={1.75} strokeDasharray="5 4" />; })}
             </svg>
             {disabled ? null : graph.transitions.map((t) => { const a = place(t.from), b = place(t.to); const skip = (spots.get(t.to)!.row - spots.get(t.from)!.row) > 1; const x = skip ? a.x + CARD.w + 34 : (a.x + b.x) / 2 + CARD.w / 2; return <button key={`${t.from}+${t.to}`} type="button" aria-label="Add a stage here" onClick={() => { const s = newStage(graph); onChange(insertOn(graph, t, s)); onSelect(s.key); }} style={{ left: x - 13, top: (a.y + CARD.h + b.y) / 2 - 13 }} className="absolute z-10 grid size-[26px] place-items-center rounded-full border border-border-strong bg-card text-primary outline-none hover:border-primary hover:bg-tint focus-visible:ring-2 focus-visible:ring-ring/40"><Plus className="size-3.5" /></button>; })}
-            {graph.transitions.filter((t) => t.condition || t.otherwise).map((t) => { const a = place(t.from), b = place(t.to); return <span key={`${t.from}?${t.to}`} style={{ left: (a.x + b.x) / 2 + CARD.w / 2 + 18, top: (a.y + CARD.h + b.y) / 2 - 10 }} className="absolute z-10 rounded-full border border-border bg-card px-2 py-0.5 text-[11px] text-muted-foreground">{t.otherwise ? "Otherwise" : "If"}</span>; })}
+            {graph.transitions.filter((t) => t.condition || t.otherwise).map((t) => { const a = place(t.from), b = place(t.to); return <span key={`${t.from}?${t.to}`} style={{ left: (a.x + b.x) / 2 + CARD.w / 2 + 18, top: (a.y + CARD.h + b.y) / 2 - 10 }} className="absolute z-10 rounded-full border border-border bg-card px-2 py-0.5 text-[0.6875rem] text-muted-foreground">{t.otherwise ? "Otherwise" : "If"}</span>; })}
             <SystemCard at={place(START)} icon={<FileText className="size-4" aria-hidden />} title="Employee submission" text="Sent in by the employee" />
             {graph.stages.map((s, n) => {
               const p = place(s.key);

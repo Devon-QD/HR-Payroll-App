@@ -18,6 +18,8 @@ const currentUserSelect = {
   status: true,
   mustChangePassword: true,
   mfaGraceStartedAt: true,
+  // Theme, text size and animations follow the person to every device.
+  homeLayout: { select: { displayChoices: true } },
   _count: {
     select: {
       mfaFactors: { where: { status: "ACTIVE" as const } },

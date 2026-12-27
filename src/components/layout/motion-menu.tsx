@@ -9,6 +9,7 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
 } from "@/components/ui/dropdown-menu";
+import { rememberDisplayChoice } from "@/src/modules/appearance/actions/remember-display-choice";
 import {
   applyMotionPreference,
   MOTION_PREFERENCE_LABELS,
@@ -30,6 +31,7 @@ export function MotionMenuGroup() {
         onValueChange={(value) => {
           const next = parseMotionPreference(value);
           applyMotionPreference(next);
+          void rememberDisplayChoice({ motion: next }).catch(() => undefined);
           setPreference(next);
         }}
       >

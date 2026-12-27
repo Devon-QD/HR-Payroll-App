@@ -10,7 +10,7 @@ import { legacyInboxTarget } from "@/src/modules/notifications/lib/notifications
 
 // The integration API authenticates each call with its own API key, not a session.
 // Restore progress is keyed by the run's random id: a restore ends every session.
-const PUBLIC_PATHS = ["/login", "/privacy", "/api/health", "/brand-logo", "/login-backdrop", "/api/integrations", "/api/restore-progress"]
+const PUBLIC_PATHS = ["/login", "/privacy", "/api/health", "/brand-logo", "/login-backdrop", "/api/integrations", "/api/restore-progress", "/manifest.webmanifest", "/phone-alerts-sw.js"]
 const PASSWORD_CHANGE_PATH = "/account/change-password"
 
 function matchesPath(pathname: string, paths: string[]) {

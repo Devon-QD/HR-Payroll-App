@@ -236,6 +236,8 @@ test("chart, matrix and Studio edits save and agree with each other", async ({ b
   await page.getByText("One approval", { exact: true }).click();
   await page.getByRole("button", { name: "Create draft" }).click();
   await page.waitForURL(/studio\/[a-z0-9]{10,}/);
+  // It opens on Quick; the drawing is on Custom.
+  await page.getByRole("group", { name: "Editing level" }).getByRole("button", { name: "custom" }).click();
   await page.getByRole("button", { name: "Add a stage here" }).last().click();
   const panel = page.getByTestId("stage-panel");
   await panel.getByLabel("Name").fill("HR record");

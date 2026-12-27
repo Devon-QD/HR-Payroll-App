@@ -42,7 +42,7 @@ export async function AnnouncementsDashboardPanel() {
                 </Link>
                 {a.pinned ? <Pin className="mt-1 size-3.5 shrink-0 text-muted-foreground" aria-label="Pinned" /> : null}
               </div>
-              <p className="text-[13px] text-muted-foreground">
+              <p className="text-[0.8125rem] text-muted-foreground">
                 {needsAck
                   ? a.acknowledgeBy
                     ? `Please read and acknowledge by ${formatDisplayDate(a.acknowledgeBy)}.`

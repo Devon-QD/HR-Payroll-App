@@ -33,6 +33,7 @@ import { useOptionalShell } from "@/src/components/shell/shell-context";
 import type { AppModuleId } from "@/src/config/app-modules";
 import { guideSectionsFor } from "@/src/config/guides";
 import { filterSettingsGroups } from "@/src/config/settings-nav.config";
+import { SETTING_WORDS } from "@/src/config/settings-search";
 import {
   readPaletteRecents,
   recordPaletteRecent,
@@ -648,7 +649,7 @@ export function CommandPalette() {
           label: item.label,
           href: item.href,
           group: "Settings",
-          keywords: `${group.label} ${item.description}`,
+          keywords: `${group.label} ${item.description} ${SETTING_WORDS[item.href] ?? ""}`,
           anyOf: item.anyOf,
           icon: item.icon,
           detail: group.label,
@@ -661,7 +662,7 @@ export function CommandPalette() {
             label: tab.label,
             href: tab.href,
             group: "Settings",
-            keywords: `${group.label} ${item.label}`,
+            keywords: `${group.label} ${item.label} ${SETTING_WORDS[tab.href] ?? ""}`,
             anyOf: item.anyOf,
             icon: item.icon,
             detail: `${group.label} · ${item.label}`,

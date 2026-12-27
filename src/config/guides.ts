@@ -51,6 +51,17 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
         link: { label: "Thanks", href: "/me/thanks" },
       },
       {
+        id: "on-your-phone",
+        title: "Use the app on your phone",
+        steps: [
+          "Open the link below on the phone. It has the steps to add the app to the home screen, for iPhone and for Android.",
+          "If your organisation allows it, turn on alerts there. The phone then tells you when something is new, but never what it is.",
+          "Alerts are for that one phone. Turn them off in the same place.",
+          "Your theme, text size and animations follow you: set them once in the menu under your picture.",
+        ],
+        link: { label: "On your phone", href: "/notifications/phone" },
+      },
+      {
         id: "request-leave",
         title: "Request leave",
         steps: [

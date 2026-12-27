@@ -1000,6 +1000,7 @@ model User {
   probationDecisionsMade   EmploymentProbationDecision[] @relation("ProbationDecidedBy")
   probationDecisionsVoided EmploymentProbationDecision[] @relation("ProbationVoidedBy")
   homeLayout              UserHomeLayout?
+  phoneAlertDevices       PhoneAlertDevice[]
   kindNotesReceived       KindNote[] @relation("KindNoteTo")
   kindNotesSent           KindNote[] @relation("KindNoteFrom")
   reportMarks             UserReportMark[]
@@ -1021,6 +1022,8 @@ model UserHomeLayout {
   gettingStarted String[] @default([])
   /// Small celebrations and thank-you notices, for this person.
   celebrations Boolean @default(true)
+  /// Theme, text size and animations ({ scheme, density, motion }), once chosen.
+  displayChoices Json?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -6549,6 +6552,32 @@ model NotificationRecipient {
   @@id([notificationId, userId])
   @@index([userId, status])
   @@map("notification_recipients")
+  @@schema("notifications")
+}
+
+/// The key this server signs phone alerts with. One row, made on first use.
+model PhoneAlertKey {
+  id                  String   @id
+  publicKey           String
+  privateKeyEncrypted String
+  createdAt           DateTime @default(now())
+
+  @@map("phone_alert_keys")
+  @@schema("notifications")
+}
+
+/// A phone or browser where a person turned alerts on. An alert carries no text.
+model PhoneAlertDevice {
+  id         String    @id @default(cuid())
+  userId     String
+  endpoint   String    @unique
+  lastSentAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("phone_alert_devices")
   @@schema("notifications")
 }
 

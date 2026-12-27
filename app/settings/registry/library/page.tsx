@@ -25,7 +25,7 @@ export default async function TypeLibraryPage() {
       <div className="space-y-6">
         <section className="nx-calm-card space-y-3">
           <div>
-            <h2 className="text-[15px] font-semibold">Start from a profile</h2>
+            <h2 className="text-[0.9375rem] font-semibold">Start from a profile</h2>
             <p className="text-sm text-muted-foreground">
               A profile is only a starting set. Rename, remove or add types afterwards; nothing limits you to it.
             </p>
@@ -34,7 +34,7 @@ export default async function TypeLibraryPage() {
         </section>
         <section className="nx-calm-card space-y-3">
           <div>
-            <h2 className="text-[15px] font-semibold">Or pick from the full library</h2>
+            <h2 className="text-[0.9375rem] font-semibold">Or pick from the full library</h2>
             <p className="text-sm text-muted-foreground">
               Types already set up in your organisation (same short code) are marked Added and stay as they are. To name your own,{" "}
               <Link href="/settings/registry/types/new" className="text-primary underline">

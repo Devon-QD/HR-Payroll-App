@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getApplicationChrome } from "@/src/modules/admin/data/get-application-chrome";
 
 import { queueEmail } from "./email-queue";
+import { sendPhoneAlerts } from "./phone-alerts";
 import { wrapSystemEmailHtml } from "./render-email-template";
 
 export type SystemNotificationRecipient = {
@@ -90,6 +91,9 @@ export async function createSystemNotification(
       },
     },
   });
+
+  // Nothing about the notice goes with it, and it never holds up or fails the work.
+  if (!already) void sendPhoneAlerts(uniqueRecipients.map((r) => r.userId)).catch(() => undefined);
 
   if (input.email) {
     const actionUrl = absoluteActionUrl(input.actionUrl);
