@@ -7,6 +7,8 @@ export type UserRoleAssignment = {
   roleId: string;
   roleCode: string;
   roleName: string;
+  /** False once the role is retired: it is still recorded but gives no access. */
+  roleIsActive: boolean;
   status: string;
   effectiveFrom: Date;
   effectiveUntil: Date | null;
@@ -125,6 +127,7 @@ export async function getUserAccess(
             select: {
               code: true,
               name: true,
+              isActive: true,
             },
           },
         },
@@ -169,6 +172,7 @@ export async function getUserAccess(
       roleId: assignment.roleId,
       roleCode: assignment.role.code,
       roleName: assignment.role.name,
+      roleIsActive: assignment.role.isActive,
       status: assignment.status,
       effectiveFrom: assignment.effectiveFrom,
       effectiveUntil: assignment.effectiveUntil,

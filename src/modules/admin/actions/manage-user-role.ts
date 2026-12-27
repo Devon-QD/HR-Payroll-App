@@ -361,6 +361,7 @@ export async function revokeUserRole(
             select: {
               code: true,
               name: true,
+              isActive: true,
             },
           },
         },
@@ -390,6 +391,7 @@ export async function revokeUserRole(
         // Revoking never qualifies as bootstrap: only a super administrator
         // may remove the role.
         activeSuperAdministratorCount: Number.POSITIVE_INFINITY,
+        roleIsRetired: !current.role.isActive,
       });
 
       if (revokeDenied) {

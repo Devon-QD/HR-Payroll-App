@@ -353,7 +353,7 @@ export async function retireLegacyRole(
   const reason = String(formData.get("reason") ?? "").trim();
 
   if (!RETIRABLE_LEGACY_ROLE_CODES.includes(roleCode)) {
-    return { status: "error", message: "Only legacy template roles can be retired here." };
+    return { status: "error", message: "Only replaced built-in roles can be retired here." };
   }
   if (confirmation !== roleCode) {
     return {
@@ -396,6 +396,10 @@ export async function retireLegacyRole(
         targetUserId: "",
         roleCode: role.code,
         rolePermissionCodes: role.permissions.map((entry) => entry.permission.code),
+        activeSuperAdministratorCount: await countActiveSuperAdministrators(
+          organizationId,
+          transaction,
+        ),
       });
       if (denied) {
         throw new AbortMigration(denied);

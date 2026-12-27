@@ -7,13 +7,12 @@ import {
   parseAssignmentSelections,
   proposeCatalogueRoles,
 } from "@/src/modules/admin/lib/role-catalogue-migration";
-import { catalogueRoleCodes, legacyRoleCodes } from "@/prisma/access-catalog";
+import { catalogueRoleCodes, legacyRoleCodes, retiredCatalogueRoleCodes } from "@/prisma/access-catalog";
 
 describe("proposeCatalogueRoles — the 6 current non-employee assignments", () => {
   // Production today (aggregate): SYSTEM_ADMINISTRATOR ×3, HR_ADMINISTRATOR,
   // LEAVE_APPROVER, PAYROLL_OFFICER (each user also holds EMPLOYEE).
   it.each([
-    ["SYSTEM_ADMINISTRATOR", ["ADMINISTRATOR"]],
     ["HR_ADMINISTRATOR", ["HR_OFFICER", "ASSET_OFFICER"]],
     ["LEAVE_APPROVER", ["SUPERVISOR"]],
     ["PAYROLL_OFFICER", ["PAYROLL_ACCOUNTS_OFFICER"]],
@@ -30,6 +29,12 @@ describe("proposeCatalogueRoles — the 6 current non-employee assignments", () 
     const codes = everyLegacy.add.map((item) => item.code);
     expect(codes).not.toContain("SUPER_ADMINISTRATOR");
     expect(codes).not.toContain("FINANCE_MANAGER");
+  });
+
+  it("keeps System Administrator, and never proposes it for a Super Administrator", () => {
+    expect(proposeCatalogueRoles(["SYSTEM_ADMINISTRATOR"]).add).toEqual([]);
+    expect(proposeCatalogueRoles(["SUPER_ADMINISTRATOR"]).add).toEqual([]);
+    expect(proposeCatalogueRoles(["DEPARTMENT_MANAGER"]).add.map((i) => i.code)).toEqual(["SUPERVISOR"]);
   });
 
   it("leaves other custom roles untouched", () => {
@@ -63,12 +68,12 @@ describe("proposeCatalogueRoles — the 6 current non-employee assignments", () 
   });
 
   it("maps every legacy template, only onto catalogue roles", () => {
-    for (const code of legacyRoleCodes) {
+    for (const code of [...legacyRoleCodes, ...retiredCatalogueRoleCodes]) {
       expect(LEGACY_ROLE_MAPPING[code], code).toBeDefined();
     }
     for (const mapping of Object.values(LEGACY_ROLE_MAPPING)) {
       for (const code of mapping.replacements) {
-        expect(catalogueRoleCodes).toContain(code);
+        expect([...catalogueRoleCodes, "SYSTEM_ADMINISTRATOR"]).toContain(code);
       }
     }
   });
@@ -120,6 +125,13 @@ describe("legacyRoleRetirementImpact", () => {
     });
     expect(impact.canRetire).toBe(true);
     expect(impact.blockers).toEqual([]);
+  });
+
+  it("blocks a role with no replacement while anyone holds it", () => {
+    const impact = (assignments: ReturnType<typeof a>[]) =>
+      legacyRoleRetirementImpact({ legacyCode: "INTAKE_CLERK", assignments, linkedPositionCount: 0 }).canRetire;
+    expect(impact([a("u1", "INTAKE_CLERK"), a("u1", "HR_OFFICER")])).toBe(false);
+    expect(impact([])).toBe(true);
   });
 
   it("ignores inactive users", () => {

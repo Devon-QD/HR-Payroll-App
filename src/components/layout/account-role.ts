@@ -5,6 +5,8 @@ import {
 
 /** "SUPER_ADMINISTRATOR" → "Super Administrator"; "HR_CLERK" → "HR Clerk". */
 export function accountRoleLabel(code: string): string {
+  // Kept its code when Supervisor and Department Head became one role.
+  if (code === "SUPERVISOR") return "Manager";
   return code
     .toLowerCase()
     .split("_")
