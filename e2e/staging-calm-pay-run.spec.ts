@@ -54,7 +54,7 @@ test("a month from start to finish", async ({ page, browser }) => {
 
   // Who does what, and the detail folded away.
   const card = page.getByTestId("pay-run-next-step");
-  await expect(page.getByTestId("who-does-what")).toContainText("You prepared this run, so", { timeout: SETTLE });
+  await expect(page.getByTestId("who-does-what")).toContainText(/You prepared this run, so .* After that, you can post it\./, { timeout: SETTLE });
   await expect(page.getByRole("button", { name: "Review and approve" })).toHaveCount(0);
   await expect(page.getByTestId("pay-run-totals")).toBeHidden();
   await shot(page, "1-overview");
@@ -110,6 +110,7 @@ test("a month from start to finish", async ({ page, browser }) => {
   await expect(page.locator("[data-sonner-toast]").first()).toBeVisible({ timeout: SETTLE });
 
   await page.goto(run);
+  await expect(card).toBeVisible({ timeout: SETTLE });
   await expect(card).toHaveAttribute("data-kind", "close", { timeout: SETTLE });
   await shot(page, "5-before-closing");
   await card.getByRole("button", { name: "Close run" }).click();

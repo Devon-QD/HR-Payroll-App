@@ -61,9 +61,11 @@ test("a sent leave request says who has it", async ({ page }) => {
   await page.goto(`/people/leave/${id}`);
   await expect(page.getByText("What’s next")).toBeVisible({ timeout: SETTLE });
   await expect(page.getByTestId("leave-sent")).toHaveCount(0);
-  await page.getByRole("button", { name: /withdraw/i }).first().click();
-  const dialog = page.getByRole("dialog");
-  if (await dialog.isVisible().catch(() => false)) await dialog.getByRole("button", { name: /withdraw/i }).click();
+  // Withdrawing is folded away at the end of the page.
+  await page.getByText("Withdraw request", { exact: true }).filter({ visible: true }).last().click();
+  await page.getByRole("button", { name: /withdraw/i }).filter({ visible: true }).last().click();
+  const dialog = page.getByRole("dialog").or(page.getByRole("alertdialog")).filter({ visible: true });
+  if (await dialog.first().waitFor({ timeout: 3_000 }).then(() => true, () => false)) await dialog.getByRole("button", { name: /withdraw/i }).click();
   await expect(page.getByText("Withdrawn").first()).toBeVisible({ timeout: SETTLE });
 });
 

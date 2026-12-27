@@ -395,6 +395,10 @@ export function ChangeLines({ row }: { row: ChangeRequestRow }) {
 /** My Profile: update contacts, ask for personal or bank changes, follow your requests. */
 export function MyDetailsChanges({ data }: { data: MyChangeRequests }) {
   const [openDialog, setOpenDialog] = useState<"contacts" | "personal" | "bank" | null>(null);
+  // The page fills in bit by bit, so the browser's own jump to #update-details comes too early.
+  useEffect(() => {
+    if (window.location.hash === "#update-details") document.getElementById("update-details")?.scrollIntoView({ block: "start" });
+  }, []);
   const pendingKinds = new Set(data.requests.filter((row) => row.status === "PENDING").map((row) => row.kind));
   const primary = data.payAccounts.find((row) => row.isPrimary) ?? data.payAccounts[0];
 

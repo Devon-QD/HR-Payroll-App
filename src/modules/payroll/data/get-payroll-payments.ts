@@ -1,4 +1,5 @@
 import { userNames } from "@/src/lib/user-names";
+import { roundToCents } from "@/src/modules/payroll/lib/money";
 import { didSteps, type DidStep } from "@/src/lib/who-did-what";
 import { countsAsBankWorksheet, isUncertainBankExport } from "@/src/lib/uncertain-export";
 import { prisma } from "@/lib/prisma";
@@ -28,6 +29,8 @@ export type PayRunPaymentSummary = {
   errorCount: number;
   includedInBatchCount: number;
   totalAllocatedLabel: string;
+  /** Taken from pay and sent on, e.g. to a credit union; null when there is none. */
+  sentOnLabel: string | null;
   statuses: Array<{ status: string; count: number }>;
 };
 
@@ -296,6 +299,8 @@ export async function getPayRunPaymentsPage(
     0,
   );
 
+  const sentOn = roundToCents(totalAllocated - run.payrollPayments.reduce((sum, row) => sum + money(row.netPay), 0));
+
   const hasBankExportAudit = exportEvents.some((event) => {
     if (
       !event.newValues ||
@@ -348,6 +353,7 @@ export async function getPayRunPaymentsPage(
       totalAllocatedLabel: formatMoney(totalAllocated, {
         currency: run.currency,
       }),
+      sentOnLabel: sentOn > 0 ? formatMoney(sentOn, { currency: run.currency }) : null,
       statuses: [...statusCounts.entries()].map(([status, count]) => ({
         status,
         count,

@@ -370,7 +370,10 @@ export function PayRunPaymentsView({
             <BankStepBox step={prepare}>
               {paymentSummary.prepared ? (
                 <>
-                  <p className={words}>{paymentsText(paymentSummary.paymentCount)} · {paymentSummary.totalAllocatedLabel}</p>
+                  <p className={words}>{paymentSummary.paymentCount} {paymentSummary.paymentCount === 1 ? "person" : "people"} · {paymentSummary.totalAllocatedLabel} in all</p>
+                  {paymentSummary.sentOnLabel ? (
+                    <p className={words}>This is net pay plus {paymentSummary.sentOnLabel} taken from pay and sent on, for example to a credit union.</p>
+                  ) : null}
                   {toFix > 0 ? (
                     <p className="text-sm text-destructive">{toFix} {toFix === 1 ? "needs" : "need"} bank details fixed. See the list below.</p>
                   ) : null}

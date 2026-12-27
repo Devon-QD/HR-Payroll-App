@@ -85,13 +85,14 @@ export function preparedItText(names: readonly string[]): string {
 export function whoDoesWhat(status: string, moves: PayRunMoves, approval: PayRunApproval | null): string | null {
   if (!approval) return null;
   const who = approverNames(approval.names);
-  const thenPost = approval.twoPerson ? " After that, a different payroll officer posts it." : "";
+  // Only the approver may not post it, so whoever prepared it can.
+  const thenPost = approval.twoPerson ? " After that, another payroll officer posts it." : "";
   if (status === "APPROVED") {
     if (moves.post.reason === APPROVED_IT_REASON) return "You approved this run, so another payroll officer posts it.";
     return moves.post.allowed ? "It has been approved, so you can post it." : null;
   }
   if (status !== "DRAFT") return null;
-  if (moves.approve.reason === PREPARED_IT_REASON) return `${preparedItText(approval.names)}.${who ? thenPost : ""}`.replace("..", ".");
+  if (moves.approve.reason === PREPARED_IT_REASON) return who ? `${preparedItText(approval.names)}. After that, you can post it.` : preparedItText(approval.names);
   if (moves.approve.allowed) {
     const cost = approval.calculatingGivesItUp ? " If you calculate it yourself, you can no longer approve it." : "";
     return `You can approve this run.${thenPost}${cost}`;

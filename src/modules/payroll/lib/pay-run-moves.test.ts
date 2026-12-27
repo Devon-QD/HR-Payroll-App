@@ -41,8 +41,8 @@ describe("who does what", () => {
     const all = input(over, viewer);
     return whoDoesWhat(all.status, payRunMoves(all), { ...approval, ...more });
   };
-  it("tells the preparer who approves, and that someone else posts", () => {
-    expect(line({}, { userId: "maker" })).toBe("You prepared this run, so Maya Chen can approve it. After that, a different payroll officer posts it.");
+  it("tells the preparer who approves, and that they can then post it", () => {
+    expect(line({}, { userId: "maker" })).toBe("You prepared this run, so Maya Chen can approve it. After that, you can post it.");
     expect(line({}, { userId: "maker" }, { names: [] })).toBe("You prepared this run, and nobody else can approve it yet. Choose who can in Settings, Approval routes.");
   });
   it("tells an approver, and warns what calculating would cost", () => {

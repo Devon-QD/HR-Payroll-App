@@ -57,7 +57,7 @@ function OpenRunCard({ item }: { item: OpenPayRun }) {
       }
       actions={
         <Button nativeButton={false} render={<Link href={next.kind === "problems" ? `${href}#problems` : href} />}>
-          {next.kind === "problems" ? "Look at them" : "Open the run"}
+          {next.kind === "problems" ? (toCheck === 1 ? "Look at it" : "Look at them") : "Open the run"}
         </Button>
       }
       progress={

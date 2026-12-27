@@ -110,7 +110,7 @@ import { remittanceKitHref } from "@/src/modules/payroll/lib/statutory-remittanc
 import { UNCERTAIN_EXPORT_LABEL, UNCERTAIN_EXPORT_NOTE } from "@/src/lib/uncertain-export";
 import { PayRunNextStepCard } from "@/src/modules/payroll/components/pay-run-next-step-card";
 import type { PayProblemGroup } from "@/src/modules/payroll/lib/pay-problem-groups";
-import { payRunNextStep } from "@/src/modules/payroll/lib/pay-run-next-step";
+import { groupsToCheck, payRunNextStep } from "@/src/modules/payroll/lib/pay-run-next-step";
 import type { LeftOutPerson } from "@/src/modules/payroll/lib/left-out";
 import { isEndedContractReason } from "@/src/modules/payroll/lib/ended-contract-exclusion";
 import {
@@ -1989,7 +1989,7 @@ export function PayRunDetailView({
   const nextActions = (
     <>
       {next.kind === "problems" ? (
-        <Button nativeButton={false} render={<a href="#problems" />}>Look at them</Button>
+        <Button nativeButton={false} render={<a href="#problems" />}>{groupsToCheck(problemGroups).length === 1 ? "Look at it" : "Look at them"}</Button>
       ) : null}
       {canApprove ? (
         <Button

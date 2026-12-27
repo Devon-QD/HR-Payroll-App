@@ -167,8 +167,8 @@ export function PayRunWorkspaceShell({
           }
         >
         <PayRunHeaderActionsSlotContext.Provider value={actionsSlotId}>
-          {/* The overview, and Payments once posted, draw their own inside the next step card. */}
-          {pathname === `/payroll/runs/${chrome.id}` || (chrome.pay && pathname === `/payroll/runs/${chrome.id}/payments`) ? null : (
+          {/* The overview, and Payments once posted, draw their own inside the next step card; the review page starts with what to review. */}
+          {pathname === `/payroll/runs/${chrome.id}` || pathname === `/payroll/runs/${chrome.id}/review` || (chrome.pay && pathname === `/payroll/runs/${chrome.id}/payments`) ? null : (
             <PayRunProgress
               status={chrome.status}
               createdAt={chrome.createdAt}
