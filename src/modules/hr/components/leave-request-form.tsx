@@ -112,6 +112,8 @@ export type LeaveRequestCorrection = {
   returnComment: string | null;
   /** What the returned leave was for, when it was given for an event. */
   event?: LeaveEventDraft | null;
+  /** What the person said about work causing it, on the returned request. */
+  workInjury?: { details: string } | null;
 };
 
 export function LeaveRequestForm({
@@ -161,8 +163,8 @@ export function LeaveRequestForm({
   const [startDate, setStartDate] = useState(correction?.startDate ?? dates?.from ?? "");
   const [endDate, setEndDate] = useState(correction?.endDate ?? dates?.to ?? "");
   const [reason, setReason] = useState(correction?.reason ?? "");
-  const [workInjury, setWorkInjury] = useState(false);
-  const [injuryDetails, setInjuryDetails] = useState("");
+  const [workInjury, setWorkInjury] = useState(correction?.workInjury != null);
+  const [injuryDetails, setInjuryDetails] = useState(correction?.workInjury?.details ?? "");
   const [employeeComment, setEmployeeComment] = useState(
     correction?.employeeComment ?? "",
   );

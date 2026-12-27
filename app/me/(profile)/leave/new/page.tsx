@@ -38,6 +38,7 @@ async function loadCorrection(
       employeeComment: true,
       coverEmployeeId: true,
       finalDecisionComment: true,
+      injuryReport: { select: { details: true } },
     },
   });
   if (!returned) return null;
@@ -53,6 +54,7 @@ async function loadCorrection(
     employeeComment: returned.employeeComment,
     coverEmployeeId: returned.coverEmployeeId,
     returnComment: returned.finalDecisionComment,
+    workInjury: returned.injuryReport && { details: returned.injuryReport.details ?? "" },
     event: event && { key: event.kind.key, relationship: event.relationship ?? "", eventDate: event.eventDate ?? "", note: event.note ?? "" },
   };
 }
