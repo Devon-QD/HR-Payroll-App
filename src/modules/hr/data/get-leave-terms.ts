@@ -1,5 +1,6 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { formatDisplayDate } from "@/src/lib/format";
 import { leaveTermsOn, type ProfileAssignmentInUse } from "@/src/modules/hr/lib/employment-profile";
 
 type Db = Prisma.TransactionClient | typeof prisma;
@@ -62,6 +63,6 @@ export async function checkLeaveOffered(
   if (row) return { offered: true, label: row.displayName };
   return {
     offered: false,
-    message: `This leave isn't part of the "${terms.profileName}" employment terms on ${on}. Choose another leave type, or ask HR to check the employment profile.`,
+    message: `This leave isn't part of the "${terms.profileName}" employment terms on ${formatDisplayDate(on)}. Choose another leave type, or ask HR to check the employment profile.`,
   };
 }

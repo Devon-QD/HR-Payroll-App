@@ -6,6 +6,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { lockAdvisoryXact } from "@/src/lib/db-concurrency";
+import { formatDisplayDate } from "@/src/lib/format";
 import { todayIsoDate } from "@/src/lib/today";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
@@ -304,7 +305,7 @@ export async function activateEmploymentProfileVersion(_previous: EmploymentProf
       const problems = checkProfileLeave(version.leave, types);
       if (problems.length > 0) throw new Refused(`Not ready yet: ${problems.join(" ")}`);
       const later = await tx.employmentProfileVersion.findFirst({ where: { profileId: version.profileId, status: "ACTIVATED", effectiveFrom: { gte: from } }, orderBy: { effectiveFrom: "desc" }, select: { version: true, effectiveFrom: true } });
-      if (later) throw new Refused(`Version ${later.version} already starts on ${iso(later.effectiveFrom!)}. A new version must start after it.`);
+      if (later) throw new Refused(`Version ${later.version} already starts on ${formatDisplayDate(iso(later.effectiveFrom!))}. A new version must start after it.`);
       await tx.employmentProfileVersion.update({ where: { id: versionId }, data: { status: "ACTIVATED", effectiveFrom: from, changeNote, activatedByUserId: ctx.userId, activatedAt: new Date() } });
       await recordAuditEvent(tx, {
         userId: ctx.userId,
@@ -320,7 +321,7 @@ export async function activateEmploymentProfileVersion(_previous: EmploymentProf
       return { profileId: version.profileId, version: version.version };
     });
     revalidate(result.profileId);
-    return done(iso(from) === today ? `Version ${result.version} is in force from today.` : `Version ${result.version} starts on ${iso(from)}.`);
+    return done(iso(from) === today ? `Version ${result.version} is in force from today.` : `Version ${result.version} starts on ${formatDisplayDate(iso(from))}.`);
   });
 }
 
@@ -349,7 +350,7 @@ export async function assignEmploymentProfile(_previous: EmploymentProfileState,
       if (!profile) throw new Refused(GONE);
       if (profile.isArchived) throw new Refused("This profile is archived. Bring it back first.");
       if (!versionOn(profile.versions.map((version) => ({ effectiveFrom: iso(version.effectiveFrom!) })), startsOn)) {
-        throw new Refused(`"${profile.name}" has no version in force on ${startsOn}. Activate one that starts on or before that day.`);
+        throw new Refused(`"${profile.name}" has no version in force on ${formatDisplayDate(startsOn)}. Activate one that starts on or before that day.`);
       }
       const people = await tx.employee.findMany({
         where: { id: { in: employeeIds }, organizationId: ctx.organizationId, isArchived: false, ...staffOnlyEmployeeWhere(), contracts: { some: liveEmploymentContractWhere } },
@@ -363,7 +364,7 @@ export async function assignEmploymentProfile(_previous: EmploymentProfileState,
         const existing = await tx.employeeProfileAssignment.findMany({ where: { employeeId }, select: { id: true, startsOn: true, endsOn: true, profileId: true } });
         const plan = planAssignment(existing.map((row) => ({ id: row.id, startsOn: iso(row.startsOn), endsOn: row.endsOn ? iso(row.endsOn) : null })), startsOn);
         const name = nameOf.get(employeeId);
-        if (!plan.ok) throw new Refused(`${name} already has a profile starting on ${plan.startsOn}. Cancel or end that one first. Nobody was changed.`);
+        if (!plan.ok) throw new Refused(`${name} already has a profile starting on ${formatDisplayDate(plan.startsOn)}. Cancel or end that one first. Nobody was changed.`);
         if (plan.close) {
           const current = existing.find((row) => row.id === plan.close!.id);
           if (current?.profileId === profileId && current.endsOn == null) throw new Refused(`${name} is already under this profile. Take them out of the list. Nobody was changed.`);
@@ -374,7 +375,7 @@ export async function assignEmploymentProfile(_previous: EmploymentProfileState,
       }
     });
     revalidate(profileId);
-    return done(`${employeeIds.length} ${employeeIds.length === 1 ? "person" : "people"} added from ${startsOn}.`);
+    return done(`${employeeIds.length} ${employeeIds.length === 1 ? "person" : "people"} added from ${formatDisplayDate(startsOn)}.`);
   });
 }
 
@@ -413,10 +414,10 @@ export async function endEmploymentProfileAssignment(_previous: EmploymentProfil
       if (iso(lastDay) < today) throw new Refused("The last day can be today or later, not in the past.");
       if (row.endsOn && row.endsOn.getTime() < Date.parse(`${today}T00:00:00.000Z`)) throw new Refused("This has already ended.");
       const next = await tx.employeeProfileAssignment.findFirst({ where: { employeeId: row.employeeId, startsOn: { gt: row.startsOn, lte: lastDay } }, orderBy: { startsOn: "asc" }, select: { startsOn: true, profile: { select: { name: true } } } });
-      if (next) throw new Refused(`${who} moves to "${next.profile.name}" on ${iso(next.startsOn)}. Choose an earlier last day, or cancel that change first.`);
+      if (next) throw new Refused(`${who} moves to "${next.profile.name}" on ${formatDisplayDate(iso(next.startsOn))}. Choose an earlier last day, or cancel that change first.`);
       await tx.employeeProfileAssignment.update({ where: { id }, data: { endsOn: lastDay } });
       await recordAuditEvent(tx, { ...audit, action: "UPDATE", description: `Ended the employment profile "${row.profile.name}" for ${who} on ${iso(lastDay)}.`, newValues: { endsOn: iso(lastDay) } });
-      return { profileId: row.profileId, message: `${who} is under this profile until ${iso(lastDay)}. After that the organisation's leave types apply.` };
+      return { profileId: row.profileId, message: `${who} is under this profile until ${formatDisplayDate(iso(lastDay))}. After that the organisation's leave types apply.` };
     });
     revalidate(result.profileId);
     return done(result.message);

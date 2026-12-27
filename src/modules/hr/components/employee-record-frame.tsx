@@ -252,16 +252,16 @@ export function EmployeeRecordFrame({
         <QuickFactsGroup title="Leave">
           {vacation ? (
             <>
-              <QuickFact label="Vacation" value={days(vacation.available)} />
+              <QuickFact label={vacation.label ?? "Vacation"} value={days(vacation.available)} />
               {vacation.entitlement > 0 ? (
                 <QuickFactMeter
                   percent={(vacation.available / vacation.entitlement) * 100}
-                  label={`${vacation.available} of ${vacation.entitlement} vacation days left`}
+                  label={`${vacation.available} of ${vacation.entitlement} ${vacation.label ?? "vacation"} days left`}
                 />
               ) : null}
             </>
           ) : null}
-          {sick ? <QuickFact label="Sick" value={days(sick.available)} /> : null}
+          {sick ? <QuickFact label={sick.label ?? "Sick"} value={days(sick.available)} /> : null}
         </QuickFactsGroup>
       ) : null}
     </QuickFacts>

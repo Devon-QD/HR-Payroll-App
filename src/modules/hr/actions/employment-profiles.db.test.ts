@@ -14,7 +14,7 @@ vi.mock("@/src/modules/auth/lib/organization-scope", () => ({ getSessionOrganiza
 vi.mock("@/src/modules/auth/data/get-user-capabilities", () => ({
   requireActor: async () => (signedIn.allowed ? { ok: true, actor: { userId: signedIn.userId } } : { ok: false, message: "You don't have permission to do that." }),
 }));
-vi.mock("@/src/lib/today", () => ({ todayIsoDate: () => "2027-01-04" }));
+vi.mock("@/src/lib/today", async (original) => ({ ...(await original<object>()), todayIsoDate: () => "2027-01-04" }));
 
 const url = process.env.HR_TEST_DATABASE_URL;
 const idle = { status: "idle", message: "" } as const;

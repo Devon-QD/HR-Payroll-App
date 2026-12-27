@@ -63,10 +63,10 @@ export function EmploymentProfilePeople({
         <ul className="divide-y divide-border">
           {under.map(({ person, row }) => (
             <li key={row.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3 text-sm">
-              <span className="min-w-48 font-medium">
+              <span className="w-full font-medium sm:w-48">
                 {person.name} <span className="font-normal text-muted-foreground">{person.employeeNumber}</span>
               </span>
-              <span className="flex-1 text-muted-foreground">
+              <span className="min-w-0 flex-1 text-muted-foreground">
                 {row.startsOn > today ? "Starts" : "Since"} {formatDisplayDate(row.startsOn)}
                 {row.endsOn ? `, until ${formatDisplayDate(row.endsOn)}` : ""}
                 {row.reason ? ` · ${row.reason}` : ""}

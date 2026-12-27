@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { NotFoundState } from "@/src/components/app/states/states";
+import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { formatDisplayDate } from "@/src/lib/format";
 import { todayIsoDate } from "@/src/lib/today";
@@ -33,6 +34,7 @@ export default async function EmploymentProfilePage({ params }: { params: Promis
 
   return (
     <SettingsSectionChrome title={profile.name} description={profile.description ?? "A group of staff on the same terms. Each change is a new version from a date."}>
+      <BreadcrumbRecordName href={`/people/leave/profiles/${profile.id}`} name={profile.name} />
       <div className="space-y-6">
         <p className="text-sm">
           <Link href="/people/leave/profiles" className="text-primary hover:underline">← All employment profiles</Link>

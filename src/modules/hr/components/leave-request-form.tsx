@@ -851,7 +851,7 @@ export function LeaveRequestForm({
                 ) : null}
                 {isSick ? (
                   <p className="text-xs text-muted-foreground">
-                    Sick leave counts Mon–Fri working days. A Friday–Monday span
+                    This leave counts Mon–Fri working days. A Friday–Monday span
                     also charges the weekend (4 days).
                   </p>
                 ) : null}

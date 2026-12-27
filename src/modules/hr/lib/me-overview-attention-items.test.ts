@@ -13,6 +13,7 @@ describe("buildMeOverviewAttentionItems", () => {
       canRequestLeave: true,
       leaveBalances: [
         {
+          leaveTypeId: "type-1",
           leaveTypeName: "Vacation",
           leaveTypeCode: "VAC",
           entitlement: "15",
@@ -44,6 +45,7 @@ describe("buildMeOverviewAttentionItems", () => {
       canRequestLeave: true,
       leaveBalances: [
         {
+          leaveTypeId: "type-1",
           leaveTypeName: "Vacation",
           leaveTypeCode: "VAC",
           entitlement: "15",
@@ -70,6 +72,7 @@ describe("buildMeOverviewAttentionItems", () => {
       canRequestLeave: true,
       leaveBalances: [
         {
+          leaveTypeId: "type-1",
           leaveTypeName: "Vacation",
           leaveTypeCode: "VAC",
           entitlement: "15",

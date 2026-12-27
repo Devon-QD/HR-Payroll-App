@@ -77,9 +77,11 @@ test("a profile changes the leave one person is offered, and nobody else's", asy
   await expect(assign.getByTestId("employment-profile-impact")).toBeVisible();
   await assign.getByLabel("Reason").fill("Browser check of employment profiles");
   await assign.getByLabel(/I have checked what changes/).check();
+  await expect(page.locator("header").getByText("Employment profiles").first()).toBeVisible();
   await picture(page, "assign");
   await assign.getByRole("button", { name: "Add person" }).click();
   await expect(page.getByText(/^1 person added from/)).toBeVisible({ timeout: SETTLE });
+  await expect(page.getByText(/^1 person added from \d{4}-/)).toHaveCount(0);
   await expect(people.getByText("Browser check of employment profiles")).toBeVisible({ timeout: SETTLE });
   await page.setViewportSize({ width: 390, height: 844 });
   await picture(page, "phone");
@@ -110,6 +112,7 @@ test("a profile changes the leave one person is offered, and nobody else's", asy
   const request = new URL(page.url()).pathname;
   await page.goto("/me/leave");
   await expect(page.getByText("Illness leave").first()).toBeVisible({ timeout: SETTLE });
+  expect(await page.locator("aside, main").allInnerTexts().then((all) => all.join("\n"))).not.toMatch(/^(Vacation|Sick)$/m);
   await picture(page, "my-leave");
 
   // Nobody else changed.
