@@ -1,5 +1,130 @@
 [
   {
+    "version": "v0.267.0",
+    "title": "Easier for staff and managers, small thanks, and the app on your phone",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "For everyone"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**My Profile opens with today:** what needs you, and shortcuts to leave, payslips, your details and help.",
+                "children": []
+              },
+              {
+                "text": "**Getting started** gives new people a few short steps. Skip for now puts them away.",
+                "children": []
+              },
+              {
+                "text": "**What each line means,** above your payslip, explains every line and what changed since the last one.",
+                "children": []
+              },
+              {
+                "text": "**Say thanks** sends someone a short private note. Only they see it, unless they choose to show it to their department.",
+                "children": []
+              },
+              {
+                "text": "**Your work anniversary** shows on your own page only, unless you choose to show it.",
+                "children": []
+              },
+              {
+                "text": "**Your theme, text size and animations follow you** to any computer or phone.",
+                "children": []
+              },
+              {
+                "text": "**On your phone** has the steps to add the app to your home screen.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "For managers"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Appraisals show six steps** and who acts next. Your draft saves as you go.",
+                "children": []
+              },
+              {
+                "text": "**Your team page shows who is away.**",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "For HR and payroll"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**The contract form is in parts,** with a check before you save.",
+                "children": []
+              },
+              {
+                "text": "**Leaving dates are clearer** when you start someone's leaving process.",
+                "children": []
+              },
+              {
+                "text": "**Good news gets a line:** a clean pay month, files in good order, a new starter fully set up, and progress on a stock count.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "For administrators"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Find a setting:** search inside Settings in your own words.",
+                "children": []
+              },
+              {
+                "text": "**Approvals explained:** say what you want to do and it takes you to the right page.",
+                "children": []
+              },
+              {
+                "text": "**Small celebrations and thanks** can be turned off for everyone in Settings → Appearance. Each person can also turn them off for themselves.",
+                "children": []
+              },
+              {
+                "text": "**Phone alerts** are in Settings → Communication and start off. An alert says only that something is new, never what.",
+                "children": []
+              },
+              {
+                "text": "**The first people on a new install:** while nobody else has ever had HR access, the only administrator can approve the new people they enter. This ends for good once someone else is given HR access. Assets and pay still need two people.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "No pay sum is changed. Apart from the first people on a new install, no approval rule is changed. No existing record is changed."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-27",
+    "live": false
+  },
+  {
     "version": "v0.266.0",
     "title": "Clear words and a calmer pay run",
     "sections": [
