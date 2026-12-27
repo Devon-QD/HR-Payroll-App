@@ -70,6 +70,7 @@ export type EmployeeLeaveBalanceMinAggregateOutputType = {
   supersededAt: Date | null
   supersededReason: string | null
   lastCalculatedAt: Date | null
+  profileAmountId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -94,6 +95,7 @@ export type EmployeeLeaveBalanceMaxAggregateOutputType = {
   supersededAt: Date | null
   supersededReason: string | null
   lastCalculatedAt: Date | null
+  profileAmountId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -118,6 +120,7 @@ export type EmployeeLeaveBalanceCountAggregateOutputType = {
   supersededAt: number
   supersededReason: number
   lastCalculatedAt: number
+  profileAmountId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -168,6 +171,7 @@ export type EmployeeLeaveBalanceMinAggregateInputType = {
   supersededAt?: true
   supersededReason?: true
   lastCalculatedAt?: true
+  profileAmountId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -192,6 +196,7 @@ export type EmployeeLeaveBalanceMaxAggregateInputType = {
   supersededAt?: true
   supersededReason?: true
   lastCalculatedAt?: true
+  profileAmountId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -216,6 +221,7 @@ export type EmployeeLeaveBalanceCountAggregateInputType = {
   supersededAt?: true
   supersededReason?: true
   lastCalculatedAt?: true
+  profileAmountId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -327,6 +333,7 @@ export type EmployeeLeaveBalanceGroupByOutputType = {
   supersededAt: Date | null
   supersededReason: string | null
   lastCalculatedAt: Date | null
+  profileAmountId: string | null
   createdAt: Date
   updatedAt: Date
   _count: EmployeeLeaveBalanceCountAggregateOutputType | null
@@ -374,8 +381,10 @@ export type EmployeeLeaveBalanceWhereInput = {
   supersededAt?: Prisma.DateTimeNullableFilter<"EmployeeLeaveBalance"> | Date | string | null
   supersededReason?: Prisma.StringNullableFilter<"EmployeeLeaveBalance"> | string | null
   lastCalculatedAt?: Prisma.DateTimeNullableFilter<"EmployeeLeaveBalance"> | Date | string | null
+  profileAmountId?: Prisma.StringNullableFilter<"EmployeeLeaveBalance"> | string | null
   createdAt?: Prisma.DateTimeFilter<"EmployeeLeaveBalance"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmployeeLeaveBalance"> | Date | string
+  profileAmount?: Prisma.XOR<Prisma.EmploymentProfileAmountNullableScalarRelationFilter, Prisma.EmploymentProfileAmountWhereInput> | null
   employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>
   contract?: Prisma.XOR<Prisma.EmploymentContractScalarRelationFilter, Prisma.EmploymentContractWhereInput>
   leaveType?: Prisma.XOR<Prisma.LeaveTypeScalarRelationFilter, Prisma.LeaveTypeWhereInput>
@@ -403,8 +412,10 @@ export type EmployeeLeaveBalanceOrderByWithRelationInput = {
   supersededAt?: Prisma.SortOrderInput | Prisma.SortOrder
   supersededReason?: Prisma.SortOrderInput | Prisma.SortOrder
   lastCalculatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  profileAmountId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  profileAmount?: Prisma.EmploymentProfileAmountOrderByWithRelationInput
   employee?: Prisma.EmployeeOrderByWithRelationInput
   contract?: Prisma.EmploymentContractOrderByWithRelationInput
   leaveType?: Prisma.LeaveTypeOrderByWithRelationInput
@@ -436,8 +447,10 @@ export type EmployeeLeaveBalanceWhereUniqueInput = Prisma.AtLeast<{
   supersededAt?: Prisma.DateTimeNullableFilter<"EmployeeLeaveBalance"> | Date | string | null
   supersededReason?: Prisma.StringNullableFilter<"EmployeeLeaveBalance"> | string | null
   lastCalculatedAt?: Prisma.DateTimeNullableFilter<"EmployeeLeaveBalance"> | Date | string | null
+  profileAmountId?: Prisma.StringNullableFilter<"EmployeeLeaveBalance"> | string | null
   createdAt?: Prisma.DateTimeFilter<"EmployeeLeaveBalance"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmployeeLeaveBalance"> | Date | string
+  profileAmount?: Prisma.XOR<Prisma.EmploymentProfileAmountNullableScalarRelationFilter, Prisma.EmploymentProfileAmountWhereInput> | null
   employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>
   contract?: Prisma.XOR<Prisma.EmploymentContractScalarRelationFilter, Prisma.EmploymentContractWhereInput>
   leaveType?: Prisma.XOR<Prisma.LeaveTypeScalarRelationFilter, Prisma.LeaveTypeWhereInput>
@@ -465,6 +478,7 @@ export type EmployeeLeaveBalanceOrderByWithAggregationInput = {
   supersededAt?: Prisma.SortOrderInput | Prisma.SortOrder
   supersededReason?: Prisma.SortOrderInput | Prisma.SortOrder
   lastCalculatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  profileAmountId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.EmployeeLeaveBalanceCountOrderByAggregateInput
@@ -497,6 +511,7 @@ export type EmployeeLeaveBalanceScalarWhereWithAggregatesInput = {
   supersededAt?: Prisma.DateTimeNullableWithAggregatesFilter<"EmployeeLeaveBalance"> | Date | string | null
   supersededReason?: Prisma.StringNullableWithAggregatesFilter<"EmployeeLeaveBalance"> | string | null
   lastCalculatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"EmployeeLeaveBalance"> | Date | string | null
+  profileAmountId?: Prisma.StringNullableWithAggregatesFilter<"EmployeeLeaveBalance"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"EmployeeLeaveBalance"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"EmployeeLeaveBalance"> | Date | string
 }
@@ -520,6 +535,7 @@ export type EmployeeLeaveBalanceCreateInput = {
   lastCalculatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  profileAmount?: Prisma.EmploymentProfileAmountCreateNestedOneWithoutBalancesInput
   employee: Prisma.EmployeeCreateNestedOneWithoutLeaveBalancesInput
   contract: Prisma.EmploymentContractCreateNestedOneWithoutLeaveBalancesInput
   leaveType: Prisma.LeaveTypeCreateNestedOneWithoutBalancesInput
@@ -547,6 +563,7 @@ export type EmployeeLeaveBalanceUncheckedCreateInput = {
   supersededAt?: Date | string | null
   supersededReason?: string | null
   lastCalculatedAt?: Date | string | null
+  profileAmountId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   transactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutLeaveBalanceInput
@@ -572,6 +589,7 @@ export type EmployeeLeaveBalanceUpdateInput = {
   lastCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  profileAmount?: Prisma.EmploymentProfileAmountUpdateOneWithoutBalancesNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutLeaveBalancesNestedInput
   contract?: Prisma.EmploymentContractUpdateOneRequiredWithoutLeaveBalancesNestedInput
   leaveType?: Prisma.LeaveTypeUpdateOneRequiredWithoutBalancesNestedInput
@@ -599,6 +617,7 @@ export type EmployeeLeaveBalanceUncheckedUpdateInput = {
   supersededAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersededReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  profileAmountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutLeaveBalanceNestedInput
@@ -625,6 +644,7 @@ export type EmployeeLeaveBalanceCreateManyInput = {
   supersededAt?: Date | string | null
   supersededReason?: string | null
   lastCalculatedAt?: Date | string | null
+  profileAmountId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -670,6 +690,7 @@ export type EmployeeLeaveBalanceUncheckedUpdateManyInput = {
   supersededAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersededReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  profileAmountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -711,6 +732,7 @@ export type EmployeeLeaveBalanceCountOrderByAggregateInput = {
   supersededAt?: Prisma.SortOrder
   supersededReason?: Prisma.SortOrder
   lastCalculatedAt?: Prisma.SortOrder
+  profileAmountId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -747,6 +769,7 @@ export type EmployeeLeaveBalanceMaxOrderByAggregateInput = {
   supersededAt?: Prisma.SortOrder
   supersededReason?: Prisma.SortOrder
   lastCalculatedAt?: Prisma.SortOrder
+  profileAmountId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -771,6 +794,7 @@ export type EmployeeLeaveBalanceMinOrderByAggregateInput = {
   supersededAt?: Prisma.SortOrder
   supersededReason?: Prisma.SortOrder
   lastCalculatedAt?: Prisma.SortOrder
+  profileAmountId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -950,6 +974,48 @@ export type EmployeeLeaveBalanceUncheckedUpdateManyWithoutContractNestedInput = 
   deleteMany?: Prisma.EmployeeLeaveBalanceScalarWhereInput | Prisma.EmployeeLeaveBalanceScalarWhereInput[]
 }
 
+export type EmployeeLeaveBalanceCreateNestedManyWithoutProfileAmountInput = {
+  create?: Prisma.XOR<Prisma.EmployeeLeaveBalanceCreateWithoutProfileAmountInput, Prisma.EmployeeLeaveBalanceUncheckedCreateWithoutProfileAmountInput> | Prisma.EmployeeLeaveBalanceCreateWithoutProfileAmountInput[] | Prisma.EmployeeLeaveBalanceUncheckedCreateWithoutProfileAmountInput[]
+  connectOrCreate?: Prisma.EmployeeLeaveBalanceCreateOrConnectWithoutProfileAmountInput | Prisma.EmployeeLeaveBalanceCreateOrConnectWithoutProfileAmountInput[]
+  createMany?: Prisma.EmployeeLeaveBalanceCreateManyProfileAmountInputEnvelope
+  connect?: Prisma.EmployeeLeaveBalanceWhereUniqueInput | Prisma.EmployeeLeaveBalanceWhereUniqueInput[]
+}
+
+export type EmployeeLeaveBalanceUncheckedCreateNestedManyWithoutProfileAmountInput = {
+  create?: Prisma.XOR<Prisma.EmployeeLeaveBalanceCreateWithoutProfileAmountInput, Prisma.EmployeeLeaveBalanceUncheckedCreateWithoutProfileAmountInput> | Prisma.EmployeeLeaveBalanceCreateWithoutProfileAmountInput[] | Prisma.EmployeeLeaveBalanceUncheckedCreateWithoutProfileAmountInput[]
+  connectOrCreate?: Prisma.EmployeeLeaveBalanceCreateOrConnectWithoutProfileAmountInput | Prisma.EmployeeLeaveBalanceCreateOrConnectWithoutProfileAmountInput[]
+  createMany?: Prisma.EmployeeLeaveBalanceCreateManyProfileAmountInputEnvelope
+  connect?: Prisma.EmployeeLeaveBalanceWhereUniqueInput | Prisma.EmployeeLeaveBalanceWhereUniqueInput[]
+}
+
+export type EmployeeLeaveBalanceUpdateManyWithoutProfileAmountNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeLeaveBalanceCreateWithoutProfileAmountInput, Prisma.EmployeeLeaveBalanceUncheckedCreateWithoutProfileAmountInput> | Prisma.EmployeeLeaveBalanceCreateWithoutProfileAmountInput[] | Prisma.EmployeeLeaveBalanceUncheckedCreateWithoutProfileAmountInput[]
+  connectOrCreate?: Prisma.EmployeeLeaveBalanceCreateOrConnectWithoutProfileAmountInput | Prisma.EmployeeLeaveBalanceCreateOrConnectWithoutProfileAmountInput[]
+  upsert?: Prisma.EmployeeLeaveBalanceUpsertWithWhereUniqueWithoutProfileAmountInput | Prisma.EmployeeLeaveBalanceUpsertWithWhereUniqueWithoutProfileAmountInput[]
+  createMany?: Prisma.EmployeeLeaveBalanceCreateManyProfileAmountInputEnvelope
+  set?: Prisma.EmployeeLeaveBalanceWhereUniqueInput | Prisma.EmployeeLeaveBalanceWhereUniqueInput[]
+  disconnect?: Prisma.EmployeeLeaveBalanceWhereUniqueInput | Prisma.EmployeeLeaveBalanceWhereUniqueInput[]
+  delete?: Prisma.EmployeeLeaveBalanceWhereUniqueInput | Prisma.EmployeeLeaveBalanceWhereUniqueInput[]
+  connect?: Prisma.EmployeeLeaveBalanceWhereUniqueInput | Prisma.EmployeeLeaveBalanceWhereUniqueInput[]
+  update?: Prisma.EmployeeLeaveBalanceUpdateWithWhereUniqueWithoutProfileAmountInput | Prisma.EmployeeLeaveBalanceUpdateWithWhereUniqueWithoutProfileAmountInput[]
+  updateMany?: Prisma.EmployeeLeaveBalanceUpdateManyWithWhereWithoutProfileAmountInput | Prisma.EmployeeLeaveBalanceUpdateManyWithWhereWithoutProfileAmountInput[]
+  deleteMany?: Prisma.EmployeeLeaveBalanceScalarWhereInput | Prisma.EmployeeLeaveBalanceScalarWhereInput[]
+}
+
+export type EmployeeLeaveBalanceUncheckedUpdateManyWithoutProfileAmountNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeLeaveBalanceCreateWithoutProfileAmountInput, Prisma.EmployeeLeaveBalanceUncheckedCreateWithoutProfileAmountInput> | Prisma.EmployeeLeaveBalanceCreateWithoutProfileAmountInput[] | Prisma.EmployeeLeaveBalanceUncheckedCreateWithoutProfileAmountInput[]
+  connectOrCreate?: Prisma.EmployeeLeaveBalanceCreateOrConnectWithoutProfileAmountInput | Prisma.EmployeeLeaveBalanceCreateOrConnectWithoutProfileAmountInput[]
+  upsert?: Prisma.EmployeeLeaveBalanceUpsertWithWhereUniqueWithoutProfileAmountInput | Prisma.EmployeeLeaveBalanceUpsertWithWhereUniqueWithoutProfileAmountInput[]
+  createMany?: Prisma.EmployeeLeaveBalanceCreateManyProfileAmountInputEnvelope
+  set?: Prisma.EmployeeLeaveBalanceWhereUniqueInput | Prisma.EmployeeLeaveBalanceWhereUniqueInput[]
+  disconnect?: Prisma.EmployeeLeaveBalanceWhereUniqueInput | Prisma.EmployeeLeaveBalanceWhereUniqueInput[]
+  delete?: Prisma.EmployeeLeaveBalanceWhereUniqueInput | Prisma.EmployeeLeaveBalanceWhereUniqueInput[]
+  connect?: Prisma.EmployeeLeaveBalanceWhereUniqueInput | Prisma.EmployeeLeaveBalanceWhereUniqueInput[]
+  update?: Prisma.EmployeeLeaveBalanceUpdateWithWhereUniqueWithoutProfileAmountInput | Prisma.EmployeeLeaveBalanceUpdateWithWhereUniqueWithoutProfileAmountInput[]
+  updateMany?: Prisma.EmployeeLeaveBalanceUpdateManyWithWhereWithoutProfileAmountInput | Prisma.EmployeeLeaveBalanceUpdateManyWithWhereWithoutProfileAmountInput[]
+  deleteMany?: Prisma.EmployeeLeaveBalanceScalarWhereInput | Prisma.EmployeeLeaveBalanceScalarWhereInput[]
+}
+
 export type EmployeeLeaveBalanceCreateWithoutEmployeeInput = {
   id?: string
   cycleStart: Date | string
@@ -969,6 +1035,7 @@ export type EmployeeLeaveBalanceCreateWithoutEmployeeInput = {
   lastCalculatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  profileAmount?: Prisma.EmploymentProfileAmountCreateNestedOneWithoutBalancesInput
   contract: Prisma.EmploymentContractCreateNestedOneWithoutLeaveBalancesInput
   leaveType: Prisma.LeaveTypeCreateNestedOneWithoutBalancesInput
   transactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutLeaveBalanceInput
@@ -994,6 +1061,7 @@ export type EmployeeLeaveBalanceUncheckedCreateWithoutEmployeeInput = {
   supersededAt?: Date | string | null
   supersededReason?: string | null
   lastCalculatedAt?: Date | string | null
+  profileAmountId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   transactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutLeaveBalanceInput
@@ -1049,6 +1117,7 @@ export type EmployeeLeaveBalanceScalarWhereInput = {
   supersededAt?: Prisma.DateTimeNullableFilter<"EmployeeLeaveBalance"> | Date | string | null
   supersededReason?: Prisma.StringNullableFilter<"EmployeeLeaveBalance"> | string | null
   lastCalculatedAt?: Prisma.DateTimeNullableFilter<"EmployeeLeaveBalance"> | Date | string | null
+  profileAmountId?: Prisma.StringNullableFilter<"EmployeeLeaveBalance"> | string | null
   createdAt?: Prisma.DateTimeFilter<"EmployeeLeaveBalance"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmployeeLeaveBalance"> | Date | string
 }
@@ -1072,6 +1141,7 @@ export type EmployeeLeaveBalanceCreateWithoutLeaveTypeInput = {
   lastCalculatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  profileAmount?: Prisma.EmploymentProfileAmountCreateNestedOneWithoutBalancesInput
   employee: Prisma.EmployeeCreateNestedOneWithoutLeaveBalancesInput
   contract: Prisma.EmploymentContractCreateNestedOneWithoutLeaveBalancesInput
   transactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutLeaveBalanceInput
@@ -1097,6 +1167,7 @@ export type EmployeeLeaveBalanceUncheckedCreateWithoutLeaveTypeInput = {
   supersededAt?: Date | string | null
   supersededReason?: string | null
   lastCalculatedAt?: Date | string | null
+  profileAmountId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   transactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutLeaveBalanceInput
@@ -1148,6 +1219,7 @@ export type EmployeeLeaveBalanceCreateWithoutTransactionsInput = {
   lastCalculatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  profileAmount?: Prisma.EmploymentProfileAmountCreateNestedOneWithoutBalancesInput
   employee: Prisma.EmployeeCreateNestedOneWithoutLeaveBalancesInput
   contract: Prisma.EmploymentContractCreateNestedOneWithoutLeaveBalancesInput
   leaveType: Prisma.LeaveTypeCreateNestedOneWithoutBalancesInput
@@ -1174,6 +1246,7 @@ export type EmployeeLeaveBalanceUncheckedCreateWithoutTransactionsInput = {
   supersededAt?: Date | string | null
   supersededReason?: string | null
   lastCalculatedAt?: Date | string | null
+  profileAmountId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   requests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutLeaveBalanceInput
@@ -1214,6 +1287,7 @@ export type EmployeeLeaveBalanceUpdateWithoutTransactionsInput = {
   lastCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  profileAmount?: Prisma.EmploymentProfileAmountUpdateOneWithoutBalancesNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutLeaveBalancesNestedInput
   contract?: Prisma.EmploymentContractUpdateOneRequiredWithoutLeaveBalancesNestedInput
   leaveType?: Prisma.LeaveTypeUpdateOneRequiredWithoutBalancesNestedInput
@@ -1240,6 +1314,7 @@ export type EmployeeLeaveBalanceUncheckedUpdateWithoutTransactionsInput = {
   supersededAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersededReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  profileAmountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   requests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutLeaveBalanceNestedInput
@@ -1264,6 +1339,7 @@ export type EmployeeLeaveBalanceCreateWithoutRequestsInput = {
   lastCalculatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  profileAmount?: Prisma.EmploymentProfileAmountCreateNestedOneWithoutBalancesInput
   employee: Prisma.EmployeeCreateNestedOneWithoutLeaveBalancesInput
   contract: Prisma.EmploymentContractCreateNestedOneWithoutLeaveBalancesInput
   leaveType: Prisma.LeaveTypeCreateNestedOneWithoutBalancesInput
@@ -1290,6 +1366,7 @@ export type EmployeeLeaveBalanceUncheckedCreateWithoutRequestsInput = {
   supersededAt?: Date | string | null
   supersededReason?: string | null
   lastCalculatedAt?: Date | string | null
+  profileAmountId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   transactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutLeaveBalanceInput
@@ -1330,6 +1407,7 @@ export type EmployeeLeaveBalanceUpdateWithoutRequestsInput = {
   lastCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  profileAmount?: Prisma.EmploymentProfileAmountUpdateOneWithoutBalancesNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutLeaveBalancesNestedInput
   contract?: Prisma.EmploymentContractUpdateOneRequiredWithoutLeaveBalancesNestedInput
   leaveType?: Prisma.LeaveTypeUpdateOneRequiredWithoutBalancesNestedInput
@@ -1356,6 +1434,7 @@ export type EmployeeLeaveBalanceUncheckedUpdateWithoutRequestsInput = {
   supersededAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersededReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  profileAmountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutLeaveBalanceNestedInput
@@ -1380,6 +1459,7 @@ export type EmployeeLeaveBalanceCreateWithoutContractInput = {
   lastCalculatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  profileAmount?: Prisma.EmploymentProfileAmountCreateNestedOneWithoutBalancesInput
   employee: Prisma.EmployeeCreateNestedOneWithoutLeaveBalancesInput
   leaveType: Prisma.LeaveTypeCreateNestedOneWithoutBalancesInput
   transactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutLeaveBalanceInput
@@ -1405,6 +1485,7 @@ export type EmployeeLeaveBalanceUncheckedCreateWithoutContractInput = {
   supersededAt?: Date | string | null
   supersededReason?: string | null
   lastCalculatedAt?: Date | string | null
+  profileAmountId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   transactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutLeaveBalanceInput
@@ -1437,6 +1518,84 @@ export type EmployeeLeaveBalanceUpdateManyWithWhereWithoutContractInput = {
   data: Prisma.XOR<Prisma.EmployeeLeaveBalanceUpdateManyMutationInput, Prisma.EmployeeLeaveBalanceUncheckedUpdateManyWithoutContractInput>
 }
 
+export type EmployeeLeaveBalanceCreateWithoutProfileAmountInput = {
+  id?: string
+  cycleStart: Date | string
+  cycleEnd: Date | string
+  openingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  entitlement?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  accrued?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  carriedForward?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  adjustments?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  reserved?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  taken?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  expired?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  availableBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: $Enums.LeaveYearBasis | null
+  supersededAt?: Date | string | null
+  supersededReason?: string | null
+  lastCalculatedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  employee: Prisma.EmployeeCreateNestedOneWithoutLeaveBalancesInput
+  contract: Prisma.EmploymentContractCreateNestedOneWithoutLeaveBalancesInput
+  leaveType: Prisma.LeaveTypeCreateNestedOneWithoutBalancesInput
+  transactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutLeaveBalanceInput
+  requests?: Prisma.LeaveRequestCreateNestedManyWithoutLeaveBalanceInput
+}
+
+export type EmployeeLeaveBalanceUncheckedCreateWithoutProfileAmountInput = {
+  id?: string
+  employeeId: string
+  contractId: string
+  leaveTypeId: string
+  cycleStart: Date | string
+  cycleEnd: Date | string
+  openingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  entitlement?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  accrued?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  carriedForward?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  adjustments?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  reserved?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  taken?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  expired?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  availableBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: $Enums.LeaveYearBasis | null
+  supersededAt?: Date | string | null
+  supersededReason?: string | null
+  lastCalculatedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  transactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutLeaveBalanceInput
+  requests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutLeaveBalanceInput
+}
+
+export type EmployeeLeaveBalanceCreateOrConnectWithoutProfileAmountInput = {
+  where: Prisma.EmployeeLeaveBalanceWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeeLeaveBalanceCreateWithoutProfileAmountInput, Prisma.EmployeeLeaveBalanceUncheckedCreateWithoutProfileAmountInput>
+}
+
+export type EmployeeLeaveBalanceCreateManyProfileAmountInputEnvelope = {
+  data: Prisma.EmployeeLeaveBalanceCreateManyProfileAmountInput | Prisma.EmployeeLeaveBalanceCreateManyProfileAmountInput[]
+  skipDuplicates?: boolean
+}
+
+export type EmployeeLeaveBalanceUpsertWithWhereUniqueWithoutProfileAmountInput = {
+  where: Prisma.EmployeeLeaveBalanceWhereUniqueInput
+  update: Prisma.XOR<Prisma.EmployeeLeaveBalanceUpdateWithoutProfileAmountInput, Prisma.EmployeeLeaveBalanceUncheckedUpdateWithoutProfileAmountInput>
+  create: Prisma.XOR<Prisma.EmployeeLeaveBalanceCreateWithoutProfileAmountInput, Prisma.EmployeeLeaveBalanceUncheckedCreateWithoutProfileAmountInput>
+}
+
+export type EmployeeLeaveBalanceUpdateWithWhereUniqueWithoutProfileAmountInput = {
+  where: Prisma.EmployeeLeaveBalanceWhereUniqueInput
+  data: Prisma.XOR<Prisma.EmployeeLeaveBalanceUpdateWithoutProfileAmountInput, Prisma.EmployeeLeaveBalanceUncheckedUpdateWithoutProfileAmountInput>
+}
+
+export type EmployeeLeaveBalanceUpdateManyWithWhereWithoutProfileAmountInput = {
+  where: Prisma.EmployeeLeaveBalanceScalarWhereInput
+  data: Prisma.XOR<Prisma.EmployeeLeaveBalanceUpdateManyMutationInput, Prisma.EmployeeLeaveBalanceUncheckedUpdateManyWithoutProfileAmountInput>
+}
+
 export type EmployeeLeaveBalanceCreateManyEmployeeInput = {
   id?: string
   contractId: string
@@ -1456,6 +1615,7 @@ export type EmployeeLeaveBalanceCreateManyEmployeeInput = {
   supersededAt?: Date | string | null
   supersededReason?: string | null
   lastCalculatedAt?: Date | string | null
+  profileAmountId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1479,6 +1639,7 @@ export type EmployeeLeaveBalanceUpdateWithoutEmployeeInput = {
   lastCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  profileAmount?: Prisma.EmploymentProfileAmountUpdateOneWithoutBalancesNestedInput
   contract?: Prisma.EmploymentContractUpdateOneRequiredWithoutLeaveBalancesNestedInput
   leaveType?: Prisma.LeaveTypeUpdateOneRequiredWithoutBalancesNestedInput
   transactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutLeaveBalanceNestedInput
@@ -1504,6 +1665,7 @@ export type EmployeeLeaveBalanceUncheckedUpdateWithoutEmployeeInput = {
   supersededAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersededReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  profileAmountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutLeaveBalanceNestedInput
@@ -1529,6 +1691,7 @@ export type EmployeeLeaveBalanceUncheckedUpdateManyWithoutEmployeeInput = {
   supersededAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersededReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  profileAmountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1552,6 +1715,7 @@ export type EmployeeLeaveBalanceCreateManyLeaveTypeInput = {
   supersededAt?: Date | string | null
   supersededReason?: string | null
   lastCalculatedAt?: Date | string | null
+  profileAmountId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1575,6 +1739,7 @@ export type EmployeeLeaveBalanceUpdateWithoutLeaveTypeInput = {
   lastCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  profileAmount?: Prisma.EmploymentProfileAmountUpdateOneWithoutBalancesNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutLeaveBalancesNestedInput
   contract?: Prisma.EmploymentContractUpdateOneRequiredWithoutLeaveBalancesNestedInput
   transactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutLeaveBalanceNestedInput
@@ -1600,6 +1765,7 @@ export type EmployeeLeaveBalanceUncheckedUpdateWithoutLeaveTypeInput = {
   supersededAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersededReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  profileAmountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutLeaveBalanceNestedInput
@@ -1625,6 +1791,7 @@ export type EmployeeLeaveBalanceUncheckedUpdateManyWithoutLeaveTypeInput = {
   supersededAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersededReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  profileAmountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1648,6 +1815,7 @@ export type EmployeeLeaveBalanceCreateManyContractInput = {
   supersededAt?: Date | string | null
   supersededReason?: string | null
   lastCalculatedAt?: Date | string | null
+  profileAmountId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1671,6 +1839,7 @@ export type EmployeeLeaveBalanceUpdateWithoutContractInput = {
   lastCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  profileAmount?: Prisma.EmploymentProfileAmountUpdateOneWithoutBalancesNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutLeaveBalancesNestedInput
   leaveType?: Prisma.LeaveTypeUpdateOneRequiredWithoutBalancesNestedInput
   transactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutLeaveBalanceNestedInput
@@ -1696,6 +1865,7 @@ export type EmployeeLeaveBalanceUncheckedUpdateWithoutContractInput = {
   supersededAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersededReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  profileAmountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutLeaveBalanceNestedInput
@@ -1705,6 +1875,107 @@ export type EmployeeLeaveBalanceUncheckedUpdateWithoutContractInput = {
 export type EmployeeLeaveBalanceUncheckedUpdateManyWithoutContractInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  leaveTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  cycleStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cycleEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  openingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  entitlement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  accrued?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  carriedForward?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  adjustments?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  reserved?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  taken?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  expired?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  availableBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
+  supersededAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supersededReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  profileAmountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EmployeeLeaveBalanceCreateManyProfileAmountInput = {
+  id?: string
+  employeeId: string
+  contractId: string
+  leaveTypeId: string
+  cycleStart: Date | string
+  cycleEnd: Date | string
+  openingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  entitlement?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  accrued?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  carriedForward?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  adjustments?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  reserved?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  taken?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  expired?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  availableBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: $Enums.LeaveYearBasis | null
+  supersededAt?: Date | string | null
+  supersededReason?: string | null
+  lastCalculatedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EmployeeLeaveBalanceUpdateWithoutProfileAmountInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  cycleStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cycleEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  openingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  entitlement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  accrued?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  carriedForward?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  adjustments?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  reserved?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  taken?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  expired?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  availableBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
+  supersededAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supersededReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutLeaveBalancesNestedInput
+  contract?: Prisma.EmploymentContractUpdateOneRequiredWithoutLeaveBalancesNestedInput
+  leaveType?: Prisma.LeaveTypeUpdateOneRequiredWithoutBalancesNestedInput
+  transactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutLeaveBalanceNestedInput
+  requests?: Prisma.LeaveRequestUpdateManyWithoutLeaveBalanceNestedInput
+}
+
+export type EmployeeLeaveBalanceUncheckedUpdateWithoutProfileAmountInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  contractId?: Prisma.StringFieldUpdateOperationsInput | string
+  leaveTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  cycleStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cycleEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  openingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  entitlement?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  accrued?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  carriedForward?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  adjustments?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  reserved?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  taken?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  expired?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  availableBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
+  supersededAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supersededReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  transactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutLeaveBalanceNestedInput
+  requests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutLeaveBalanceNestedInput
+}
+
+export type EmployeeLeaveBalanceUncheckedUpdateManyWithoutProfileAmountInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  contractId?: Prisma.StringFieldUpdateOperationsInput | string
   leaveTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   cycleStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   cycleEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1785,8 +2056,10 @@ export type EmployeeLeaveBalanceSelect<ExtArgs extends runtime.Types.Extensions.
   supersededAt?: boolean
   supersededReason?: boolean
   lastCalculatedAt?: boolean
+  profileAmountId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  profileAmount?: boolean | Prisma.EmployeeLeaveBalance$profileAmountArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   contract?: boolean | Prisma.EmploymentContractDefaultArgs<ExtArgs>
   leaveType?: boolean | Prisma.LeaveTypeDefaultArgs<ExtArgs>
@@ -1815,8 +2088,10 @@ export type EmployeeLeaveBalanceSelectCreateManyAndReturn<ExtArgs extends runtim
   supersededAt?: boolean
   supersededReason?: boolean
   lastCalculatedAt?: boolean
+  profileAmountId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  profileAmount?: boolean | Prisma.EmployeeLeaveBalance$profileAmountArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   contract?: boolean | Prisma.EmploymentContractDefaultArgs<ExtArgs>
   leaveType?: boolean | Prisma.LeaveTypeDefaultArgs<ExtArgs>
@@ -1842,8 +2117,10 @@ export type EmployeeLeaveBalanceSelectUpdateManyAndReturn<ExtArgs extends runtim
   supersededAt?: boolean
   supersededReason?: boolean
   lastCalculatedAt?: boolean
+  profileAmountId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  profileAmount?: boolean | Prisma.EmployeeLeaveBalance$profileAmountArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   contract?: boolean | Prisma.EmploymentContractDefaultArgs<ExtArgs>
   leaveType?: boolean | Prisma.LeaveTypeDefaultArgs<ExtArgs>
@@ -1869,12 +2146,14 @@ export type EmployeeLeaveBalanceSelectScalar = {
   supersededAt?: boolean
   supersededReason?: boolean
   lastCalculatedAt?: boolean
+  profileAmountId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type EmployeeLeaveBalanceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "employeeId" | "contractId" | "leaveTypeId" | "cycleStart" | "cycleEnd" | "openingBalance" | "entitlement" | "accrued" | "carriedForward" | "adjustments" | "reserved" | "taken" | "expired" | "availableBalance" | "leaveYearBasis" | "supersededAt" | "supersededReason" | "lastCalculatedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeLeaveBalance"]>
+export type EmployeeLeaveBalanceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "employeeId" | "contractId" | "leaveTypeId" | "cycleStart" | "cycleEnd" | "openingBalance" | "entitlement" | "accrued" | "carriedForward" | "adjustments" | "reserved" | "taken" | "expired" | "availableBalance" | "leaveYearBasis" | "supersededAt" | "supersededReason" | "lastCalculatedAt" | "profileAmountId" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeLeaveBalance"]>
 export type EmployeeLeaveBalanceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  profileAmount?: boolean | Prisma.EmployeeLeaveBalance$profileAmountArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   contract?: boolean | Prisma.EmploymentContractDefaultArgs<ExtArgs>
   leaveType?: boolean | Prisma.LeaveTypeDefaultArgs<ExtArgs>
@@ -1883,11 +2162,13 @@ export type EmployeeLeaveBalanceInclude<ExtArgs extends runtime.Types.Extensions
   _count?: boolean | Prisma.EmployeeLeaveBalanceCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type EmployeeLeaveBalanceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  profileAmount?: boolean | Prisma.EmployeeLeaveBalance$profileAmountArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   contract?: boolean | Prisma.EmploymentContractDefaultArgs<ExtArgs>
   leaveType?: boolean | Prisma.LeaveTypeDefaultArgs<ExtArgs>
 }
 export type EmployeeLeaveBalanceIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  profileAmount?: boolean | Prisma.EmployeeLeaveBalance$profileAmountArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   contract?: boolean | Prisma.EmploymentContractDefaultArgs<ExtArgs>
   leaveType?: boolean | Prisma.LeaveTypeDefaultArgs<ExtArgs>
@@ -1896,6 +2177,7 @@ export type EmployeeLeaveBalanceIncludeUpdateManyAndReturn<ExtArgs extends runti
 export type $EmployeeLeaveBalancePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "EmployeeLeaveBalance"
   objects: {
+    profileAmount: Prisma.$EmploymentProfileAmountPayload<ExtArgs> | null
     employee: Prisma.$EmployeePayload<ExtArgs>
     contract: Prisma.$EmploymentContractPayload<ExtArgs>
     leaveType: Prisma.$LeaveTypePayload<ExtArgs>
@@ -1930,6 +2212,12 @@ export type $EmployeeLeaveBalancePayload<ExtArgs extends runtime.Types.Extension
     supersededAt: Date | null
     supersededReason: string | null
     lastCalculatedAt: Date | null
+    /**
+     * The employment profile amount the days came from. Null = the contract's own
+     * days or the leave type's rule. Set: recalculating keeps this amount, and
+     * monthly accrual leaves the balance alone.
+     */
+    profileAmountId: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["employeeLeaveBalance"]>
@@ -2326,6 +2614,7 @@ readonly fields: EmployeeLeaveBalanceFieldRefs;
  */
 export interface Prisma__EmployeeLeaveBalanceClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  profileAmount<T extends Prisma.EmployeeLeaveBalance$profileAmountArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeLeaveBalance$profileAmountArgs<ExtArgs>>): Prisma.Prisma__EmploymentProfileAmountClient<runtime.Types.Result.GetResult<Prisma.$EmploymentProfileAmountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   employee<T extends Prisma.EmployeeDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeDefaultArgs<ExtArgs>>): Prisma.Prisma__EmployeeClient<runtime.Types.Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   contract<T extends Prisma.EmploymentContractDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmploymentContractDefaultArgs<ExtArgs>>): Prisma.Prisma__EmploymentContractClient<runtime.Types.Result.GetResult<Prisma.$EmploymentContractPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   leaveType<T extends Prisma.LeaveTypeDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveTypeDefaultArgs<ExtArgs>>): Prisma.Prisma__LeaveTypeClient<runtime.Types.Result.GetResult<Prisma.$LeaveTypePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
@@ -2379,6 +2668,7 @@ export interface EmployeeLeaveBalanceFieldRefs {
   readonly supersededAt: Prisma.FieldRef<"EmployeeLeaveBalance", 'DateTime'>
   readonly supersededReason: Prisma.FieldRef<"EmployeeLeaveBalance", 'String'>
   readonly lastCalculatedAt: Prisma.FieldRef<"EmployeeLeaveBalance", 'DateTime'>
+  readonly profileAmountId: Prisma.FieldRef<"EmployeeLeaveBalance", 'String'>
   readonly createdAt: Prisma.FieldRef<"EmployeeLeaveBalance", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"EmployeeLeaveBalance", 'DateTime'>
 }
@@ -2779,6 +3069,25 @@ export type EmployeeLeaveBalanceDeleteManyArgs<ExtArgs extends runtime.Types.Ext
    * Limit how many EmployeeLeaveBalances to delete.
    */
   limit?: number
+}
+
+/**
+ * EmployeeLeaveBalance.profileAmount
+ */
+export type EmployeeLeaveBalance$profileAmountArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmploymentProfileAmount
+   */
+  select?: Prisma.EmploymentProfileAmountSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EmploymentProfileAmount
+   */
+  omit?: Prisma.EmploymentProfileAmountOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmploymentProfileAmountInclude<ExtArgs> | null
+  where?: Prisma.EmploymentProfileAmountWhereInput
 }
 
 /**

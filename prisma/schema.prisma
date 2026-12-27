@@ -2061,6 +2061,7 @@ model LeaveType {
   overrides        LeaveOverride[]
   documentRules    LeaveDocumentRule[]
   profileLeave     EmploymentProfileLeave[]
+  profileAmounts EmploymentProfileAmount[]
   eventVersions    LeaveEventVersion[]
 
   requests LeaveRequest[]
@@ -2130,9 +2131,14 @@ model EmployeeLeaveBalance {
   supersededAt     DateTime?
   supersededReason String?
   lastCalculatedAt DateTime?
+  /// The employment profile amount the days came from. Null = the contract's own
+  /// days or the leave type's rule. Set: recalculating keeps this amount, and
+  /// monthly accrual leaves the balance alone.
+  profileAmountId  String?
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 
+  profileAmount EmploymentProfileAmount? @relation(fields: [profileAmountId], references: [id], onDelete: SetNull)
   employee     Employee                  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
   contract     EmploymentContract        @relation(fields: [contractId], references: [id], onDelete: Cascade)
   leaveType    LeaveType                 @relation(fields: [leaveTypeId], references: [id])
@@ -2143,6 +2149,7 @@ model EmployeeLeaveBalance {
   @@unique([contractId, leaveTypeId, cycleStart, cycleEnd])
   @@index([employeeId, cycleStart, cycleEnd])
   @@index([leaveTypeId])
+  @@index([profileAmountId])
   @@index([availableBalance])
   @@map("employee_leave_balances")
   @@schema("hr")
@@ -10138,8 +10145,9 @@ model JobClassification {
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  positions    Position[]
+  organization   Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  positions      Position[]
+  profileAmounts EmploymentProfileAmount[]
 
   @@unique([organizationId, code])
   @@map("job_classifications")
@@ -11666,8 +11674,9 @@ model EmploymentProfileVersion {
   createdAt         DateTime                       @default(now())
   updatedAt         DateTime                       @updatedAt
 
-  profile EmploymentProfile        @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  profile EmploymentProfile         @relation(fields: [profileId], references: [id], onDelete: Cascade)
   leave   EmploymentProfileLeave[]
+  amounts EmploymentProfileAmount[]
 
   @@unique([profileId, version])
   @@unique([profileId, effectiveFrom])
@@ -11694,6 +11703,38 @@ model EmploymentProfileLeave {
   @@unique([versionId, leaveTypeId])
   @@index([leaveTypeId])
   @@map("employment_profile_leave")
+  @@schema("hr")
+}
+
+/// Days a year of one leave type in a version, for the people it fits: by
+/// months of service, monthly salary and job class. Empty limits fit everybody.
+/// No row that fits: the leave type's own rule is used.
+model EmploymentProfileAmount {
+  id                   String   @id @default(cuid())
+  versionId            String
+  leaveTypeId          String
+  daysPerYear          Decimal  @db.Decimal(9, 2)
+  minimumServiceMonths Int      @default(0)
+  /// Last month it fits; null = no end.
+  maximumServiceMonths Int?
+  /// A month's salary, both ends included. Never fits a daily or hourly rate.
+  minimumSalary        Decimal? @db.Decimal(14, 2)
+  maximumSalary        Decimal? @db.Decimal(14, 2)
+  /// Null = any job class. One for the person's own class wins over any.
+  jobClassificationId  String?
+  prorateFirstYear     Boolean  @default(true)
+  prorateFinalYear     Boolean  @default(true)
+  sortOrder            Int      @default(0)
+
+  version           EmploymentProfileVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  leaveType         LeaveType                @relation(fields: [leaveTypeId], references: [id], onDelete: Restrict)
+  jobClassification JobClassification?       @relation(fields: [jobClassificationId], references: [id], onDelete: Restrict)
+  balances          EmployeeLeaveBalance[]
+
+  @@index([versionId])
+  @@index([leaveTypeId])
+  @@index([jobClassificationId])
+  @@map("employment_profile_amounts")
   @@schema("hr")
 }
 

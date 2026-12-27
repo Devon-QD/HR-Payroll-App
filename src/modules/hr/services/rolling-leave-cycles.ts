@@ -6,10 +6,6 @@ import {
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { dbOrDefault } from "@/src/lib/db-or-default";
-import {
-  serviceMonthsFor,
-  selectGrantRules,
-} from "@/src/modules/hr/lib/contract-leave-entitlement";
 import { entitlementOverridesFromContractFields } from "@/src/modules/hr/lib/contract-leave-overrides";
 import {
   contractYearGrant,
@@ -33,6 +29,7 @@ import {
   type LeaveYearBasis,
 } from "@/src/modules/hr/lib/leave-year";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
+import { loadLeaveGrantRules } from "@/src/modules/hr/services/leave-grant-rules";
 import { liveEmploymentContractWhere } from "@/src/modules/hr/services/expire-ended-employment-contracts";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
@@ -162,6 +159,8 @@ export type PlannedLeaveCycleGrant = {
   /** Contract year number (1-based) when the basis is CONTRACT_YEAR; else null. */
   contractYear: number | null;
   entitlementDays: number;
+  /** The employment profile amount the days came from, if any. */
+  profileAmountId: string | null;
 };
 
 export type LeaveYearOpenedEarlyAudit = {
@@ -198,31 +197,14 @@ export async function planRollingLeaveCycleGrants(
 
   const { contract } = input;
   const counting = await loadOrganizationLeaveCounting(db, contract.employee.organizationId);
-  const rules = await db.leaveEntitlementRule.findMany({
-    where: {
-      organizationId: contract.employee.organizationId,
-      isActive: true,
-      leaveTypeId: { in: input.leaveTypes.map((type) => type.id) },
-      OR: [
-        { employmentType: null },
-        ...(contract.employee.employmentType
-          ? [{ employmentType: contract.employee.employmentType }]
-          : []),
-      ],
-    },
-    orderBy: [{ priority: "desc" }, { minimumServiceMonths: "desc" }],
-    select: {
-      id: true,
-      leaveTypeId: true,
-      annualEntitlement: true,
-      accrualMethod: true,
-      prorateFirstYear: true,
-      prorateFinalYear: true,
-      minimumServiceMonths: true,
-      maximumServiceMonths: true,
-      effectiveFrom: true,
-      effectiveTo: true,
-    },
+  const rules = await loadLeaveGrantRules(db, {
+    contractId: contract.id,
+    employeeId: contract.employeeId,
+    organizationId: contract.employee.organizationId,
+    employmentType: contract.employee.employmentType,
+    hireDate: contract.employee.hireDate,
+    leaveTypeIds: input.leaveTypes.map((type) => type.id),
+    counting,
   });
 
   const grants: PlannedLeaveCycleGrant[] = [];
@@ -251,19 +233,8 @@ export async function planRollingLeaveCycleGrants(
         continue;
       }
 
-      const cycleStartTime = cycle.start.getTime();
-      const effective = rules.filter(
-        (rule) =>
-          rule.leaveTypeId === leaveType.id &&
-          utcDay(rule.effectiveFrom).getTime() <= cycleStartTime &&
-          (rule.effectiveTo == null ||
-            utcDay(rule.effectiveTo).getTime() >= cycleStartTime),
-      );
-      // Tenure at the start of this leave year (rules can step up with service).
-      const serviceMonths = contract.employee.hireDate
-        ? serviceMonthsFor(contract.employee.hireDate, cycle.start, counting.serviceMonths)
-        : null;
-      const rule = selectGrantRules(effective, serviceMonths)[0];
+      // As at the start of this leave year (days can step up with service).
+      const rule = rules.ruleFor(leaveType.id, cycle.start);
 
       const isContractYear = leaveType.basis === "CONTRACT_YEAR";
       const yearIndex = contractYearIndex(contract.startDate, cycle.start);
@@ -277,7 +248,7 @@ export async function planRollingLeaveCycleGrants(
             contractDays: overrideDays,
             rule: rule
               ? {
-                  annualEntitlement: Number(rule.annualEntitlement.toString()),
+                  annualEntitlement: rule.annualEntitlement,
                   prorateFirstYear: rule.prorateFirstYear,
                   prorateFinalYear: rule.prorateFinalYear,
                   upfront: usesUpfrontEntitlementGrant(rule.accrualMethod),
@@ -297,7 +268,7 @@ export async function planRollingLeaveCycleGrants(
           ? overrideDays
           : rule && usesUpfrontEntitlementGrant(rule.accrualMethod)
             ? cycleEntitlementDays({
-                annualEntitlement: rule.annualEntitlement.toString(),
+                annualEntitlement: rule.annualEntitlement,
                 cycle,
                 prorateFirstYear: rule.prorateFirstYear,
                 prorateFinalYear: rule.prorateFinalYear,
@@ -310,6 +281,7 @@ export async function planRollingLeaveCycleGrants(
         cycle,
         contractYear: isContractYear ? yearIndex : null,
         entitlementDays,
+        profileAmountId: (contractYear ? contractYear.source === "rule" : overrideDays === undefined) ? (rule?.profileAmountId ?? null) : null,
       });
     }
   }
@@ -377,6 +349,7 @@ export async function createRollingLeaveCycles(
           entitlement,
           availableBalance: entitlement,
           leaveYearBasis: leaveType.basis as PrismaLeaveYearBasis,
+          profileAmountId: grant.profileAmountId,
           lastCalculatedAt: new Date(),
         },
       });

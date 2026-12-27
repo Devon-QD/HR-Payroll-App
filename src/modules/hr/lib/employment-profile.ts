@@ -4,6 +4,8 @@
  * touch. Pure and client-safe. Names here are for showing only; every rule
  * uses the leave type's id.
  */
+import type { ProfileAmount } from "@/src/modules/hr/lib/profile-amount";
+
 export const PROFILE_LIMITS = { name: 120, description: 500, displayName: 80, helpText: 300, note: 500, reason: 500 } as const;
 
 export type ProfileLeaveRow = {
@@ -15,7 +17,7 @@ export type ProfileLeaveRow = {
 };
 
 /** An activated version. Days are yyyy-mm-dd. */
-export type ProfileVersionInUse = { id: string; version: number; effectiveFrom: string; leave: ProfileLeaveRow[] };
+export type ProfileVersionInUse = { id: string; version: number; effectiveFrom: string; leave: ProfileLeaveRow[]; amounts?: ProfileAmount[] };
 
 export type ProfileAssignmentInUse = {
   profileId: string;
@@ -32,6 +34,8 @@ export type LeaveTerms = {
   version: number;
   /** Offered leave only, by leave type id. */
   offered: Map<string, ProfileLeaveRow>;
+  /** Days a year, by who they fit. */
+  amounts: ProfileAmount[];
 };
 
 /** The activated version with the latest start on or before the day. */
@@ -57,6 +61,7 @@ export function leaveTermsOn(assignments: readonly ProfileAssignmentInUse[], on:
     versionId: version.id,
     version: version.version,
     offered: new Map(version.leave.filter((row) => row.isOffered).map((row) => [row.leaveTypeId, row])),
+    amounts: version.amounts ?? [],
   };
 }
 

@@ -11,10 +11,13 @@ import { todayIsoDate } from "@/src/lib/today";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
-import { getProfileLeaveTypes } from "@/src/modules/hr/data/get-employment-profiles";
+import { getProfileJobClasses, getProfileLeaveTypes } from "@/src/modules/hr/data/get-employment-profiles";
+import { toProfileAmount } from "@/src/modules/hr/data/get-leave-terms";
 import { checkProfileLeave, PROFILE_LIMITS, planAssignment, versionOn, type ProfileLeaveRow } from "@/src/modules/hr/lib/employment-profile";
+import { checkProfileAmounts, PROFILE_AMOUNT_LIMITS, type ProfileAmount } from "@/src/modules/hr/lib/profile-amount";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { liveEmploymentContractWhere } from "@/src/modules/hr/services/expire-ended-employment-contracts";
+import { applyProfileBalances, ProfileBalancesChanged } from "@/src/modules/hr/services/profile-balances";
 
 export type EmploymentProfileState = { status: "idle" | "error" | "success"; message: string; profileId?: string };
 
@@ -199,15 +202,51 @@ function readLeave(raw: string): ProfileLeaveRow[] | null {
   return [...rows.values()];
 }
 
-/** Save the draft's leave. Checked for activation later. */
+/** The days a year sent by the editor. Undefined: not sent. Null: unreadable. */
+function readAmounts(raw: string): Omit<ProfileAmount, "id">[] | null | undefined {
+  if (raw === "") return undefined;
+  let data: unknown;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!Array.isArray(data) || data.length > PROFILE_AMOUNT_LIMITS.rows) return null;
+  const number = (value: unknown, max: number) => (typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= max ? Math.round(value * 100) / 100 : NaN);
+  const orNull = (value: unknown, max: number) => (value == null ? null : number(value, max));
+  const rows = (data as Record<string, unknown>[]).map((item) => ({
+    leaveTypeId: typeof item?.leaveTypeId === "string" ? item.leaveTypeId : "",
+    daysPerYear: number(item?.daysPerYear, PROFILE_AMOUNT_LIMITS.days),
+    minimumServiceMonths: number(item?.minimumServiceMonths, PROFILE_AMOUNT_LIMITS.serviceMonths),
+    maximumServiceMonths: orNull(item?.maximumServiceMonths, PROFILE_AMOUNT_LIMITS.serviceMonths),
+    minimumSalary: orNull(item?.minimumSalary, PROFILE_AMOUNT_LIMITS.salary),
+    maximumSalary: orNull(item?.maximumSalary, PROFILE_AMOUNT_LIMITS.salary),
+    jobClassificationId: typeof item?.jobClassificationId === "string" && item.jobClassificationId ? item.jobClassificationId : null,
+    prorateFirstYear: item?.prorateFirstYear !== false,
+    prorateFinalYear: item?.prorateFinalYear !== false,
+  }));
+  return rows.some((row) => !row.leaveTypeId || Object.values(row).some((value) => Number.isNaN(value))) ? null : rows;
+}
+
+/** Save the draft's leave and days a year. Checked for activation later. */
 export async function saveEmploymentProfileDraft(_previous: EmploymentProfileState, formData: FormData): Promise<EmploymentProfileState> {
   const ctx = await context();
   if ("error" in ctx) return fail(ctx.error ?? NO_ORG);
   const versionId = text(formData, "versionId");
   const leave = readLeave(text(formData, "leave"));
   if (!leave) return fail("The draft could not be read. Refresh the page and try again.");
-  const own = new Set((await getProfileLeaveTypes(ctx.organizationId)).map((type) => type.id));
+  const types = await getProfileLeaveTypes(ctx.organizationId);
+  const own = new Set(types.map((type) => type.id));
   if (leave.some((row) => !own.has(row.leaveTypeId))) return fail("One of the leave types no longer exists. Refresh the page.");
+  const sent = readAmounts(text(formData, "amounts"));
+  if (sent === null) return fail("Check the days a year: one of the numbers is missing or too large.");
+  // Days only for leave that is offered and has a balance.
+  const counted = new Set(types.filter((type) => type.requiresBalance && leave.some((row) => row.leaveTypeId === type.id && row.isOffered)).map((type) => type.id));
+  const amounts = sent?.filter((row) => counted.has(row.leaveTypeId));
+  if (amounts) {
+    const problems = checkProfileAmounts(amounts.map((row, index) => ({ ...row, id: String(index) })), types, await getProfileJobClasses(ctx.organizationId));
+    if (problems.length > 0) return fail(problems.join(" "));
+  }
   const metadata = await getAuditRequestMetadata(formData);
   return attempt(async () => {
     const profileId = await prisma.$transaction(async (tx) => {
@@ -218,7 +257,11 @@ export async function saveEmploymentProfileDraft(_previous: EmploymentProfileSta
       if (touched.count !== 1) throw new Refused("This version is no longer a draft, so it can't be changed. Start a new version from it.");
       await tx.employmentProfileLeave.deleteMany({ where: { versionId } });
       await tx.employmentProfileLeave.createMany({ data: leave.map((row) => ({ versionId, ...row })) });
-      await recordAuditEvent(tx, { userId: ctx.userId, organizationId: ctx.organizationId, moduleKey: "hr", action: "UPDATE", entityType: "EmploymentProfileVersion", entityId: versionId, description: `Saved the draft of "${version.profile.name}" version ${version.version}.`, newValues: { leave }, ...metadata });
+      if (amounts) {
+        await tx.employmentProfileAmount.deleteMany({ where: { versionId } });
+        await tx.employmentProfileAmount.createMany({ data: amounts.map((row, index) => ({ versionId, ...row, sortOrder: index })) });
+      }
+      await recordAuditEvent(tx, { userId: ctx.userId, organizationId: ctx.organizationId, moduleKey: "hr", action: "UPDATE", entityType: "EmploymentProfileVersion", entityId: versionId, description: `Saved the draft of "${version.profile.name}" version ${version.version}.`, newValues: { leave, amounts }, ...metadata });
       return version.profileId;
     });
     revalidate(profileId);
@@ -237,7 +280,7 @@ export async function newEmploymentProfileDraft(_previous: EmploymentProfileStat
       await lockAdvisoryXact(tx, "employment-profile", profileId);
       const profile = await tx.employmentProfile.findFirst({
         where: { id: profileId, organizationId: ctx.organizationId },
-        select: { name: true, isArchived: true, versions: { orderBy: { version: "desc" }, include: { leave: true } } },
+        select: { name: true, isArchived: true, versions: { orderBy: { version: "desc" }, include: { leave: true, amounts: { orderBy: { sortOrder: "asc" } } } } },
       });
       if (!profile) throw new Refused(GONE);
       if (profile.isArchived) throw new Refused("This profile is archived. Bring it back first.");
@@ -250,6 +293,7 @@ export async function newEmploymentProfileDraft(_previous: EmploymentProfileStat
           version: number,
           createdByUserId: ctx.userId,
           leave: { create: (from?.leave ?? []).map(({ leaveTypeId, isOffered, displayName, helpText, sortOrder }) => ({ leaveTypeId, isOffered, displayName, helpText, sortOrder })) },
+          amounts: { create: (from?.amounts ?? []).map(({ id: _id, versionId: _versionId, ...row }) => row) },
         },
         select: { id: true },
       });
@@ -292,17 +336,18 @@ export async function activateEmploymentProfileVersion(_previous: EmploymentProf
   if (iso(from) < today) return fail("A version can start today or later, not in the past.");
   if (changeNote && changeNote.length > PROFILE_LIMITS.note) return fail(`Keep the note under ${PROFILE_LIMITS.note} characters.`);
   if (formData.get("reviewed") !== "on") return fail("Tick that you have checked the leave offered and who it affects.");
-  const types = await getProfileLeaveTypes(ctx.organizationId);
+  const [types, jobClasses] = await Promise.all([getProfileLeaveTypes(ctx.organizationId), getProfileJobClasses(ctx.organizationId)]);
   const metadata = await getAuditRequestMetadata(formData);
   return attempt(async () => {
     const result = await prisma.$transaction(async (tx) => {
       const owner = await tx.employmentProfileVersion.findFirst({ where: { id: versionId, profile: { organizationId: ctx.organizationId } }, select: { profileId: true } });
       if (!owner) throw new Refused("We couldn't find this draft. It may have been discarded. Refresh the page.");
       await lockAdvisoryXact(tx, "employment-profile", owner.profileId);
-      const version = await tx.employmentProfileVersion.findUniqueOrThrow({ where: { id: versionId }, include: { leave: true, profile: { select: { name: true, isArchived: true } } } });
+      const version = await tx.employmentProfileVersion.findUniqueOrThrow({ where: { id: versionId }, include: { leave: true, amounts: { orderBy: { sortOrder: "asc" } }, profile: { select: { name: true, isArchived: true } } } });
       if (version.status !== "DRAFT") throw new Refused("This version is no longer a draft. Refresh the page.");
       if (version.profile.isArchived) throw new Refused("This profile is archived. Bring it back first.");
-      const problems = checkProfileLeave(version.leave, types);
+      const amounts = version.amounts.map(toProfileAmount);
+      const problems = [...checkProfileLeave(version.leave, types), ...checkProfileAmounts(amounts, types, jobClasses)];
       if (problems.length > 0) throw new Refused(`Not ready yet: ${problems.join(" ")}`);
       const later = await tx.employmentProfileVersion.findFirst({ where: { profileId: version.profileId, status: "ACTIVATED", effectiveFrom: { gte: from } }, orderBy: { effectiveFrom: "desc" }, select: { version: true, effectiveFrom: true } });
       if (later) throw new Refused(`Version ${later.version} already starts on ${formatDisplayDate(iso(later.effectiveFrom!))}. A new version must start after it.`);
@@ -315,7 +360,7 @@ export async function activateEmploymentProfileVersion(_previous: EmploymentProf
         entityType: "EmploymentProfileVersion",
         entityId: versionId,
         description: `Activated "${version.profile.name}" version ${version.version} from ${iso(from)}.`,
-        newValues: { effectiveFrom: iso(from), changeNote, leave: version.leave.map(({ leaveTypeId, isOffered, displayName, helpText }) => ({ leaveTypeId, isOffered, displayName, helpText })) },
+        newValues: { effectiveFrom: iso(from), changeNote, leave: version.leave.map(({ leaveTypeId, isOffered, displayName, helpText }) => ({ leaveTypeId, isOffered, displayName, helpText })), amounts },
         ...metadata,
       });
       return { profileId: version.profileId, version: version.version };
@@ -422,4 +467,63 @@ export async function endEmploymentProfileAssignment(_previous: EmploymentProfil
     revalidate(result.profileId);
     return done(result.message);
   });
+}
+
+/**
+ * Give chosen people the profile's days on the balances they hold now. Only
+ * the lines ticked, only as they were shown, and all of them or none.
+ */
+export async function applyEmploymentProfileDays(_previous: EmploymentProfileState, formData: FormData): Promise<EmploymentProfileState> {
+  const ctx = await context();
+  if ("error" in ctx) return fail(ctx.error ?? NO_ORG);
+  const profileId = text(formData, "profileId");
+  const reason = text(formData, "reason");
+  let chosen: { key: string; employeeId: string; from: number | null; to: number }[];
+  try {
+    const raw = JSON.parse(text(formData, "chosen")) as Record<string, unknown>[];
+    chosen = raw.map((row) => {
+      if (typeof row.key !== "string" || typeof row.employeeId !== "string" || typeof row.to !== "number" || (row.from !== null && typeof row.from !== "number")) throw new Error("unreadable");
+      return { key: row.key, employeeId: row.employeeId, from: row.from, to: row.to };
+    });
+  } catch {
+    return fail("The choices could not be read. Refresh the page and try again.");
+  }
+  if (chosen.length === 0) return fail("Tick at least one balance to change.");
+  if (chosen.length > 2000 || new Set(chosen.map((row) => row.key)).size !== chosen.length) return fail("The choices could not be read. Refresh the page and try again.");
+  if (reason.length < 5 || reason.length > PROFILE_LIMITS.reason) return fail(`Give the reason, in 5 to ${PROFILE_LIMITS.reason} characters.`);
+  const metadata = await getAuditRequestMetadata(formData);
+  try {
+    return await attempt(async () => {
+      await prisma.$transaction(
+        async (tx) => {
+          await lockAdvisoryXact(tx, "employment-profile", profileId);
+          const profile = await tx.employmentProfile.findFirst({ where: { id: profileId, organizationId: ctx.organizationId }, select: { name: true } });
+          if (!profile) throw new Refused(GONE);
+          const applied = await applyProfileBalances(tx, { organizationId: ctx.organizationId, profileId, profileName: profile.name, today: todayIsoDate(), actorUserId: ctx.userId, chosen });
+          for (const row of applied) {
+            await recordAuditEvent(tx, {
+              userId: ctx.userId,
+              organizationId: ctx.organizationId,
+              moduleKey: "hr",
+              action: "UPDATE",
+              entityType: "EmploymentContract",
+              entityId: row.contractId,
+              description: `Set ${row.employeeName}'s ${row.leaveName} to ${row.to} days for ${row.cycleStart} to ${row.cycleEnd} from the employment profile "${profile.name}". Reason: ${reason}`,
+              oldValues: { entitlement: row.from },
+              newValues: { entitlement: row.to, leaveTypeId: row.leaveTypeId, cycleStart: row.cycleStart, cycleEnd: row.cycleEnd, profileId, profileAmountId: row.amountId, reason },
+              ...metadata,
+            });
+          }
+        },
+        { timeout: 60_000 },
+      );
+      revalidate(profileId);
+      revalidatePath("/people/leave/balances");
+      revalidatePath("/people/leave");
+      return done(`${chosen.length} ${chosen.length === 1 ? "balance" : "balances"} changed.`);
+    });
+  } catch (error) {
+    if (error instanceof ProfileBalancesChanged) return fail(`${error.message} Nothing was changed. Refresh the page and check again.`);
+    throw error;
+  }
 }

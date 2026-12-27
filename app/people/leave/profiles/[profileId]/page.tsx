@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { prisma } from "@/lib/prisma";
 import { NotFoundState } from "@/src/components/app/states/states";
 import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
@@ -10,8 +11,11 @@ import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-sc
 import { EmploymentProfileDetailsForm, NewEmploymentProfileDraftButton } from "@/src/modules/hr/components/employment-profile-forms";
 import { EmploymentProfilePeople } from "@/src/modules/hr/components/employment-profile-people";
 import { EmploymentProfileVersionEditor } from "@/src/modules/hr/components/employment-profile-version-editor";
-import { getEmploymentProfile, getProfileLeaveTypes, getProfilePeople } from "@/src/modules/hr/data/get-employment-profiles";
+import { ProfileBalanceChanges } from "@/src/modules/hr/components/profile-balance-changes";
+import { getEmploymentProfile, getProfileJobClasses, getProfileLeaveTypes, getProfilePeople } from "@/src/modules/hr/data/get-employment-profiles";
 import { requireLeaveManageAccess } from "@/src/modules/hr/data/require-people-access";
+import { describeProfileAmount } from "@/src/modules/hr/lib/profile-amount";
+import { planProfileBalances } from "@/src/modules/hr/services/profile-balances";
 import { PROFILE_VERSION_STATE_LABELS, profileVersionState } from "@/src/modules/hr/lib/employment-profile";
 
 export const metadata: Metadata = { title: "Employment profile" };
@@ -25,12 +29,18 @@ export default async function EmploymentProfilePage({ params }: { params: Promis
   const profile = await getEmploymentProfile(organizationId, profileId);
   if (!profile) return <NotFoundState />;
   const today = todayIsoDate();
-  const [leaveTypes, people] = await Promise.all([getProfileLeaveTypes(organizationId), getProfilePeople(organizationId, today)]);
+  const [leaveTypes, people, jobClasses] = await Promise.all([getProfileLeaveTypes(organizationId), getProfilePeople(organizationId, today), getProfileJobClasses(organizationId)]);
+  const jobClassName = new Map(jobClasses.map((row) => [row.id, row.name]));
   const typeName = new Map(leaveTypes.map((type) => [type.id, type.name]));
   const draft = profile.versions.find((version) => version.status === "DRAFT");
   const history = profile.versions.filter((version) => version.status !== "DRAFT");
   const activated = history.flatMap((version) => (version.status === "ACTIVATED" && version.effectiveFrom ? [{ id: version.id, version: version.version, effectiveFrom: version.effectiveFrom, leave: version.leave }] : []));
   const under = people.filter((person) => person.assignments.some((row) => row.profileId === profile.id && (row.endsOn == null || row.endsOn >= today)));
+
+  // One after the other: each reads every person under the profile.
+  const ask = { organizationId, profileId: profile.id, today };
+  const draftBalances = draft && draft.amounts.length > 0 ? await planProfileBalances(prisma, { ...ask, versionId: draft.id }) : [];
+  const currentBalances = activated.length > 0 ? await planProfileBalances(prisma, ask) : [];
 
   return (
     <SettingsSectionChrome title={profile.name} description={profile.description ?? "A group of staff on the same terms. Each change is a new version from a date."}>
@@ -44,10 +54,27 @@ export default async function EmploymentProfilePage({ params }: { params: Promis
         </section>
 
         {draft ? (
-          <EmploymentProfileVersionEditor key={draft.id} versionId={draft.id} version={draft.version} initial={draft.leave} leaveTypes={leaveTypes} people={under} today={today} />
+          <EmploymentProfileVersionEditor key={draft.id} versionId={draft.id} version={draft.version} initial={draft.leave} initialAmounts={draft.amounts} jobClasses={jobClasses} leaveTypes={leaveTypes} people={under} today={today} />
         ) : profile.isArchived ? null : (
           <NewEmploymentProfileDraftButton profileId={profile.id} label={history.length > 0 ? "Start a new version" : "Start a draft"} />
         )}
+
+        {draftBalances.length > 0 ? (
+          <ProfileBalanceChanges
+            title={`What draft version ${draft!.version} would mean`}
+            intro="For people under this profile today, from the draft as last saved. Activating it changes no balance: you choose that afterwards."
+            rows={draftBalances}
+          />
+        ) : null}
+
+        {currentBalances.length > 0 ? (
+          <ProfileBalanceChanges
+            profileId={profile.id}
+            title="Current balances"
+            intro="New contracts and new leave years take this profile's days by themselves. Balances people hold now change only if you tick them here."
+            rows={currentBalances}
+          />
+        ) : null}
 
         {activated.length > 0 ? (
           <EmploymentProfilePeople profileId={profile.id} isArchived={profile.isArchived} versions={activated} leaveTypes={leaveTypes} people={people} today={today} />
@@ -76,6 +103,15 @@ export default async function EmploymentProfilePage({ params }: { params: Promis
                           .join(", ")}
                         .
                       </p>
+                      {version.amounts.length > 0 ? (
+                        <ul className="list-disc pl-5 text-muted-foreground">
+                          {version.amounts.map((row) => (
+                            <li key={row.id}>
+                              {typeName.get(row.leaveTypeId) ?? "A removed leave type"}: {describeProfileAmount(row, row.jobClassificationId ? jobClassName.get(row.jobClassificationId) : null)}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
                       {version.activatedByName ? <p className="text-muted-foreground">Activated by {version.activatedByName}.</p> : null}
                       {version.changeNote ? <p className="text-muted-foreground">Note: {version.changeNote}</p> : null}
                     </>

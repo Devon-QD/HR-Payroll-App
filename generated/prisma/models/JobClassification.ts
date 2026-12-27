@@ -250,6 +250,7 @@ export type JobClassificationWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"JobClassification"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   positions?: Prisma.PositionListRelationFilter
+  profileAmounts?: Prisma.EmploymentProfileAmountListRelationFilter
 }
 
 export type JobClassificationOrderByWithRelationInput = {
@@ -264,6 +265,7 @@ export type JobClassificationOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   positions?: Prisma.PositionOrderByRelationAggregateInput
+  profileAmounts?: Prisma.EmploymentProfileAmountOrderByRelationAggregateInput
 }
 
 export type JobClassificationWhereUniqueInput = Prisma.AtLeast<{
@@ -282,6 +284,7 @@ export type JobClassificationWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"JobClassification"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   positions?: Prisma.PositionListRelationFilter
+  profileAmounts?: Prisma.EmploymentProfileAmountListRelationFilter
 }, "id" | "organizationId_code">
 
 export type JobClassificationOrderByWithAggregationInput = {
@@ -327,6 +330,7 @@ export type JobClassificationCreateInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutJobClassificationsInput
   positions?: Prisma.PositionCreateNestedManyWithoutJobClassificationInput
+  profileAmounts?: Prisma.EmploymentProfileAmountCreateNestedManyWithoutJobClassificationInput
 }
 
 export type JobClassificationUncheckedCreateInput = {
@@ -340,6 +344,7 @@ export type JobClassificationUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   positions?: Prisma.PositionUncheckedCreateNestedManyWithoutJobClassificationInput
+  profileAmounts?: Prisma.EmploymentProfileAmountUncheckedCreateNestedManyWithoutJobClassificationInput
 }
 
 export type JobClassificationUpdateInput = {
@@ -353,6 +358,7 @@ export type JobClassificationUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutJobClassificationsNestedInput
   positions?: Prisma.PositionUpdateManyWithoutJobClassificationNestedInput
+  profileAmounts?: Prisma.EmploymentProfileAmountUpdateManyWithoutJobClassificationNestedInput
 }
 
 export type JobClassificationUncheckedUpdateInput = {
@@ -366,6 +372,7 @@ export type JobClassificationUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   positions?: Prisma.PositionUncheckedUpdateManyWithoutJobClassificationNestedInput
+  profileAmounts?: Prisma.EmploymentProfileAmountUncheckedUpdateManyWithoutJobClassificationNestedInput
 }
 
 export type JobClassificationCreateManyInput = {
@@ -525,6 +532,22 @@ export type JobClassificationUpdateOneWithoutPositionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.JobClassificationUpdateToOneWithWhereWithoutPositionsInput, Prisma.JobClassificationUpdateWithoutPositionsInput>, Prisma.JobClassificationUncheckedUpdateWithoutPositionsInput>
 }
 
+export type JobClassificationCreateNestedOneWithoutProfileAmountsInput = {
+  create?: Prisma.XOR<Prisma.JobClassificationCreateWithoutProfileAmountsInput, Prisma.JobClassificationUncheckedCreateWithoutProfileAmountsInput>
+  connectOrCreate?: Prisma.JobClassificationCreateOrConnectWithoutProfileAmountsInput
+  connect?: Prisma.JobClassificationWhereUniqueInput
+}
+
+export type JobClassificationUpdateOneWithoutProfileAmountsNestedInput = {
+  create?: Prisma.XOR<Prisma.JobClassificationCreateWithoutProfileAmountsInput, Prisma.JobClassificationUncheckedCreateWithoutProfileAmountsInput>
+  connectOrCreate?: Prisma.JobClassificationCreateOrConnectWithoutProfileAmountsInput
+  upsert?: Prisma.JobClassificationUpsertWithoutProfileAmountsInput
+  disconnect?: Prisma.JobClassificationWhereInput | boolean
+  delete?: Prisma.JobClassificationWhereInput | boolean
+  connect?: Prisma.JobClassificationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.JobClassificationUpdateToOneWithWhereWithoutProfileAmountsInput, Prisma.JobClassificationUpdateWithoutProfileAmountsInput>, Prisma.JobClassificationUncheckedUpdateWithoutProfileAmountsInput>
+}
+
 export type JobClassificationCreateWithoutOrganizationInput = {
   id?: string
   code: string
@@ -535,6 +558,7 @@ export type JobClassificationCreateWithoutOrganizationInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   positions?: Prisma.PositionCreateNestedManyWithoutJobClassificationInput
+  profileAmounts?: Prisma.EmploymentProfileAmountCreateNestedManyWithoutJobClassificationInput
 }
 
 export type JobClassificationUncheckedCreateWithoutOrganizationInput = {
@@ -547,6 +571,7 @@ export type JobClassificationUncheckedCreateWithoutOrganizationInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   positions?: Prisma.PositionUncheckedCreateNestedManyWithoutJobClassificationInput
+  profileAmounts?: Prisma.EmploymentProfileAmountUncheckedCreateNestedManyWithoutJobClassificationInput
 }
 
 export type JobClassificationCreateOrConnectWithoutOrganizationInput = {
@@ -600,6 +625,7 @@ export type JobClassificationCreateWithoutPositionsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutJobClassificationsInput
+  profileAmounts?: Prisma.EmploymentProfileAmountCreateNestedManyWithoutJobClassificationInput
 }
 
 export type JobClassificationUncheckedCreateWithoutPositionsInput = {
@@ -612,6 +638,7 @@ export type JobClassificationUncheckedCreateWithoutPositionsInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  profileAmounts?: Prisma.EmploymentProfileAmountUncheckedCreateNestedManyWithoutJobClassificationInput
 }
 
 export type JobClassificationCreateOrConnectWithoutPositionsInput = {
@@ -640,6 +667,7 @@ export type JobClassificationUpdateWithoutPositionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutJobClassificationsNestedInput
+  profileAmounts?: Prisma.EmploymentProfileAmountUpdateManyWithoutJobClassificationNestedInput
 }
 
 export type JobClassificationUncheckedUpdateWithoutPositionsInput = {
@@ -652,6 +680,75 @@ export type JobClassificationUncheckedUpdateWithoutPositionsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  profileAmounts?: Prisma.EmploymentProfileAmountUncheckedUpdateManyWithoutJobClassificationNestedInput
+}
+
+export type JobClassificationCreateWithoutProfileAmountsInput = {
+  id?: string
+  code: string
+  name: string
+  grade?: string | null
+  managementLevel?: number | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutJobClassificationsInput
+  positions?: Prisma.PositionCreateNestedManyWithoutJobClassificationInput
+}
+
+export type JobClassificationUncheckedCreateWithoutProfileAmountsInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  grade?: string | null
+  managementLevel?: number | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  positions?: Prisma.PositionUncheckedCreateNestedManyWithoutJobClassificationInput
+}
+
+export type JobClassificationCreateOrConnectWithoutProfileAmountsInput = {
+  where: Prisma.JobClassificationWhereUniqueInput
+  create: Prisma.XOR<Prisma.JobClassificationCreateWithoutProfileAmountsInput, Prisma.JobClassificationUncheckedCreateWithoutProfileAmountsInput>
+}
+
+export type JobClassificationUpsertWithoutProfileAmountsInput = {
+  update: Prisma.XOR<Prisma.JobClassificationUpdateWithoutProfileAmountsInput, Prisma.JobClassificationUncheckedUpdateWithoutProfileAmountsInput>
+  create: Prisma.XOR<Prisma.JobClassificationCreateWithoutProfileAmountsInput, Prisma.JobClassificationUncheckedCreateWithoutProfileAmountsInput>
+  where?: Prisma.JobClassificationWhereInput
+}
+
+export type JobClassificationUpdateToOneWithWhereWithoutProfileAmountsInput = {
+  where?: Prisma.JobClassificationWhereInput
+  data: Prisma.XOR<Prisma.JobClassificationUpdateWithoutProfileAmountsInput, Prisma.JobClassificationUncheckedUpdateWithoutProfileAmountsInput>
+}
+
+export type JobClassificationUpdateWithoutProfileAmountsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managementLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutJobClassificationsNestedInput
+  positions?: Prisma.PositionUpdateManyWithoutJobClassificationNestedInput
+}
+
+export type JobClassificationUncheckedUpdateWithoutProfileAmountsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  grade?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managementLevel?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  positions?: Prisma.PositionUncheckedUpdateManyWithoutJobClassificationNestedInput
 }
 
 export type JobClassificationCreateManyOrganizationInput = {
@@ -675,6 +772,7 @@ export type JobClassificationUpdateWithoutOrganizationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   positions?: Prisma.PositionUpdateManyWithoutJobClassificationNestedInput
+  profileAmounts?: Prisma.EmploymentProfileAmountUpdateManyWithoutJobClassificationNestedInput
 }
 
 export type JobClassificationUncheckedUpdateWithoutOrganizationInput = {
@@ -687,6 +785,7 @@ export type JobClassificationUncheckedUpdateWithoutOrganizationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   positions?: Prisma.PositionUncheckedUpdateManyWithoutJobClassificationNestedInput
+  profileAmounts?: Prisma.EmploymentProfileAmountUncheckedUpdateManyWithoutJobClassificationNestedInput
 }
 
 export type JobClassificationUncheckedUpdateManyWithoutOrganizationInput = {
@@ -707,10 +806,12 @@ export type JobClassificationUncheckedUpdateManyWithoutOrganizationInput = {
 
 export type JobClassificationCountOutputType = {
   positions: number
+  profileAmounts: number
 }
 
 export type JobClassificationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   positions?: boolean | JobClassificationCountOutputTypeCountPositionsArgs
+  profileAmounts?: boolean | JobClassificationCountOutputTypeCountProfileAmountsArgs
 }
 
 /**
@@ -730,6 +831,13 @@ export type JobClassificationCountOutputTypeCountPositionsArgs<ExtArgs extends r
   where?: Prisma.PositionWhereInput
 }
 
+/**
+ * JobClassificationCountOutputType without action
+ */
+export type JobClassificationCountOutputTypeCountProfileAmountsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EmploymentProfileAmountWhereInput
+}
+
 
 export type JobClassificationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -743,6 +851,7 @@ export type JobClassificationSelect<ExtArgs extends runtime.Types.Extensions.Int
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   positions?: boolean | Prisma.JobClassification$positionsArgs<ExtArgs>
+  profileAmounts?: boolean | Prisma.JobClassification$profileAmountsArgs<ExtArgs>
   _count?: boolean | Prisma.JobClassificationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["jobClassification"]>
 
@@ -788,6 +897,7 @@ export type JobClassificationOmit<ExtArgs extends runtime.Types.Extensions.Inter
 export type JobClassificationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   positions?: boolean | Prisma.JobClassification$positionsArgs<ExtArgs>
+  profileAmounts?: boolean | Prisma.JobClassification$profileAmountsArgs<ExtArgs>
   _count?: boolean | Prisma.JobClassificationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type JobClassificationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -802,6 +912,7 @@ export type $JobClassificationPayload<ExtArgs extends runtime.Types.Extensions.I
   objects: {
     organization: Prisma.$OrganizationPayload<ExtArgs>
     positions: Prisma.$PositionPayload<ExtArgs>[]
+    profileAmounts: Prisma.$EmploymentProfileAmountPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1212,6 +1323,7 @@ export interface Prisma__JobClassificationClient<T, Null = never, ExtArgs extend
   readonly [Symbol.toStringTag]: "PrismaPromise"
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   positions<T extends Prisma.JobClassification$positionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.JobClassification$positionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PositionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  profileAmounts<T extends Prisma.JobClassification$profileAmountsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.JobClassification$profileAmountsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmploymentProfileAmountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1672,6 +1784,30 @@ export type JobClassification$positionsArgs<ExtArgs extends runtime.Types.Extens
   take?: number
   skip?: number
   distinct?: Prisma.PositionScalarFieldEnum | Prisma.PositionScalarFieldEnum[]
+}
+
+/**
+ * JobClassification.profileAmounts
+ */
+export type JobClassification$profileAmountsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmploymentProfileAmount
+   */
+  select?: Prisma.EmploymentProfileAmountSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EmploymentProfileAmount
+   */
+  omit?: Prisma.EmploymentProfileAmountOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmploymentProfileAmountInclude<ExtArgs> | null
+  where?: Prisma.EmploymentProfileAmountWhereInput
+  orderBy?: Prisma.EmploymentProfileAmountOrderByWithRelationInput | Prisma.EmploymentProfileAmountOrderByWithRelationInput[]
+  cursor?: Prisma.EmploymentProfileAmountWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EmploymentProfileAmountScalarFieldEnum | Prisma.EmploymentProfileAmountScalarFieldEnum[]
 }
 
 /**

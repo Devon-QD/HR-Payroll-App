@@ -1,12 +1,35 @@
-import type { Prisma } from "@/generated/prisma/client";
+import type { EmploymentProfileAmount, Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { formatDisplayDate } from "@/src/lib/format";
 import { leaveTermsOn, type ProfileAssignmentInUse } from "@/src/modules/hr/lib/employment-profile";
+import type { ProfileAmount } from "@/src/modules/hr/lib/profile-amount";
 
 type Db = Prisma.TransactionClient | typeof prisma;
 
 function iso(value: Date): string {
   return value.toISOString().slice(0, 10);
+}
+
+export const profileAmountSelect = {
+  id: true,
+  leaveTypeId: true,
+  daysPerYear: true,
+  minimumServiceMonths: true,
+  maximumServiceMonths: true,
+  minimumSalary: true,
+  maximumSalary: true,
+  jobClassificationId: true,
+  prorateFirstYear: true,
+  prorateFinalYear: true,
+} as const satisfies Prisma.EmploymentProfileAmountSelect;
+
+export function toProfileAmount(row: Pick<EmploymentProfileAmount, keyof typeof profileAmountSelect>): ProfileAmount {
+  return {
+    ...row,
+    daysPerYear: Number(row.daysPerYear),
+    minimumSalary: row.minimumSalary == null ? null : Number(row.minimumSalary),
+    maximumSalary: row.maximumSalary == null ? null : Number(row.maximumSalary),
+  };
 }
 
 /** A person's profile assignments with the activated versions of each. Empty: no profile. */
@@ -28,6 +51,7 @@ export async function getProfileAssignments(employeeId: string, db: Db = prisma)
               version: true,
               effectiveFrom: true,
               leave: { select: { leaveTypeId: true, isOffered: true, displayName: true, helpText: true, sortOrder: true } },
+              amounts: { orderBy: { sortOrder: "asc" }, select: profileAmountSelect },
             },
           },
         },
@@ -44,6 +68,7 @@ export async function getProfileAssignments(employeeId: string, db: Db = prisma)
       version: version.version,
       effectiveFrom: iso(version.effectiveFrom!),
       leave: version.leave,
+      amounts: version.amounts.map(toProfileAmount),
     })),
   }));
 }

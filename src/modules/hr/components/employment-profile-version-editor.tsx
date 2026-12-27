@@ -15,8 +15,10 @@ import {
   type EmploymentProfileState,
 } from "@/src/modules/hr/actions/manage-employment-profiles";
 import { ProfileImpactList } from "@/src/modules/hr/components/employment-profile-forms";
-import type { ProfileLeaveType } from "@/src/modules/hr/data/get-employment-profiles";
+import { emptyAmount, ProfileAmountRows, readAmountDraft, toAmountDraft, type AmountDraft } from "@/src/modules/hr/components/profile-amount-rows";
+import type { ProfileJobClass, ProfileLeaveType } from "@/src/modules/hr/data/get-employment-profiles";
 import { checkProfileLeave, PROFILE_LIMITS, profileImpact, type ProfileLeaveRow, type ProfilePersonLeave } from "@/src/modules/hr/lib/employment-profile";
+import { checkProfileAmounts, type ProfileAmount } from "@/src/modules/hr/lib/profile-amount";
 
 const idle: EmploymentProfileState = { status: "idle", message: "" };
 
@@ -36,6 +38,8 @@ export function EmploymentProfileVersionEditor({
   versionId,
   version,
   initial,
+  initialAmounts,
+  jobClasses,
   leaveTypes,
   people,
   today,
@@ -43,6 +47,8 @@ export function EmploymentProfileVersionEditor({
   versionId: string;
   version: number;
   initial: ProfileLeaveRow[];
+  initialAmounts: ProfileAmount[];
+  jobClasses: ProfileJobClass[];
   leaveTypes: ProfileLeaveType[];
   /** People under the profile now or later. */
   people: ProfilePersonLeave[];
@@ -51,9 +57,10 @@ export function EmploymentProfileVersionEditor({
   const router = useRouter();
   const [confirm, dialog] = useConfirm();
   const [rows, setRows] = useState(() => startingRows(initial, leaveTypes));
-  const [saved, setSaved] = useState(() => JSON.stringify(startingRows(initial, leaveTypes)));
+  const [amounts, setAmounts] = useState<AmountDraft[]>(() => initialAmounts.map(toAmountDraft));
+  const [saved, setSaved] = useState(() => JSON.stringify([startingRows(initial, leaveTypes), initialAmounts.map(toAmountDraft)]));
   const [effectiveFrom, setEffectiveFrom] = useState(today);
-  const current = JSON.stringify(rows);
+  const current = JSON.stringify([rows, amounts]);
   const [save, saving] = useToastAction(saveEmploymentProfileDraft, idle, () => {
     setSaved(current);
     router.refresh();
@@ -64,7 +71,11 @@ export function EmploymentProfileVersionEditor({
   const dirty = current !== saved;
   const types = useMemo(() => new Map(leaveTypes.map((type) => [type.id, type])), [leaveTypes]);
   const typeName = useMemo(() => new Map(leaveTypes.map((type) => [type.id, type.name])), [leaveTypes]);
-  const problems = checkProfileLeave(rows, leaveTypes);
+  // Only leave that is offered and has a balance keeps its days.
+  const counted = new Set(rows.filter((row) => row.isOffered && types.get(row.leaveTypeId)?.requiresBalance).map((row) => row.leaveTypeId));
+  const days = amounts.filter((row) => counted.has(row.leaveTypeId)).map(readAmountDraft);
+  const dayProblems = checkProfileAmounts(days, leaveTypes, jobClasses);
+  const problems = [...checkProfileLeave(rows, leaveTypes), ...dayProblems];
   const impact = profileImpact(people, new Set(rows.filter((row) => row.isOffered).map((row) => row.leaveTypeId)));
 
   const change = (index: number, values: Partial<ProfileLeaveRow>) => setRows((list) => list.map((row, at) => (at === index ? { ...row, ...values } : row)));
@@ -119,6 +130,18 @@ export function EmploymentProfileVersionEditor({
               {row.isOffered && !type.requiresBalance ? (
                 <p className="text-xs text-muted-foreground md:col-span-4">No balance: people can ask for it, and no days are taken from them.</p>
               ) : null}
+              {counted.has(row.leaveTypeId) ? (
+                <ProfileAmountRows
+                  leaveName={type.name}
+                  amounts={amounts}
+                  leaveTypeId={row.leaveTypeId}
+                  jobClasses={jobClasses}
+                  disabled={busy}
+                  onAdd={() => setAmounts((list) => [...list, emptyAmount(row.leaveTypeId)])}
+                  onChange={(key, values) => setAmounts((list) => list.map((item) => (item.key === key ? { ...item, ...values } : item)))}
+                  onRemove={(key) => setAmounts((list) => list.filter((item) => item.key !== key))}
+                />
+              ) : null}
             </li>
           );
         })}
@@ -141,11 +164,12 @@ export function EmploymentProfileVersionEditor({
         <Button
           type="button"
           size="sm"
-          disabled={busy || !dirty}
+          disabled={busy || !dirty || dayProblems.length > 0}
           onClick={() => {
             const data = new FormData();
             data.set("versionId", versionId);
-            data.set("leave", current);
+            data.set("leave", JSON.stringify(rows));
+            data.set("amounts", JSON.stringify(days));
             save(data);
           }}
         >

@@ -338,6 +338,7 @@ export const ModelName = {
   EmploymentProfile: 'EmploymentProfile',
   EmploymentProfileVersion: 'EmploymentProfileVersion',
   EmploymentProfileLeave: 'EmploymentProfileLeave',
+  EmploymentProfileAmount: 'EmploymentProfileAmount',
   EmployeeProfileAssignment: 'EmployeeProfileAssignment'
 } as const
 
@@ -1069,6 +1070,7 @@ export const EmployeeLeaveBalanceScalarFieldEnum = {
   supersededAt: 'supersededAt',
   supersededReason: 'supersededReason',
   lastCalculatedAt: 'lastCalculatedAt',
+  profileAmountId: 'profileAmountId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -6333,6 +6335,24 @@ export const EmploymentProfileLeaveScalarFieldEnum = {
 } as const
 
 export type EmploymentProfileLeaveScalarFieldEnum = (typeof EmploymentProfileLeaveScalarFieldEnum)[keyof typeof EmploymentProfileLeaveScalarFieldEnum]
+
+
+export const EmploymentProfileAmountScalarFieldEnum = {
+  id: 'id',
+  versionId: 'versionId',
+  leaveTypeId: 'leaveTypeId',
+  daysPerYear: 'daysPerYear',
+  minimumServiceMonths: 'minimumServiceMonths',
+  maximumServiceMonths: 'maximumServiceMonths',
+  minimumSalary: 'minimumSalary',
+  maximumSalary: 'maximumSalary',
+  jobClassificationId: 'jobClassificationId',
+  prorateFirstYear: 'prorateFirstYear',
+  prorateFinalYear: 'prorateFinalYear',
+  sortOrder: 'sortOrder'
+} as const
+
+export type EmploymentProfileAmountScalarFieldEnum = (typeof EmploymentProfileAmountScalarFieldEnum)[keyof typeof EmploymentProfileAmountScalarFieldEnum]
 
 
 export const EmployeeProfileAssignmentScalarFieldEnum = {

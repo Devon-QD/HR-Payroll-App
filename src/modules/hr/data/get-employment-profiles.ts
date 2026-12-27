@@ -1,5 +1,7 @@
 import { prisma } from "@/lib/prisma";
+import { profileAmountSelect, toProfileAmount } from "@/src/modules/hr/data/get-leave-terms";
 import type { AssignmentSpan, ProfileLeaveRow, ProfilePersonLeave } from "@/src/modules/hr/lib/employment-profile";
+import type { ProfileAmount } from "@/src/modules/hr/lib/profile-amount";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { liveEmploymentContractWhere } from "@/src/modules/hr/services/expire-ended-employment-contracts";
 
@@ -16,6 +18,7 @@ export type ProfileVersionRecord = {
   activatedAt: string | null;
   activatedByName: string | null;
   leave: ProfileLeaveRow[];
+  amounts: ProfileAmount[];
 };
 
 export type ProfileListItem = {
@@ -59,6 +62,17 @@ export async function getProfileLeaveTypes(organizationId: string): Promise<Prof
   });
 }
 
+export type ProfileJobClass = { id: string; name: string };
+
+/** Job classes an amount can be for: those in use, and any a version already names. */
+export async function getProfileJobClasses(organizationId: string): Promise<ProfileJobClass[]> {
+  return prisma.jobClassification.findMany({
+    where: { organizationId, OR: [{ isActive: true }, { profileAmounts: { some: {} } }] },
+    orderBy: { name: "asc" },
+    select: { id: true, name: true },
+  });
+}
+
 export async function getEmploymentProfile(organizationId: string, id: string) {
   const row = await prisma.employmentProfile.findFirst({
     where: { id, organizationId },
@@ -78,6 +92,7 @@ export async function getEmploymentProfile(organizationId: string, id: string) {
           activatedAt: true,
           activatedByUserId: true,
           leave: { orderBy: { sortOrder: "asc" }, select: { leaveTypeId: true, isOffered: true, displayName: true, helpText: true, sortOrder: true } },
+          amounts: { orderBy: { sortOrder: "asc" }, select: profileAmountSelect },
         },
       },
     },
@@ -94,6 +109,7 @@ export async function getEmploymentProfile(organizationId: string, id: string) {
     versions: row.versions.map(
       ({ activatedByUserId, ...version }): ProfileVersionRecord => ({
         ...version,
+        amounts: version.amounts.map(toProfileAmount),
         effectiveFrom: version.effectiveFrom ? iso(version.effectiveFrom) : null,
         activatedAt: version.activatedAt?.toISOString() ?? null,
         activatedByName: activatedByUserId ? (nameOf.get(activatedByUserId) ?? null) : null,

@@ -3,10 +3,7 @@ import {
   Prisma,
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
-import {
-  serviceMonthsFor,
-  selectGrantRules,
-} from "@/src/modules/hr/lib/contract-leave-entitlement";
+import { loadLeaveGrantRules } from "@/src/modules/hr/services/leave-grant-rules";
 import {
   carryRuleMismatches,
   contractYearCycles,
@@ -102,6 +99,8 @@ export type LeaveTypeConversion = {
     expired: number;
     availableBalance: number;
   };
+  /** The employment profile amount the old balance's days came from; kept on the new ones. */
+  profileAmountId: string | null;
   /** One contract year covering the whole contract: the row is only relabelled. */
   relabelOnly: boolean;
   plan: ContractYearPlan;
@@ -233,6 +232,7 @@ export async function planContractYearConversion(
       reserved: true,
       expired: true,
       availableBalance: true,
+      profileAmountId: true,
       leaveType: {
         select: {
           id: true,
@@ -256,31 +256,16 @@ export async function planContractYearConversion(
   });
   const yearRows = contract.leaveYears.map(contractYearRowDays);
 
-  const rules = await prisma.leaveEntitlementRule.findMany({
-    where: {
-      organizationId: contract.employee.organizationId,
-      isActive: true,
-      leaveTypeId: { in: rows.map((row) => row.leaveTypeId) },
-      OR: [
-        { employmentType: null },
-        ...(contract.employee.employmentType
-          ? [{ employmentType: contract.employee.employmentType }]
-          : []),
-      ],
-    },
-    orderBy: [{ priority: "desc" }, { minimumServiceMonths: "desc" }],
-    select: {
-      id: true,
-      leaveTypeId: true,
-      annualEntitlement: true,
-      accrualMethod: true,
-      prorateFirstYear: true,
-      prorateFinalYear: true,
-      minimumServiceMonths: true,
-      maximumServiceMonths: true,
-      effectiveFrom: true,
-      effectiveTo: true,
-    },
+  const counting = await loadOrganizationLeaveCounting(prisma, contract.employee.organizationId);
+  const rules = await loadLeaveGrantRules(prisma, {
+    contractId,
+    employeeId: contract.employeeId,
+    organizationId: contract.employee.organizationId,
+    employmentType: contract.employee.employmentType,
+    hireDate: contract.employee.hireDate,
+    leaveTypeIds: rows.map((row) => row.leaveTypeId),
+    counting,
+    keptAmountIds: rows.map((row) => row.profileAmountId),
   });
 
   const requests = await prisma.leaveRequest.findMany({
@@ -302,7 +287,6 @@ export async function planContractYearConversion(
 
   const leaveTypes: LeaveTypeConversion[] = [];
   const seenTypes = new Set<string>();
-  const counting = await loadOrganizationLeaveCounting(prisma, contract.employee.organizationId);
 
   for (const row of rows) {
     const lt = row.leaveType;
@@ -336,17 +320,7 @@ export async function planContractYearConversion(
           : null;
 
     const grants = cycles.map((cycle) => {
-      const effective = rules.filter(
-        (rule) =>
-          rule.leaveTypeId === lt.id &&
-          utcDay(rule.effectiveFrom).getTime() <= cycle.start.getTime() &&
-          (rule.effectiveTo == null ||
-            utcDay(rule.effectiveTo).getTime() >= cycle.start.getTime()),
-      );
-      const serviceMonths = contract.employee.hireDate
-        ? serviceMonthsFor(contract.employee.hireDate, cycle.start, counting.serviceMonths)
-        : null;
-      const rule = selectGrantRules(effective, serviceMonths)[0];
+      const rule = rules.ruleFor(lt.id, cycle.start, { profileAmountId: row.profileAmountId });
       return contractYearGrant({
         kind,
         cycle,
@@ -354,7 +328,7 @@ export async function planContractYearConversion(
         contractDays: contractDays == null ? null : n(contractDays),
         rule: rule
           ? {
-              annualEntitlement: n(rule.annualEntitlement),
+              annualEntitlement: rule.annualEntitlement,
               prorateFirstYear: rule.prorateFirstYear,
               prorateFinalYear: rule.prorateFinalYear,
               upfront: usesUpfrontEntitlementGrant(rule.accrualMethod),
@@ -480,6 +454,7 @@ export async function planContractYearConversion(
         expired: n(row.expired),
         availableBalance: n(row.availableBalance),
       },
+      profileAmountId: row.profileAmountId,
       relabelOnly: cycles.length === 1,
       plan,
       requests: links,
@@ -633,6 +608,7 @@ export async function applyContractYearConversion(input: {
               cycleStart: year.start,
               cycleEnd: year.end,
               entitlement: decimal(year.grant),
+              profileAmountId: conversion.profileAmountId,
               openingBalance: decimal(opening),
               carriedForward: decimal(
                 carriedFromEarlier + year.carriedIn - year.carriedInExpired,

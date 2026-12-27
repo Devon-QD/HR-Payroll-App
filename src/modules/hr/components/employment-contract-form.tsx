@@ -34,6 +34,7 @@ import {
   inferProbationPreset,
   type ProbationDurationPreset,
 } from "@/src/modules/hr/lib/contract-probation";
+import { daysInWords, profileAmountForContract, type ContractProfileAmounts } from "@/src/modules/hr/lib/profile-amount";
 import type { ContractLeaveEntitlementDefault } from "@/src/modules/hr/data/get-contract-leave-entitlement-defaults";
 import type { EmployeeFormDepartment } from "@/src/modules/hr/data/get-employee-form-data";
 import type {
@@ -274,6 +275,7 @@ export function EmploymentContractForm({
   sourceContract,
   allowanceCategories,
   leaveEntitlementDefaults = [],
+  profileAmounts = null,
   departments: initialDepartments = [],
   mode = "create",
   gratuityPolicy,
@@ -284,6 +286,8 @@ export function EmploymentContractForm({
   sourceContract?: EmploymentContractProfile | null;
   allowanceCategories: AllowanceCategoryRecord[];
   leaveEntitlementDefaults?: ContractLeaveEntitlementDefault[];
+  /** Days a year from the person's employment profile. Null: no profile sets any. */
+  profileAmounts?: ContractProfileAmounts | null;
   departments?: EmployeeFormDepartment[];
   mode?: EmploymentContractFormMode;
   /** Org policy from Settings → Gratuity policy (rate + tax). */
@@ -509,8 +513,27 @@ export function EmploymentContractForm({
     createDefaults?.endDate ??
     "";
 
-  const sourceVacationOverride = sourceContract?.vacationLeaveDaysOverride;
-  const sourceSickOverride = sourceContract?.sickLeaveDaysOverride;
+  // A renewal is a new contract: where the profile sets the days, the old
+  // contract's own days are not carried onto it.
+  const initialFromProfile = (kind: "VAC" | "SICK" | "PERSONAL") =>
+    profileAmountForContract(profileAmounts, kind, {
+      startDate: initialStart,
+      salary: String(sourceContract?.baseSalary ?? ""),
+      salaried: (sourceContract?.payBasis ?? "SALARIED") === "SALARIED",
+      positionId: sourceContract?.positionId ?? history.employee.positionId ?? "",
+    }) != null;
+  const sourceVacationOverride = isRenewal && initialFromProfile("VAC") ? null : sourceContract?.vacationLeaveDaysOverride;
+  const sourceSickOverride = isRenewal && initialFromProfile("SICK") ? null : sourceContract?.sickLeaveDaysOverride;
+  const [sourceLeaveYears] = useState(() => {
+    if (!isRenewal || !sourceContract?.leaveYears) return sourceContract?.leaveYears;
+    const [vacation, sick, personal] = [initialFromProfile("VAC"), initialFromProfile("SICK"), initialFromProfile("PERSONAL")];
+    return sourceContract.leaveYears.map((row) => ({
+      ...row,
+      ...(vacation ? { vacationDays: null, additionalVacationDays: null } : {}),
+      ...(sick ? { sickDays: null } : {}),
+      ...(personal ? { personalDays: null } : {}),
+    }));
+  });
   const hasSourceVacationOverride = sourceVacationOverride != null;
   const hasSourceSickOverride = sourceSickOverride != null;
 
@@ -553,7 +576,7 @@ export function EmploymentContractForm({
       initialStart,
       initialEnd,
       undefined,
-      sourceContract?.leaveYears,
+      sourceLeaveYears,
     ),
   );
   const [milestoneCompletedYears, setMilestoneCompletedYears] = useState(
@@ -566,6 +589,16 @@ export function EmploymentContractForm({
       ? formatLeaveOverrideDays(sourceContract.leaveMilestoneAdditionalDays)
       : "",
   );
+
+  const typed = { startDate, salary: baseSalary, salaried: payBasis === "SALARIED", positionId };
+  const vacationProfile = profileAmountForContract(profileAmounts, "VAC", typed);
+  const sickProfile = profileAmountForContract(profileAmounts, "SICK", typed);
+  const personalProfile = profileAmountForContract(profileAmounts, "PERSONAL", typed);
+  // Left empty, the balance takes the profile's days, and follows it as service grows.
+  const vacationBox = vacationProfile && !vacationLeaveTouched ? "" : vacationLeaveDays;
+  const sickBox = sickProfile && !sickLeaveTouched ? "" : sickLeaveDays;
+  const profileHint = (from: NonNullable<typeof vacationProfile>) =>
+    `Leave this empty: the "${from.profileName}" employment profile gives ${daysInWords(from.amount.daysPerYear)} a year. Type a number only if this contract is different.`;
 
   const isCustomPeriod = contractPeriod === "custom";
 
@@ -633,7 +666,7 @@ export function EmploymentContractForm({
         nextStartDate,
         nextEndDate,
         previous,
-        sourceContract?.leaveYears,
+        sourceLeaveYears,
       ),
     );
   }
@@ -1425,7 +1458,8 @@ export function EmploymentContractForm({
                   min="0"
                   step="0.01"
                   className="mt-2 max-w-xs"
-                  value={vacationLeaveDays}
+                  value={vacationBox}
+                  placeholder={vacationProfile ? String(vacationProfile.amount.daysPerYear) : undefined}
                   onChange={(event) => {
                     setVacationLeaveTouched(true);
                     setVacationLeaveDays(event.target.value);
@@ -1435,7 +1469,9 @@ export function EmploymentContractForm({
                   <FieldError>{state.fieldErrors.vacationLeaveDays}</FieldError>
                 ) : (
                   <FieldHint>
-                    {vacationRule
+                    {vacationProfile
+                      ? profileHint(vacationProfile)
+                      : vacationRule
                       ? `For this contract period${
                           startDate && endDate
                             ? ` (${formatDisplayDate(startDate)} to ${formatDisplayDate(endDate)})`
@@ -1495,7 +1531,8 @@ export function EmploymentContractForm({
                   min="0"
                   step="0.01"
                   className="mt-2 max-w-xs"
-                  value={sickLeaveDays}
+                  value={sickBox}
+                  placeholder={sickProfile ? String(sickProfile.amount.daysPerYear) : undefined}
                   onChange={(event) => {
                     setSickLeaveTouched(true);
                     setSickLeaveDays(event.target.value);
@@ -1505,7 +1542,9 @@ export function EmploymentContractForm({
                   <FieldError>{state.fieldErrors.sickLeaveDays}</FieldError>
                 ) : (
                   <FieldHint>
-                    {sickRule
+                    {sickProfile
+                      ? profileHint(sickProfile)
+                      : sickRule
                       ? `For this contract period${
                           startDate && endDate
                             ? ` (${formatDisplayDate(startDate)} to ${formatDisplayDate(endDate)})`
@@ -1569,6 +1608,11 @@ export function EmploymentContractForm({
             </div>
           </ContractLeaveMilestoneFields>
 
+          {personalProfile ? (
+            <p className="text-xs text-muted-foreground">
+              Personal leave: the &quot;{personalProfile.profileName}&quot; employment profile gives {daysInWords(personalProfile.amount.daysPerYear)} a year. Leave the boxes below empty unless this contract is different.
+            </p>
+          ) : null}
           {leaveYears.length > 0 ? (
             <ContractLeaveYearGrid
               rows={leaveYears}
@@ -2156,8 +2200,8 @@ export function EmploymentContractForm({
             },
             { label: "Allowances", value: allowances.length === 0 ? "None" : allowances.length === 1 ? "1 allowance" : `${allowances.length} allowances`, step: "pay" },
             { label: "Gratuity", value: gratuityEligible ? `Yes, ${gratuityRate || Number(gratuityPolicy.defaultRatePercent)}%` : "No", step: "pay" },
-            { label: "Vacation leave", value: vacationLeaveEnabled ? (vacationLeaveDays ? `${vacationLeaveDays} days` : "As set for each year") : "Not included", step: "leave" },
-            { label: "Sick leave", value: sickLeaveEnabled ? (sickLeaveDays ? `${sickLeaveDays} days` : "As set for each year") : "Not included", step: "leave" },
+            { label: "Vacation leave", value: vacationLeaveEnabled ? (vacationBox ? `${vacationBox} days` : vacationProfile ? `${daysInWords(vacationProfile.amount.daysPerYear)} a year, from the employment profile` : "As set for each year") : "Not included", step: "leave" },
+            { label: "Sick leave", value: sickLeaveEnabled ? (sickBox ? `${sickBox} days` : sickProfile ? `${daysInWords(sickProfile.amount.daysPerYear)} a year, from the employment profile` : "As set for each year") : "Not included", step: "leave" },
           ]}
         />
       ) : null}

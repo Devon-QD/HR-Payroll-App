@@ -44,6 +44,8 @@ export async function postLeaveAccruals(input?: {
   const balances = await prisma.employeeLeaveBalance.findMany({
     where: {
       supersededAt: null,
+      // An employment profile gives the year's days at once: nothing builds up on top.
+      profileAmountId: null,
       cycleStart: { lte: asOf },
       cycleEnd: { gte: asOf },
       contract: {

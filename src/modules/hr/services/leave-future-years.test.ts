@@ -138,6 +138,8 @@ vi.mock("@/lib/prisma", () => {
     // No leave here is given for an event.
     leaveEventVersion: { findMany: async () => [] },
     leaveRequestEvent: { findUnique: async () => null },
+    // Nobody here is under an employment profile.
+    employeeProfileAssignment: { findMany: async () => [] },
     employmentContract: delegate("employmentContract"),
     domainSetting: delegate("domainSetting"),
     leaveType: delegate("leaveType"),

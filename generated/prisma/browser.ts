@@ -1676,6 +1676,13 @@ export type EmploymentProfileVersion = Prisma.EmploymentProfileVersionModel
  */
 export type EmploymentProfileLeave = Prisma.EmploymentProfileLeaveModel
 /**
+ * Model EmploymentProfileAmount
+ * Days a year of one leave type in a version, for the people it fits: by
+ * months of service, monthly salary and job class. Empty limits fit everybody.
+ * No row that fits: the leave type's own rule is used.
+ */
+export type EmploymentProfileAmount = Prisma.EmploymentProfileAmountModel
+/**
  * Model EmployeeProfileAssignment
  * Which profile a person is under, by date. Dates never overlap for one
  * person (trigger in the migration). Nobody has one until HR gives it.

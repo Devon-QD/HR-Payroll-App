@@ -145,3 +145,14 @@ Links:
 
 - The 2006 circular gives 20 vacation days above $5,000 a month. On the staging copy, some current contracts above that figure hold 15. Salaries on staging may have been altered, and contracts may have been agreed otherwise. Compare with the signed contracts; nothing is changed by this work.
 - Carry-over is allowed for vacation in the live settings. The circular says unused leave does not pass to a new contract. Confirm which applies between years of one contract.
+
+## 5c. Step 3 design
+
+- `EmploymentProfileAmount`: days a year of one leave type in a version, limited by months of service, monthly salary and job class. Every number is typed by HR; none is in code.
+- One service, `leave-grant-rules.ts`, decides the days for new contracts, later leave years, leave-year conversion and the forecast. Order: days typed on the contract, then the profile in force on the first day, then the leave type's own rule.
+- An amount with a limit on something not known never fits. A daily or hourly rate is not a month's salary. If nothing fits, the leave type's own rule is used, and the page says so.
+- Two amounts that fit the same person are refused. One for the person's own job class wins over one for any class.
+- Balances remember the amount they came from (`profileAmountId`). Recalculating keeps it, and monthly build-up skips it.
+- Balances people hold now change only when HR ticks them on the profile page. Days used, booked, carried or adjusted are never touched, a change below zero is refused, and a contract's own days are left alone.
+- Leave a profile does not offer gets no new days from its first later leave year. Existing balances stay.
+- The preview never shows anyone's salary.

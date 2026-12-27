@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 
 import { getContractFormEmploymentSetup } from "@/src/modules/employment-config/data/get-employment-form-setup";
 import { EmploymentContractForm } from "@/src/modules/hr/components/employment-contract-form";
-import { getContractLeaveEntitlementDefaults } from "@/src/modules/hr/data/get-contract-leave-entitlement-defaults";
+import { getContractLeaveEntitlementDefaults, getContractProfileAmounts } from "@/src/modules/hr/data/get-contract-leave-entitlement-defaults";
 import { getEmployeeFormOptions } from "@/src/modules/hr/data/get-employee-form-data";
 import {
   getAllowanceCategories,
@@ -65,6 +65,7 @@ export default async function NewEmploymentContractPage({
       history={history}
       allowanceCategories={allowanceCategories}
       leaveEntitlementDefaults={leaveEntitlementDefaults}
+      profileAmounts={await getContractProfileAmounts(id)}
       departments={departments}
       mode="create"
       employment={employmentSetup}

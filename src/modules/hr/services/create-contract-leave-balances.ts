@@ -5,15 +5,14 @@ import {
   type LeaveEntitlementOverride,
 } from "@/src/modules/hr/lib/contract-leave-overrides";
 import {
-  serviceMonthsFor,
   entitlementQuantityDelta,
-  selectGrantRules,
 } from "@/src/modules/hr/lib/contract-leave-entitlement";
 import { summedPersonalEntitlementFromYearRows } from "@/src/modules/hr/lib/contract-leave-years";
 import { usesUpfrontEntitlementGrant } from "@/src/modules/hr/lib/leave-accrual";
 import { isHrManagedWorkforce } from "@/src/modules/hr/lib/hr-managed-workforce";
 import { calculateContractLeaveEntitlement } from "@/src/modules/hr/services/calculate-contract-leave-entitlement";
 import { ensurePersonalLeaveType } from "@/src/modules/hr/services/ensure-personal-leave-type";
+import { loadLeaveGrantRules } from "@/src/modules/hr/services/leave-grant-rules";
 import {
   contractYearRowDays,
   createRollingLeaveCycles,
@@ -147,85 +146,44 @@ export async function createContractLeaveBalances(
     rolling.modeByType.get(leaveTypeId)?.mode !== "rolling";
   const allOverrides = new Map(overrideByCode);
 
-  const rules = await db.leaveEntitlementRule.findMany({
-    where: {
-      organizationId: contract.employee.organizationId,
-      isActive: true,
-      leaveType: {
-        isActive: true,
-        requiresBalance: true,
-      },
-      AND: [
-        {
-          OR: [
-            {
-              employmentType: null,
-            },
-            {
-              employmentType: contract.employee.employmentType,
-            },
-          ],
-        },
-        {
-          effectiveFrom: {
-            lte: contract.startDate,
-          },
-        },
-        {
-          OR: [
-            {
-              effectiveTo: null,
-            },
-            {
-              effectiveTo: {
-                gte: contract.startDate,
-              },
-            },
-          ],
-        },
-      ],
-    },
-    orderBy: [
-      {
-        priority: "desc",
-      },
-      {
-        minimumServiceMonths: "desc",
-      },
-    ],
-    select: {
-      id: true,
-      leaveTypeId: true,
-      annualEntitlement: true,
-      accrualMethod: true,
-      prorateFirstYear: true,
-      prorateFinalYear: true,
-      minimumServiceMonths: true,
-      maximumServiceMonths: true,
-      leaveType: {
-        select: {
-          code: true,
-          name: true,
-        },
-      },
-    },
-  });
-
-  // Tenure is Employee.hireDate (required) measured to this contract's start.
-  // The contract row has no separate service-start field. If hireDate is
-  // missing, skip the service-month filter rather than guessing tenure.
   const counting = await loadOrganizationLeaveCounting(db, contract.employee.organizationId);
-  const serviceMonths = contract.employee.hireDate
-    ? serviceMonthsFor(contract.employee.hireDate, contract.startDate, counting.serviceMonths)
-    : null;
-
-  const selectedRules = selectGrantRules(rules, serviceMonths);
+  const grantTypes = await db.leaveType.findMany({
+    where: { organizationId: contract.employee.organizationId, isActive: true, requiresBalance: true },
+    orderBy: [{ sortOrder: "asc" }, { code: "asc" }],
+    select: { id: true, code: true, name: true },
+  });
+  // A balance already there keeps where its days came from: only a new one
+  // takes the person's employment profile.
+  const kept = new Map<string, { profileAmountId: string | null }>();
+  for (const row of await db.employeeLeaveBalance.findMany({
+    where: { contractId: contract.id },
+    orderBy: { cycleEnd: "asc" },
+    select: { leaveTypeId: true, profileAmountId: true },
+  })) {
+    kept.set(row.leaveTypeId, { profileAmountId: row.profileAmountId });
+  }
+  const rules = await loadLeaveGrantRules(db, {
+    contractId: contract.id,
+    employeeId: contract.employeeId,
+    organizationId: contract.employee.organizationId,
+    employmentType: contract.employee.employmentType,
+    hireDate: contract.employee.hireDate,
+    leaveTypeIds: grantTypes.map((type) => type.id),
+    counting,
+    keptAmountIds: [...kept.values()].map((row) => row.profileAmountId),
+  });
+  const selectedRules = grantTypes.flatMap((leaveType) => {
+    const rule = rules.ruleFor(leaveType.id, contract.startDate, kept.get(leaveType.id));
+    return rule ? [{ ...rule, leaveTypeId: leaveType.id, leaveType }] : [];
+  });
 
   type BalancePlan = {
     leaveTypeId: string;
     leaveTypeCode: string;
     leaveTypeName: string;
     entitlement: Prisma.Decimal;
+    /** Null when the days were typed on the contract, or come from the leave type's rule. */
+    profileAmountId: string | null;
   };
 
   const plans: BalancePlan[] = [];
@@ -257,6 +215,7 @@ export async function createContractLeaveBalances(
       leaveTypeCode: rule.leaveType.code,
       leaveTypeName: rule.leaveType.name,
       entitlement,
+      profileAmountId: overrideDays === undefined ? rule.profileAmountId : null,
     });
     plannedTypeIds.add(rule.leaveTypeId);
     overrideByCode.delete(rule.leaveType.code.toUpperCase());
@@ -325,6 +284,7 @@ export async function createContractLeaveBalances(
         leaveTypeCode: leaveType.code,
         leaveTypeName: leaveType.name,
         entitlement: new Prisma.Decimal(overrideDays),
+        profileAmountId: null,
       });
       plannedTypeIds.add(leaveType.id);
       consumedCodes.add(leaveType.code.toUpperCase());
@@ -385,6 +345,7 @@ export async function createContractLeaveBalances(
             cycleStart: contract.startDate,
             cycleEnd: contractEndDate,
             entitlement: plan.entitlement,
+            profileAmountId: plan.profileAmountId,
             availableBalance,
             lastCalculatedAt: new Date(),
           },
@@ -436,6 +397,7 @@ export async function createContractLeaveBalances(
           cycleStart: contract.startDate,
           cycleEnd: contractEndDate,
           entitlement: plan.entitlement,
+          profileAmountId: plan.profileAmountId,
           availableBalance: plan.entitlement,
           lastCalculatedAt: new Date(),
         },
