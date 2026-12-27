@@ -137,6 +137,8 @@ describe("leave: counting months", () => {
       basis: "CALENDAR_YEAR",
       partMonths: "WHOLE_MONTH",
       serviceMonths: "COMPLETED",
+      serviceFrom: "HIRE_DATE",
+      serviceBreakDays: 0,
     });
   });
 
