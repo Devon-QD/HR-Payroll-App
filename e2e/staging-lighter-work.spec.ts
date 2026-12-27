@@ -6,6 +6,8 @@ import { expect, test, type Page } from "playwright/test";
  * looks: no contract, leaver or leave is saved.
  */
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
+/** Has people reporting to them. */
+const MANAGER = process.env.E2E_APPROVER_EMAIL ?? "";
 const PASSWORD = process.env.E2E_PASSWORD ?? "";
 const EMPLOYEE_ID = process.env.E2E_EMPLOYEE_ID ?? "";
 const SHOTS = process.env.E2E_BASELINE_DIR ?? "";
@@ -14,9 +16,9 @@ const SETTLE = 30_000;
 test.skip(!/:3443\b/.test(process.env.PLAYWRIGHT_BASE_URL ?? "") || !ADMIN || !PASSWORD || !EMPLOYEE_ID, "staging only");
 test.use({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 1000 } });
 
-async function signIn(page: Page) {
+async function signIn(page: Page, email = ADMIN) {
   await page.goto("/login");
-  await page.locator('input[type="email"], input[name="email"]').first().fill(ADMIN);
+  await page.locator('input[type="email"], input[name="email"]').first().fill(email);
   await page.locator('input[type="password"]').first().fill(PASSWORD);
   await page.locator('button[type="submit"]').first().click();
   await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: SETTLE });
@@ -68,7 +70,7 @@ test("the leaving dates say what each is, and speak up when out of order", async
   await page.goto(`/people/employees/${EMPLOYEE_ID}`);
   const dialog = page.getByRole("dialog");
   await expect(async () => {
-    await page.getByRole("button", { name: /More|actions/i }).filter({ visible: true }).last().click();
+    await page.getByRole("button", { name: "Employee actions" }).click();
     await page.getByRole("menuitem", { name: "Start leaving process" }).click({ timeout: 2_000 });
     await expect(dialog).toBeVisible({ timeout: 2_000 });
   }).toPass({ timeout: SETTLE });
@@ -80,9 +82,9 @@ test("the leaving dates say what each is, and speak up when out of order", async
 });
 
 test("the team page says who is away", async ({ page }) => {
-  await signIn(page);
+  test.skip(!MANAGER, "nobody has a team on this copy");
+  await signIn(page, MANAGER);
   await page.goto("/me/team");
-  test.skip(!new URL(page.url()).pathname.endsWith("/team"), "the test admin has nobody reporting to them on this copy");
   const away = page.getByTestId("team-away");
   await expect(away).toBeVisible({ timeout: SETTLE });
   await expect(away).toContainText("Today");

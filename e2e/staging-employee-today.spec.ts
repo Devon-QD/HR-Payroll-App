@@ -72,7 +72,7 @@ test("a payslip says what each line means and what changed", async ({ page }) =>
   test.setTimeout(90_000);
   await signIn(page);
   await page.goto("/me/payslips");
-  const first = page.locator('a[href*="/me/payslip?payslipId="]').first();
+  const first = page.locator('a[href*="/me/payslip?payslipId="]').filter({ visible: true }).first();
   await expect(first).toBeVisible({ timeout: SETTLE });
   await page.goto((await first.getAttribute("href"))!);
   const lines = page.getByTestId("payslip-lines");
