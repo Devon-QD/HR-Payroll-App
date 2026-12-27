@@ -1,5 +1,68 @@
 [
   {
+    "version": "v0.270.0",
+    "title": "Employment profiles for leave",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "For HR and leave administrators"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Employment profiles.** Settings → Leave → Employment profiles sets which leave a group of staff is offered and what it is called.",
+                "children": []
+              },
+              {
+                "text": "**Changes have a start date.** Each change is a new version. Before you activate it, you see who holds days or requests in leave it would no longer offer.",
+                "children": []
+              },
+              {
+                "text": "**Give people a profile from a date, with a reason.** A person has one profile at a time. Nobody has one until you assign it.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "For staff with a profile"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Only your leave, under your names.** The request form, My leave and your requests show the leave your terms offer. Requests keep the name they were made under.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Also included from v0.269.0"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**One polished look for every Excel download:** your logo beside a colour band, the main figures first, and striped rows.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-27",
+    "live": false
+  },
+  {
     "version": "v0.269.0",
     "title": "One polished look for every Excel download",
     "sections": [
