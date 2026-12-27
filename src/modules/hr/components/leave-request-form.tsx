@@ -665,6 +665,9 @@ export function LeaveRequestForm({
                             {daysText(personalEffective ?? balance.availableBalance)} left
                           </span>
                         </span>
+                        {selected && balance.leaveTypeHelp ? (
+                          <span className="mt-1 text-xs text-muted-foreground">{balance.leaveTypeHelp}</span>
+                        ) : null}
                         {selected && balance.yearScoped && balance.entitlement != null ? (
                           <span className="mt-1 text-xs text-muted-foreground">
                             {daysText(balance.entitlement)} this year

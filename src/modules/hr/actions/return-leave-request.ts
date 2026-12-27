@@ -1,5 +1,6 @@
 "use server";
 
+import { leaveRequestTypeName } from "@/src/modules/hr/lib/employment-profile";
 import { balanceQuantity } from "@/src/modules/hr/services/leave-balance-quantity";
 import { revalidatePath } from "next/cache";
 
@@ -369,7 +370,7 @@ export async function returnLeaveRequest(
     try {
       await createSystemNotification({
         title: "Leave request returned for correction",
-        message: `Your ${request.leaveType.name} request (${request.requestNumber ?? "leave request"}) was returned for correction: ${comment}`,
+        message: `Your ${leaveRequestTypeName(request)} request (${request.requestNumber ?? "leave request"}) was returned for correction: ${comment}`,
         severity: NotificationSeverity.WARNING,
         moduleKey: "hr",
         actionUrl: `/people/leave/${request.id}`,

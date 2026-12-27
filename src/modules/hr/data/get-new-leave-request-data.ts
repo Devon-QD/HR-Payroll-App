@@ -8,6 +8,9 @@ import {
   yearGrantsForBalance,
 } from "@/src/modules/hr/lib/leave-rules";
 import { chooseLeaveWorkflow } from "@/src/modules/governance/services/leave-entry";
+import { getProfileAssignments } from "@/src/modules/hr/data/get-leave-terms";
+import { leaveChoiceFrom, leaveNameOn } from "@/src/modules/hr/lib/employment-profile";
+import { todayIsoDate } from "@/src/lib/today";
 import { getLeaveCoverOptions } from "@/src/modules/hr/data/leave-cover";
 import {
   getWorkflowEngineSettings,
@@ -51,6 +54,10 @@ export type GetNewLeaveRequestDataOptions = {
   /** Must match the employee's organization. */
   organizationId: string;
   mode: LeaveRequestMode;
+  /** A returned request being corrected: its leave stays on the form even if the profile no longer offers it. */
+  keepLeaveTypeId?: string | null;
+  /** HR can record past approved leave of any type, so list what the profile leaves out too (marked, last). */
+  includeNotOffered?: boolean;
 };
 
 export async function getNewLeaveRequestData(
@@ -286,6 +293,19 @@ export async function getNewLeaveRequestData(
     }
   }
 
+  // The person's employment profile (none: every leave type, as before).
+  const profileAssignments = await getProfileAssignments(employee.id);
+  const today = todayIsoDate();
+  const choiceFor = (leaveTypeId: string) => {
+    const choice = leaveChoiceFrom(profileAssignments, leaveTypeId, today);
+    if (choice || (leaveTypeId !== options.keepLeaveTypeId && !options.includeNotOffered)) return choice;
+    return {
+      name: null,
+      helpText: options.includeNotOffered ? "Not part of this person's employment profile. Only past approved leave can be recorded." : null,
+      sortOrder: Number.MAX_SAFE_INTEGER,
+    };
+  };
+
   // One balance per leave type for the picker: the year containing today
   // (not a later year opened early for leave booked ahead), else the first.
   const todayTime = utcDay(new Date()).getTime();
@@ -297,8 +317,10 @@ export async function getNewLeaveRequestData(
     }
   }
   const dedupedBalances = balances.filter(
-    (balance) => pickedByType.get(balance.leaveTypeId) === balance,
+    (balance) => pickedByType.get(balance.leaveTypeId) === balance && choiceFor(balance.leaveTypeId) != null,
   );
+  // The profile's own order, when there is one (all 0 without).
+  dedupedBalances.sort((a, b) => choiceFor(a.leaveTypeId)!.sortOrder - choiceFor(b.leaveTypeId)!.sortOrder);
 
   // Every leave year of the live contract (open now, opened early, or not
   // opened yet) so the form can show the year a request falls in and its
@@ -388,7 +410,7 @@ export async function getNewLeaveRequestData(
             balanceId: vacBalance.id,
             leaveTypeId: vacBalance.leaveTypeId,
             leaveTypeCode: vacationType.code,
-            leaveTypeName: vacationType.name,
+            leaveTypeName: leaveNameOn(profileAssignments, vacationType, today),
             availableBalance: vacBalance.availableBalance.toString(),
             byLeaveYear: vacBalance.leaveYearBasis != null,
           };
@@ -566,7 +588,9 @@ export async function getNewLeaveRequestData(
         cycleStart: balance.cycleStart.toISOString(),
         cycleEnd: balance.cycleEnd.toISOString(),
         leaveTypeCode: balance.leaveType.code,
-        leaveTypeName: balance.leaveType.name,
+        leaveTypeName: choiceFor(balance.leaveTypeId)?.name ?? balance.leaveType.name,
+        /** What the employment profile says about this leave; null: nothing. */
+        leaveTypeHelp: choiceFor(balance.leaveTypeId)?.helpText ?? null,
         leaveTypeCategory: balance.leaveType.category,
         /** Leave type choice: charge a weekend between two leave days. Null: sick leave only. */
         leaveTypeChargesWeekendBetween: balance.leaveType.chargesWeekendBetween,
@@ -751,7 +775,9 @@ async function loadLeaveYearWindows(input: {
 }
 
 /** Convenience loader for the authenticated employee's own leave form. */
-export async function getSelfNewLeaveRequestData() {
+export async function getSelfNewLeaveRequestData(
+  options: { keepLeaveTypeId?: string | null } = {},
+) {
   const user = await requireCurrentUser();
 
   if (!user.employeeId || !user.organizationId) {
@@ -763,6 +789,7 @@ export async function getSelfNewLeaveRequestData() {
     actingUserId: user.id,
     organizationId: user.organizationId,
     mode: "self",
+    keepLeaveTypeId: options.keepLeaveTypeId,
   });
 }
 

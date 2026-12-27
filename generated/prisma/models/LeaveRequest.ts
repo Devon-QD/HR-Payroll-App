@@ -62,6 +62,7 @@ export type LeaveRequestMinAggregateOutputType = {
   withdrawnAt: Date | null
   finalDecisionByUserId: string | null
   finalDecisionComment: string | null
+  leaveTypeLabel: string | null
   vacationSliceQuantity: runtime.Decimal | null
   physicalDocumentReceivedAt: Date | null
   physicalDocumentReceivedByUserId: string | null
@@ -105,6 +106,7 @@ export type LeaveRequestMaxAggregateOutputType = {
   withdrawnAt: Date | null
   finalDecisionByUserId: string | null
   finalDecisionComment: string | null
+  leaveTypeLabel: string | null
   vacationSliceQuantity: runtime.Decimal | null
   physicalDocumentReceivedAt: Date | null
   physicalDocumentReceivedByUserId: string | null
@@ -148,6 +150,7 @@ export type LeaveRequestCountAggregateOutputType = {
   withdrawnAt: number
   finalDecisionByUserId: number
   finalDecisionComment: number
+  leaveTypeLabel: number
   pipelineSnapshot: number
   vacationSliceQuantity: number
   physicalDocumentReceivedAt: number
@@ -209,6 +212,7 @@ export type LeaveRequestMinAggregateInputType = {
   withdrawnAt?: true
   finalDecisionByUserId?: true
   finalDecisionComment?: true
+  leaveTypeLabel?: true
   vacationSliceQuantity?: true
   physicalDocumentReceivedAt?: true
   physicalDocumentReceivedByUserId?: true
@@ -252,6 +256,7 @@ export type LeaveRequestMaxAggregateInputType = {
   withdrawnAt?: true
   finalDecisionByUserId?: true
   finalDecisionComment?: true
+  leaveTypeLabel?: true
   vacationSliceQuantity?: true
   physicalDocumentReceivedAt?: true
   physicalDocumentReceivedByUserId?: true
@@ -295,6 +300,7 @@ export type LeaveRequestCountAggregateInputType = {
   withdrawnAt?: true
   finalDecisionByUserId?: true
   finalDecisionComment?: true
+  leaveTypeLabel?: true
   pipelineSnapshot?: true
   vacationSliceQuantity?: true
   physicalDocumentReceivedAt?: true
@@ -427,6 +433,7 @@ export type LeaveRequestGroupByOutputType = {
   withdrawnAt: Date | null
   finalDecisionByUserId: string | null
   finalDecisionComment: string | null
+  leaveTypeLabel: string | null
   pipelineSnapshot: runtime.JsonValue | null
   vacationSliceQuantity: runtime.Decimal | null
   physicalDocumentReceivedAt: Date | null
@@ -495,6 +502,7 @@ export type LeaveRequestWhereInput = {
   withdrawnAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
   finalDecisionByUserId?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
   finalDecisionComment?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
+  leaveTypeLabel?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
   pipelineSnapshot?: Prisma.JsonNullableFilter<"LeaveRequest">
   vacationSliceQuantity?: Prisma.DecimalNullableFilter<"LeaveRequest"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
@@ -560,6 +568,7 @@ export type LeaveRequestOrderByWithRelationInput = {
   withdrawnAt?: Prisma.SortOrderInput | Prisma.SortOrder
   finalDecisionByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   finalDecisionComment?: Prisma.SortOrderInput | Prisma.SortOrder
+  leaveTypeLabel?: Prisma.SortOrderInput | Prisma.SortOrder
   pipelineSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   vacationSliceQuantity?: Prisma.SortOrderInput | Prisma.SortOrder
   physicalDocumentReceivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -629,6 +638,7 @@ export type LeaveRequestWhereUniqueInput = Prisma.AtLeast<{
   withdrawnAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
   finalDecisionByUserId?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
   finalDecisionComment?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
+  leaveTypeLabel?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
   pipelineSnapshot?: Prisma.JsonNullableFilter<"LeaveRequest">
   vacationSliceQuantity?: Prisma.DecimalNullableFilter<"LeaveRequest"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
@@ -694,6 +704,7 @@ export type LeaveRequestOrderByWithAggregationInput = {
   withdrawnAt?: Prisma.SortOrderInput | Prisma.SortOrder
   finalDecisionByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   finalDecisionComment?: Prisma.SortOrderInput | Prisma.SortOrder
+  leaveTypeLabel?: Prisma.SortOrderInput | Prisma.SortOrder
   pipelineSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   vacationSliceQuantity?: Prisma.SortOrderInput | Prisma.SortOrder
   physicalDocumentReceivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -747,6 +758,7 @@ export type LeaveRequestScalarWhereWithAggregatesInput = {
   withdrawnAt?: Prisma.DateTimeNullableWithAggregatesFilter<"LeaveRequest"> | Date | string | null
   finalDecisionByUserId?: Prisma.StringNullableWithAggregatesFilter<"LeaveRequest"> | string | null
   finalDecisionComment?: Prisma.StringNullableWithAggregatesFilter<"LeaveRequest"> | string | null
+  leaveTypeLabel?: Prisma.StringNullableWithAggregatesFilter<"LeaveRequest"> | string | null
   pipelineSnapshot?: Prisma.JsonNullableWithAggregatesFilter<"LeaveRequest">
   vacationSliceQuantity?: Prisma.DecimalNullableWithAggregatesFilter<"LeaveRequest"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"LeaveRequest"> | Date | string | null
@@ -786,6 +798,7 @@ export type LeaveRequestCreateInput = {
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -845,6 +858,7 @@ export type LeaveRequestUncheckedCreateInput = {
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -892,6 +906,7 @@ export type LeaveRequestUpdateInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -951,6 +966,7 @@ export type LeaveRequestUncheckedUpdateInput = {
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1004,6 +1020,7 @@ export type LeaveRequestCreateManyInput = {
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -1043,6 +1060,7 @@ export type LeaveRequestUpdateManyMutationInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1082,6 +1100,7 @@ export type LeaveRequestUncheckedUpdateManyInput = {
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1142,6 +1161,7 @@ export type LeaveRequestCountOrderByAggregateInput = {
   withdrawnAt?: Prisma.SortOrder
   finalDecisionByUserId?: Prisma.SortOrder
   finalDecisionComment?: Prisma.SortOrder
+  leaveTypeLabel?: Prisma.SortOrder
   pipelineSnapshot?: Prisma.SortOrder
   vacationSliceQuantity?: Prisma.SortOrder
   physicalDocumentReceivedAt?: Prisma.SortOrder
@@ -1194,6 +1214,7 @@ export type LeaveRequestMaxOrderByAggregateInput = {
   withdrawnAt?: Prisma.SortOrder
   finalDecisionByUserId?: Prisma.SortOrder
   finalDecisionComment?: Prisma.SortOrder
+  leaveTypeLabel?: Prisma.SortOrder
   vacationSliceQuantity?: Prisma.SortOrder
   physicalDocumentReceivedAt?: Prisma.SortOrder
   physicalDocumentReceivedByUserId?: Prisma.SortOrder
@@ -1237,6 +1258,7 @@ export type LeaveRequestMinOrderByAggregateInput = {
   withdrawnAt?: Prisma.SortOrder
   finalDecisionByUserId?: Prisma.SortOrder
   finalDecisionComment?: Prisma.SortOrder
+  leaveTypeLabel?: Prisma.SortOrder
   vacationSliceQuantity?: Prisma.SortOrder
   physicalDocumentReceivedAt?: Prisma.SortOrder
   physicalDocumentReceivedByUserId?: Prisma.SortOrder
@@ -1915,6 +1937,7 @@ export type LeaveRequestCreateWithoutOrganizationInput = {
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -1972,6 +1995,7 @@ export type LeaveRequestUncheckedCreateWithoutOrganizationInput = {
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -2054,6 +2078,7 @@ export type LeaveRequestScalarWhereInput = {
   withdrawnAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
   finalDecisionByUserId?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
   finalDecisionComment?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
+  leaveTypeLabel?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
   pipelineSnapshot?: Prisma.JsonNullableFilter<"LeaveRequest">
   vacationSliceQuantity?: Prisma.DecimalNullableFilter<"LeaveRequest"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
@@ -2093,6 +2118,7 @@ export type LeaveRequestCreateWithoutCreatedByInput = {
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -2151,6 +2177,7 @@ export type LeaveRequestUncheckedCreateWithoutCreatedByInput = {
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -2207,6 +2234,7 @@ export type LeaveRequestCreateWithoutFinalDecisionByInput = {
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -2264,6 +2292,7 @@ export type LeaveRequestUncheckedCreateWithoutFinalDecisionByInput = {
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -2321,6 +2350,7 @@ export type LeaveRequestCreateWithoutPhysicalDocumentReceivedByInput = {
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -2379,6 +2409,7 @@ export type LeaveRequestUncheckedCreateWithoutPhysicalDocumentReceivedByInput = 
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -2435,6 +2466,7 @@ export type LeaveRequestCreateWithoutReturnConfirmedByInput = {
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -2493,6 +2525,7 @@ export type LeaveRequestUncheckedCreateWithoutReturnConfirmedByInput = {
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -2549,6 +2582,7 @@ export type LeaveRequestCreateWithoutDocumentWaivedByInput = {
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -2607,6 +2641,7 @@ export type LeaveRequestUncheckedCreateWithoutDocumentWaivedByInput = {
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -2743,6 +2778,7 @@ export type LeaveRequestCreateWithoutEmployeeInput = {
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -2800,6 +2836,7 @@ export type LeaveRequestUncheckedCreateWithoutEmployeeInput = {
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -2857,6 +2894,7 @@ export type LeaveRequestCreateWithoutCoverEmployeeInput = {
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -2915,6 +2953,7 @@ export type LeaveRequestUncheckedCreateWithoutCoverEmployeeInput = {
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -3003,6 +3042,7 @@ export type LeaveRequestCreateWithoutLeaveTypeInput = {
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -3060,6 +3100,7 @@ export type LeaveRequestUncheckedCreateWithoutLeaveTypeInput = {
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -3133,6 +3174,7 @@ export type LeaveRequestCreateWithoutLeaveBalanceInput = {
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -3190,6 +3232,7 @@ export type LeaveRequestUncheckedCreateWithoutLeaveBalanceInput = {
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -3263,6 +3306,7 @@ export type LeaveRequestCreateWithoutChangesInput = {
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -3321,6 +3365,7 @@ export type LeaveRequestUncheckedCreateWithoutChangesInput = {
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -3383,6 +3428,7 @@ export type LeaveRequestUpdateWithoutChangesInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3441,6 +3487,7 @@ export type LeaveRequestUncheckedUpdateWithoutChangesInput = {
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3487,6 +3534,7 @@ export type LeaveRequestCreateWithoutDutySignOffInput = {
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -3545,6 +3593,7 @@ export type LeaveRequestUncheckedCreateWithoutDutySignOffInput = {
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -3607,6 +3656,7 @@ export type LeaveRequestUpdateWithoutDutySignOffInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3665,6 +3715,7 @@ export type LeaveRequestUncheckedUpdateWithoutDutySignOffInput = {
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3711,6 +3762,7 @@ export type LeaveRequestCreateWithoutDaysInput = {
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -3769,6 +3821,7 @@ export type LeaveRequestUncheckedCreateWithoutDaysInput = {
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -3831,6 +3884,7 @@ export type LeaveRequestUpdateWithoutDaysInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3889,6 +3943,7 @@ export type LeaveRequestUncheckedUpdateWithoutDaysInput = {
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3935,6 +3990,7 @@ export type LeaveRequestCreateWithoutApprovalStepsInput = {
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -3993,6 +4049,7 @@ export type LeaveRequestUncheckedCreateWithoutApprovalStepsInput = {
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -4055,6 +4112,7 @@ export type LeaveRequestUpdateWithoutApprovalStepsInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4113,6 +4171,7 @@ export type LeaveRequestUncheckedUpdateWithoutApprovalStepsInput = {
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4159,6 +4218,7 @@ export type LeaveRequestCreateWithoutAcknowledgementsInput = {
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -4217,6 +4277,7 @@ export type LeaveRequestUncheckedCreateWithoutAcknowledgementsInput = {
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -4279,6 +4340,7 @@ export type LeaveRequestUpdateWithoutAcknowledgementsInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4337,6 +4399,7 @@ export type LeaveRequestUncheckedUpdateWithoutAcknowledgementsInput = {
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4383,6 +4446,7 @@ export type LeaveRequestCreateWithoutAttachmentsInput = {
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -4441,6 +4505,7 @@ export type LeaveRequestUncheckedCreateWithoutAttachmentsInput = {
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -4503,6 +4568,7 @@ export type LeaveRequestUpdateWithoutAttachmentsInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4561,6 +4627,7 @@ export type LeaveRequestUncheckedUpdateWithoutAttachmentsInput = {
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4607,6 +4674,7 @@ export type LeaveRequestCreateWithoutContractInput = {
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -4664,6 +4732,7 @@ export type LeaveRequestUncheckedCreateWithoutContractInput = {
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -4737,6 +4806,7 @@ export type LeaveRequestCreateWithoutNisBenefitOffsetInput = {
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -4795,6 +4865,7 @@ export type LeaveRequestUncheckedCreateWithoutNisBenefitOffsetInput = {
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -4857,6 +4928,7 @@ export type LeaveRequestUpdateWithoutNisBenefitOffsetInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4915,6 +4987,7 @@ export type LeaveRequestUncheckedUpdateWithoutNisBenefitOffsetInput = {
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4961,6 +5034,7 @@ export type LeaveRequestCreateWithoutSickCaseInput = {
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -5019,6 +5093,7 @@ export type LeaveRequestUncheckedCreateWithoutSickCaseInput = {
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -5091,6 +5166,7 @@ export type LeaveRequestCreateWithoutSickCaseEventsInput = {
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -5149,6 +5225,7 @@ export type LeaveRequestUncheckedCreateWithoutSickCaseEventsInput = {
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -5211,6 +5288,7 @@ export type LeaveRequestUpdateWithoutSickCaseEventsInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5269,6 +5347,7 @@ export type LeaveRequestUncheckedUpdateWithoutSickCaseEventsInput = {
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5320,6 +5399,7 @@ export type LeaveRequestCreateManyOrganizationInput = {
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -5359,6 +5439,7 @@ export type LeaveRequestUpdateWithoutOrganizationInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5416,6 +5497,7 @@ export type LeaveRequestUncheckedUpdateWithoutOrganizationInput = {
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5468,6 +5550,7 @@ export type LeaveRequestUncheckedUpdateManyWithoutOrganizationInput = {
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5513,6 +5596,7 @@ export type LeaveRequestCreateManyCreatedByInput = {
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -5556,6 +5640,7 @@ export type LeaveRequestCreateManyFinalDecisionByInput = {
   cancelledAt?: Date | string | null
   withdrawnAt?: Date | string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -5601,6 +5686,7 @@ export type LeaveRequestCreateManyPhysicalDocumentReceivedByInput = {
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -5645,6 +5731,7 @@ export type LeaveRequestCreateManyReturnConfirmedByInput = {
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -5689,6 +5776,7 @@ export type LeaveRequestCreateManyDocumentWaivedByInput = {
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -5727,6 +5815,7 @@ export type LeaveRequestUpdateWithoutCreatedByInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5785,6 +5874,7 @@ export type LeaveRequestUncheckedUpdateWithoutCreatedByInput = {
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5837,6 +5927,7 @@ export type LeaveRequestUncheckedUpdateManyWithoutCreatedByInput = {
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5875,6 +5966,7 @@ export type LeaveRequestUpdateWithoutFinalDecisionByInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5932,6 +6024,7 @@ export type LeaveRequestUncheckedUpdateWithoutFinalDecisionByInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5984,6 +6077,7 @@ export type LeaveRequestUncheckedUpdateManyWithoutFinalDecisionByInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6023,6 +6117,7 @@ export type LeaveRequestUpdateWithoutPhysicalDocumentReceivedByInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6081,6 +6176,7 @@ export type LeaveRequestUncheckedUpdateWithoutPhysicalDocumentReceivedByInput = 
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6133,6 +6229,7 @@ export type LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByInpu
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6171,6 +6268,7 @@ export type LeaveRequestUpdateWithoutReturnConfirmedByInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6229,6 +6327,7 @@ export type LeaveRequestUncheckedUpdateWithoutReturnConfirmedByInput = {
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6281,6 +6380,7 @@ export type LeaveRequestUncheckedUpdateManyWithoutReturnConfirmedByInput = {
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6319,6 +6419,7 @@ export type LeaveRequestUpdateWithoutDocumentWaivedByInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6377,6 +6478,7 @@ export type LeaveRequestUncheckedUpdateWithoutDocumentWaivedByInput = {
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6429,6 +6531,7 @@ export type LeaveRequestUncheckedUpdateManyWithoutDocumentWaivedByInput = {
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6472,6 +6575,7 @@ export type LeaveRequestCreateManyEmployeeInput = {
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -6517,6 +6621,7 @@ export type LeaveRequestCreateManyCoverEmployeeInput = {
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -6555,6 +6660,7 @@ export type LeaveRequestUpdateWithoutEmployeeInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6612,6 +6718,7 @@ export type LeaveRequestUncheckedUpdateWithoutEmployeeInput = {
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6664,6 +6771,7 @@ export type LeaveRequestUncheckedUpdateManyWithoutEmployeeInput = {
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6703,6 +6811,7 @@ export type LeaveRequestUpdateWithoutCoverEmployeeInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6761,6 +6870,7 @@ export type LeaveRequestUncheckedUpdateWithoutCoverEmployeeInput = {
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6813,6 +6923,7 @@ export type LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeInput = {
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6856,6 +6967,7 @@ export type LeaveRequestCreateManyLeaveTypeInput = {
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -6895,6 +7007,7 @@ export type LeaveRequestUpdateWithoutLeaveTypeInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6952,6 +7065,7 @@ export type LeaveRequestUncheckedUpdateWithoutLeaveTypeInput = {
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7004,6 +7118,7 @@ export type LeaveRequestUncheckedUpdateManyWithoutLeaveTypeInput = {
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7048,6 +7163,7 @@ export type LeaveRequestCreateManyLeaveBalanceInput = {
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -7087,6 +7203,7 @@ export type LeaveRequestUpdateWithoutLeaveBalanceInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7144,6 +7261,7 @@ export type LeaveRequestUncheckedUpdateWithoutLeaveBalanceInput = {
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7196,6 +7314,7 @@ export type LeaveRequestUncheckedUpdateManyWithoutLeaveBalanceInput = {
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7240,6 +7359,7 @@ export type LeaveRequestCreateManyContractInput = {
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -7279,6 +7399,7 @@ export type LeaveRequestUpdateWithoutContractInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7336,6 +7457,7 @@ export type LeaveRequestUncheckedUpdateWithoutContractInput = {
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7388,6 +7510,7 @@ export type LeaveRequestUncheckedUpdateManyWithoutContractInput = {
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7433,6 +7556,7 @@ export type LeaveRequestCreateManySickCaseInput = {
   withdrawnAt?: Date | string | null
   finalDecisionByUserId?: string | null
   finalDecisionComment?: string | null
+  leaveTypeLabel?: string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
@@ -7471,6 +7595,7 @@ export type LeaveRequestUpdateWithoutSickCaseInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7529,6 +7654,7 @@ export type LeaveRequestUncheckedUpdateWithoutSickCaseInput = {
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7581,6 +7707,7 @@ export type LeaveRequestUncheckedUpdateManyWithoutSickCaseInput = {
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveTypeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7701,6 +7828,7 @@ export type LeaveRequestSelect<ExtArgs extends runtime.Types.Extensions.Internal
   withdrawnAt?: boolean
   finalDecisionByUserId?: boolean
   finalDecisionComment?: boolean
+  leaveTypeLabel?: boolean
   pipelineSnapshot?: boolean
   vacationSliceQuantity?: boolean
   physicalDocumentReceivedAt?: boolean
@@ -7767,6 +7895,7 @@ export type LeaveRequestSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   withdrawnAt?: boolean
   finalDecisionByUserId?: boolean
   finalDecisionComment?: boolean
+  leaveTypeLabel?: boolean
   pipelineSnapshot?: boolean
   vacationSliceQuantity?: boolean
   physicalDocumentReceivedAt?: boolean
@@ -7824,6 +7953,7 @@ export type LeaveRequestSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   withdrawnAt?: boolean
   finalDecisionByUserId?: boolean
   finalDecisionComment?: boolean
+  leaveTypeLabel?: boolean
   pipelineSnapshot?: boolean
   vacationSliceQuantity?: boolean
   physicalDocumentReceivedAt?: boolean
@@ -7881,6 +8011,7 @@ export type LeaveRequestSelectScalar = {
   withdrawnAt?: boolean
   finalDecisionByUserId?: boolean
   finalDecisionComment?: boolean
+  leaveTypeLabel?: boolean
   pipelineSnapshot?: boolean
   vacationSliceQuantity?: boolean
   physicalDocumentReceivedAt?: boolean
@@ -7904,7 +8035,7 @@ export type LeaveRequestSelectScalar = {
   updatedAt?: boolean
 }
 
-export type LeaveRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "contractId" | "leaveTypeId" | "leaveBalanceId" | "requestNumber" | "startDate" | "endDate" | "requestedQuantity" | "reason" | "employeeComment" | "status" | "submittedAt" | "approvedAt" | "receivedAt" | "rejectedAt" | "cancelledAt" | "withdrawnAt" | "finalDecisionByUserId" | "finalDecisionComment" | "pipelineSnapshot" | "vacationSliceQuantity" | "physicalDocumentReceivedAt" | "physicalDocumentReceivedByUserId" | "physicalDocumentNote" | "shortNoticeReason" | "shortNoticeDaysGiven" | "coverEmployeeId" | "returnToDutyRequired" | "returnConfirmedAt" | "returnConfirmedByUserId" | "evaluation" | "documentWaivedAt" | "documentWaivedByUserId" | "documentWaiverReason" | "extendedQuantity" | "extendedFrom" | "sickCaseId" | "createdByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["leaveRequest"]>
+export type LeaveRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "contractId" | "leaveTypeId" | "leaveBalanceId" | "requestNumber" | "startDate" | "endDate" | "requestedQuantity" | "reason" | "employeeComment" | "status" | "submittedAt" | "approvedAt" | "receivedAt" | "rejectedAt" | "cancelledAt" | "withdrawnAt" | "finalDecisionByUserId" | "finalDecisionComment" | "leaveTypeLabel" | "pipelineSnapshot" | "vacationSliceQuantity" | "physicalDocumentReceivedAt" | "physicalDocumentReceivedByUserId" | "physicalDocumentNote" | "shortNoticeReason" | "shortNoticeDaysGiven" | "coverEmployeeId" | "returnToDutyRequired" | "returnConfirmedAt" | "returnConfirmedByUserId" | "evaluation" | "documentWaivedAt" | "documentWaivedByUserId" | "documentWaiverReason" | "extendedQuantity" | "extendedFrom" | "sickCaseId" | "createdByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["leaveRequest"]>
 export type LeaveRequestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
@@ -8006,6 +8137,11 @@ export type $LeaveRequestPayload<ExtArgs extends runtime.Types.Extensions.Intern
     withdrawnAt: Date | null
     finalDecisionByUserId: string | null
     finalDecisionComment: string | null
+    /**
+     * What the person's employment profile called this leave when it was asked
+     * for. Null = the leave type's own name. Display only: rules use leaveTypeId.
+     */
+    leaveTypeLabel: string | null
     /**
      * Frozen category pipeline (version 1 JSON) from submit-time policy.
      */
@@ -8528,6 +8664,7 @@ export interface LeaveRequestFieldRefs {
   readonly withdrawnAt: Prisma.FieldRef<"LeaveRequest", 'DateTime'>
   readonly finalDecisionByUserId: Prisma.FieldRef<"LeaveRequest", 'String'>
   readonly finalDecisionComment: Prisma.FieldRef<"LeaveRequest", 'String'>
+  readonly leaveTypeLabel: Prisma.FieldRef<"LeaveRequest", 'String'>
   readonly pipelineSnapshot: Prisma.FieldRef<"LeaveRequest", 'Json'>
   readonly vacationSliceQuantity: Prisma.FieldRef<"LeaveRequest", 'Decimal'>
   readonly physicalDocumentReceivedAt: Prisma.FieldRef<"LeaveRequest", 'DateTime'>

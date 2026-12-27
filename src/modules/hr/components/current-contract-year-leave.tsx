@@ -217,7 +217,7 @@ export function CurrentContractYearLeave({
             ? personalLeaveModeLabel(currentYear?.personalDays)
             : null;
           const canTake = leaveYouCanTake?.items.find(
-            (item) => item.leaveTypeName === balance.leaveTypeName,
+            (item) => item.leaveTypeId === balance.leaveTypeId,
           );
 
           return (

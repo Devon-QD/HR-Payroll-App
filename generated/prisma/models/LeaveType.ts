@@ -498,6 +498,7 @@ export type LeaveTypeWhereInput = {
   transactions?: Prisma.LeaveBalanceTransactionListRelationFilter
   overrides?: Prisma.LeaveOverrideListRelationFilter
   documentRules?: Prisma.LeaveDocumentRuleListRelationFilter
+  profileLeave?: Prisma.EmploymentProfileLeaveListRelationFilter
   requests?: Prisma.LeaveRequestListRelationFilter
 }
 
@@ -544,6 +545,7 @@ export type LeaveTypeOrderByWithRelationInput = {
   transactions?: Prisma.LeaveBalanceTransactionOrderByRelationAggregateInput
   overrides?: Prisma.LeaveOverrideOrderByRelationAggregateInput
   documentRules?: Prisma.LeaveDocumentRuleOrderByRelationAggregateInput
+  profileLeave?: Prisma.EmploymentProfileLeaveOrderByRelationAggregateInput
   requests?: Prisma.LeaveRequestOrderByRelationAggregateInput
 }
 
@@ -595,6 +597,7 @@ export type LeaveTypeWhereUniqueInput = Prisma.AtLeast<{
   transactions?: Prisma.LeaveBalanceTransactionListRelationFilter
   overrides?: Prisma.LeaveOverrideListRelationFilter
   documentRules?: Prisma.LeaveDocumentRuleListRelationFilter
+  profileLeave?: Prisma.EmploymentProfileLeaveListRelationFilter
   requests?: Prisma.LeaveRequestListRelationFilter
 }, "id" | "organizationId_code" | "organizationId_name">
 
@@ -726,6 +729,7 @@ export type LeaveTypeCreateInput = {
   transactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutLeaveTypeInput
   overrides?: Prisma.LeaveOverrideCreateNestedManyWithoutLeaveTypeInput
   documentRules?: Prisma.LeaveDocumentRuleCreateNestedManyWithoutLeaveTypeInput
+  profileLeave?: Prisma.EmploymentProfileLeaveCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -771,6 +775,7 @@ export type LeaveTypeUncheckedCreateInput = {
   transactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutLeaveTypeInput
   overrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutLeaveTypeInput
   documentRules?: Prisma.LeaveDocumentRuleUncheckedCreateNestedManyWithoutLeaveTypeInput
+  profileLeave?: Prisma.EmploymentProfileLeaveUncheckedCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -816,6 +821,7 @@ export type LeaveTypeUpdateInput = {
   transactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutLeaveTypeNestedInput
   overrides?: Prisma.LeaveOverrideUpdateManyWithoutLeaveTypeNestedInput
   documentRules?: Prisma.LeaveDocumentRuleUpdateManyWithoutLeaveTypeNestedInput
+  profileLeave?: Prisma.EmploymentProfileLeaveUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -861,6 +867,7 @@ export type LeaveTypeUncheckedUpdateInput = {
   transactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutLeaveTypeNestedInput
   overrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutLeaveTypeNestedInput
   documentRules?: Prisma.LeaveDocumentRuleUncheckedUpdateManyWithoutLeaveTypeNestedInput
+  profileLeave?: Prisma.EmploymentProfileLeaveUncheckedUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -1302,6 +1309,20 @@ export type LeaveTypeUpdateOneRequiredWithoutDocumentRulesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.LeaveTypeUpdateToOneWithWhereWithoutDocumentRulesInput, Prisma.LeaveTypeUpdateWithoutDocumentRulesInput>, Prisma.LeaveTypeUncheckedUpdateWithoutDocumentRulesInput>
 }
 
+export type LeaveTypeCreateNestedOneWithoutProfileLeaveInput = {
+  create?: Prisma.XOR<Prisma.LeaveTypeCreateWithoutProfileLeaveInput, Prisma.LeaveTypeUncheckedCreateWithoutProfileLeaveInput>
+  connectOrCreate?: Prisma.LeaveTypeCreateOrConnectWithoutProfileLeaveInput
+  connect?: Prisma.LeaveTypeWhereUniqueInput
+}
+
+export type LeaveTypeUpdateOneRequiredWithoutProfileLeaveNestedInput = {
+  create?: Prisma.XOR<Prisma.LeaveTypeCreateWithoutProfileLeaveInput, Prisma.LeaveTypeUncheckedCreateWithoutProfileLeaveInput>
+  connectOrCreate?: Prisma.LeaveTypeCreateOrConnectWithoutProfileLeaveInput
+  upsert?: Prisma.LeaveTypeUpsertWithoutProfileLeaveInput
+  connect?: Prisma.LeaveTypeWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LeaveTypeUpdateToOneWithWhereWithoutProfileLeaveInput, Prisma.LeaveTypeUpdateWithoutProfileLeaveInput>, Prisma.LeaveTypeUncheckedUpdateWithoutProfileLeaveInput>
+}
+
 export type LeaveTypeCreateWithoutOrganizationInput = {
   id?: string
   code: string
@@ -1343,6 +1364,7 @@ export type LeaveTypeCreateWithoutOrganizationInput = {
   transactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutLeaveTypeInput
   overrides?: Prisma.LeaveOverrideCreateNestedManyWithoutLeaveTypeInput
   documentRules?: Prisma.LeaveDocumentRuleCreateNestedManyWithoutLeaveTypeInput
+  profileLeave?: Prisma.EmploymentProfileLeaveCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -1387,6 +1409,7 @@ export type LeaveTypeUncheckedCreateWithoutOrganizationInput = {
   transactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutLeaveTypeInput
   overrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutLeaveTypeInput
   documentRules?: Prisma.LeaveDocumentRuleUncheckedCreateNestedManyWithoutLeaveTypeInput
+  profileLeave?: Prisma.EmploymentProfileLeaveUncheckedCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -1499,6 +1522,7 @@ export type LeaveTypeCreateWithoutEntitlementRulesInput = {
   transactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutLeaveTypeInput
   overrides?: Prisma.LeaveOverrideCreateNestedManyWithoutLeaveTypeInput
   documentRules?: Prisma.LeaveDocumentRuleCreateNestedManyWithoutLeaveTypeInput
+  profileLeave?: Prisma.EmploymentProfileLeaveCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -1543,6 +1567,7 @@ export type LeaveTypeUncheckedCreateWithoutEntitlementRulesInput = {
   transactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutLeaveTypeInput
   overrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutLeaveTypeInput
   documentRules?: Prisma.LeaveDocumentRuleUncheckedCreateNestedManyWithoutLeaveTypeInput
+  profileLeave?: Prisma.EmploymentProfileLeaveUncheckedCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -1603,6 +1628,7 @@ export type LeaveTypeUpdateWithoutEntitlementRulesInput = {
   transactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutLeaveTypeNestedInput
   overrides?: Prisma.LeaveOverrideUpdateManyWithoutLeaveTypeNestedInput
   documentRules?: Prisma.LeaveDocumentRuleUpdateManyWithoutLeaveTypeNestedInput
+  profileLeave?: Prisma.EmploymentProfileLeaveUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -1647,6 +1673,7 @@ export type LeaveTypeUncheckedUpdateWithoutEntitlementRulesInput = {
   transactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutLeaveTypeNestedInput
   overrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutLeaveTypeNestedInput
   documentRules?: Prisma.LeaveDocumentRuleUncheckedUpdateManyWithoutLeaveTypeNestedInput
+  profileLeave?: Prisma.EmploymentProfileLeaveUncheckedUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -1691,6 +1718,7 @@ export type LeaveTypeCreateWithoutBalancesInput = {
   transactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutLeaveTypeInput
   overrides?: Prisma.LeaveOverrideCreateNestedManyWithoutLeaveTypeInput
   documentRules?: Prisma.LeaveDocumentRuleCreateNestedManyWithoutLeaveTypeInput
+  profileLeave?: Prisma.EmploymentProfileLeaveCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -1735,6 +1763,7 @@ export type LeaveTypeUncheckedCreateWithoutBalancesInput = {
   transactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutLeaveTypeInput
   overrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutLeaveTypeInput
   documentRules?: Prisma.LeaveDocumentRuleUncheckedCreateNestedManyWithoutLeaveTypeInput
+  profileLeave?: Prisma.EmploymentProfileLeaveUncheckedCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -1795,6 +1824,7 @@ export type LeaveTypeUpdateWithoutBalancesInput = {
   transactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutLeaveTypeNestedInput
   overrides?: Prisma.LeaveOverrideUpdateManyWithoutLeaveTypeNestedInput
   documentRules?: Prisma.LeaveDocumentRuleUpdateManyWithoutLeaveTypeNestedInput
+  profileLeave?: Prisma.EmploymentProfileLeaveUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -1839,6 +1869,7 @@ export type LeaveTypeUncheckedUpdateWithoutBalancesInput = {
   transactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutLeaveTypeNestedInput
   overrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutLeaveTypeNestedInput
   documentRules?: Prisma.LeaveDocumentRuleUncheckedUpdateManyWithoutLeaveTypeNestedInput
+  profileLeave?: Prisma.EmploymentProfileLeaveUncheckedUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -1883,6 +1914,7 @@ export type LeaveTypeCreateWithoutTransactionsInput = {
   balances?: Prisma.EmployeeLeaveBalanceCreateNestedManyWithoutLeaveTypeInput
   overrides?: Prisma.LeaveOverrideCreateNestedManyWithoutLeaveTypeInput
   documentRules?: Prisma.LeaveDocumentRuleCreateNestedManyWithoutLeaveTypeInput
+  profileLeave?: Prisma.EmploymentProfileLeaveCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -1927,6 +1959,7 @@ export type LeaveTypeUncheckedCreateWithoutTransactionsInput = {
   balances?: Prisma.EmployeeLeaveBalanceUncheckedCreateNestedManyWithoutLeaveTypeInput
   overrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutLeaveTypeInput
   documentRules?: Prisma.LeaveDocumentRuleUncheckedCreateNestedManyWithoutLeaveTypeInput
+  profileLeave?: Prisma.EmploymentProfileLeaveUncheckedCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -1987,6 +2020,7 @@ export type LeaveTypeUpdateWithoutTransactionsInput = {
   balances?: Prisma.EmployeeLeaveBalanceUpdateManyWithoutLeaveTypeNestedInput
   overrides?: Prisma.LeaveOverrideUpdateManyWithoutLeaveTypeNestedInput
   documentRules?: Prisma.LeaveDocumentRuleUpdateManyWithoutLeaveTypeNestedInput
+  profileLeave?: Prisma.EmploymentProfileLeaveUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -2031,6 +2065,7 @@ export type LeaveTypeUncheckedUpdateWithoutTransactionsInput = {
   balances?: Prisma.EmployeeLeaveBalanceUncheckedUpdateManyWithoutLeaveTypeNestedInput
   overrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutLeaveTypeNestedInput
   documentRules?: Prisma.LeaveDocumentRuleUncheckedUpdateManyWithoutLeaveTypeNestedInput
+  profileLeave?: Prisma.EmploymentProfileLeaveUncheckedUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -2075,6 +2110,7 @@ export type LeaveTypeCreateWithoutOverridesInput = {
   balances?: Prisma.EmployeeLeaveBalanceCreateNestedManyWithoutLeaveTypeInput
   transactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutLeaveTypeInput
   documentRules?: Prisma.LeaveDocumentRuleCreateNestedManyWithoutLeaveTypeInput
+  profileLeave?: Prisma.EmploymentProfileLeaveCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -2119,6 +2155,7 @@ export type LeaveTypeUncheckedCreateWithoutOverridesInput = {
   balances?: Prisma.EmployeeLeaveBalanceUncheckedCreateNestedManyWithoutLeaveTypeInput
   transactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutLeaveTypeInput
   documentRules?: Prisma.LeaveDocumentRuleUncheckedCreateNestedManyWithoutLeaveTypeInput
+  profileLeave?: Prisma.EmploymentProfileLeaveUncheckedCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -2179,6 +2216,7 @@ export type LeaveTypeUpdateWithoutOverridesInput = {
   balances?: Prisma.EmployeeLeaveBalanceUpdateManyWithoutLeaveTypeNestedInput
   transactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutLeaveTypeNestedInput
   documentRules?: Prisma.LeaveDocumentRuleUpdateManyWithoutLeaveTypeNestedInput
+  profileLeave?: Prisma.EmploymentProfileLeaveUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -2223,6 +2261,7 @@ export type LeaveTypeUncheckedUpdateWithoutOverridesInput = {
   balances?: Prisma.EmployeeLeaveBalanceUncheckedUpdateManyWithoutLeaveTypeNestedInput
   transactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutLeaveTypeNestedInput
   documentRules?: Prisma.LeaveDocumentRuleUncheckedUpdateManyWithoutLeaveTypeNestedInput
+  profileLeave?: Prisma.EmploymentProfileLeaveUncheckedUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -2268,6 +2307,7 @@ export type LeaveTypeCreateWithoutRequestsInput = {
   transactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutLeaveTypeInput
   overrides?: Prisma.LeaveOverrideCreateNestedManyWithoutLeaveTypeInput
   documentRules?: Prisma.LeaveDocumentRuleCreateNestedManyWithoutLeaveTypeInput
+  profileLeave?: Prisma.EmploymentProfileLeaveCreateNestedManyWithoutLeaveTypeInput
 }
 
 export type LeaveTypeUncheckedCreateWithoutRequestsInput = {
@@ -2312,6 +2352,7 @@ export type LeaveTypeUncheckedCreateWithoutRequestsInput = {
   transactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutLeaveTypeInput
   overrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutLeaveTypeInput
   documentRules?: Prisma.LeaveDocumentRuleUncheckedCreateNestedManyWithoutLeaveTypeInput
+  profileLeave?: Prisma.EmploymentProfileLeaveUncheckedCreateNestedManyWithoutLeaveTypeInput
 }
 
 export type LeaveTypeCreateOrConnectWithoutRequestsInput = {
@@ -2372,6 +2413,7 @@ export type LeaveTypeUpdateWithoutRequestsInput = {
   transactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutLeaveTypeNestedInput
   overrides?: Prisma.LeaveOverrideUpdateManyWithoutLeaveTypeNestedInput
   documentRules?: Prisma.LeaveDocumentRuleUpdateManyWithoutLeaveTypeNestedInput
+  profileLeave?: Prisma.EmploymentProfileLeaveUpdateManyWithoutLeaveTypeNestedInput
 }
 
 export type LeaveTypeUncheckedUpdateWithoutRequestsInput = {
@@ -2416,6 +2458,7 @@ export type LeaveTypeUncheckedUpdateWithoutRequestsInput = {
   transactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutLeaveTypeNestedInput
   overrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutLeaveTypeNestedInput
   documentRules?: Prisma.LeaveDocumentRuleUncheckedUpdateManyWithoutLeaveTypeNestedInput
+  profileLeave?: Prisma.EmploymentProfileLeaveUncheckedUpdateManyWithoutLeaveTypeNestedInput
 }
 
 export type LeaveTypeCreateWithoutDocumentRulesInput = {
@@ -2459,6 +2502,7 @@ export type LeaveTypeCreateWithoutDocumentRulesInput = {
   balances?: Prisma.EmployeeLeaveBalanceCreateNestedManyWithoutLeaveTypeInput
   transactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutLeaveTypeInput
   overrides?: Prisma.LeaveOverrideCreateNestedManyWithoutLeaveTypeInput
+  profileLeave?: Prisma.EmploymentProfileLeaveCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -2503,6 +2547,7 @@ export type LeaveTypeUncheckedCreateWithoutDocumentRulesInput = {
   balances?: Prisma.EmployeeLeaveBalanceUncheckedCreateNestedManyWithoutLeaveTypeInput
   transactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutLeaveTypeInput
   overrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutLeaveTypeInput
+  profileLeave?: Prisma.EmploymentProfileLeaveUncheckedCreateNestedManyWithoutLeaveTypeInput
   requests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutLeaveTypeInput
 }
 
@@ -2563,6 +2608,7 @@ export type LeaveTypeUpdateWithoutDocumentRulesInput = {
   balances?: Prisma.EmployeeLeaveBalanceUpdateManyWithoutLeaveTypeNestedInput
   transactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutLeaveTypeNestedInput
   overrides?: Prisma.LeaveOverrideUpdateManyWithoutLeaveTypeNestedInput
+  profileLeave?: Prisma.EmploymentProfileLeaveUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -2607,6 +2653,203 @@ export type LeaveTypeUncheckedUpdateWithoutDocumentRulesInput = {
   balances?: Prisma.EmployeeLeaveBalanceUncheckedUpdateManyWithoutLeaveTypeNestedInput
   transactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutLeaveTypeNestedInput
   overrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutLeaveTypeNestedInput
+  profileLeave?: Prisma.EmploymentProfileLeaveUncheckedUpdateManyWithoutLeaveTypeNestedInput
+  requests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutLeaveTypeNestedInput
+}
+
+export type LeaveTypeCreateWithoutProfileLeaveInput = {
+  id?: string
+  code: string
+  name: string
+  description?: string | null
+  category?: $Enums.LeaveTypeCategory
+  unit?: $Enums.LeaveUnit
+  isPaid?: boolean
+  requiresBalance?: boolean
+  requiresDocument?: boolean
+  documentRequiredAfter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  minimumNoticeDays?: number
+  maximumConsecutiveDays?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  allowsHalfDay?: boolean
+  allowsNegativeBalance?: boolean
+  carryForwardAllowed?: boolean
+  carryForwardLimit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  carryForwardExpiryDays?: number | null
+  waitBeforeUseMonths?: number | null
+  waitCountsEachYear?: boolean
+  payOutAtContractEnd?: boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  offsetsNisBenefit?: boolean
+  chargesWeekendBetween?: boolean | null
+  documentRulesMatch?: $Enums.LeaveRuleMatch
+  missingDocumentMode?: $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: number | null
+  documentReminderDays?: number | null
+  allowsDocumentWaiver?: boolean
+  leaveYearBasis?: $Enums.LeaveYearBasis | null
+  colour?: string | null
+  sortOrder?: number
+  isSystem?: boolean
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutLeaveTypesInput
+  entitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutLeaveTypeInput
+  balances?: Prisma.EmployeeLeaveBalanceCreateNestedManyWithoutLeaveTypeInput
+  transactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutLeaveTypeInput
+  overrides?: Prisma.LeaveOverrideCreateNestedManyWithoutLeaveTypeInput
+  documentRules?: Prisma.LeaveDocumentRuleCreateNestedManyWithoutLeaveTypeInput
+  requests?: Prisma.LeaveRequestCreateNestedManyWithoutLeaveTypeInput
+}
+
+export type LeaveTypeUncheckedCreateWithoutProfileLeaveInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  description?: string | null
+  category?: $Enums.LeaveTypeCategory
+  unit?: $Enums.LeaveUnit
+  isPaid?: boolean
+  requiresBalance?: boolean
+  requiresDocument?: boolean
+  documentRequiredAfter?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  minimumNoticeDays?: number
+  maximumConsecutiveDays?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  allowsHalfDay?: boolean
+  allowsNegativeBalance?: boolean
+  carryForwardAllowed?: boolean
+  carryForwardLimit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  carryForwardExpiryDays?: number | null
+  waitBeforeUseMonths?: number | null
+  waitCountsEachYear?: boolean
+  payOutAtContractEnd?: boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  offsetsNisBenefit?: boolean
+  chargesWeekendBetween?: boolean | null
+  documentRulesMatch?: $Enums.LeaveRuleMatch
+  missingDocumentMode?: $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: number | null
+  documentReminderDays?: number | null
+  allowsDocumentWaiver?: boolean
+  leaveYearBasis?: $Enums.LeaveYearBasis | null
+  colour?: string | null
+  sortOrder?: number
+  isSystem?: boolean
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  entitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutLeaveTypeInput
+  balances?: Prisma.EmployeeLeaveBalanceUncheckedCreateNestedManyWithoutLeaveTypeInput
+  transactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutLeaveTypeInput
+  overrides?: Prisma.LeaveOverrideUncheckedCreateNestedManyWithoutLeaveTypeInput
+  documentRules?: Prisma.LeaveDocumentRuleUncheckedCreateNestedManyWithoutLeaveTypeInput
+  requests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutLeaveTypeInput
+}
+
+export type LeaveTypeCreateOrConnectWithoutProfileLeaveInput = {
+  where: Prisma.LeaveTypeWhereUniqueInput
+  create: Prisma.XOR<Prisma.LeaveTypeCreateWithoutProfileLeaveInput, Prisma.LeaveTypeUncheckedCreateWithoutProfileLeaveInput>
+}
+
+export type LeaveTypeUpsertWithoutProfileLeaveInput = {
+  update: Prisma.XOR<Prisma.LeaveTypeUpdateWithoutProfileLeaveInput, Prisma.LeaveTypeUncheckedUpdateWithoutProfileLeaveInput>
+  create: Prisma.XOR<Prisma.LeaveTypeCreateWithoutProfileLeaveInput, Prisma.LeaveTypeUncheckedCreateWithoutProfileLeaveInput>
+  where?: Prisma.LeaveTypeWhereInput
+}
+
+export type LeaveTypeUpdateToOneWithWhereWithoutProfileLeaveInput = {
+  where?: Prisma.LeaveTypeWhereInput
+  data: Prisma.XOR<Prisma.LeaveTypeUpdateWithoutProfileLeaveInput, Prisma.LeaveTypeUncheckedUpdateWithoutProfileLeaveInput>
+}
+
+export type LeaveTypeUpdateWithoutProfileLeaveInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumLeaveTypeCategoryFieldUpdateOperationsInput | $Enums.LeaveTypeCategory
+  unit?: Prisma.EnumLeaveUnitFieldUpdateOperationsInput | $Enums.LeaveUnit
+  isPaid?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiresBalance?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiresDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  documentRequiredAfter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  minimumNoticeDays?: Prisma.IntFieldUpdateOperationsInput | number
+  maximumConsecutiveDays?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  allowsHalfDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowsNegativeBalance?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryForwardAllowed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  documentRulesMatch?: Prisma.EnumLeaveRuleMatchFieldUpdateOperationsInput | $Enums.LeaveRuleMatch
+  missingDocumentMode?: Prisma.NullableEnumLeaveMissingDocumentModeFieldUpdateOperationsInput | $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  documentReminderDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  allowsDocumentWaiver?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
+  colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveTypesNestedInput
+  entitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutLeaveTypeNestedInput
+  balances?: Prisma.EmployeeLeaveBalanceUpdateManyWithoutLeaveTypeNestedInput
+  transactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutLeaveTypeNestedInput
+  overrides?: Prisma.LeaveOverrideUpdateManyWithoutLeaveTypeNestedInput
+  documentRules?: Prisma.LeaveDocumentRuleUpdateManyWithoutLeaveTypeNestedInput
+  requests?: Prisma.LeaveRequestUpdateManyWithoutLeaveTypeNestedInput
+}
+
+export type LeaveTypeUncheckedUpdateWithoutProfileLeaveInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumLeaveTypeCategoryFieldUpdateOperationsInput | $Enums.LeaveTypeCategory
+  unit?: Prisma.EnumLeaveUnitFieldUpdateOperationsInput | $Enums.LeaveUnit
+  isPaid?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiresBalance?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requiresDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  documentRequiredAfter?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  minimumNoticeDays?: Prisma.IntFieldUpdateOperationsInput | number
+  maximumConsecutiveDays?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  allowsHalfDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowsNegativeBalance?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryForwardAllowed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryForwardLimit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  carryForwardExpiryDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  documentRulesMatch?: Prisma.EnumLeaveRuleMatchFieldUpdateOperationsInput | $Enums.LeaveRuleMatch
+  missingDocumentMode?: Prisma.NullableEnumLeaveMissingDocumentModeFieldUpdateOperationsInput | $Enums.LeaveMissingDocumentMode | null
+  documentDueDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  documentReminderDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  allowsDocumentWaiver?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
+  colour?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  entitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutLeaveTypeNestedInput
+  balances?: Prisma.EmployeeLeaveBalanceUncheckedUpdateManyWithoutLeaveTypeNestedInput
+  transactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutLeaveTypeNestedInput
+  overrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutLeaveTypeNestedInput
+  documentRules?: Prisma.LeaveDocumentRuleUncheckedUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -2689,6 +2932,7 @@ export type LeaveTypeUpdateWithoutOrganizationInput = {
   transactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutLeaveTypeNestedInput
   overrides?: Prisma.LeaveOverrideUpdateManyWithoutLeaveTypeNestedInput
   documentRules?: Prisma.LeaveDocumentRuleUpdateManyWithoutLeaveTypeNestedInput
+  profileLeave?: Prisma.EmploymentProfileLeaveUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -2733,6 +2977,7 @@ export type LeaveTypeUncheckedUpdateWithoutOrganizationInput = {
   transactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutLeaveTypeNestedInput
   overrides?: Prisma.LeaveOverrideUncheckedUpdateManyWithoutLeaveTypeNestedInput
   documentRules?: Prisma.LeaveDocumentRuleUncheckedUpdateManyWithoutLeaveTypeNestedInput
+  profileLeave?: Prisma.EmploymentProfileLeaveUncheckedUpdateManyWithoutLeaveTypeNestedInput
   requests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutLeaveTypeNestedInput
 }
 
@@ -2785,6 +3030,7 @@ export type LeaveTypeCountOutputType = {
   transactions: number
   overrides: number
   documentRules: number
+  profileLeave: number
   requests: number
 }
 
@@ -2794,6 +3040,7 @@ export type LeaveTypeCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensi
   transactions?: boolean | LeaveTypeCountOutputTypeCountTransactionsArgs
   overrides?: boolean | LeaveTypeCountOutputTypeCountOverridesArgs
   documentRules?: boolean | LeaveTypeCountOutputTypeCountDocumentRulesArgs
+  profileLeave?: boolean | LeaveTypeCountOutputTypeCountProfileLeaveArgs
   requests?: boolean | LeaveTypeCountOutputTypeCountRequestsArgs
 }
 
@@ -2840,6 +3087,13 @@ export type LeaveTypeCountOutputTypeCountOverridesArgs<ExtArgs extends runtime.T
  */
 export type LeaveTypeCountOutputTypeCountDocumentRulesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.LeaveDocumentRuleWhereInput
+}
+
+/**
+ * LeaveTypeCountOutputType without action
+ */
+export type LeaveTypeCountOutputTypeCountProfileLeaveArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EmploymentProfileLeaveWhereInput
 }
 
 /**
@@ -2893,6 +3147,7 @@ export type LeaveTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   transactions?: boolean | Prisma.LeaveType$transactionsArgs<ExtArgs>
   overrides?: boolean | Prisma.LeaveType$overridesArgs<ExtArgs>
   documentRules?: boolean | Prisma.LeaveType$documentRulesArgs<ExtArgs>
+  profileLeave?: boolean | Prisma.LeaveType$profileLeaveArgs<ExtArgs>
   requests?: boolean | Prisma.LeaveType$requestsArgs<ExtArgs>
   _count?: boolean | Prisma.LeaveTypeCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["leaveType"]>
@@ -3024,6 +3279,7 @@ export type LeaveTypeInclude<ExtArgs extends runtime.Types.Extensions.InternalAr
   transactions?: boolean | Prisma.LeaveType$transactionsArgs<ExtArgs>
   overrides?: boolean | Prisma.LeaveType$overridesArgs<ExtArgs>
   documentRules?: boolean | Prisma.LeaveType$documentRulesArgs<ExtArgs>
+  profileLeave?: boolean | Prisma.LeaveType$profileLeaveArgs<ExtArgs>
   requests?: boolean | Prisma.LeaveType$requestsArgs<ExtArgs>
   _count?: boolean | Prisma.LeaveTypeCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -3043,6 +3299,7 @@ export type $LeaveTypePayload<ExtArgs extends runtime.Types.Extensions.InternalA
     transactions: Prisma.$LeaveBalanceTransactionPayload<ExtArgs>[]
     overrides: Prisma.$LeaveOverridePayload<ExtArgs>[]
     documentRules: Prisma.$LeaveDocumentRulePayload<ExtArgs>[]
+    profileLeave: Prisma.$EmploymentProfileLeavePayload<ExtArgs>[]
     requests: Prisma.$LeaveRequestPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -3522,6 +3779,7 @@ export interface Prisma__LeaveTypeClient<T, Null = never, ExtArgs extends runtim
   transactions<T extends Prisma.LeaveType$transactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveType$transactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveBalanceTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   overrides<T extends Prisma.LeaveType$overridesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveType$overridesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveOverridePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   documentRules<T extends Prisma.LeaveType$documentRulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveType$documentRulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveDocumentRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  profileLeave<T extends Prisma.LeaveType$profileLeaveArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveType$profileLeaveArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmploymentProfileLeavePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   requests<T extends Prisma.LeaveType$requestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveType$requestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -4106,6 +4364,30 @@ export type LeaveType$documentRulesArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.LeaveDocumentRuleScalarFieldEnum | Prisma.LeaveDocumentRuleScalarFieldEnum[]
+}
+
+/**
+ * LeaveType.profileLeave
+ */
+export type LeaveType$profileLeaveArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmploymentProfileLeave
+   */
+  select?: Prisma.EmploymentProfileLeaveSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EmploymentProfileLeave
+   */
+  omit?: Prisma.EmploymentProfileLeaveOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmploymentProfileLeaveInclude<ExtArgs> | null
+  where?: Prisma.EmploymentProfileLeaveWhereInput
+  orderBy?: Prisma.EmploymentProfileLeaveOrderByWithRelationInput | Prisma.EmploymentProfileLeaveOrderByWithRelationInput[]
+  cursor?: Prisma.EmploymentProfileLeaveWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EmploymentProfileLeaveScalarFieldEnum | Prisma.EmploymentProfileLeaveScalarFieldEnum[]
 }
 
 /**

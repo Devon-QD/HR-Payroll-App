@@ -14,6 +14,8 @@ import {
   yearGrantsForBalance,
   type LeaveYouCanTakeItem,
 } from "@/src/modules/hr/lib/leave-rules";
+import { getProfileAssignments } from "@/src/modules/hr/data/get-leave-terms";
+import { leaveChoiceFrom } from "@/src/modules/hr/lib/employment-profile";
 import { liveEmploymentContractWhere } from "@/src/modules/hr/services/expire-ended-employment-contracts";
 
 export type LeaveYouCanTake = {
@@ -55,7 +57,8 @@ export async function getLeaveYouCanTake(employeeId: string, asOf: Date = new Da
   });
   if (!contract) return null;
 
-  const [balances, rules, waived, usage] = await Promise.all([
+  const [profileAssignments, balances, rules, waived, usage] = await Promise.all([
+    getProfileAssignments(employeeId),
     prisma.employeeLeaveBalance.findMany({
       where: {
         contractId: contract.id,
@@ -162,7 +165,7 @@ export async function getLeaveYouCanTake(employeeId: string, asOf: Date = new Da
       : null;
     return {
       leaveTypeId: balance.leaveTypeId,
-      leaveTypeName: balance.leaveType.name,
+      leaveTypeName: leaveChoiceFrom(profileAssignments, balance.leaveTypeId, today)?.name ?? balance.leaveType.name,
       category: balance.leaveType.category,
       available: Number(scoped.availableBalance) || 0,
       usableFrom: usableFrom ? isoDay(usableFrom) : null,
@@ -179,7 +182,9 @@ export async function getLeaveYouCanTake(employeeId: string, asOf: Date = new Da
       personalWindow: firstMonthsEnd
         ? { endsOn: isoDay(firstMonthsEnd), afterwards: rules.personalAfterFirstMonths }
         : null,
-    }),
+      // Only leave the person's employment profile offers (no profile: all of it).
+      // After the sums: personal leave is still limited by the vacation it uses.
+    }).filter((item) => leaveChoiceFrom(profileAssignments, item.leaveTypeId, today) != null),
     personalTakesFromVacation,
     personalRuleText: describePersonalLeaveRule(rules),
   };

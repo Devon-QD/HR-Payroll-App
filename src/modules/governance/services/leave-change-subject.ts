@@ -3,6 +3,7 @@
  * on its own workflow. Nothing on the leave request moves until the outcome.
  * A change applies the days that were signed, not days worked out again later.
  */
+import { leaveRequestTypeName } from "@/src/modules/hr/lib/employment-profile";
 import { balanceQuantity } from "@/src/modules/hr/services/leave-balance-quantity";
 import { Prisma } from "@/generated/prisma/client";
 import { formatDisplayDate } from "@/src/lib/format";
@@ -70,7 +71,7 @@ export const leaveChangeSubject: WorkflowSubject = {
       days,
       amount: null,
       facts: { leaveCategory: r.leaveType.category, isPaid: r.leaveType.isPaid, hasDocument: r._count.attachments > 0 || r.physicalDocumentReceivedAt != null, belowMinimumStaffing: staffing.belowMinimum, noticeDays: dayNumber(from) - dayNumber(c.createdAt) },
-      label: `${CHANGE_LABEL[kind]}, ${r.leaveType.name} ${r.requestNumber ?? ""}`.trim(),
+      label: `${CHANGE_LABEL[kind]}, ${leaveRequestTypeName(r)} ${r.requestNumber ?? ""}`.trim(),
       detail: kind === "DATES" ? `from ${dates(new Date((c.before as ChangeBefore).startDate), new Date((c.before as ChangeBefore).endDate))} to ${dates(from, to)} (${count})` : `${dates(from, to)} (${count})`,
       employeeName: `${r.employee.firstName} ${r.employee.lastName}`,
       employeeUserId: r.employee.user?.id ?? null,
@@ -108,7 +109,7 @@ export const leaveChangeSubject: WorkflowSubject = {
     const closed = await tx.leaveChangeRequest.updateMany({ where: { id, status: "PENDING" }, data: { status: agreed ? "APPLIED" : outcome, closedAt: now } });
     if (closed.count !== 1) throw new Error("This change is no longer open.");
     const because = comment ? ` Reason: ${comment}` : "";
-    const what = `${r.leaveType.name} request ${r.requestNumber ?? ""}`.trim();
+    const what = `${leaveRequestTypeName(r)} request ${r.requestNumber ?? ""}`.trim();
     if (!agreed) {
       const verb = outcome === "REJECTED" ? "was not approved" : outcome === "RETURNED" ? "was sent back to you to correct" : "was withdrawn";
       return { title: `${CHANGE_LABEL[kind]}: ${outcome === "REJECTED" ? "not approved" : outcome === "RETURNED" ? "returned" : "withdrawn"}`, message: `Your request to ${kind === "CANCEL" ? "cancel" : kind === "DATES" ? "change the dates of" : "confirm your return from"} ${what} ${verb}. Your leave stays as it was.${because}`, severity: outcome === "CANCELLED" ? "INFORMATION" : "WARNING" };

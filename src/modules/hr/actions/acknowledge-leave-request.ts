@@ -1,5 +1,6 @@
 "use server";
 
+import { leaveRequestTypeName } from "@/src/modules/hr/lib/employment-profile";
 import { balanceQuantity } from "@/src/modules/hr/services/leave-balance-quantity";
 import { leaveDocumentHold } from "@/src/modules/hr/services/leave-document-hold";
 import { revalidatePath } from "next/cache";
@@ -577,7 +578,7 @@ export async function acknowledgeLeaveRequest(
       await notifyLeavePipelineTerminalOutcome({
         outcome: "RECEIVED",
         leaveRequestId: request.id,
-        leaveTypeName: request.leaveType.name,
+        leaveTypeName: leaveRequestTypeName(request),
         leaveTypeCategory: request.leaveType.category,
         requestNumber: request.requestNumber,
         startDate: request.startDate,
@@ -592,7 +593,7 @@ export async function acknowledgeLeaveRequest(
         organizationId: request.organizationId,
         stepKind: "APPROVE",
         employeeDisplayName: `${request.employee.firstName} ${request.employee.lastName}`,
-        leaveTypeName: request.leaveType.name,
+        leaveTypeName: leaveRequestTypeName(request),
         requestNumber: request.requestNumber,
         startDate: request.startDate,
         endDate: request.endDate,
@@ -660,7 +661,7 @@ export async function acknowledgeLeaveRequest(
         organizationId: request.organizationId,
         stepKind: "ACKNOWLEDGE",
         employeeDisplayName: `${request.employee.firstName} ${request.employee.lastName}`,
-        leaveTypeName: request.leaveType.name,
+        leaveTypeName: leaveRequestTypeName(request),
         requestNumber: request.requestNumber,
         startDate: request.startDate,
         endDate: request.endDate,

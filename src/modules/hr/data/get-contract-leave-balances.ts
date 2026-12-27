@@ -44,6 +44,7 @@ export type ContractLeaveBalanceRecord = {
   isLaterCycle: boolean;
   /** "Contract year 2" / "Leave year 2027-01-01 to 2027-12-31"; null for a whole-contract balance. */
   leaveYearLabel: string | null;
+  leaveTypeId: string;
   leaveTypeCode: string;
   leaveTypeName: string;
   leaveTypeCategory: string;
@@ -672,6 +673,7 @@ export async function getContractLeaveBalances(
           : balance.leaveYearBasis
             ? `Leave year ${balance.cycleStart.toISOString().slice(0, 10)} to ${balance.cycleEnd.toISOString().slice(0, 10)}`
             : null,
+      leaveTypeId: balance.leaveTypeId,
       leaveTypeCode: balance.leaveType.code,
       leaveTypeName: balance.leaveType.name,
       leaveTypeCategory: balance.leaveType.category,

@@ -3519,6 +3519,23 @@ export type EnumSickNisClaimStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumSickNisClaimStatusFilter<$PrismaModel>
 }
 
+export type EnumEmploymentProfileVersionStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.EmploymentProfileVersionStatus | Prisma.EnumEmploymentProfileVersionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.EmploymentProfileVersionStatus[] | Prisma.ListEnumEmploymentProfileVersionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EmploymentProfileVersionStatus[] | Prisma.ListEnumEmploymentProfileVersionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEmploymentProfileVersionStatusFilter<$PrismaModel> | $Enums.EmploymentProfileVersionStatus
+}
+
+export type EnumEmploymentProfileVersionStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.EmploymentProfileVersionStatus | Prisma.EnumEmploymentProfileVersionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.EmploymentProfileVersionStatus[] | Prisma.ListEnumEmploymentProfileVersionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EmploymentProfileVersionStatus[] | Prisma.ListEnumEmploymentProfileVersionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEmploymentProfileVersionStatusWithAggregatesFilter<$PrismaModel> | $Enums.EmploymentProfileVersionStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumEmploymentProfileVersionStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumEmploymentProfileVersionStatusFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -6981,6 +6998,23 @@ export type NestedEnumSickNisClaimStatusWithAggregatesFilter<$PrismaModel = neve
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumSickNisClaimStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumSickNisClaimStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumEmploymentProfileVersionStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.EmploymentProfileVersionStatus | Prisma.EnumEmploymentProfileVersionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.EmploymentProfileVersionStatus[] | Prisma.ListEnumEmploymentProfileVersionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EmploymentProfileVersionStatus[] | Prisma.ListEnumEmploymentProfileVersionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEmploymentProfileVersionStatusFilter<$PrismaModel> | $Enums.EmploymentProfileVersionStatus
+}
+
+export type NestedEnumEmploymentProfileVersionStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.EmploymentProfileVersionStatus | Prisma.EnumEmploymentProfileVersionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.EmploymentProfileVersionStatus[] | Prisma.ListEnumEmploymentProfileVersionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EmploymentProfileVersionStatus[] | Prisma.ListEnumEmploymentProfileVersionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEmploymentProfileVersionStatusWithAggregatesFilter<$PrismaModel> | $Enums.EmploymentProfileVersionStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumEmploymentProfileVersionStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumEmploymentProfileVersionStatusFilter<$PrismaModel>
 }
 
 

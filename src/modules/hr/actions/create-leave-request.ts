@@ -44,6 +44,8 @@ import {
   resolveLeaveRequestTargetEmployeeId,
 } from "@/src/modules/hr/lib/leave-request-mode";
 import { getLeaveOnBehalfScope } from "@/src/modules/hr/data/leave-on-behalf-scope";
+import { checkLeaveOffered } from "@/src/modules/hr/data/get-leave-terms";
+import { leaveRequestTypeName } from "@/src/modules/hr/lib/employment-profile";
 import { storeLeaveAttachmentFile } from "@/src/modules/hr/lib/store-leave-attachment";
 import { applyVacationSliceBalanceMovement } from "@/src/modules/hr/services/apply-vacation-slice-movement";
 import {
@@ -281,6 +283,13 @@ export async function createLeaveRequest(
     };
   }
 
+  // The person's employment profile: is this leave part of their terms on the
+  // first day, and what is it called for them? Past leave already approved is
+  // recorded as it was, and a returned request keeps the leave it asked for.
+  const terms = await checkLeaveOffered({ employeeId: targetEmployee.id, leaveTypeId, startDate: startDate! });
+  let leaveTypeLabel = terms.offered ? terms.label : null;
+  let refusedByTerms = !terms.offered && !historicalRecord ? terms.message : null;
+
   // Correcting a request that was returned: it must be this employee's and
   // still in RETURNED. The returned request stays as it is (history); the
   // correction is a new request linked to it in the workflow engine.
@@ -292,7 +301,7 @@ export async function createLeaveRequest(
         employeeId: targetEmployee.id,
         status: LeaveRequestStatus.RETURNED,
       },
-      select: { id: true },
+      select: { id: true, leaveTypeId: true, leaveTypeLabel: true },
     });
     if (!returned || historicalRecord) {
       return {
@@ -300,6 +309,14 @@ export async function createLeaveRequest(
         message: "We couldn't find the request you're correcting. It may have been withdrawn — refresh the page.",
       };
     }
+    if (returned.leaveTypeId === leaveTypeId) {
+      refusedByTerms = null;
+      leaveTypeLabel = returned.leaveTypeLabel ?? leaveTypeLabel;
+    }
+  }
+
+  if (refusedByTerms) {
+    return { status: "error", message: refusedByTerms, fieldErrors: { leaveTypeId: refusedByTerms } };
   }
 
   let validated;
@@ -605,6 +622,7 @@ export async function createLeaveRequest(
           employeeId: targetEmployee.id,
           contractId: validated.contractId,
           leaveTypeId: validated.leaveTypeId,
+          leaveTypeLabel,
           leaveBalanceId: validated.leaveBalanceId,
           requestNumber,
           startDate: startDate!,
@@ -909,7 +927,7 @@ export async function createLeaveRequest(
         stepKind:
           firstStepNotify.stepKind === "acknowledge" ? "ACKNOWLEDGE" : "APPROVE",
         employeeDisplayName,
-        leaveTypeName: leaveRequest.leaveType.name,
+        leaveTypeName: leaveRequestTypeName(leaveRequest),
         requestNumber: leaveRequest.requestNumber,
         startDate: startDate!,
         endDate: endDate!,

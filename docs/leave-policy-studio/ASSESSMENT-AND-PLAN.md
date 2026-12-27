@@ -1,0 +1,120 @@
+# Leave Policy Studio: assessment and plan
+
+Date: 2026-12-27. Base: v0.267.0 (`ba6fe2ac`). Branch: `claude/leave-policy-studio`.
+
+This supplements the Workflow Studio upgrade (`docs/workflow-studio/ASSESSMENT-AND-PLAN.md` on `claude/workflow-studio`). Approvals stay with the governance engine; nothing here adds a second one.
+
+## 1. What exists and is kept
+
+| Area | Where it lives | Verdict |
+|---|---|---|
+| Leave types and their rules (notice, waits, carry-over, documents, pay steps, half days, negative balance) | `LeaveType`, `LeaveDocumentRule` | Keep. It stays the canonical catalogue. |
+| Entitlement rules by employment type and months of service | `LeaveEntitlementRule` | Keep and extend. |
+| Allowances per contract year | `EmploymentContractLeaveYear` | Keep. It is the approved contract exception and still wins. |
+| Balances and full ledger | `EmployeeLeaveBalance`, `LeaveBalanceTransaction` | Keep, unchanged. |
+| Leave years (contract, calendar, anniversary) | `leave.year`, `rolling-leave-cycles.ts` | Keep. |
+| Personal leave out of vacation, one deduction only | `personal-leave-from-vacation.ts` | Keep. Later one case of a general rule. |
+| Extended sick leave: versions, stages, scopes, cases, decisions, pay, NIS | `SickPolicy*`, `SickCase*` | Keep. Its version pattern is reused here. |
+| Exceptions to waits, moved and kept days | `LeaveOverride` | Keep and extend. |
+| No double leave on one day | `leave-day-clash.ts` | Keep. |
+| Approval routes, delegation, escalation | governance engine | Keep. Workflow Studio extends it. |
+
+## 2. Gaps
+
+| # | Gap | Effect today |
+|---|---|---|
+| G1 | No employment terms profile. Employment type, contract type, acting status and pay basis are already separate fields, but nothing groups people by the terms they work under. | One set of leave options for everybody. |
+| G2 | A leave type has one name for everybody. | "Vacation" cannot read "Annual leave" for one group. |
+| G3 | The request form lists balances, and balances exist only for types that need one. | A type without a balance (jury duty, bereavement) can be created but never chosen. |
+| G4 | Entitlement rules cannot look at salary, grade or profile. | HR types the days on each contract. |
+| G5 | Service is counted from the hire date only. Links between contracts are not filled in. | Breaks and continuity are not evaluated. |
+| G6 | Balance relationships are one fixed rule (personal from vacation). | No other sharing, no per-event allowance. |
+| G7 | Only sick policies have draft, activation date and history. Other leave settings change at once for everybody. | No preview, no scheduling. |
+| G8 | Days are counted Monday to Friday. | No calendar-day or shift-day leave. |
+| G9 | No register of the Acts, circulars and agreements behind a rule. | The reason for a number is not recorded. |
+| G10 | No simulator. | A change can only be tried live. |
+| G11 | Four approval contexts: vacation, sick, personal, other. | Maternity and bereavement share one route. Workflow Studio step 4 adds a route per type. |
+| G12 | About 40 places test the category or a code such as `VAC`. | Safe while the four categories stay; a renamed type must never be recognised by its name. |
+
+Category names are guessed from text in `infer-leave-type-category.ts` when a type is created. Display names must never reach that function.
+
+## 3. Rules for every step
+
+1. Migrations only add. No existing row is changed or deleted.
+2. A person with no profile keeps exactly today's behaviour. Nobody is assigned automatically.
+3. Published versions are never edited. A change is a new version from a date.
+4. Requests, balances and the ledger point at the leave type, never at a display name.
+5. No day count, threshold or percentage from any Act or circular is written in code. Numbers live in dated versions; templates arrive as drafts.
+6. What decides a request is the version in force on its first day.
+7. Order of authority: approved employee or contract exception, then employment profile, then the organisation's leave type.
+
+## 4. Steps
+
+Each step is its own release, with its own additive migration and tests.
+
+| Step | Delivers | Covers |
+|---|---|---|
+| 1 | Employment profiles with versions, dated assignment to people, which leave each profile offers and what it is called; checked on the server when leave is requested | G1, G2; brief 2, 4, 13 (part), 16, 17 |
+| 2 | Leave without a balance can be requested; event-based leave: qualifying event, relationships, per-event allowance, frequency, documents, private to authorised users | G3, G6 (part); brief 3, 9 |
+| 3 | Entitlements per profile version: salary, grade, service bands; impact preview; new contracts pick them up, existing balances only by a chosen, previewed action | G4, G7; brief 5, 13 |
+| 4 | Balance relationships: independent, deducted from another, shared, conditional extension; day counting basis | G6, G8; brief 5, 6 |
+| 5 | Contract continuity: breaks, recognised service, unused leave at expiry, renewal versus new employment | G5; brief 8 |
+| 6 | Reference register, linked to versions; T&T templates as drafts, each number citing its source or marked for HR review | G9; brief 12 |
+| 7 | Policy simulator, read-only, running the same code as real requests | G10; brief 15 |
+| 8 | Exceptions with officer, reason, dates and documents; review and approval of a version before it is published; approval route per profile, through the governance engine | G11; brief 11, 13, 14 |
+| 9 | One Leave Policy Studio page over all of it | brief 10 |
+
+Sick leave recommendations (brief 7) already exist as sick policies and cases. Step 3 adds the profile as something a sick policy can cover; step 8 adds the occupational-injury review route.
+
+Step 8 waits for Workflow Studio step 4. Until then this branch leaves `src/modules/governance/**` alone, except for the leave name in `leave-subject.ts` and `leave-change-subject.ts` (display only).
+
+## 5. Step 1 design
+
+- `EmploymentProfile`: name, description, archived.
+- `EmploymentProfileVersion`: number, draft / activated / discarded, effective date, change note, who activated it.
+- `EmploymentProfileLeave`: one row per leave type in a version: offered or not, display name, help text, order. A type with no row is not offered, and the editor says so.
+- `EmployeeProfileAssignment`: person, profile, first day, last day (empty = until changed), reason, who set it. Dates cannot overlap for one person; the database enforces it as well as the server. An assignment that has started is ended, not deleted. One that has not started may be cancelled.
+- Employment type, contract type, acting status and pay basis are untouched. The profile never writes to them.
+- The request form offers only the profile's leave, under its names. The server refuses a type the profile does not offer on the first day of leave. HR recording past approved leave is not stopped, so history can still be entered.
+- Leave already requested or approved is unaffected. Changing the dates of an existing request does not re-check whether the type is offered.
+- Before a version is activated or a person assigned, the page lists who is affected and who holds days or open requests in a type they would no longer be offered.
+
+### As built (2026-12-27, not released)
+
+- Migration `20270330090000_employment_profiles`. The no-overlap rule is a trigger, so no database extension is needed.
+- Settings → Leave → Employment profiles (`/people/leave/profiles`), for `leave.manage`.
+- `leave_requests.leaveTypeLabel` keeps the name a request was made under. It is display only.
+- The profile's names show on the request form, My leave, the request itself, approval lists and messages about a request. Calendars, reports, vacation reminders and some Home cards still use the leave type's own name.
+- A returned request can be corrected for the same leave even if the profile has since dropped it. HR sees left-out types on the form, marked, to record past approved leave.
+- Offering a type without a balance is allowed, with a note that the form cannot list it until step 2.
+
+Tests share one database. Payroll database tests change shared rates, so run `*.db.test.ts` with `--no-file-parallelism` and `BANK_ACCOUNT_ENCRYPTION_KEY` set.
+
+## 6. Rolling back
+
+A step can be switched off by ending its assignments: without a profile the app behaves as before. The new tables are not read by payroll.
+
+## 7. Trinidad and Tobago sources
+
+Read directly unless marked. Nothing here is loaded into the app yet.
+
+| Source | Status | What it says |
+|---|---|---|
+| Personnel Department circular PD(bm): 12/2/1 Vol. IV, 18 May 2006, Revised Guidelines for Contract Employment | Read. Later amendments not ruled out. | Vacation 15 working days up to $5,000 a month, 20 above, 5 more from the seventh consecutive year; not before the end of month 11. Personal leave 5 days, first year only, out of vacation. Sick 14 days a year, certificate after 2 days. Compassionate 3 days. Maternity 1 month full and 2 months half pay after 12 continuous months. Each contract is a separate period; an extension is part of the original. |
+| Civil Service Regulations, Ch. 23:01 (L.R.O. 1/2006), regs 72 to 88 | Read, except the day table in reg. 72. Later amendments not checked. | Annual leave by salary and service, in working days; casual absence out of annual leave; accumulation limits of 90 and 60 days; sick leave 14 days with extensions; maternity 1 month full and 2 half. |
+| Maternity Protection Act, Ch. 45:57 | **Not read. Needs HR review.** | |
+| Maternity Protection (Amendment) Bill, 2026 | Read. **A Bill, no evidence it is law.** Listed for second reading on 15 September 2026. | Would add 14 days' paid paternity leave and 14 weeks' parental leave. Do not configure as an entitlement. |
+| Administrative Framework circular, 18 January 2013 | **Not read. Needs HR review.** | |
+| THA, teaching, protective services, RHA, statutory authorities, state enterprises, daily-rated agreements | **No text obtained. Needs HR review.** | |
+
+Links:
+- https://www.cpo.gov.tt/new/web/sites/default/files/2024-11/Circular%20-%20Revised%20Guidelines%20For%20Contract%20Employment.pdf
+- https://www.cpo.gov.tt/new/web/sites/default/files/2024-11/Circular%20-%20Administrative%20Framework%2001-18-2013.pdf
+- http://www.scd.org.tt/images/regulations/Civil%20Service%20Regulations.pdf
+- https://www.ttparliament.org/publication/the-maternity-protection-amendment-bill-2026/
+- https://www.ttparliament.org/wp-content/uploads/2026/09/os20260915.pdf
+
+## 8. To check with HR
+
+- The 2006 circular gives 20 vacation days above $5,000 a month. On the staging copy, some current contracts above that figure hold 15. Salaries on staging may have been altered, and contracts may have been agreed otherwise. Compare with the signed contracts; nothing is changed by this work.
+- Carry-over is allowed for vacation in the live settings. The circular says unused leave does not pass to a new contract. Confirm which applies between years of one contract.

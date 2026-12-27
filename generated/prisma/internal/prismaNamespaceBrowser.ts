@@ -331,7 +331,11 @@ export const ModelName = {
   SickCaseDecision: 'SickCaseDecision',
   SickCaseDocument: 'SickCaseDocument',
   SickPayCharge: 'SickPayCharge',
-  SickNisClaim: 'SickNisClaim'
+  SickNisClaim: 'SickNisClaim',
+  EmploymentProfile: 'EmploymentProfile',
+  EmploymentProfileVersion: 'EmploymentProfileVersion',
+  EmploymentProfileLeave: 'EmploymentProfileLeave',
+  EmployeeProfileAssignment: 'EmployeeProfileAssignment'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1149,6 +1153,7 @@ export const LeaveRequestScalarFieldEnum = {
   withdrawnAt: 'withdrawnAt',
   finalDecisionByUserId: 'finalDecisionByUserId',
   finalDecisionComment: 'finalDecisionComment',
+  leaveTypeLabel: 'leaveTypeLabel',
   pipelineSnapshot: 'pipelineSnapshot',
   vacationSliceQuantity: 'vacationSliceQuantity',
   physicalDocumentReceivedAt: 'physicalDocumentReceivedAt',
@@ -6228,6 +6233,65 @@ export const SickNisClaimScalarFieldEnum = {
 } as const
 
 export type SickNisClaimScalarFieldEnum = (typeof SickNisClaimScalarFieldEnum)[keyof typeof SickNisClaimScalarFieldEnum]
+
+
+export const EmploymentProfileScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  name: 'name',
+  description: 'description',
+  isArchived: 'isArchived',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmploymentProfileScalarFieldEnum = (typeof EmploymentProfileScalarFieldEnum)[keyof typeof EmploymentProfileScalarFieldEnum]
+
+
+export const EmploymentProfileVersionScalarFieldEnum = {
+  id: 'id',
+  profileId: 'profileId',
+  version: 'version',
+  status: 'status',
+  changeNote: 'changeNote',
+  effectiveFrom: 'effectiveFrom',
+  createdByUserId: 'createdByUserId',
+  activatedByUserId: 'activatedByUserId',
+  activatedAt: 'activatedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmploymentProfileVersionScalarFieldEnum = (typeof EmploymentProfileVersionScalarFieldEnum)[keyof typeof EmploymentProfileVersionScalarFieldEnum]
+
+
+export const EmploymentProfileLeaveScalarFieldEnum = {
+  id: 'id',
+  versionId: 'versionId',
+  leaveTypeId: 'leaveTypeId',
+  isOffered: 'isOffered',
+  displayName: 'displayName',
+  helpText: 'helpText',
+  sortOrder: 'sortOrder'
+} as const
+
+export type EmploymentProfileLeaveScalarFieldEnum = (typeof EmploymentProfileLeaveScalarFieldEnum)[keyof typeof EmploymentProfileLeaveScalarFieldEnum]
+
+
+export const EmployeeProfileAssignmentScalarFieldEnum = {
+  id: 'id',
+  employeeId: 'employeeId',
+  profileId: 'profileId',
+  startsOn: 'startsOn',
+  endsOn: 'endsOn',
+  reason: 'reason',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmployeeProfileAssignmentScalarFieldEnum = (typeof EmployeeProfileAssignmentScalarFieldEnum)[keyof typeof EmployeeProfileAssignmentScalarFieldEnum]
 
 
 export const SortOrder = {

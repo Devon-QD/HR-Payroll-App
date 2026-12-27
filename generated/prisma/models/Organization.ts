@@ -375,6 +375,7 @@ export type OrganizationWhereInput = {
   sickPayClasses?: Prisma.SickPayClassListRelationFilter
   collectiveAgreements?: Prisma.CollectiveAgreementListRelationFilter
   sickPolicies?: Prisma.SickPolicyListRelationFilter
+  employmentProfiles?: Prisma.EmploymentProfileListRelationFilter
   sickCases?: Prisma.SickCaseListRelationFilter
   sickCaseDecisions?: Prisma.SickCaseDecisionListRelationFilter
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleListRelationFilter
@@ -530,6 +531,7 @@ export type OrganizationOrderByWithRelationInput = {
   sickPayClasses?: Prisma.SickPayClassOrderByRelationAggregateInput
   collectiveAgreements?: Prisma.CollectiveAgreementOrderByRelationAggregateInput
   sickPolicies?: Prisma.SickPolicyOrderByRelationAggregateInput
+  employmentProfiles?: Prisma.EmploymentProfileOrderByRelationAggregateInput
   sickCases?: Prisma.SickCaseOrderByRelationAggregateInput
   sickCaseDecisions?: Prisma.SickCaseDecisionOrderByRelationAggregateInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleOrderByRelationAggregateInput
@@ -688,6 +690,7 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   sickPayClasses?: Prisma.SickPayClassListRelationFilter
   collectiveAgreements?: Prisma.CollectiveAgreementListRelationFilter
   sickPolicies?: Prisma.SickPolicyListRelationFilter
+  employmentProfiles?: Prisma.EmploymentProfileListRelationFilter
   sickCases?: Prisma.SickCaseListRelationFilter
   sickCaseDecisions?: Prisma.SickCaseDecisionListRelationFilter
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleListRelationFilter
@@ -895,6 +898,7 @@ export type OrganizationCreateInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -1050,6 +1054,7 @@ export type OrganizationUncheckedCreateInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1205,6 +1210,7 @@ export type OrganizationUpdateInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -1360,6 +1366,7 @@ export type OrganizationUncheckedUpdateInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3506,6 +3513,20 @@ export type OrganizationUpdateOneRequiredWithoutSickCaseDecisionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutSickCaseDecisionsInput, Prisma.OrganizationUpdateWithoutSickCaseDecisionsInput>, Prisma.OrganizationUncheckedUpdateWithoutSickCaseDecisionsInput>
 }
 
+export type OrganizationCreateNestedOneWithoutEmploymentProfilesInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutEmploymentProfilesInput, Prisma.OrganizationUncheckedCreateWithoutEmploymentProfilesInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutEmploymentProfilesInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutEmploymentProfilesNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutEmploymentProfilesInput, Prisma.OrganizationUncheckedCreateWithoutEmploymentProfilesInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutEmploymentProfilesInput
+  upsert?: Prisma.OrganizationUpsertWithoutEmploymentProfilesInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutEmploymentProfilesInput, Prisma.OrganizationUpdateWithoutEmploymentProfilesInput>, Prisma.OrganizationUncheckedUpdateWithoutEmploymentProfilesInput>
+}
+
 export type OrganizationCreateWithoutOrganizationHolidaysInput = {
   id?: string
   code: string
@@ -3569,6 +3590,7 @@ export type OrganizationCreateWithoutOrganizationHolidaysInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -3723,6 +3745,7 @@ export type OrganizationUncheckedCreateWithoutOrganizationHolidaysInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3893,6 +3916,7 @@ export type OrganizationUpdateWithoutOrganizationHolidaysInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -4047,6 +4071,7 @@ export type OrganizationUncheckedUpdateWithoutOrganizationHolidaysInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4200,6 +4225,7 @@ export type OrganizationCreateWithoutUsersInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -4354,6 +4380,7 @@ export type OrganizationUncheckedCreateWithoutUsersInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4524,6 +4551,7 @@ export type OrganizationUpdateWithoutUsersInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -4678,6 +4706,7 @@ export type OrganizationUncheckedUpdateWithoutUsersInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4833,6 +4862,7 @@ export type OrganizationCreateWithoutKindNotesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -4987,6 +5017,7 @@ export type OrganizationUncheckedCreateWithoutKindNotesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5157,6 +5188,7 @@ export type OrganizationUpdateWithoutKindNotesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -5311,6 +5343,7 @@ export type OrganizationUncheckedUpdateWithoutKindNotesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5464,6 +5497,7 @@ export type OrganizationCreateWithoutRolesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -5618,6 +5652,7 @@ export type OrganizationUncheckedCreateWithoutRolesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5788,6 +5823,7 @@ export type OrganizationUpdateWithoutRolesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -5942,6 +5978,7 @@ export type OrganizationUncheckedUpdateWithoutRolesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -6096,6 +6133,7 @@ export type OrganizationCreateWithoutBusinessUnitsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -6250,6 +6288,7 @@ export type OrganizationUncheckedCreateWithoutBusinessUnitsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -6420,6 +6459,7 @@ export type OrganizationUpdateWithoutBusinessUnitsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -6574,6 +6614,7 @@ export type OrganizationUncheckedUpdateWithoutBusinessUnitsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -6728,6 +6769,7 @@ export type OrganizationCreateWithoutLocationsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -6882,6 +6924,7 @@ export type OrganizationUncheckedCreateWithoutLocationsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -7052,6 +7095,7 @@ export type OrganizationUpdateWithoutLocationsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -7206,6 +7250,7 @@ export type OrganizationUncheckedUpdateWithoutLocationsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -7360,6 +7405,7 @@ export type OrganizationCreateWithoutReferenceDataSetsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -7514,6 +7560,7 @@ export type OrganizationUncheckedCreateWithoutReferenceDataSetsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -7684,6 +7731,7 @@ export type OrganizationUpdateWithoutReferenceDataSetsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -7838,6 +7886,7 @@ export type OrganizationUncheckedUpdateWithoutReferenceDataSetsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -7992,6 +8041,7 @@ export type OrganizationCreateWithoutFeatureControlsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -8146,6 +8196,7 @@ export type OrganizationUncheckedCreateWithoutFeatureControlsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -8316,6 +8367,7 @@ export type OrganizationUpdateWithoutFeatureControlsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -8470,6 +8522,7 @@ export type OrganizationUncheckedUpdateWithoutFeatureControlsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -8624,6 +8677,7 @@ export type OrganizationCreateWithoutDomainSettingsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -8778,6 +8832,7 @@ export type OrganizationUncheckedCreateWithoutDomainSettingsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -8948,6 +9003,7 @@ export type OrganizationUpdateWithoutDomainSettingsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -9102,6 +9158,7 @@ export type OrganizationUncheckedUpdateWithoutDomainSettingsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -9256,6 +9313,7 @@ export type OrganizationCreateWithoutNumberingSequencesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -9410,6 +9468,7 @@ export type OrganizationUncheckedCreateWithoutNumberingSequencesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -9580,6 +9639,7 @@ export type OrganizationUpdateWithoutNumberingSequencesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -9734,6 +9794,7 @@ export type OrganizationUncheckedUpdateWithoutNumberingSequencesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -9888,6 +9949,7 @@ export type OrganizationCreateWithoutDepartmentsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -10042,6 +10104,7 @@ export type OrganizationUncheckedCreateWithoutDepartmentsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -10212,6 +10275,7 @@ export type OrganizationUpdateWithoutDepartmentsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -10366,6 +10430,7 @@ export type OrganizationUncheckedUpdateWithoutDepartmentsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -10520,6 +10585,7 @@ export type OrganizationCreateWithoutEmployeesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -10674,6 +10740,7 @@ export type OrganizationUncheckedCreateWithoutEmployeesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -10844,6 +10911,7 @@ export type OrganizationUpdateWithoutEmployeesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -10998,6 +11066,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -11153,6 +11222,7 @@ export type OrganizationCreateWithoutLeaveWorkflowProfilesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -11307,6 +11377,7 @@ export type OrganizationUncheckedCreateWithoutLeaveWorkflowProfilesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -11477,6 +11548,7 @@ export type OrganizationUpdateWithoutLeaveWorkflowProfilesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -11631,6 +11703,7 @@ export type OrganizationUncheckedUpdateWithoutLeaveWorkflowProfilesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -11784,6 +11857,7 @@ export type OrganizationCreateWithoutLeaveTypesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -11938,6 +12012,7 @@ export type OrganizationUncheckedCreateWithoutLeaveTypesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -12108,6 +12183,7 @@ export type OrganizationUpdateWithoutLeaveTypesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -12262,6 +12338,7 @@ export type OrganizationUncheckedUpdateWithoutLeaveTypesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -12417,6 +12494,7 @@ export type OrganizationCreateWithoutLeaveEntitlementRulesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
@@ -12571,6 +12649,7 @@ export type OrganizationUncheckedCreateWithoutLeaveEntitlementRulesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
@@ -12741,6 +12820,7 @@ export type OrganizationUpdateWithoutLeaveEntitlementRulesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
@@ -12895,6 +12975,7 @@ export type OrganizationUncheckedUpdateWithoutLeaveEntitlementRulesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -13049,6 +13130,7 @@ export type OrganizationCreateWithoutLeaveRequestsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -13203,6 +13285,7 @@ export type OrganizationUncheckedCreateWithoutLeaveRequestsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -13373,6 +13456,7 @@ export type OrganizationUpdateWithoutLeaveRequestsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -13527,6 +13611,7 @@ export type OrganizationUncheckedUpdateWithoutLeaveRequestsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -13681,6 +13766,7 @@ export type OrganizationCreateWithoutDutySignOffsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -13835,6 +13921,7 @@ export type OrganizationUncheckedCreateWithoutDutySignOffsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -14005,6 +14092,7 @@ export type OrganizationUpdateWithoutDutySignOffsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -14159,6 +14247,7 @@ export type OrganizationUncheckedUpdateWithoutDutySignOffsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -14312,6 +14401,7 @@ export type OrganizationCreateWithoutLeaveDocumentKindsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -14466,6 +14556,7 @@ export type OrganizationUncheckedCreateWithoutLeaveDocumentKindsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -14636,6 +14727,7 @@ export type OrganizationUpdateWithoutLeaveDocumentKindsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -14790,6 +14882,7 @@ export type OrganizationUncheckedUpdateWithoutLeaveDocumentKindsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -14945,6 +15038,7 @@ export type OrganizationCreateWithoutEmployeeCorrespondencesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -15099,6 +15193,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeCorrespondencesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -15269,6 +15364,7 @@ export type OrganizationUpdateWithoutEmployeeCorrespondencesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -15423,6 +15519,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeCorrespondencesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -15577,6 +15674,7 @@ export type OrganizationCreateWithoutCorrespondenceTemplatesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -15731,6 +15829,7 @@ export type OrganizationUncheckedCreateWithoutCorrespondenceTemplatesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -15901,6 +16000,7 @@ export type OrganizationUpdateWithoutCorrespondenceTemplatesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -16055,6 +16155,7 @@ export type OrganizationUncheckedUpdateWithoutCorrespondenceTemplatesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -16209,6 +16310,7 @@ export type OrganizationCreateWithoutEmployeeCredentialsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -16363,6 +16465,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeCredentialsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -16533,6 +16636,7 @@ export type OrganizationUpdateWithoutEmployeeCredentialsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -16687,6 +16791,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeCredentialsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -16841,6 +16946,7 @@ export type OrganizationCreateWithoutEmployeeTrainingRecordsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -16995,6 +17101,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeTrainingRecordsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -17165,6 +17272,7 @@ export type OrganizationUpdateWithoutEmployeeTrainingRecordsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -17319,6 +17427,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeTrainingRecordsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -17473,6 +17582,7 @@ export type OrganizationCreateWithoutEmployeeQualificationDocumentsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -17627,6 +17737,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeQualificationDocumentsInpu
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -17797,6 +17908,7 @@ export type OrganizationUpdateWithoutEmployeeQualificationDocumentsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -17951,6 +18063,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeQualificationDocumentsInpu
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -18105,6 +18218,7 @@ export type OrganizationCreateWithoutEmployeeFileChecklistItemsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -18259,6 +18373,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeFileChecklistItemsInput = 
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -18429,6 +18544,7 @@ export type OrganizationUpdateWithoutEmployeeFileChecklistItemsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -18583,6 +18699,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeFileChecklistItemsInput = 
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -18737,6 +18854,7 @@ export type OrganizationCreateWithoutEmployeeFileUpdateRequestsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -18891,6 +19009,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeFileUpdateRequestsInput = 
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -19061,6 +19180,7 @@ export type OrganizationUpdateWithoutEmployeeFileUpdateRequestsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -19215,6 +19335,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeFileUpdateRequestsInput = 
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -19369,6 +19490,7 @@ export type OrganizationCreateWithoutEmployeeCorrespondenceResponsesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -19523,6 +19645,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeCorrespondenceResponsesInp
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -19693,6 +19816,7 @@ export type OrganizationUpdateWithoutEmployeeCorrespondenceResponsesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -19847,6 +19971,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeCorrespondenceResponsesInp
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -20000,6 +20125,7 @@ export type OrganizationCreateWithoutAllowanceCategoriesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -20154,6 +20280,7 @@ export type OrganizationUncheckedCreateWithoutAllowanceCategoriesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -20324,6 +20451,7 @@ export type OrganizationUpdateWithoutAllowanceCategoriesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -20478,6 +20606,7 @@ export type OrganizationUncheckedUpdateWithoutAllowanceCategoriesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -20632,6 +20761,7 @@ export type OrganizationCreateWithoutAllowanceCategoryTaxRevisionsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -20786,6 +20916,7 @@ export type OrganizationUncheckedCreateWithoutAllowanceCategoryTaxRevisionsInput
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -20956,6 +21087,7 @@ export type OrganizationUpdateWithoutAllowanceCategoryTaxRevisionsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -21110,6 +21242,7 @@ export type OrganizationUncheckedUpdateWithoutAllowanceCategoryTaxRevisionsInput
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -21265,6 +21398,7 @@ export type OrganizationCreateWithoutStoredFilesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -21419,6 +21553,7 @@ export type OrganizationUncheckedCreateWithoutStoredFilesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -21589,6 +21724,7 @@ export type OrganizationUpdateWithoutStoredFilesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -21743,6 +21879,7 @@ export type OrganizationUncheckedUpdateWithoutStoredFilesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -21897,6 +22034,7 @@ export type OrganizationCreateWithoutEmployeeProfilePhotosInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -22051,6 +22189,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeProfilePhotosInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -22221,6 +22360,7 @@ export type OrganizationUpdateWithoutEmployeeProfilePhotosInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -22375,6 +22515,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeProfilePhotosInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -22529,6 +22670,7 @@ export type OrganizationCreateWithoutEmployeeFilePacksInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -22683,6 +22825,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeFilePacksInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -22853,6 +22996,7 @@ export type OrganizationUpdateWithoutEmployeeFilePacksInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -23007,6 +23151,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeFilePacksInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -23161,6 +23306,7 @@ export type OrganizationCreateWithoutEmployeeLifecycleTemplatesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -23315,6 +23461,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeLifecycleTemplatesInput = 
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -23485,6 +23632,7 @@ export type OrganizationUpdateWithoutEmployeeLifecycleTemplatesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -23639,6 +23787,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeLifecycleTemplatesInput = 
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -23793,6 +23942,7 @@ export type OrganizationCreateWithoutLifecycleDocumentsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -23947,6 +24097,7 @@ export type OrganizationUncheckedCreateWithoutLifecycleDocumentsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -24117,6 +24268,7 @@ export type OrganizationUpdateWithoutLifecycleDocumentsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -24271,6 +24423,7 @@ export type OrganizationUncheckedUpdateWithoutLifecycleDocumentsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -24425,6 +24578,7 @@ export type OrganizationCreateWithoutEmployeeOnboardingCasesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -24579,6 +24733,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeOnboardingCasesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -24749,6 +24904,7 @@ export type OrganizationUpdateWithoutEmployeeOnboardingCasesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -24903,6 +25059,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeOnboardingCasesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -25057,6 +25214,7 @@ export type OrganizationCreateWithoutEmployeeOffboardingCasesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -25211,6 +25369,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeOffboardingCasesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -25381,6 +25540,7 @@ export type OrganizationUpdateWithoutEmployeeOffboardingCasesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -25535,6 +25695,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeOffboardingCasesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -25689,6 +25850,7 @@ export type OrganizationCreateWithoutEmployeeTaxProfilesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -25843,6 +26005,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeTaxProfilesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -26013,6 +26176,7 @@ export type OrganizationUpdateWithoutEmployeeTaxProfilesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -26167,6 +26331,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeTaxProfilesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -26321,6 +26486,7 @@ export type OrganizationCreateWithoutEmployeeTd1RevisionsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -26475,6 +26641,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeTd1RevisionsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -26645,6 +26812,7 @@ export type OrganizationUpdateWithoutEmployeeTd1RevisionsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -26799,6 +26967,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeTd1RevisionsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -26953,6 +27122,7 @@ export type OrganizationCreateWithoutEmployeePriorEmploymentYtdsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -27107,6 +27277,7 @@ export type OrganizationUncheckedCreateWithoutEmployeePriorEmploymentYtdsInput =
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -27277,6 +27448,7 @@ export type OrganizationUpdateWithoutEmployeePriorEmploymentYtdsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -27431,6 +27603,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeePriorEmploymentYtdsInput =
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -27585,6 +27758,7 @@ export type OrganizationCreateWithoutEmployeeOpeningYtdBalancesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -27739,6 +27913,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeOpeningYtdBalancesInput = 
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -27909,6 +28084,7 @@ export type OrganizationUpdateWithoutEmployeeOpeningYtdBalancesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -28063,6 +28239,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeOpeningYtdBalancesInput = 
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -28217,6 +28394,7 @@ export type OrganizationCreateWithoutEmployeePriorEmploymentDocumentsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -28371,6 +28549,7 @@ export type OrganizationUncheckedCreateWithoutEmployeePriorEmploymentDocumentsIn
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -28541,6 +28720,7 @@ export type OrganizationUpdateWithoutEmployeePriorEmploymentDocumentsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -28695,6 +28875,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeePriorEmploymentDocumentsIn
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -28849,6 +29030,7 @@ export type OrganizationCreateWithoutEmployeePayrollStatutoryOverridesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -29003,6 +29185,7 @@ export type OrganizationUncheckedCreateWithoutEmployeePayrollStatutoryOverridesI
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -29173,6 +29356,7 @@ export type OrganizationUpdateWithoutEmployeePayrollStatutoryOverridesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -29327,6 +29511,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeePayrollStatutoryOverridesI
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -29481,6 +29666,7 @@ export type OrganizationCreateWithoutEmployeeAnnualPayrollProjectionsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -29635,6 +29821,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeAnnualPayrollProjectionsIn
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -29805,6 +29992,7 @@ export type OrganizationUpdateWithoutEmployeeAnnualPayrollProjectionsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -29959,6 +30147,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeAnnualPayrollProjectionsIn
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -30113,6 +30302,7 @@ export type OrganizationCreateWithoutEmployeeTaxYearAdjustmentsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -30267,6 +30457,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeTaxYearAdjustmentsInput = 
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -30437,6 +30628,7 @@ export type OrganizationUpdateWithoutEmployeeTaxYearAdjustmentsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -30591,6 +30783,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeTaxYearAdjustmentsInput = 
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -30745,6 +30938,7 @@ export type OrganizationCreateWithoutEmployeeEarningTreatmentOverridesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -30899,6 +31093,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeEarningTreatmentOverridesI
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -31069,6 +31264,7 @@ export type OrganizationUpdateWithoutEmployeeEarningTreatmentOverridesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -31223,6 +31419,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeEarningTreatmentOverridesI
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -31377,6 +31574,7 @@ export type OrganizationCreateWithoutEmployeeBankAccountsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -31531,6 +31729,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeBankAccountsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -31701,6 +31900,7 @@ export type OrganizationUpdateWithoutEmployeeBankAccountsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -31855,6 +32055,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeBankAccountsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -32009,6 +32210,7 @@ export type OrganizationCreateWithoutEmployeePayrollAllocationsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -32163,6 +32365,7 @@ export type OrganizationUncheckedCreateWithoutEmployeePayrollAllocationsInput = 
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -32333,6 +32536,7 @@ export type OrganizationUpdateWithoutEmployeePayrollAllocationsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -32487,6 +32691,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeePayrollAllocationsInput = 
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -32641,6 +32846,7 @@ export type OrganizationCreateWithoutPayrollPaymentsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -32795,6 +33001,7 @@ export type OrganizationUncheckedCreateWithoutPayrollPaymentsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -32965,6 +33172,7 @@ export type OrganizationUpdateWithoutPayrollPaymentsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -33119,6 +33327,7 @@ export type OrganizationUncheckedUpdateWithoutPayrollPaymentsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -33273,6 +33482,7 @@ export type OrganizationCreateWithoutBankExportProfilesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -33427,6 +33637,7 @@ export type OrganizationUncheckedCreateWithoutBankExportProfilesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -33597,6 +33808,7 @@ export type OrganizationUpdateWithoutBankExportProfilesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -33751,6 +33963,7 @@ export type OrganizationUncheckedUpdateWithoutBankExportProfilesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -33905,6 +34118,7 @@ export type OrganizationCreateWithoutAchPaymentBatchesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -34059,6 +34273,7 @@ export type OrganizationUncheckedCreateWithoutAchPaymentBatchesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -34229,6 +34444,7 @@ export type OrganizationUpdateWithoutAchPaymentBatchesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -34383,6 +34599,7 @@ export type OrganizationUncheckedUpdateWithoutAchPaymentBatchesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -34537,6 +34754,7 @@ export type OrganizationCreateWithoutNisEarningsClassesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -34691,6 +34909,7 @@ export type OrganizationUncheckedCreateWithoutNisEarningsClassesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -34861,6 +35080,7 @@ export type OrganizationUpdateWithoutNisEarningsClassesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -35015,6 +35235,7 @@ export type OrganizationUncheckedUpdateWithoutNisEarningsClassesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -35169,6 +35390,7 @@ export type OrganizationCreateWithoutNisClassZRatesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -35323,6 +35545,7 @@ export type OrganizationUncheckedCreateWithoutNisClassZRatesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -35493,6 +35716,7 @@ export type OrganizationUpdateWithoutNisClassZRatesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -35647,6 +35871,7 @@ export type OrganizationUncheckedUpdateWithoutNisClassZRatesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -35801,6 +36026,7 @@ export type OrganizationCreateWithoutNisEligibilityConfigsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -35955,6 +36181,7 @@ export type OrganizationUncheckedCreateWithoutNisEligibilityConfigsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -36125,6 +36352,7 @@ export type OrganizationUpdateWithoutNisEligibilityConfigsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -36279,6 +36507,7 @@ export type OrganizationUncheckedUpdateWithoutNisEligibilityConfigsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -36433,6 +36662,7 @@ export type OrganizationCreateWithoutPayeTaxConfigsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -36587,6 +36817,7 @@ export type OrganizationUncheckedCreateWithoutPayeTaxConfigsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -36757,6 +36988,7 @@ export type OrganizationUpdateWithoutPayeTaxConfigsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -36911,6 +37143,7 @@ export type OrganizationUncheckedUpdateWithoutPayeTaxConfigsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -37065,6 +37298,7 @@ export type OrganizationCreateWithoutHealthSurchargeConfigsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -37219,6 +37453,7 @@ export type OrganizationUncheckedCreateWithoutHealthSurchargeConfigsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -37389,6 +37624,7 @@ export type OrganizationUpdateWithoutHealthSurchargeConfigsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -37543,6 +37779,7 @@ export type OrganizationUncheckedUpdateWithoutHealthSurchargeConfigsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -37697,6 +37934,7 @@ export type OrganizationCreateWithoutGratuityPoliciesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -37851,6 +38089,7 @@ export type OrganizationUncheckedCreateWithoutGratuityPoliciesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -38021,6 +38260,7 @@ export type OrganizationUpdateWithoutGratuityPoliciesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -38175,6 +38415,7 @@ export type OrganizationUncheckedUpdateWithoutGratuityPoliciesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -38329,6 +38570,7 @@ export type OrganizationCreateWithoutFinalPaysInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -38483,6 +38725,7 @@ export type OrganizationUncheckedCreateWithoutFinalPaysInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -38653,6 +38896,7 @@ export type OrganizationUpdateWithoutFinalPaysInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -38807,6 +39051,7 @@ export type OrganizationUncheckedUpdateWithoutFinalPaysInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -38961,6 +39206,7 @@ export type OrganizationCreateWithoutGratuitySettlementsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -39115,6 +39361,7 @@ export type OrganizationUncheckedCreateWithoutGratuitySettlementsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -39285,6 +39532,7 @@ export type OrganizationUpdateWithoutGratuitySettlementsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -39439,6 +39687,7 @@ export type OrganizationUncheckedUpdateWithoutGratuitySettlementsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -39593,6 +39842,7 @@ export type OrganizationCreateWithoutGratuityAccrualEntriesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -39747,6 +39997,7 @@ export type OrganizationUncheckedCreateWithoutGratuityAccrualEntriesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -39917,6 +40168,7 @@ export type OrganizationUpdateWithoutGratuityAccrualEntriesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -40071,6 +40323,7 @@ export type OrganizationUncheckedUpdateWithoutGratuityAccrualEntriesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -40225,6 +40478,7 @@ export type OrganizationCreateWithoutPayrollPeriodsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -40379,6 +40633,7 @@ export type OrganizationUncheckedCreateWithoutPayrollPeriodsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -40549,6 +40804,7 @@ export type OrganizationUpdateWithoutPayrollPeriodsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -40703,6 +40959,7 @@ export type OrganizationUncheckedUpdateWithoutPayrollPeriodsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -40857,6 +41114,7 @@ export type OrganizationCreateWithoutStatutoryRemittanceLedgerEntriesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -41011,6 +41269,7 @@ export type OrganizationUncheckedCreateWithoutStatutoryRemittanceLedgerEntriesIn
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -41181,6 +41440,7 @@ export type OrganizationUpdateWithoutStatutoryRemittanceLedgerEntriesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -41335,6 +41595,7 @@ export type OrganizationUncheckedUpdateWithoutStatutoryRemittanceLedgerEntriesIn
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -41489,6 +41750,7 @@ export type OrganizationCreateWithoutPayRunsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -41643,6 +41905,7 @@ export type OrganizationUncheckedCreateWithoutPayRunsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -41813,6 +42076,7 @@ export type OrganizationUpdateWithoutPayRunsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -41967,6 +42231,7 @@ export type OrganizationUncheckedUpdateWithoutPayRunsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -42121,6 +42386,7 @@ export type OrganizationCreateWithoutPayslipsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -42275,6 +42541,7 @@ export type OrganizationUncheckedCreateWithoutPayslipsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -42445,6 +42712,7 @@ export type OrganizationUpdateWithoutPayslipsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -42599,6 +42867,7 @@ export type OrganizationUncheckedUpdateWithoutPayslipsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -42753,6 +43022,7 @@ export type OrganizationCreateWithoutPayrollLineItemsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -42907,6 +43177,7 @@ export type OrganizationUncheckedCreateWithoutPayrollLineItemsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -43077,6 +43348,7 @@ export type OrganizationUpdateWithoutPayrollLineItemsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -43231,6 +43503,7 @@ export type OrganizationUncheckedUpdateWithoutPayrollLineItemsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -43385,6 +43658,7 @@ export type OrganizationCreateWithoutTd4EmployeeYearsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -43539,6 +43813,7 @@ export type OrganizationUncheckedCreateWithoutTd4EmployeeYearsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -43709,6 +43984,7 @@ export type OrganizationUpdateWithoutTd4EmployeeYearsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -43863,6 +44139,7 @@ export type OrganizationUncheckedUpdateWithoutTd4EmployeeYearsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -44017,6 +44294,7 @@ export type OrganizationCreateWithoutTd4CertificatesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -44171,6 +44449,7 @@ export type OrganizationUncheckedCreateWithoutTd4CertificatesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -44341,6 +44620,7 @@ export type OrganizationUpdateWithoutTd4CertificatesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -44495,6 +44775,7 @@ export type OrganizationUncheckedUpdateWithoutTd4CertificatesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -44649,6 +44930,7 @@ export type OrganizationCreateWithoutTd4EmployerFilingsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -44803,6 +45085,7 @@ export type OrganizationUncheckedCreateWithoutTd4EmployerFilingsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -44973,6 +45256,7 @@ export type OrganizationUpdateWithoutTd4EmployerFilingsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -45127,6 +45411,7 @@ export type OrganizationUncheckedUpdateWithoutTd4EmployerFilingsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -45281,6 +45566,7 @@ export type OrganizationCreateWithoutPayrollComponentDefinitionsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -45435,6 +45721,7 @@ export type OrganizationUncheckedCreateWithoutPayrollComponentDefinitionsInput =
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -45605,6 +45892,7 @@ export type OrganizationUpdateWithoutPayrollComponentDefinitionsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -45759,6 +46047,7 @@ export type OrganizationUncheckedUpdateWithoutPayrollComponentDefinitionsInput =
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -45913,6 +46202,7 @@ export type OrganizationCreateWithoutEmployeePayrollRecurringItemsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -46067,6 +46357,7 @@ export type OrganizationUncheckedCreateWithoutEmployeePayrollRecurringItemsInput
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -46237,6 +46528,7 @@ export type OrganizationUpdateWithoutEmployeePayrollRecurringItemsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -46391,6 +46683,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeePayrollRecurringItemsInput
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -46545,6 +46838,7 @@ export type OrganizationCreateWithoutEmailDeliveriesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -46699,6 +46993,7 @@ export type OrganizationUncheckedCreateWithoutEmailDeliveriesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -46869,6 +47164,7 @@ export type OrganizationUpdateWithoutEmailDeliveriesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -47023,6 +47319,7 @@ export type OrganizationUncheckedUpdateWithoutEmailDeliveriesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -47177,6 +47474,7 @@ export type OrganizationCreateWithoutAuditEventsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -47331,6 +47629,7 @@ export type OrganizationUncheckedCreateWithoutAuditEventsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -47501,6 +47800,7 @@ export type OrganizationUpdateWithoutAuditEventsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -47655,6 +47955,7 @@ export type OrganizationUncheckedUpdateWithoutAuditEventsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -47809,6 +48110,7 @@ export type OrganizationCreateWithoutAssetsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -47963,6 +48265,7 @@ export type OrganizationUncheckedCreateWithoutAssetsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -48133,6 +48436,7 @@ export type OrganizationUpdateWithoutAssetsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -48287,6 +48591,7 @@ export type OrganizationUncheckedUpdateWithoutAssetsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -48441,6 +48746,7 @@ export type OrganizationCreateWithoutAssetAssignmentsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -48595,6 +48901,7 @@ export type OrganizationUncheckedCreateWithoutAssetAssignmentsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -48765,6 +49072,7 @@ export type OrganizationUpdateWithoutAssetAssignmentsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -48919,6 +49227,7 @@ export type OrganizationUncheckedUpdateWithoutAssetAssignmentsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -49073,6 +49382,7 @@ export type OrganizationCreateWithoutAssetEssReportsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -49227,6 +49537,7 @@ export type OrganizationUncheckedCreateWithoutAssetEssReportsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -49397,6 +49708,7 @@ export type OrganizationUpdateWithoutAssetEssReportsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -49551,6 +49863,7 @@ export type OrganizationUncheckedUpdateWithoutAssetEssReportsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -49705,6 +50018,7 @@ export type OrganizationCreateWithoutAssetDocumentsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -49859,6 +50173,7 @@ export type OrganizationUncheckedCreateWithoutAssetDocumentsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -50029,6 +50344,7 @@ export type OrganizationUpdateWithoutAssetDocumentsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -50183,6 +50499,7 @@ export type OrganizationUncheckedUpdateWithoutAssetDocumentsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -50337,6 +50654,7 @@ export type OrganizationCreateWithoutAssetVerificationCampaignsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -50491,6 +50809,7 @@ export type OrganizationUncheckedCreateWithoutAssetVerificationCampaignsInput = 
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -50661,6 +50980,7 @@ export type OrganizationUpdateWithoutAssetVerificationCampaignsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -50815,6 +51135,7 @@ export type OrganizationUncheckedUpdateWithoutAssetVerificationCampaignsInput = 
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -50969,6 +51290,7 @@ export type OrganizationCreateWithoutAssetVerificationLinesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -51123,6 +51445,7 @@ export type OrganizationUncheckedCreateWithoutAssetVerificationLinesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -51293,6 +51616,7 @@ export type OrganizationUpdateWithoutAssetVerificationLinesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -51447,6 +51771,7 @@ export type OrganizationUncheckedUpdateWithoutAssetVerificationLinesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -51601,6 +51926,7 @@ export type OrganizationCreateWithoutWorkflowDefinitionsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -51755,6 +52081,7 @@ export type OrganizationUncheckedCreateWithoutWorkflowDefinitionsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -51925,6 +52252,7 @@ export type OrganizationUpdateWithoutWorkflowDefinitionsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -52079,6 +52407,7 @@ export type OrganizationUncheckedUpdateWithoutWorkflowDefinitionsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -52233,6 +52562,7 @@ export type OrganizationCreateWithoutWorkflowInstancesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -52387,6 +52717,7 @@ export type OrganizationUncheckedCreateWithoutWorkflowInstancesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -52557,6 +52888,7 @@ export type OrganizationUpdateWithoutWorkflowInstancesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -52711,6 +53043,7 @@ export type OrganizationUncheckedUpdateWithoutWorkflowInstancesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -52865,6 +53198,7 @@ export type OrganizationCreateWithoutWorkflowDelegationsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -53019,6 +53353,7 @@ export type OrganizationUncheckedCreateWithoutWorkflowDelegationsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -53189,6 +53524,7 @@ export type OrganizationUpdateWithoutWorkflowDelegationsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -53343,6 +53679,7 @@ export type OrganizationUncheckedUpdateWithoutWorkflowDelegationsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -53497,6 +53834,7 @@ export type OrganizationCreateWithoutWorkflowApproverOverridesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -53651,6 +53989,7 @@ export type OrganizationUncheckedCreateWithoutWorkflowApproverOverridesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -53821,6 +54160,7 @@ export type OrganizationUpdateWithoutWorkflowApproverOverridesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -53975,6 +54315,7 @@ export type OrganizationUncheckedUpdateWithoutWorkflowApproverOverridesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -54129,6 +54470,7 @@ export type OrganizationCreateWithoutWorkflowBackupApproversInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -54283,6 +54625,7 @@ export type OrganizationUncheckedCreateWithoutWorkflowBackupApproversInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -54453,6 +54796,7 @@ export type OrganizationUpdateWithoutWorkflowBackupApproversInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -54607,6 +54951,7 @@ export type OrganizationUncheckedUpdateWithoutWorkflowBackupApproversInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -54761,6 +55106,7 @@ export type OrganizationCreateWithoutExpenseCategoriesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -54915,6 +55261,7 @@ export type OrganizationUncheckedCreateWithoutExpenseCategoriesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -55085,6 +55432,7 @@ export type OrganizationUpdateWithoutExpenseCategoriesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -55239,6 +55587,7 @@ export type OrganizationUncheckedUpdateWithoutExpenseCategoriesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -55393,6 +55742,7 @@ export type OrganizationCreateWithoutExpenseClaimsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -55547,6 +55897,7 @@ export type OrganizationUncheckedCreateWithoutExpenseClaimsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -55717,6 +56068,7 @@ export type OrganizationUpdateWithoutExpenseClaimsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -55871,6 +56223,7 @@ export type OrganizationUncheckedUpdateWithoutExpenseClaimsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -56025,6 +56378,7 @@ export type OrganizationCreateWithoutAnnouncementsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -56179,6 +56533,7 @@ export type OrganizationUncheckedCreateWithoutAnnouncementsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -56349,6 +56704,7 @@ export type OrganizationUpdateWithoutAnnouncementsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -56503,6 +56859,7 @@ export type OrganizationUncheckedUpdateWithoutAnnouncementsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -56657,6 +57014,7 @@ export type OrganizationCreateWithoutAssetAccessGrantsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -56811,6 +57169,7 @@ export type OrganizationUncheckedCreateWithoutAssetAccessGrantsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -56981,6 +57340,7 @@ export type OrganizationUpdateWithoutAssetAccessGrantsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -57135,6 +57495,7 @@ export type OrganizationUncheckedUpdateWithoutAssetAccessGrantsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -57289,6 +57650,7 @@ export type OrganizationCreateWithoutPoliciesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -57443,6 +57805,7 @@ export type OrganizationUncheckedCreateWithoutPoliciesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -57613,6 +57976,7 @@ export type OrganizationUpdateWithoutPoliciesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -57767,6 +58131,7 @@ export type OrganizationUncheckedUpdateWithoutPoliciesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -57921,6 +58286,7 @@ export type OrganizationCreateWithoutEmployeeCasesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -58075,6 +58441,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeCasesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -58245,6 +58612,7 @@ export type OrganizationUpdateWithoutEmployeeCasesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -58399,6 +58767,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeCasesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -58553,6 +58922,7 @@ export type OrganizationCreateWithoutApprovalPolicyVersionsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -58707,6 +59077,7 @@ export type OrganizationUncheckedCreateWithoutApprovalPolicyVersionsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -58877,6 +59248,7 @@ export type OrganizationUpdateWithoutApprovalPolicyVersionsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -59031,6 +59403,7 @@ export type OrganizationUncheckedUpdateWithoutApprovalPolicyVersionsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -59185,6 +59558,7 @@ export type OrganizationCreateWithoutAppraisalTemplatesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -59339,6 +59713,7 @@ export type OrganizationUncheckedCreateWithoutAppraisalTemplatesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -59509,6 +59884,7 @@ export type OrganizationUpdateWithoutAppraisalTemplatesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -59663,6 +60039,7 @@ export type OrganizationUncheckedUpdateWithoutAppraisalTemplatesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -59817,6 +60194,7 @@ export type OrganizationCreateWithoutAppraisalRoundsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -59971,6 +60349,7 @@ export type OrganizationUncheckedCreateWithoutAppraisalRoundsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -60141,6 +60520,7 @@ export type OrganizationUpdateWithoutAppraisalRoundsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -60295,6 +60675,7 @@ export type OrganizationUncheckedUpdateWithoutAppraisalRoundsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -60449,6 +60830,7 @@ export type OrganizationCreateWithoutPositionJobDescriptionFilesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -60603,6 +60985,7 @@ export type OrganizationUncheckedCreateWithoutPositionJobDescriptionFilesInput =
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -60773,6 +61156,7 @@ export type OrganizationUpdateWithoutPositionJobDescriptionFilesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -60927,6 +61311,7 @@ export type OrganizationUncheckedUpdateWithoutPositionJobDescriptionFilesInput =
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -61081,6 +61466,7 @@ export type OrganizationCreateWithoutAssetManagementGroupsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -61235,6 +61621,7 @@ export type OrganizationUncheckedCreateWithoutAssetManagementGroupsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -61405,6 +61792,7 @@ export type OrganizationUpdateWithoutAssetManagementGroupsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -61559,6 +61947,7 @@ export type OrganizationUncheckedUpdateWithoutAssetManagementGroupsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -61713,6 +62102,7 @@ export type OrganizationCreateWithoutAssetCategoryDefinitionsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -61867,6 +62257,7 @@ export type OrganizationUncheckedCreateWithoutAssetCategoryDefinitionsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -62037,6 +62428,7 @@ export type OrganizationUpdateWithoutAssetCategoryDefinitionsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -62191,6 +62583,7 @@ export type OrganizationUncheckedUpdateWithoutAssetCategoryDefinitionsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -62345,6 +62738,7 @@ export type OrganizationCreateWithoutAssetClassificationsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -62499,6 +62893,7 @@ export type OrganizationUncheckedCreateWithoutAssetClassificationsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -62669,6 +63064,7 @@ export type OrganizationUpdateWithoutAssetClassificationsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -62823,6 +63219,7 @@ export type OrganizationUncheckedUpdateWithoutAssetClassificationsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -62976,6 +63373,7 @@ export type OrganizationCreateWithoutEmploymentModelsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -63130,6 +63528,7 @@ export type OrganizationUncheckedCreateWithoutEmploymentModelsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -63300,6 +63699,7 @@ export type OrganizationUpdateWithoutEmploymentModelsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -63454,6 +63854,7 @@ export type OrganizationUncheckedUpdateWithoutEmploymentModelsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -63608,6 +64009,7 @@ export type OrganizationCreateWithoutEmploymentFieldDefinitionsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -63762,6 +64164,7 @@ export type OrganizationUncheckedCreateWithoutEmploymentFieldDefinitionsInput = 
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -63932,6 +64335,7 @@ export type OrganizationUpdateWithoutEmploymentFieldDefinitionsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -64086,6 +64490,7 @@ export type OrganizationUncheckedUpdateWithoutEmploymentFieldDefinitionsInput = 
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -64240,6 +64645,7 @@ export type OrganizationCreateWithoutEmploymentRecordsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -64394,6 +64800,7 @@ export type OrganizationUncheckedCreateWithoutEmploymentRecordsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -64564,6 +64971,7 @@ export type OrganizationUpdateWithoutEmploymentRecordsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -64718,6 +65126,7 @@ export type OrganizationUncheckedUpdateWithoutEmploymentRecordsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -64872,6 +65281,7 @@ export type OrganizationCreateWithoutEmploymentConfigVersionsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -65026,6 +65436,7 @@ export type OrganizationUncheckedCreateWithoutEmploymentConfigVersionsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -65196,6 +65607,7 @@ export type OrganizationUpdateWithoutEmploymentConfigVersionsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -65350,6 +65762,7 @@ export type OrganizationUncheckedUpdateWithoutEmploymentConfigVersionsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -65504,6 +65917,7 @@ export type OrganizationCreateWithoutEmploymentRegisterUserViewsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -65658,6 +66072,7 @@ export type OrganizationUncheckedCreateWithoutEmploymentRegisterUserViewsInput =
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -65828,6 +66243,7 @@ export type OrganizationUpdateWithoutEmploymentRegisterUserViewsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -65982,6 +66398,7 @@ export type OrganizationUncheckedUpdateWithoutEmploymentRegisterUserViewsInput =
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -66136,6 +66553,7 @@ export type OrganizationCreateWithoutNumberingSchemeVersionsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -66290,6 +66708,7 @@ export type OrganizationUncheckedCreateWithoutNumberingSchemeVersionsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -66460,6 +66879,7 @@ export type OrganizationUpdateWithoutNumberingSchemeVersionsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -66614,6 +67034,7 @@ export type OrganizationUncheckedUpdateWithoutNumberingSchemeVersionsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -66768,6 +67189,7 @@ export type OrganizationCreateWithoutNumberingCountersInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -66922,6 +67344,7 @@ export type OrganizationUncheckedCreateWithoutNumberingCountersInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -67092,6 +67515,7 @@ export type OrganizationUpdateWithoutNumberingCountersInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -67246,6 +67670,7 @@ export type OrganizationUncheckedUpdateWithoutNumberingCountersInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -67400,6 +67825,7 @@ export type OrganizationCreateWithoutNumberIssuancesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -67554,6 +67980,7 @@ export type OrganizationUncheckedCreateWithoutNumberIssuancesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -67724,6 +68151,7 @@ export type OrganizationUpdateWithoutNumberIssuancesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -67878,6 +68306,7 @@ export type OrganizationUncheckedUpdateWithoutNumberIssuancesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -68032,6 +68461,7 @@ export type OrganizationCreateWithoutRegistryReferenceTypesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -68186,6 +68616,7 @@ export type OrganizationUncheckedCreateWithoutRegistryReferenceTypesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -68356,6 +68787,7 @@ export type OrganizationUpdateWithoutRegistryReferenceTypesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -68510,6 +68942,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryReferenceTypesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -68664,6 +69097,7 @@ export type OrganizationCreateWithoutRegistryDestinationsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -68818,6 +69252,7 @@ export type OrganizationUncheckedCreateWithoutRegistryDestinationsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -68988,6 +69423,7 @@ export type OrganizationUpdateWithoutRegistryDestinationsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -69142,6 +69578,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryDestinationsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -69296,6 +69733,7 @@ export type OrganizationCreateWithoutRegistryCategoriesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -69450,6 +69888,7 @@ export type OrganizationUncheckedCreateWithoutRegistryCategoriesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -69620,6 +70059,7 @@ export type OrganizationUpdateWithoutRegistryCategoriesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -69774,6 +70214,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryCategoriesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -69928,6 +70369,7 @@ export type OrganizationCreateWithoutRegistryRecordsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -70082,6 +70524,7 @@ export type OrganizationUncheckedCreateWithoutRegistryRecordsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -70252,6 +70695,7 @@ export type OrganizationUpdateWithoutRegistryRecordsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -70406,6 +70850,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryRecordsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -70560,6 +71005,7 @@ export type OrganizationCreateWithoutRegistryImportBatchesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -70714,6 +71160,7 @@ export type OrganizationUncheckedCreateWithoutRegistryImportBatchesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -70884,6 +71331,7 @@ export type OrganizationUpdateWithoutRegistryImportBatchesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -71038,6 +71486,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryImportBatchesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -71192,6 +71641,7 @@ export type OrganizationCreateWithoutRegistryExpendituresInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -71346,6 +71796,7 @@ export type OrganizationUncheckedCreateWithoutRegistryExpendituresInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -71516,6 +71967,7 @@ export type OrganizationUpdateWithoutRegistryExpendituresInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -71670,6 +72122,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryExpendituresInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -71824,6 +72277,7 @@ export type OrganizationCreateWithoutRegistryDocumentTemplatesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -71978,6 +72432,7 @@ export type OrganizationUncheckedCreateWithoutRegistryDocumentTemplatesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -72148,6 +72603,7 @@ export type OrganizationUpdateWithoutRegistryDocumentTemplatesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -72302,6 +72758,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryDocumentTemplatesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -72456,6 +72913,7 @@ export type OrganizationCreateWithoutRegistryApiKeysInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -72610,6 +73068,7 @@ export type OrganizationUncheckedCreateWithoutRegistryApiKeysInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -72780,6 +73239,7 @@ export type OrganizationUpdateWithoutRegistryApiKeysInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -72934,6 +73394,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryApiKeysInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -73088,6 +73549,7 @@ export type OrganizationCreateWithoutRegistrySavedViewsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -73242,6 +73704,7 @@ export type OrganizationUncheckedCreateWithoutRegistrySavedViewsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -73412,6 +73875,7 @@ export type OrganizationUpdateWithoutRegistrySavedViewsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -73566,6 +74030,7 @@ export type OrganizationUncheckedUpdateWithoutRegistrySavedViewsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -73720,6 +74185,7 @@ export type OrganizationCreateWithoutRegistryCorrespondenceInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -73874,6 +74340,7 @@ export type OrganizationUncheckedCreateWithoutRegistryCorrespondenceInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -74044,6 +74511,7 @@ export type OrganizationUpdateWithoutRegistryCorrespondenceInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -74198,6 +74666,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryCorrespondenceInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -74352,6 +74821,7 @@ export type OrganizationCreateWithoutRegistryMeetingsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -74506,6 +74976,7 @@ export type OrganizationUncheckedCreateWithoutRegistryMeetingsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -74676,6 +75147,7 @@ export type OrganizationUpdateWithoutRegistryMeetingsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -74830,6 +75302,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryMeetingsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -74984,6 +75457,7 @@ export type OrganizationCreateWithoutRegistryDecisionsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -75138,6 +75612,7 @@ export type OrganizationUncheckedCreateWithoutRegistryDecisionsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -75308,6 +75783,7 @@ export type OrganizationUpdateWithoutRegistryDecisionsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -75462,6 +75938,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryDecisionsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -75616,6 +76093,7 @@ export type OrganizationCreateWithoutRegistryRequisitionsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -75770,6 +76248,7 @@ export type OrganizationUncheckedCreateWithoutRegistryRequisitionsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -75940,6 +76419,7 @@ export type OrganizationUpdateWithoutRegistryRequisitionsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -76094,6 +76574,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryRequisitionsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -76248,6 +76729,7 @@ export type OrganizationCreateWithoutRegistryApprovalStepsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -76402,6 +76884,7 @@ export type OrganizationUncheckedCreateWithoutRegistryApprovalStepsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -76572,6 +77055,7 @@ export type OrganizationUpdateWithoutRegistryApprovalStepsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -76726,6 +77210,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryApprovalStepsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -76880,6 +77365,7 @@ export type OrganizationCreateWithoutRegistryActionsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -77034,6 +77520,7 @@ export type OrganizationUncheckedCreateWithoutRegistryActionsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -77204,6 +77691,7 @@ export type OrganizationUpdateWithoutRegistryActionsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -77358,6 +77846,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryActionsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -77512,6 +78001,7 @@ export type OrganizationCreateWithoutRegistryLinksInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -77666,6 +78156,7 @@ export type OrganizationUncheckedCreateWithoutRegistryLinksInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -77836,6 +78327,7 @@ export type OrganizationUpdateWithoutRegistryLinksInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -77990,6 +78482,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryLinksInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -78144,6 +78637,7 @@ export type OrganizationCreateWithoutRegistryRecordActivitiesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -78298,6 +78792,7 @@ export type OrganizationUncheckedCreateWithoutRegistryRecordActivitiesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -78468,6 +78963,7 @@ export type OrganizationUpdateWithoutRegistryRecordActivitiesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -78622,6 +79118,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryRecordActivitiesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -78776,6 +79273,7 @@ export type OrganizationCreateWithoutRegistryRecordAttachmentsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -78930,6 +79428,7 @@ export type OrganizationUncheckedCreateWithoutRegistryRecordAttachmentsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -79100,6 +79599,7 @@ export type OrganizationUpdateWithoutRegistryRecordAttachmentsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -79254,6 +79754,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryRecordAttachmentsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -79409,6 +79910,7 @@ export type OrganizationCreateWithoutJobClassificationsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -79563,6 +80065,7 @@ export type OrganizationUncheckedCreateWithoutJobClassificationsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -79733,6 +80236,7 @@ export type OrganizationUpdateWithoutJobClassificationsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -79887,6 +80391,7 @@ export type OrganizationUncheckedUpdateWithoutJobClassificationsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -80041,6 +80546,7 @@ export type OrganizationCreateWithoutRelationshipTypesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -80195,6 +80701,7 @@ export type OrganizationUncheckedCreateWithoutRelationshipTypesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -80365,6 +80872,7 @@ export type OrganizationUpdateWithoutRelationshipTypesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -80519,6 +81027,7 @@ export type OrganizationUncheckedUpdateWithoutRelationshipTypesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -80673,6 +81182,7 @@ export type OrganizationCreateWithoutGovernanceRulesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -80827,6 +81337,7 @@ export type OrganizationUncheckedCreateWithoutGovernanceRulesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -80997,6 +81508,7 @@ export type OrganizationUpdateWithoutGovernanceRulesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -81151,6 +81663,7 @@ export type OrganizationUncheckedUpdateWithoutGovernanceRulesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -81305,6 +81818,7 @@ export type OrganizationCreateWithoutSigningAuthoritiesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -81459,6 +81973,7 @@ export type OrganizationUncheckedCreateWithoutSigningAuthoritiesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -81629,6 +82144,7 @@ export type OrganizationUpdateWithoutSigningAuthoritiesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -81783,6 +82299,7 @@ export type OrganizationUncheckedUpdateWithoutSigningAuthoritiesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -81937,6 +82454,7 @@ export type OrganizationCreateWithoutAuthorityGroupsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -82091,6 +82609,7 @@ export type OrganizationUncheckedCreateWithoutAuthorityGroupsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -82261,6 +82780,7 @@ export type OrganizationUpdateWithoutAuthorityGroupsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -82415,6 +82935,7 @@ export type OrganizationUncheckedUpdateWithoutAuthorityGroupsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -82569,6 +83090,7 @@ export type OrganizationCreateWithoutCoverageRequirementsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -82723,6 +83245,7 @@ export type OrganizationUncheckedCreateWithoutCoverageRequirementsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -82893,6 +83416,7 @@ export type OrganizationUpdateWithoutCoverageRequirementsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -83047,6 +83571,7 @@ export type OrganizationUncheckedUpdateWithoutCoverageRequirementsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -83201,6 +83726,7 @@ export type OrganizationCreateWithoutWorkflowTemplatesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -83355,6 +83881,7 @@ export type OrganizationUncheckedCreateWithoutWorkflowTemplatesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -83525,6 +84052,7 @@ export type OrganizationUpdateWithoutWorkflowTemplatesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -83679,6 +84207,7 @@ export type OrganizationUncheckedUpdateWithoutWorkflowTemplatesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -83833,6 +84362,7 @@ export type OrganizationCreateWithoutGovernanceOutboxInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -83987,6 +84517,7 @@ export type OrganizationUncheckedCreateWithoutGovernanceOutboxInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -84157,6 +84688,7 @@ export type OrganizationUpdateWithoutGovernanceOutboxInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -84311,6 +84843,7 @@ export type OrganizationUncheckedUpdateWithoutGovernanceOutboxInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -84464,6 +84997,7 @@ export type OrganizationCreateWithoutSickPayClassesInput = {
   leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -84618,6 +85152,7 @@ export type OrganizationUncheckedCreateWithoutSickPayClassesInput = {
   leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -84788,6 +85323,7 @@ export type OrganizationUpdateWithoutSickPayClassesInput = {
   leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -84942,6 +85478,7 @@ export type OrganizationUncheckedUpdateWithoutSickPayClassesInput = {
   leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -85096,6 +85633,7 @@ export type OrganizationCreateWithoutCollectiveAgreementsInput = {
   leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -85250,6 +85788,7 @@ export type OrganizationUncheckedCreateWithoutCollectiveAgreementsInput = {
   leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -85420,6 +85959,7 @@ export type OrganizationUpdateWithoutCollectiveAgreementsInput = {
   leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -85574,6 +86114,7 @@ export type OrganizationUncheckedUpdateWithoutCollectiveAgreementsInput = {
   leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -85728,6 +86269,7 @@ export type OrganizationCreateWithoutSickPoliciesInput = {
   leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
@@ -85882,6 +86424,7 @@ export type OrganizationUncheckedCreateWithoutSickPoliciesInput = {
   leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
@@ -86052,6 +86595,7 @@ export type OrganizationUpdateWithoutSickPoliciesInput = {
   leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
@@ -86206,6 +86750,7 @@ export type OrganizationUncheckedUpdateWithoutSickPoliciesInput = {
   leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -86361,6 +86906,7 @@ export type OrganizationCreateWithoutSickCasesInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
@@ -86515,6 +87061,7 @@ export type OrganizationUncheckedCreateWithoutSickCasesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
@@ -86685,6 +87232,7 @@ export type OrganizationUpdateWithoutSickCasesInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
@@ -86839,6 +87387,7 @@ export type OrganizationUncheckedUpdateWithoutSickCasesInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -86993,6 +87542,7 @@ export type OrganizationCreateWithoutSickCaseDecisionsInput = {
   sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
@@ -87147,6 +87697,7 @@ export type OrganizationUncheckedCreateWithoutSickCaseDecisionsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
   sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedCreateNestedManyWithoutOrganizationInput
   sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
@@ -87317,6 +87868,7 @@ export type OrganizationUpdateWithoutSickCaseDecisionsInput = {
   sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
@@ -87471,7 +88023,644 @@ export type OrganizationUncheckedUpdateWithoutSickCaseDecisionsInput = {
   sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
   collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
   sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentProfiles?: Prisma.EmploymentProfileUncheckedUpdateManyWithoutOrganizationNestedInput
   sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
+  organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowDefinitions?: Prisma.WorkflowDefinitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowInstances?: Prisma.WorkflowInstanceUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowDelegations?: Prisma.WorkflowDelegationUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowApproverOverrides?: Prisma.WorkflowApproverOverrideUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowBackupApprovers?: Prisma.WorkflowBackupApproverUncheckedUpdateManyWithoutOrganizationNestedInput
+  expenseCategories?: Prisma.ExpenseCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutOrganizationNestedInput
+  policies?: Prisma.PolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeCases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutOrganizationNestedInput
+  approvalPolicyVersions?: Prisma.ApprovalPolicyVersionUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobClassifications?: Prisma.JobClassificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  relationshipTypes?: Prisma.RelationshipTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  governanceRules?: Prisma.GovernanceRuleUncheckedUpdateManyWithoutOrganizationNestedInput
+  signingAuthorities?: Prisma.SigningAuthorityUncheckedUpdateManyWithoutOrganizationNestedInput
+  authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
+  coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutOrganizationNestedInput
+  correspondenceTemplates?: Prisma.CorrespondenceTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeFileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedUpdateManyWithoutOrganizationNestedInput
+  storedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeFilePacks?: Prisma.EmployeeFilePackUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeLifecycleTemplates?: Prisma.EmployeeLifecycleTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  lifecycleDocuments?: Prisma.LifecycleDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  dutySignOffs?: Prisma.DutySignOffUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutOrganizationNestedInput
+  nisEarningsClasses?: Prisma.NisEarningsClassUncheckedUpdateManyWithoutOrganizationNestedInput
+  nisClassZRates?: Prisma.NisClassZRateUncheckedUpdateManyWithoutOrganizationNestedInput
+  nisEligibilityConfigs?: Prisma.NisEligibilityConfigUncheckedUpdateManyWithoutOrganizationNestedInput
+  payeTaxConfigs?: Prisma.PayeTaxConfigUncheckedUpdateManyWithoutOrganizationNestedInput
+  healthSurchargeConfigs?: Prisma.HealthSurchargeConfigUncheckedUpdateManyWithoutOrganizationNestedInput
+  gratuityPolicies?: Prisma.GratuityPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutOrganizationNestedInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeTd1Revisions?: Prisma.EmployeeTd1RevisionUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutOrganizationNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutOrganizationNestedInput
+  td4Certificates?: Prisma.Td4CertificateUncheckedUpdateManyWithoutOrganizationNestedInput
+  td4EmployerFilings?: Prisma.Td4EmployerFilingUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutOrganizationNestedInput
+  payrollPeriods?: Prisma.PayrollPeriodUncheckedUpdateManyWithoutOrganizationNestedInput
+  payRuns?: Prisma.PayRunUncheckedUpdateManyWithoutOrganizationNestedInput
+  payslips?: Prisma.PayslipUncheckedUpdateManyWithoutOrganizationNestedInput
+  payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutOrganizationNestedInput
+  payrollComponentDefinitions?: Prisma.PayrollComponentDefinitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  payrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutOrganizationNestedInput
+  achPaymentBatches?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutOrganizationNestedInput
+  bankExportProfiles?: Prisma.BankExportProfileUncheckedUpdateManyWithoutOrganizationNestedInput
+  statutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  emailDeliveries?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutOrganizationNestedInput
+  assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutOrganizationNestedInput
+  assetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedUpdateManyWithoutOrganizationNestedInput
+  assetVerificationLines?: Prisma.AssetVerificationLineUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedUpdateManyWithoutOrganizationNestedInput
+  appraisalTemplates?: Prisma.AppraisalTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  appraisalRounds?: Prisma.AppraisalRoundUncheckedUpdateManyWithoutOrganizationNestedInput
+  positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutOrganizationNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  assetManagementGroups?: Prisma.AssetManagementGroupUncheckedUpdateManyWithoutOrganizationNestedInput
+  assetCategoryDefinitions?: Prisma.AssetCategoryDefinitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  assetClassifications?: Prisma.AssetClassificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutOrganizationNestedInput
+  kindNotes?: Prisma.KindNoteUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutEmploymentProfilesInput = {
+  id?: string
+  code: string
+  name: string
+  shortName?: string | null
+  legalName?: string | null
+  email?: string | null
+  phone?: string | null
+  website?: string | null
+  status?: $Enums.OrganizationStatus
+  defaultTimeZone?: string
+  defaultCurrency?: string
+  defaultLanguage?: string
+  dateFormat?: string
+  firstDayOfWeek?: number
+  version?: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
+  employees?: Prisma.EmployeeCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleCreateNestedManyWithoutOrganizationInput
+  businessUnits?: Prisma.BusinessUnitCreateNestedManyWithoutOrganizationInput
+  locations?: Prisma.LocationCreateNestedManyWithoutOrganizationInput
+  referenceDataSets?: Prisma.ReferenceDataSetCreateNestedManyWithoutOrganizationInput
+  featureControls?: Prisma.FeatureControlCreateNestedManyWithoutOrganizationInput
+  domainSettings?: Prisma.DomainSettingCreateNestedManyWithoutOrganizationInput
+  numberingSequences?: Prisma.NumberingSequenceCreateNestedManyWithoutOrganizationInput
+  allowanceCategories?: Prisma.AllowanceCategoryCreateNestedManyWithoutOrganizationInput
+  allowanceCategoryTaxRevisions?: Prisma.AllowanceCategoryTaxRevisionCreateNestedManyWithoutOrganizationInput
+  employmentModels?: Prisma.EmploymentModelCreateNestedManyWithoutOrganizationInput
+  employmentFieldDefinitions?: Prisma.EmploymentFieldDefinitionCreateNestedManyWithoutOrganizationInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutOrganizationInput
+  employmentConfigVersions?: Prisma.EmploymentConfigVersionCreateNestedManyWithoutOrganizationInput
+  employmentRegisterUserViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutOrganizationInput
+  numberingSchemeVersions?: Prisma.NumberingSchemeVersionCreateNestedManyWithoutOrganizationInput
+  numberingCounters?: Prisma.NumberingCounterCreateNestedManyWithoutOrganizationInput
+  numberIssuances?: Prisma.NumberIssuanceCreateNestedManyWithoutOrganizationInput
+  registryReferenceTypes?: Prisma.RegistryReferenceTypeCreateNestedManyWithoutOrganizationInput
+  registryDestinations?: Prisma.RegistryDestinationCreateNestedManyWithoutOrganizationInput
+  registryCategories?: Prisma.RegistryCategoryCreateNestedManyWithoutOrganizationInput
+  registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutOrganizationInput
+  registryRecordActivities?: Prisma.RegistryRecordActivityCreateNestedManyWithoutOrganizationInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentCreateNestedManyWithoutOrganizationInput
+  registryLinks?: Prisma.RegistryLinkCreateNestedManyWithoutOrganizationInput
+  registryCorrespondence?: Prisma.RegistryCorrespondenceCreateNestedManyWithoutOrganizationInput
+  registryMeetings?: Prisma.RegistryMeetingCreateNestedManyWithoutOrganizationInput
+  registryDecisions?: Prisma.RegistryDecisionCreateNestedManyWithoutOrganizationInput
+  registryActions?: Prisma.RegistryActionCreateNestedManyWithoutOrganizationInput
+  registryRequisitions?: Prisma.RegistryRequisitionCreateNestedManyWithoutOrganizationInput
+  registryImportBatches?: Prisma.RegistryImportBatchCreateNestedManyWithoutOrganizationInput
+  registrySavedViews?: Prisma.RegistrySavedViewCreateNestedManyWithoutOrganizationInput
+  registryExpenditures?: Prisma.RegistryExpenditureCreateNestedManyWithoutOrganizationInput
+  registryDocumentTemplates?: Prisma.RegistryDocumentTemplateCreateNestedManyWithoutOrganizationInput
+  registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
+  registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
+  leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
+  sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
+  collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
+  sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
+  sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
+  leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
+  organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
+  leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
+  workflowDefinitions?: Prisma.WorkflowDefinitionCreateNestedManyWithoutOrganizationInput
+  workflowInstances?: Prisma.WorkflowInstanceCreateNestedManyWithoutOrganizationInput
+  workflowDelegations?: Prisma.WorkflowDelegationCreateNestedManyWithoutOrganizationInput
+  workflowApproverOverrides?: Prisma.WorkflowApproverOverrideCreateNestedManyWithoutOrganizationInput
+  workflowBackupApprovers?: Prisma.WorkflowBackupApproverCreateNestedManyWithoutOrganizationInput
+  expenseCategories?: Prisma.ExpenseCategoryCreateNestedManyWithoutOrganizationInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutOrganizationInput
+  policies?: Prisma.PolicyCreateNestedManyWithoutOrganizationInput
+  employeeCases?: Prisma.EmployeeCaseCreateNestedManyWithoutOrganizationInput
+  approvalPolicyVersions?: Prisma.ApprovalPolicyVersionCreateNestedManyWithoutOrganizationInput
+  jobClassifications?: Prisma.JobClassificationCreateNestedManyWithoutOrganizationInput
+  relationshipTypes?: Prisma.RelationshipTypeCreateNestedManyWithoutOrganizationInput
+  governanceRules?: Prisma.GovernanceRuleCreateNestedManyWithoutOrganizationInput
+  signingAuthorities?: Prisma.SigningAuthorityCreateNestedManyWithoutOrganizationInput
+  authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
+  coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
+  workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
+  announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
+  employeeCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutOrganizationInput
+  correspondenceTemplates?: Prisma.CorrespondenceTemplateCreateNestedManyWithoutOrganizationInput
+  employeeCredentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutOrganizationInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordCreateNestedManyWithoutOrganizationInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentCreateNestedManyWithoutOrganizationInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutOrganizationInput
+  employeeFileUpdateRequests?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutOrganizationInput
+  employeeCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseCreateNestedManyWithoutOrganizationInput
+  storedFiles?: Prisma.StoredFileCreateNestedManyWithoutOrganizationInput
+  employeeFilePacks?: Prisma.EmployeeFilePackCreateNestedManyWithoutOrganizationInput
+  employeeLifecycleTemplates?: Prisma.EmployeeLifecycleTemplateCreateNestedManyWithoutOrganizationInput
+  lifecycleDocuments?: Prisma.LifecycleDocumentCreateNestedManyWithoutOrganizationInput
+  dutySignOffs?: Prisma.DutySignOffCreateNestedManyWithoutOrganizationInput
+  employeeOnboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutOrganizationInput
+  employeeOffboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutOrganizationInput
+  nisEarningsClasses?: Prisma.NisEarningsClassCreateNestedManyWithoutOrganizationInput
+  nisClassZRates?: Prisma.NisClassZRateCreateNestedManyWithoutOrganizationInput
+  nisEligibilityConfigs?: Prisma.NisEligibilityConfigCreateNestedManyWithoutOrganizationInput
+  payeTaxConfigs?: Prisma.PayeTaxConfigCreateNestedManyWithoutOrganizationInput
+  healthSurchargeConfigs?: Prisma.HealthSurchargeConfigCreateNestedManyWithoutOrganizationInput
+  gratuityPolicies?: Prisma.GratuityPolicyCreateNestedManyWithoutOrganizationInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutOrganizationInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutOrganizationInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutOrganizationInput
+  employeeTd1Revisions?: Prisma.EmployeeTd1RevisionCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutOrganizationInput
+  employeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutOrganizationInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutOrganizationInput
+  td4Certificates?: Prisma.Td4CertificateCreateNestedManyWithoutOrganizationInput
+  td4EmployerFilings?: Prisma.Td4EmployerFilingCreateNestedManyWithoutOrganizationInput
+  employeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutOrganizationInput
+  employeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutOrganizationInput
+  employeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutOrganizationInput
+  employeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutOrganizationInput
+  payrollPeriods?: Prisma.PayrollPeriodCreateNestedManyWithoutOrganizationInput
+  payRuns?: Prisma.PayRunCreateNestedManyWithoutOrganizationInput
+  payslips?: Prisma.PayslipCreateNestedManyWithoutOrganizationInput
+  payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutOrganizationInput
+  payrollComponentDefinitions?: Prisma.PayrollComponentDefinitionCreateNestedManyWithoutOrganizationInput
+  employeePayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutOrganizationInput
+  employeeBankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutOrganizationInput
+  employeePayrollAllocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutOrganizationInput
+  payrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutOrganizationInput
+  achPaymentBatches?: Prisma.AchPaymentBatchCreateNestedManyWithoutOrganizationInput
+  bankExportProfiles?: Prisma.BankExportProfileCreateNestedManyWithoutOrganizationInput
+  statutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutOrganizationInput
+  auditEvents?: Prisma.AuditEventCreateNestedManyWithoutOrganizationInput
+  emailDeliveries?: Prisma.EmailDeliveryCreateNestedManyWithoutOrganizationInput
+  assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
+  assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
+  assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutOrganizationInput
+  assetVerificationCampaigns?: Prisma.AssetVerificationCampaignCreateNestedManyWithoutOrganizationInput
+  assetVerificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
+  employeeProfilePhotos?: Prisma.EmployeeProfilePhotoCreateNestedManyWithoutOrganizationInput
+  appraisalTemplates?: Prisma.AppraisalTemplateCreateNestedManyWithoutOrganizationInput
+  appraisalRounds?: Prisma.AppraisalRoundCreateNestedManyWithoutOrganizationInput
+  positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutOrganizationInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutOrganizationInput
+  assetManagementGroups?: Prisma.AssetManagementGroupCreateNestedManyWithoutOrganizationInput
+  assetCategoryDefinitions?: Prisma.AssetCategoryDefinitionCreateNestedManyWithoutOrganizationInput
+  assetClassifications?: Prisma.AssetClassificationCreateNestedManyWithoutOrganizationInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutOrganizationInput
+  kindNotes?: Prisma.KindNoteCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutEmploymentProfilesInput = {
+  id?: string
+  code: string
+  name: string
+  shortName?: string | null
+  legalName?: string | null
+  email?: string | null
+  phone?: string | null
+  website?: string | null
+  status?: $Enums.OrganizationStatus
+  defaultTimeZone?: string
+  defaultCurrency?: string
+  defaultLanguage?: string
+  dateFormat?: string
+  firstDayOfWeek?: number
+  version?: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
+  employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutOrganizationInput
+  businessUnits?: Prisma.BusinessUnitUncheckedCreateNestedManyWithoutOrganizationInput
+  locations?: Prisma.LocationUncheckedCreateNestedManyWithoutOrganizationInput
+  referenceDataSets?: Prisma.ReferenceDataSetUncheckedCreateNestedManyWithoutOrganizationInput
+  featureControls?: Prisma.FeatureControlUncheckedCreateNestedManyWithoutOrganizationInput
+  domainSettings?: Prisma.DomainSettingUncheckedCreateNestedManyWithoutOrganizationInput
+  numberingSequences?: Prisma.NumberingSequenceUncheckedCreateNestedManyWithoutOrganizationInput
+  allowanceCategories?: Prisma.AllowanceCategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  allowanceCategoryTaxRevisions?: Prisma.AllowanceCategoryTaxRevisionUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentModels?: Prisma.EmploymentModelUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentFieldDefinitions?: Prisma.EmploymentFieldDefinitionUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentConfigVersions?: Prisma.EmploymentConfigVersionUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentRegisterUserViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutOrganizationInput
+  numberingSchemeVersions?: Prisma.NumberingSchemeVersionUncheckedCreateNestedManyWithoutOrganizationInput
+  numberingCounters?: Prisma.NumberingCounterUncheckedCreateNestedManyWithoutOrganizationInput
+  numberIssuances?: Prisma.NumberIssuanceUncheckedCreateNestedManyWithoutOrganizationInput
+  registryReferenceTypes?: Prisma.RegistryReferenceTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  registryDestinations?: Prisma.RegistryDestinationUncheckedCreateNestedManyWithoutOrganizationInput
+  registryCategories?: Prisma.RegistryCategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutOrganizationInput
+  registryRecordActivities?: Prisma.RegistryRecordActivityUncheckedCreateNestedManyWithoutOrganizationInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedCreateNestedManyWithoutOrganizationInput
+  registryLinks?: Prisma.RegistryLinkUncheckedCreateNestedManyWithoutOrganizationInput
+  registryCorrespondence?: Prisma.RegistryCorrespondenceUncheckedCreateNestedManyWithoutOrganizationInput
+  registryMeetings?: Prisma.RegistryMeetingUncheckedCreateNestedManyWithoutOrganizationInput
+  registryDecisions?: Prisma.RegistryDecisionUncheckedCreateNestedManyWithoutOrganizationInput
+  registryActions?: Prisma.RegistryActionUncheckedCreateNestedManyWithoutOrganizationInput
+  registryRequisitions?: Prisma.RegistryRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  registryImportBatches?: Prisma.RegistryImportBatchUncheckedCreateNestedManyWithoutOrganizationInput
+  registrySavedViews?: Prisma.RegistrySavedViewUncheckedCreateNestedManyWithoutOrganizationInput
+  registryExpenditures?: Prisma.RegistryExpenditureUncheckedCreateNestedManyWithoutOrganizationInput
+  registryDocumentTemplates?: Prisma.RegistryDocumentTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
+  sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
+  collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
+  sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
+  sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
+  organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowDefinitions?: Prisma.WorkflowDefinitionUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowInstances?: Prisma.WorkflowInstanceUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowDelegations?: Prisma.WorkflowDelegationUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowApproverOverrides?: Prisma.WorkflowApproverOverrideUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowBackupApprovers?: Prisma.WorkflowBackupApproverUncheckedCreateNestedManyWithoutOrganizationInput
+  expenseCategories?: Prisma.ExpenseCategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutOrganizationInput
+  policies?: Prisma.PolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeCases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutOrganizationInput
+  approvalPolicyVersions?: Prisma.ApprovalPolicyVersionUncheckedCreateNestedManyWithoutOrganizationInput
+  jobClassifications?: Prisma.JobClassificationUncheckedCreateNestedManyWithoutOrganizationInput
+  relationshipTypes?: Prisma.RelationshipTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  governanceRules?: Prisma.GovernanceRuleUncheckedCreateNestedManyWithoutOrganizationInput
+  signingAuthorities?: Prisma.SigningAuthorityUncheckedCreateNestedManyWithoutOrganizationInput
+  authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
+  coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutOrganizationInput
+  correspondenceTemplates?: Prisma.CorrespondenceTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeFileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedCreateNestedManyWithoutOrganizationInput
+  storedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeFilePacks?: Prisma.EmployeeFilePackUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeLifecycleTemplates?: Prisma.EmployeeLifecycleTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  lifecycleDocuments?: Prisma.LifecycleDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  dutySignOffs?: Prisma.DutySignOffUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutOrganizationInput
+  nisEarningsClasses?: Prisma.NisEarningsClassUncheckedCreateNestedManyWithoutOrganizationInput
+  nisClassZRates?: Prisma.NisClassZRateUncheckedCreateNestedManyWithoutOrganizationInput
+  nisEligibilityConfigs?: Prisma.NisEligibilityConfigUncheckedCreateNestedManyWithoutOrganizationInput
+  payeTaxConfigs?: Prisma.PayeTaxConfigUncheckedCreateNestedManyWithoutOrganizationInput
+  healthSurchargeConfigs?: Prisma.HealthSurchargeConfigUncheckedCreateNestedManyWithoutOrganizationInput
+  gratuityPolicies?: Prisma.GratuityPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutOrganizationInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeTd1Revisions?: Prisma.EmployeeTd1RevisionUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutOrganizationInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutOrganizationInput
+  td4Certificates?: Prisma.Td4CertificateUncheckedCreateNestedManyWithoutOrganizationInput
+  td4EmployerFilings?: Prisma.Td4EmployerFilingUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutOrganizationInput
+  payrollPeriods?: Prisma.PayrollPeriodUncheckedCreateNestedManyWithoutOrganizationInput
+  payRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutOrganizationInput
+  payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutOrganizationInput
+  payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutOrganizationInput
+  payrollComponentDefinitions?: Prisma.PayrollComponentDefinitionUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutOrganizationInput
+  payrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutOrganizationInput
+  achPaymentBatches?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutOrganizationInput
+  bankExportProfiles?: Prisma.BankExportProfileUncheckedCreateNestedManyWithoutOrganizationInput
+  statutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutOrganizationInput
+  auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutOrganizationInput
+  emailDeliveries?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutOrganizationInput
+  assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutOrganizationInput
+  assetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedCreateNestedManyWithoutOrganizationInput
+  assetVerificationLines?: Prisma.AssetVerificationLineUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedCreateNestedManyWithoutOrganizationInput
+  appraisalTemplates?: Prisma.AppraisalTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  appraisalRounds?: Prisma.AppraisalRoundUncheckedCreateNestedManyWithoutOrganizationInput
+  positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutOrganizationInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  assetManagementGroups?: Prisma.AssetManagementGroupUncheckedCreateNestedManyWithoutOrganizationInput
+  assetCategoryDefinitions?: Prisma.AssetCategoryDefinitionUncheckedCreateNestedManyWithoutOrganizationInput
+  assetClassifications?: Prisma.AssetClassificationUncheckedCreateNestedManyWithoutOrganizationInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutOrganizationInput
+  kindNotes?: Prisma.KindNoteUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutEmploymentProfilesInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutEmploymentProfilesInput, Prisma.OrganizationUncheckedCreateWithoutEmploymentProfilesInput>
+}
+
+export type OrganizationUpsertWithoutEmploymentProfilesInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutEmploymentProfilesInput, Prisma.OrganizationUncheckedUpdateWithoutEmploymentProfilesInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutEmploymentProfilesInput, Prisma.OrganizationUncheckedCreateWithoutEmploymentProfilesInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutEmploymentProfilesInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutEmploymentProfilesInput, Prisma.OrganizationUncheckedUpdateWithoutEmploymentProfilesInput>
+}
+
+export type OrganizationUpdateWithoutEmploymentProfilesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  shortName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  defaultTimeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  dateFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  firstDayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
+  employees?: Prisma.EmployeeUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutOrganizationNestedInput
+  businessUnits?: Prisma.BusinessUnitUpdateManyWithoutOrganizationNestedInput
+  locations?: Prisma.LocationUpdateManyWithoutOrganizationNestedInput
+  referenceDataSets?: Prisma.ReferenceDataSetUpdateManyWithoutOrganizationNestedInput
+  featureControls?: Prisma.FeatureControlUpdateManyWithoutOrganizationNestedInput
+  domainSettings?: Prisma.DomainSettingUpdateManyWithoutOrganizationNestedInput
+  numberingSequences?: Prisma.NumberingSequenceUpdateManyWithoutOrganizationNestedInput
+  allowanceCategories?: Prisma.AllowanceCategoryUpdateManyWithoutOrganizationNestedInput
+  allowanceCategoryTaxRevisions?: Prisma.AllowanceCategoryTaxRevisionUpdateManyWithoutOrganizationNestedInput
+  employmentModels?: Prisma.EmploymentModelUpdateManyWithoutOrganizationNestedInput
+  employmentFieldDefinitions?: Prisma.EmploymentFieldDefinitionUpdateManyWithoutOrganizationNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutOrganizationNestedInput
+  employmentConfigVersions?: Prisma.EmploymentConfigVersionUpdateManyWithoutOrganizationNestedInput
+  employmentRegisterUserViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutOrganizationNestedInput
+  numberingSchemeVersions?: Prisma.NumberingSchemeVersionUpdateManyWithoutOrganizationNestedInput
+  numberingCounters?: Prisma.NumberingCounterUpdateManyWithoutOrganizationNestedInput
+  numberIssuances?: Prisma.NumberIssuanceUpdateManyWithoutOrganizationNestedInput
+  registryReferenceTypes?: Prisma.RegistryReferenceTypeUpdateManyWithoutOrganizationNestedInput
+  registryDestinations?: Prisma.RegistryDestinationUpdateManyWithoutOrganizationNestedInput
+  registryCategories?: Prisma.RegistryCategoryUpdateManyWithoutOrganizationNestedInput
+  registryRecords?: Prisma.RegistryRecordUpdateManyWithoutOrganizationNestedInput
+  registryRecordActivities?: Prisma.RegistryRecordActivityUpdateManyWithoutOrganizationNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUpdateManyWithoutOrganizationNestedInput
+  registryLinks?: Prisma.RegistryLinkUpdateManyWithoutOrganizationNestedInput
+  registryCorrespondence?: Prisma.RegistryCorrespondenceUpdateManyWithoutOrganizationNestedInput
+  registryMeetings?: Prisma.RegistryMeetingUpdateManyWithoutOrganizationNestedInput
+  registryDecisions?: Prisma.RegistryDecisionUpdateManyWithoutOrganizationNestedInput
+  registryActions?: Prisma.RegistryActionUpdateManyWithoutOrganizationNestedInput
+  registryRequisitions?: Prisma.RegistryRequisitionUpdateManyWithoutOrganizationNestedInput
+  registryImportBatches?: Prisma.RegistryImportBatchUpdateManyWithoutOrganizationNestedInput
+  registrySavedViews?: Prisma.RegistrySavedViewUpdateManyWithoutOrganizationNestedInput
+  registryExpenditures?: Prisma.RegistryExpenditureUpdateManyWithoutOrganizationNestedInput
+  registryDocumentTemplates?: Prisma.RegistryDocumentTemplateUpdateManyWithoutOrganizationNestedInput
+  registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
+  registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
+  leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
+  sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
+  collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
+  sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
+  sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
+  leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
+  organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
+  leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
+  workflowDefinitions?: Prisma.WorkflowDefinitionUpdateManyWithoutOrganizationNestedInput
+  workflowInstances?: Prisma.WorkflowInstanceUpdateManyWithoutOrganizationNestedInput
+  workflowDelegations?: Prisma.WorkflowDelegationUpdateManyWithoutOrganizationNestedInput
+  workflowApproverOverrides?: Prisma.WorkflowApproverOverrideUpdateManyWithoutOrganizationNestedInput
+  workflowBackupApprovers?: Prisma.WorkflowBackupApproverUpdateManyWithoutOrganizationNestedInput
+  expenseCategories?: Prisma.ExpenseCategoryUpdateManyWithoutOrganizationNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutOrganizationNestedInput
+  policies?: Prisma.PolicyUpdateManyWithoutOrganizationNestedInput
+  employeeCases?: Prisma.EmployeeCaseUpdateManyWithoutOrganizationNestedInput
+  approvalPolicyVersions?: Prisma.ApprovalPolicyVersionUpdateManyWithoutOrganizationNestedInput
+  jobClassifications?: Prisma.JobClassificationUpdateManyWithoutOrganizationNestedInput
+  relationshipTypes?: Prisma.RelationshipTypeUpdateManyWithoutOrganizationNestedInput
+  governanceRules?: Prisma.GovernanceRuleUpdateManyWithoutOrganizationNestedInput
+  signingAuthorities?: Prisma.SigningAuthorityUpdateManyWithoutOrganizationNestedInput
+  authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
+  coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
+  announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
+  employeeCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutOrganizationNestedInput
+  correspondenceTemplates?: Prisma.CorrespondenceTemplateUpdateManyWithoutOrganizationNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUpdateManyWithoutOrganizationNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUpdateManyWithoutOrganizationNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUpdateManyWithoutOrganizationNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutOrganizationNestedInput
+  employeeFileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutOrganizationNestedInput
+  employeeCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUpdateManyWithoutOrganizationNestedInput
+  storedFiles?: Prisma.StoredFileUpdateManyWithoutOrganizationNestedInput
+  employeeFilePacks?: Prisma.EmployeeFilePackUpdateManyWithoutOrganizationNestedInput
+  employeeLifecycleTemplates?: Prisma.EmployeeLifecycleTemplateUpdateManyWithoutOrganizationNestedInput
+  lifecycleDocuments?: Prisma.LifecycleDocumentUpdateManyWithoutOrganizationNestedInput
+  dutySignOffs?: Prisma.DutySignOffUpdateManyWithoutOrganizationNestedInput
+  employeeOnboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutOrganizationNestedInput
+  employeeOffboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutOrganizationNestedInput
+  nisEarningsClasses?: Prisma.NisEarningsClassUpdateManyWithoutOrganizationNestedInput
+  nisClassZRates?: Prisma.NisClassZRateUpdateManyWithoutOrganizationNestedInput
+  nisEligibilityConfigs?: Prisma.NisEligibilityConfigUpdateManyWithoutOrganizationNestedInput
+  payeTaxConfigs?: Prisma.PayeTaxConfigUpdateManyWithoutOrganizationNestedInput
+  healthSurchargeConfigs?: Prisma.HealthSurchargeConfigUpdateManyWithoutOrganizationNestedInput
+  gratuityPolicies?: Prisma.GratuityPolicyUpdateManyWithoutOrganizationNestedInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutOrganizationNestedInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutOrganizationNestedInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutOrganizationNestedInput
+  employeeTd1Revisions?: Prisma.EmployeeTd1RevisionUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutOrganizationNestedInput
+  employeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutOrganizationNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutOrganizationNestedInput
+  td4Certificates?: Prisma.Td4CertificateUpdateManyWithoutOrganizationNestedInput
+  td4EmployerFilings?: Prisma.Td4EmployerFilingUpdateManyWithoutOrganizationNestedInput
+  employeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutOrganizationNestedInput
+  employeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutOrganizationNestedInput
+  employeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutOrganizationNestedInput
+  employeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutOrganizationNestedInput
+  payrollPeriods?: Prisma.PayrollPeriodUpdateManyWithoutOrganizationNestedInput
+  payRuns?: Prisma.PayRunUpdateManyWithoutOrganizationNestedInput
+  payslips?: Prisma.PayslipUpdateManyWithoutOrganizationNestedInput
+  payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutOrganizationNestedInput
+  payrollComponentDefinitions?: Prisma.PayrollComponentDefinitionUpdateManyWithoutOrganizationNestedInput
+  employeePayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutOrganizationNestedInput
+  employeeBankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutOrganizationNestedInput
+  employeePayrollAllocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutOrganizationNestedInput
+  payrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutOrganizationNestedInput
+  achPaymentBatches?: Prisma.AchPaymentBatchUpdateManyWithoutOrganizationNestedInput
+  bankExportProfiles?: Prisma.BankExportProfileUpdateManyWithoutOrganizationNestedInput
+  statutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutOrganizationNestedInput
+  auditEvents?: Prisma.AuditEventUpdateManyWithoutOrganizationNestedInput
+  emailDeliveries?: Prisma.EmailDeliveryUpdateManyWithoutOrganizationNestedInput
+  assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
+  assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutOrganizationNestedInput
+  assetVerificationCampaigns?: Prisma.AssetVerificationCampaignUpdateManyWithoutOrganizationNestedInput
+  assetVerificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
+  employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUpdateManyWithoutOrganizationNestedInput
+  appraisalTemplates?: Prisma.AppraisalTemplateUpdateManyWithoutOrganizationNestedInput
+  appraisalRounds?: Prisma.AppraisalRoundUpdateManyWithoutOrganizationNestedInput
+  positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutOrganizationNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutOrganizationNestedInput
+  assetManagementGroups?: Prisma.AssetManagementGroupUpdateManyWithoutOrganizationNestedInput
+  assetCategoryDefinitions?: Prisma.AssetCategoryDefinitionUpdateManyWithoutOrganizationNestedInput
+  assetClassifications?: Prisma.AssetClassificationUpdateManyWithoutOrganizationNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutOrganizationNestedInput
+  kindNotes?: Prisma.KindNoteUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutEmploymentProfilesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  shortName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  defaultTimeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  dateFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  firstDayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
+  employees?: Prisma.EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutOrganizationNestedInput
+  businessUnits?: Prisma.BusinessUnitUncheckedUpdateManyWithoutOrganizationNestedInput
+  locations?: Prisma.LocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  referenceDataSets?: Prisma.ReferenceDataSetUncheckedUpdateManyWithoutOrganizationNestedInput
+  featureControls?: Prisma.FeatureControlUncheckedUpdateManyWithoutOrganizationNestedInput
+  domainSettings?: Prisma.DomainSettingUncheckedUpdateManyWithoutOrganizationNestedInput
+  numberingSequences?: Prisma.NumberingSequenceUncheckedUpdateManyWithoutOrganizationNestedInput
+  allowanceCategories?: Prisma.AllowanceCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  allowanceCategoryTaxRevisions?: Prisma.AllowanceCategoryTaxRevisionUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentModels?: Prisma.EmploymentModelUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentFieldDefinitions?: Prisma.EmploymentFieldDefinitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentConfigVersions?: Prisma.EmploymentConfigVersionUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentRegisterUserViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutOrganizationNestedInput
+  numberingSchemeVersions?: Prisma.NumberingSchemeVersionUncheckedUpdateManyWithoutOrganizationNestedInput
+  numberingCounters?: Prisma.NumberingCounterUncheckedUpdateManyWithoutOrganizationNestedInput
+  numberIssuances?: Prisma.NumberIssuanceUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryReferenceTypes?: Prisma.RegistryReferenceTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryDestinations?: Prisma.RegistryDestinationUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryCategories?: Prisma.RegistryCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryRecordActivities?: Prisma.RegistryRecordActivityUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryLinks?: Prisma.RegistryLinkUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryCorrespondence?: Prisma.RegistryCorrespondenceUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryMeetings?: Prisma.RegistryMeetingUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryDecisions?: Prisma.RegistryDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryActions?: Prisma.RegistryActionUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryRequisitions?: Prisma.RegistryRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryImportBatches?: Prisma.RegistryImportBatchUncheckedUpdateManyWithoutOrganizationNestedInput
+  registrySavedViews?: Prisma.RegistrySavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryExpenditures?: Prisma.RegistryExpenditureUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryDocumentTemplates?: Prisma.RegistryDocumentTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
+  sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
+  collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
+  sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
+  sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
   organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -87611,6 +88800,7 @@ export type OrganizationCountOutputType = {
   sickPayClasses: number
   collectiveAgreements: number
   sickPolicies: number
+  employmentProfiles: number
   sickCases: number
   sickCaseDecisions: number
   leaveEntitlementRules: number
@@ -87747,6 +88937,7 @@ export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   sickPayClasses?: boolean | OrganizationCountOutputTypeCountSickPayClassesArgs
   collectiveAgreements?: boolean | OrganizationCountOutputTypeCountCollectiveAgreementsArgs
   sickPolicies?: boolean | OrganizationCountOutputTypeCountSickPoliciesArgs
+  employmentProfiles?: boolean | OrganizationCountOutputTypeCountEmploymentProfilesArgs
   sickCases?: boolean | OrganizationCountOutputTypeCountSickCasesArgs
   sickCaseDecisions?: boolean | OrganizationCountOutputTypeCountSickCaseDecisionsArgs
   leaveEntitlementRules?: boolean | OrganizationCountOutputTypeCountLeaveEntitlementRulesArgs
@@ -88148,6 +89339,13 @@ export type OrganizationCountOutputTypeCountCollectiveAgreementsArgs<ExtArgs ext
  */
 export type OrganizationCountOutputTypeCountSickPoliciesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.SickPolicyWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountEmploymentProfilesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EmploymentProfileWhereInput
 }
 
 /**
@@ -88844,6 +90042,7 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   sickPayClasses?: boolean | Prisma.Organization$sickPayClassesArgs<ExtArgs>
   collectiveAgreements?: boolean | Prisma.Organization$collectiveAgreementsArgs<ExtArgs>
   sickPolicies?: boolean | Prisma.Organization$sickPoliciesArgs<ExtArgs>
+  employmentProfiles?: boolean | Prisma.Organization$employmentProfilesArgs<ExtArgs>
   sickCases?: boolean | Prisma.Organization$sickCasesArgs<ExtArgs>
   sickCaseDecisions?: boolean | Prisma.Organization$sickCaseDecisionsArgs<ExtArgs>
   leaveEntitlementRules?: boolean | Prisma.Organization$leaveEntitlementRulesArgs<ExtArgs>
@@ -89048,6 +90247,7 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   sickPayClasses?: boolean | Prisma.Organization$sickPayClassesArgs<ExtArgs>
   collectiveAgreements?: boolean | Prisma.Organization$collectiveAgreementsArgs<ExtArgs>
   sickPolicies?: boolean | Prisma.Organization$sickPoliciesArgs<ExtArgs>
+  employmentProfiles?: boolean | Prisma.Organization$employmentProfilesArgs<ExtArgs>
   sickCases?: boolean | Prisma.Organization$sickCasesArgs<ExtArgs>
   sickCaseDecisions?: boolean | Prisma.Organization$sickCaseDecisionsArgs<ExtArgs>
   leaveEntitlementRules?: boolean | Prisma.Organization$leaveEntitlementRulesArgs<ExtArgs>
@@ -89189,6 +90389,7 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     sickPayClasses: Prisma.$SickPayClassPayload<ExtArgs>[]
     collectiveAgreements: Prisma.$CollectiveAgreementPayload<ExtArgs>[]
     sickPolicies: Prisma.$SickPolicyPayload<ExtArgs>[]
+    employmentProfiles: Prisma.$EmploymentProfilePayload<ExtArgs>[]
     sickCases: Prisma.$SickCasePayload<ExtArgs>[]
     sickCaseDecisions: Prisma.$SickCaseDecisionPayload<ExtArgs>[]
     leaveEntitlementRules: Prisma.$LeaveEntitlementRulePayload<ExtArgs>[]
@@ -89737,6 +90938,7 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   sickPayClasses<T extends Prisma.Organization$sickPayClassesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$sickPayClassesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SickPayClassPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   collectiveAgreements<T extends Prisma.Organization$collectiveAgreementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$collectiveAgreementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CollectiveAgreementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sickPolicies<T extends Prisma.Organization$sickPoliciesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$sickPoliciesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SickPolicyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  employmentProfiles<T extends Prisma.Organization$employmentProfilesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$employmentProfilesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmploymentProfilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sickCases<T extends Prisma.Organization$sickCasesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$sickCasesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SickCasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sickCaseDecisions<T extends Prisma.Organization$sickCaseDecisionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$sickCaseDecisionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SickCaseDecisionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   leaveEntitlementRules<T extends Prisma.Organization$leaveEntitlementRulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$leaveEntitlementRulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveEntitlementRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -91297,6 +92499,30 @@ export type Organization$sickPoliciesArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.SickPolicyScalarFieldEnum | Prisma.SickPolicyScalarFieldEnum[]
+}
+
+/**
+ * Organization.employmentProfiles
+ */
+export type Organization$employmentProfilesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmploymentProfile
+   */
+  select?: Prisma.EmploymentProfileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EmploymentProfile
+   */
+  omit?: Prisma.EmploymentProfileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmploymentProfileInclude<ExtArgs> | null
+  where?: Prisma.EmploymentProfileWhereInput
+  orderBy?: Prisma.EmploymentProfileOrderByWithRelationInput | Prisma.EmploymentProfileOrderByWithRelationInput[]
+  cursor?: Prisma.EmploymentProfileWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EmploymentProfileScalarFieldEnum | Prisma.EmploymentProfileScalarFieldEnum[]
 }
 
 /**

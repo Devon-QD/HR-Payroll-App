@@ -75,13 +75,12 @@ export default async function NewSelfLeaveRequestPage({
     redirect("/me");
   }
 
-  const data = await getSelfNewLeaveRequestData();
+  const correction = await loadCorrection(correct, capabilities.employeeId);
+  const data = await getSelfNewLeaveRequestData({ keepLeaveTypeId: correction?.leaveTypeId });
 
   if (!data) {
     notFound();
   }
-
-  const correction = await loadCorrection(correct, capabilities.employeeId);
 
   return <LeaveRequestForm data={data} correction={correction} dates={leaveFormDates(days)} />;
 }

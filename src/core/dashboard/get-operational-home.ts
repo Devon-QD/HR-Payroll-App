@@ -1,3 +1,4 @@
+import { leaveRequestTypeName } from "@/src/modules/hr/lib/employment-profile";
 import { countUnreachableLifecycleTasks, getMyLifecycleTasks } from "@/src/modules/hr/data/get-my-lifecycle-tasks";
 import {
   addUtcDays,
@@ -143,6 +144,7 @@ type PendingLeaveRow = {
   employeeId: string;
   startDate: Date;
   endDate: Date;
+  leaveTypeLabel: string | null;
   leaveType: { name: string };
   employee: { firstName: string; lastName: string };
 };
@@ -297,6 +299,7 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
             employeeId: true,
             startDate: true,
             endDate: true,
+            leaveTypeLabel: true,
             leaveType: { select: { name: true } },
             employee: {
               select: { firstName: true, lastName: true },
@@ -511,7 +514,7 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
       requestNumber: request.requestNumber,
       employeeId: request.employeeId,
       employeeName: `${request.employee.firstName} ${request.employee.lastName}`,
-      leaveTypeName: request.leaveType.name,
+      leaveTypeName: leaveRequestTypeName(request),
       startDate: request.startDate.toISOString().slice(0, 10),
       endDate: request.endDate.toISOString().slice(0, 10),
     })),

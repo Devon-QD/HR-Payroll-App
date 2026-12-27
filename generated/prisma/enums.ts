@@ -1915,3 +1915,12 @@ export const SickNisClaimStatus = {
 } as const
 
 export type SickNisClaimStatus = (typeof SickNisClaimStatus)[keyof typeof SickNisClaimStatus]
+
+
+export const EmploymentProfileVersionStatus = {
+  DRAFT: 'DRAFT',
+  ACTIVATED: 'ACTIVATED',
+  DISCARDED: 'DISCARDED'
+} as const
+
+export type EmploymentProfileVersionStatus = (typeof EmploymentProfileVersionStatus)[keyof typeof EmploymentProfileVersionStatus]

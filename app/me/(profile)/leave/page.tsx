@@ -21,6 +21,9 @@ import {
   getCurrentContractLeaveEntitlementData,
   type ContractLeaveBalanceRecord,
 } from "@/src/modules/hr/data/get-contract-leave-balances";
+import { getProfileAssignments } from "@/src/modules/hr/data/get-leave-terms";
+import { leaveNameOn } from "@/src/modules/hr/lib/employment-profile";
+import { todayIsoDate } from "@/src/lib/today";
 import { getMyLeaveRequests } from "@/src/modules/hr/data/get-leave-requests";
 import { getMyLeaveYearUsage } from "@/src/modules/hr/data/get-my-leave-year-usage";
 import {
@@ -92,15 +95,16 @@ export default async function MyLeavePage({
 
   const [
     requests,
-    balances,
+    allBalances,
     entitlementData,
     forfeitureWarning,
     yearUsage,
-    yearEnd,
+    allYearEnd,
     canReport,
     notices,
     carriedOverWarnings,
     leaveYouCanTake,
+    profileAssignments,
   ] = await Promise.all([
     getMyLeaveRequests(),
     getContractLeaveBalances({ employeeId }),
@@ -112,7 +116,17 @@ export default async function MyLeavePage({
     organizationId ? myNotices(organizationId, employeeId) : [],
     getCarriedOverExpiryWarningsForEmployee(employeeId),
     getLeaveYouCanTake(employeeId),
+    getProfileAssignments(employeeId),
   ]);
+
+  // Leave as this person's employment profile calls it (no profile: unchanged).
+  const today = todayIsoDate();
+  const named = <T extends { leaveTypeId: string; leaveTypeName: string }>(row: T): T => ({
+    ...row,
+    leaveTypeName: leaveNameOn(profileAssignments, { id: row.leaveTypeId, name: row.leaveTypeName }, today),
+  });
+  const balances = allBalances.map(named);
+  const yearEnd = allYearEnd.map(named);
 
   const leaveYears = entitlementData?.leaveYears ?? [];
   const shownIds = new Set(selectCurrentYearBalances(balances).map((balance) => balance.id));

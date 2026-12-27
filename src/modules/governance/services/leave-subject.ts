@@ -1,5 +1,6 @@
 /** Leave on the governance engine: what a leave request is, and what each outcome does. */
 import { LeaveRequestStatus } from "@/generated/prisma/client";
+import { leaveRequestTypeName } from "@/src/modules/hr/lib/employment-profile";
 import { formatDisplayDate } from "@/src/lib/format";
 import { leaveRequestType } from "@/src/modules/governance/lib/contexts";
 import { dayNumber } from "@/src/modules/governance/lib/model";
@@ -49,7 +50,7 @@ export const leaveSubject: WorkflowSubject = {
         belowMinimumStaffing: staffing.belowMinimum,
         noticeDays: dayNumber(r.startDate) - dayNumber(r.submittedAt ?? r.createdAt),
       },
-      label: `${r.leaveType.name} ${r.requestNumber ?? "request"}`,
+      label: `${leaveRequestTypeName(r)} ${r.requestNumber ?? "request"}`,
       detail: `${formatDisplayDate(r.startDate)} to ${formatDisplayDate(r.endDate)} (${days} ${days === 1 ? "day" : "days"})`,
       employeeName: `${r.employee.firstName} ${r.employee.lastName}`,
       employeeUserId: r.employee.user?.id ?? null,
@@ -67,7 +68,7 @@ export const leaveSubject: WorkflowSubject = {
       where: { id },
       include: { leaveType: { select: { name: true } }, leaveBalance: { select: { id: true } } },
     });
-    const what = `Your ${request.leaveType.name} request ${request.requestNumber ?? ""} for ${formatDisplayDate(request.startDate)} to ${formatDisplayDate(request.endDate)}`.replace(/\s+/g, " ");
+    const what = `Your ${leaveRequestTypeName(request)} request ${request.requestNumber ?? ""} for ${formatDisplayDate(request.startDate)} to ${formatDisplayDate(request.endDate)}`.replace(/\s+/g, " ");
     const because = comment ? ` Reason: ${comment}` : "";
     // Withdrawing and cancelling are done by the leave actions themselves.
     if (outcome === "CANCELLED") return { title: "Leave request cancelled", message: `${what} was cancelled.${because}`, severity: "INFORMATION" };

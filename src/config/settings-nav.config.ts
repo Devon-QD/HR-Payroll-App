@@ -20,6 +20,7 @@ import {
   Hash,
   Headset,
   HeartPulse,
+  IdCard,
   ImageIcon,
   Landmark,
   Layers,
@@ -240,6 +241,14 @@ export const settingsGroups: readonly SettingsGroup[] = [
           "Leave categories, balance rules, and supporting-document requirements.",
         href: "/people/leave/types",
         icon: Layers,
+        anyOf: LEAVE_MANAGE,
+      },
+      {
+        label: "Employment profiles",
+        description:
+          "Which leave each group of staff is offered and what it is called, from a date, and who is in each group.",
+        href: "/people/leave/profiles",
+        icon: IdCard,
         anyOf: LEAVE_MANAGE,
       },
       {

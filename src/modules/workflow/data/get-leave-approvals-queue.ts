@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { leaveRequestTypeName } from "@/src/modules/hr/lib/employment-profile";
 import { listGovernedTasks } from "@/src/modules/governance/data/my-tasks";
 import { CAPACITY_LABEL, type Capacity } from "@/src/modules/governance/lib/authority";
 import { ACTION_LABEL, type StageAction } from "@/src/modules/governance/lib/model";
@@ -92,6 +93,7 @@ export async function getLeaveApprovalsQueue(view: ApprovalsQueueView): Promise<
       pipelineSnapshot: true,
       employeeId: true,
       employee: { select: { firstName: true, lastName: true, employeeNumber: true } },
+      leaveTypeLabel: true,
       leaveType: { select: { name: true } },
       approvalSteps: { where: { status: "PENDING" }, orderBy: { stepNumber: "asc" } },
       acknowledgements: { where: { status: "PENDING" }, orderBy: { sequenceNumber: "asc" } },
@@ -162,7 +164,7 @@ export async function getLeaveApprovalsQueue(view: ApprovalsQueueView): Promise<
       requestNumber: r.requestNumber,
       employeeName: `${r.employee.firstName} ${r.employee.lastName}`,
       employeeNumber: r.employee.employeeNumber,
-      leaveTypeName: r.leaveType.name,
+      leaveTypeName: leaveRequestTypeName(r),
       startDate: r.startDate.toISOString(),
       endDate: r.endDate.toISOString(),
       quantity: r.requestedQuantity.toString(),
@@ -244,7 +246,7 @@ export async function getLeaveApprovalsQueue(view: ApprovalsQueueView): Promise<
       requestNumber: r?.requestNumber ?? null,
       employeeName: `${about.employee.firstName} ${about.employee.lastName}`,
       employeeNumber: about.employee.employeeNumber,
-      leaveTypeName: r?.leaveType.name ?? "Absence notice",
+      leaveTypeName: (r ? leaveRequestTypeName(r) : null) ?? "Absence notice",
       startDate: about.startDate.toISOString(),
       endDate: (r ? r.endDate : n!.lastDate)?.toISOString() ?? null,
       quantity: r?.requestedQuantity.toString() ?? null,

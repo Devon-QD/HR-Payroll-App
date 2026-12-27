@@ -1,3 +1,4 @@
+import { leaveRequestTypeName } from "@/src/modules/hr/lib/employment-profile";
 import { todayIsoDate } from "@/src/lib/today";
 import { prisma } from "@/lib/prisma";
 import { governedLeaveAccess } from "@/src/modules/governance/data/my-tasks";
@@ -49,6 +50,7 @@ function serializeRequest(request: {
   withdrawnAt: Date | null;
   finalDecisionComment: string | null;
   createdAt: Date;
+  leaveTypeLabel: string | null;
   leaveType: {
     code: string;
     name: string;
@@ -210,7 +212,7 @@ function serializeRequest(request: {
       ? `${request.physicalDocumentReceivedBy.firstName} ${request.physicalDocumentReceivedBy.lastName}`
       : null,
     leaveTypeCode: request.leaveType.code,
-    leaveTypeName: request.leaveType.name,
+    leaveTypeName: leaveRequestTypeName(request),
     leaveTypeCategory: request.leaveType.category,
     leaveTypeColour: resolveLeaveDisplayColour({
       leaveTypeCategory: request.leaveType.category,
@@ -318,6 +320,7 @@ const requestSelect = {
       attachments: true,
     },
   },
+  leaveTypeLabel: true,
   leaveType: {
     select: {
       code: true,
@@ -467,6 +470,7 @@ const listRequestSelect = {
       attachments: true,
     },
   },
+  leaveTypeLabel: true,
   leaveType: {
     select: {
       code: true,

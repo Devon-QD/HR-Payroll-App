@@ -29,6 +29,7 @@ export type ContractYearLeaveFigures = {
 
 export type YearEndLeavePreviewRow = {
   balanceId: string;
+  leaveTypeId: string;
   leaveTypeName: string;
   kind: LeaveKind;
   /** ISO day the leave year ends. */
@@ -271,6 +272,7 @@ export async function getYearEndLeavePreview(
 
     rows.push({
       balanceId: balance.id,
+      leaveTypeId: balance.leaveTypeId,
       leaveTypeName: balance.leaveType.name,
       kind,
       cycleEnd: isoDay(preview.cycleEnd),
