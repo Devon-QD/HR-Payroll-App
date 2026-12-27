@@ -43,7 +43,9 @@ test("HR adds days with an authorising officer and a document, then takes them b
   await picture(page, "add-days");
   await form.getByRole("button", { name: "Add these days" }).click();
   await expect(panel.getByText(REASON)).toBeVisible({ timeout: SETTLE });
-  await expect(balance).not.toHaveText(before, { timeout: SETTLE });
+  const days = Number(before.match(/([\d.]+) available/)![1]);
+  await expect(balance).toHaveText(before.replace(/[\d.]+ available/, `${days + 1.5} available`), { timeout: SETTLE });
+  await expect(form.getByLabel("Days to add"), "a second click adds nothing").toHaveValue("");
   const link = panel.getByRole("link", { name: /minute\.pdf/ });
   const file = await page.request.get((await link.getAttribute("href"))!);
   expect(file.status()).toBe(200);

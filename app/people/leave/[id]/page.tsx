@@ -182,9 +182,9 @@ export default async function LeaveRequestPage({
   return (
     <>
       <BreadcrumbRecordName href={`/people/leave/${request.id}`} name={`${request.leaveTypeName} · ${request.employeeName}`} />
-      {injury ? <div className="mb-4"><WorkInjuryCard report={injury} statusLabel={WORK_INJURY_LABELS[injury.status]} /></div> : null}
       <LeaveRequestDetailView
         request={request}
+        workInjury={injury ? <WorkInjuryCard report={injury} statusLabel={WORK_INJURY_LABELS[injury.status]} /> : null}
         justSent={sent === "1" && LEAVE_WAITING.has(request.status)}
         caseHref={request.sick?.caseId && (canManageLeave || capabilities?.can("leave.medical.view")) ? `/people/leave/sick-cases/${request.sick.caseId}` : null}
         coverOptions={coverOptions}

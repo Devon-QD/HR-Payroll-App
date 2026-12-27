@@ -89,7 +89,7 @@ export async function getLeaveOverridePanelData(employeeId: string): Promise<Lea
     }),
     prisma.employeeLeaveBalance.findMany({
       where: { employeeId, supersededAt: null, leaveType: { requiresBalance: true } },
-      orderBy: [{ cycleStart: "desc" }],
+      orderBy: [{ cycleStart: "desc" }, { leaveType: { sortOrder: "asc" } }, { leaveType: { name: "asc" } }, { id: "asc" }],
       select: {
         id: true,
         leaveTypeId: true,

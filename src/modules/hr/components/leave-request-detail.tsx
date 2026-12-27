@@ -337,6 +337,7 @@ export function LeaveRequestDetailView({
   pendingChange = null,
   changes = null,
   duty = null,
+  workInjury = null,
   caseHref = null,
 }: {
   request: LeaveRequestDetail;
@@ -346,6 +347,8 @@ export function LeaveRequestDetailView({
   justSent?: boolean;
   /** A change waiting on this leave, shown first. */
   pendingChange?: ReactNode;
+  /** What was said about work causing it. Only for the person and HR. */
+  workInjury?: ReactNode;
   /** Asking for new dates, and earlier changes. */
   changes?: ReactNode;
   /** Assumption of duty: its state on this leave, and whether it takes the place of the plain confirmation. */
@@ -833,6 +836,7 @@ export function LeaveRequestDetailView({
       )}
 
       {request.sick ? <SickLeaveRequestCard sick={request.sick} caseHref={caseHref} /> : null}
+      {workInjury}
 
       {showDocumentation ? (
         <DisclosureSection

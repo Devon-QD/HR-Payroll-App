@@ -12,7 +12,7 @@ import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { RowDeleteMenu } from "@/src/components/app/collection/delete-menu-item";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { formatDisplayDate } from "@/src/lib/format";
-import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { useKeepValuesFormAction, type KeepValuesOptions } from "@/src/lib/use-keep-values-form-action";
 import {
   deleteLeaveOverride,
   recordLeaveOverride,
@@ -24,14 +24,17 @@ import type { LeaveOverridePanelData, LeaveOverrideRow } from "@/src/modules/hr/
 const idle: LeaveOverrideFormState = { status: "idle", message: "" };
 const selectClass = "mt-2 flex h-9 w-full max-w-md rounded-lg border border-input bg-card px-3 text-sm";
 
+/** A second click can't record the same exception twice. */
+const CLEAR_AFTER: KeepValuesOptions = { resetOnSuccess: true };
+
 /** Toast from the result: the form may leave the page when it succeeds. */
-function useOverrideAction(action: (s: LeaveOverrideFormState, f: FormData) => Promise<LeaveOverrideFormState>) {
+function useOverrideAction(action: (s: LeaveOverrideFormState, f: FormData) => Promise<LeaveOverrideFormState>, options: KeepValuesOptions = {}) {
   return useKeepValuesFormAction(async (previous: LeaveOverrideFormState, formData: FormData) => {
     const result = await action(previous, formData);
     if (result.status === "error") toast.error(result.message);
     if (result.status === "success") toast.success(result.message);
     return result;
-  }, idle);
+  }, idle, options);
 }
 
 function ReasonAndAuthority({
@@ -48,12 +51,12 @@ function ReasonAndAuthority({
   return (
     <>
       <div>
-        <FieldLabel htmlFor={`${idPrefix}-reason`}>Reason</FieldLabel>
+        <FieldLabel className="block" htmlFor={`${idPrefix}-reason`}>Reason</FieldLabel>
         <Textarea id={`${idPrefix}-reason`} name="reason" rows={2} defaultValue={reason} className="mt-2 max-w-xl" required />
         {state.fieldErrors?.reason ? <FieldError>{state.fieldErrors.reason}</FieldError> : null}
       </div>
       <div>
-        <FieldLabel htmlFor={`${idPrefix}-authority`}>Authority</FieldLabel>
+        <FieldLabel className="block" htmlFor={`${idPrefix}-authority`}>Authority</FieldLabel>
         <Input
           id={`${idPrefix}-authority`}
           name="authority"
@@ -76,7 +79,7 @@ function ReasonAndAuthority({
 function Terms({ state, officers, idPrefix, dates = "both" }: { state: LeaveOverrideFormState; officers: LeaveOverridePanelData["officers"]; idPrefix: string; dates?: "both" | "none" | "from-required" }) {
   const date = (name: "effectiveFrom" | "effectiveTo", label: string, required = false) => (
     <div>
-      <FieldLabel htmlFor={`${idPrefix}-${name}`}>{label}</FieldLabel>
+      <FieldLabel className="block" htmlFor={`${idPrefix}-${name}`}>{label}</FieldLabel>
       <Input id={`${idPrefix}-${name}`} name={name} type="date" className="mt-2 max-w-[12rem]" required={required} />
       {state.fieldErrors?.[name] ? <FieldError>{state.fieldErrors[name]}</FieldError> : null}
     </div>
@@ -84,7 +87,7 @@ function Terms({ state, officers, idPrefix, dates = "both" }: { state: LeaveOver
   return (
     <>
       <div>
-        <FieldLabel htmlFor={`${idPrefix}-officer`}>Authorised by</FieldLabel>
+        <FieldLabel className="block" htmlFor={`${idPrefix}-officer`}>Authorised by</FieldLabel>
         <select id={`${idPrefix}-officer`} name="authorisedByUserId" className={selectClass} defaultValue="" required>
           <option value="">Choose the officer</option>
           {officers.map((officer) => (
@@ -102,7 +105,7 @@ function Terms({ state, officers, idPrefix, dates = "both" }: { state: LeaveOver
         </div>
       )}
       <div>
-        <FieldLabel htmlFor={`${idPrefix}-file`}>Document (optional)</FieldLabel>
+        <FieldLabel className="block" htmlFor={`${idPrefix}-file`}>Document (optional)</FieldLabel>
         <Input id={`${idPrefix}-file`} name="file" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp" className="mt-2 max-w-xl" />
         <FieldHint>Only people who manage leave can open it.</FieldHint>
       </div>
@@ -112,7 +115,7 @@ function Terms({ state, officers, idPrefix, dates = "both" }: { state: LeaveOver
 
 /** Leave the person's employment profile does not offer. */
 function OfferForm({ employeeId, data }: { employeeId: string; data: LeaveOverridePanelData }) {
-  const [state, onSubmit, pending] = useOverrideAction(recordLeaveOverride);
+  const [state, onSubmit, pending] = useOverrideAction(recordLeaveOverride, CLEAR_AFTER);
   if (!data.profileName) return <p className="text-sm text-muted-foreground">This person has no employment profile, so every leave type is already offered.</p>;
   if (data.notOffered.length === 0) return <p className="text-sm text-muted-foreground">Every leave type is already offered to this person.</p>;
   return (
@@ -120,7 +123,7 @@ function OfferForm({ employeeId, data }: { employeeId: string; data: LeaveOverri
       <input type="hidden" name="employeeId" value={employeeId} />
       <input type="hidden" name="kind" value="OFFER_LEAVE" />
       <div>
-        <FieldLabel htmlFor="override-offer">Leave not offered under &quot;{data.profileName}&quot;</FieldLabel>
+        <FieldLabel className="block" htmlFor="override-offer">Leave not offered under &quot;{data.profileName}&quot;</FieldLabel>
         <select id="override-offer" name="leaveTypeId" className={selectClass}>
           {data.notOffered.map((type) => (
             <option key={type.id} value={type.id}>
@@ -144,7 +147,7 @@ function OfferForm({ employeeId, data }: { employeeId: string; data: LeaveOverri
 
 /** More days on one running balance. */
 function ExtraForm({ employeeId, data }: { employeeId: string; data: LeaveOverridePanelData }) {
-  const [state, onSubmit, pending] = useOverrideAction(recordLeaveOverride);
+  const [state, onSubmit, pending] = useOverrideAction(recordLeaveOverride, CLEAR_AFTER);
   const choices = data.balances.filter((b) => b.isLive);
   if (choices.length === 0) return <p className="text-sm text-muted-foreground">No running contract has a leave balance.</p>;
   return (
@@ -152,7 +155,7 @@ function ExtraForm({ employeeId, data }: { employeeId: string; data: LeaveOverri
       <input type="hidden" name="employeeId" value={employeeId} />
       <input type="hidden" name="kind" value="EXTRA_DAYS" />
       <div>
-        <FieldLabel htmlFor="override-extra">Leave</FieldLabel>
+        <FieldLabel className="block" htmlFor="override-extra">Leave</FieldLabel>
         <select id="override-extra" name="toBalanceId" className={selectClass}>
           {choices.map((b) => (
             <option key={b.id} value={b.id}>
@@ -162,7 +165,7 @@ function ExtraForm({ employeeId, data }: { employeeId: string; data: LeaveOverri
         </select>
       </div>
       <div>
-        <FieldLabel htmlFor="override-extra-quantity">Days to add</FieldLabel>
+        <FieldLabel className="block" htmlFor="override-extra-quantity">Days to add</FieldLabel>
         <Input id="override-extra-quantity" name="quantity" type="number" step="0.5" min="0.5" className="mt-2 max-w-[10rem]" required />
         {state.fieldErrors?.quantity ? <FieldError>{state.fieldErrors.quantity}</FieldError> : <FieldHint>For this leave year only. To change every year, set the days on the contract instead.</FieldHint>}
       </div>
@@ -197,7 +200,7 @@ function MoveForm({ employeeId, data }: { employeeId: string; data: LeaveOverrid
       <input type="hidden" name="employeeId" value={employeeId} />
       <input type="hidden" name="kind" value="MOVE_TO_CONTRACT" />
       <div>
-        <FieldLabel htmlFor="override-from">Days come from</FieldLabel>
+        <FieldLabel className="block" htmlFor="override-from">Days come from</FieldLabel>
         <select
           id="override-from"
           name="fromBalanceId"
@@ -214,7 +217,7 @@ function MoveForm({ employeeId, data }: { employeeId: string; data: LeaveOverrid
         {state.fieldErrors?.fromBalanceId ? <FieldError>{state.fieldErrors.fromBalanceId}</FieldError> : null}
       </div>
       <div>
-        <FieldLabel htmlFor="override-to">May be taken in</FieldLabel>
+        <FieldLabel className="block" htmlFor="override-to">May be taken in</FieldLabel>
         <select id="override-to" name="toBalanceId" className={selectClass} key={fromId}>
           {targets.length === 0 ? <option value="">No running contract has this leave type</option> : null}
           {targets.map((b) => (
@@ -226,7 +229,7 @@ function MoveForm({ employeeId, data }: { employeeId: string; data: LeaveOverrid
         {state.fieldErrors?.toBalanceId ? <FieldError>{state.fieldErrors.toBalanceId}</FieldError> : null}
       </div>
       <div>
-        <FieldLabel htmlFor="override-quantity">Days</FieldLabel>
+        <FieldLabel className="block" htmlFor="override-quantity">Days</FieldLabel>
         <Input id="override-quantity" name="quantity" type="number" step="0.5" min="0.5" className="mt-2 max-w-[10rem]" required />
         {state.fieldErrors?.quantity ? (
           <FieldError>{state.fieldErrors.quantity}</FieldError>
@@ -262,7 +265,7 @@ function WaiveForm({ employeeId, data }: { employeeId: string; data: LeaveOverri
       <input type="hidden" name="contractId" value={contractId ?? ""} />
       <input type="hidden" name="leaveTypeId" value={leaveTypeId ?? ""} />
       <div>
-        <FieldLabel htmlFor="override-waive">Leave and contract</FieldLabel>
+        <FieldLabel className="block" htmlFor="override-waive">Leave and contract</FieldLabel>
         <select id="override-waive" value={choice} onChange={(event) => setChoice(event.target.value)} className={selectClass}>
           {data.waivable.map((w) => (
             <option key={`${w.contractId}:${w.leaveTypeId}`} value={`${w.contractId}:${w.leaveTypeId}`}>
@@ -294,7 +297,7 @@ function KeepForm({ employeeId, data }: { employeeId: string; data: LeaveOverrid
       <input type="hidden" name="employeeId" value={employeeId} />
       <input type="hidden" name="kind" value="KEEP_AT_CONTRACT_END" />
       <div>
-        <FieldLabel htmlFor="override-keep">Leave</FieldLabel>
+        <FieldLabel className="block" htmlFor="override-keep">Leave</FieldLabel>
         <select id="override-keep" name="balanceId" className={selectClass}>
           {choices.map((b) => (
             <option key={b.id} value={b.id}>
@@ -305,7 +308,7 @@ function KeepForm({ employeeId, data }: { employeeId: string; data: LeaveOverrid
         {state.fieldErrors?.balanceId ? <FieldError>{state.fieldErrors.balanceId}</FieldError> : null}
       </div>
       <div>
-        <FieldLabel htmlFor="override-keep-quantity">Days approved to carry over</FieldLabel>
+        <FieldLabel className="block" htmlFor="override-keep-quantity">Days approved to carry over</FieldLabel>
         <Input id="override-keep-quantity" name="quantity" type="number" step="0.5" min="0.5" className="mt-2 max-w-[10rem]" required />
         {state.fieldErrors?.quantity ? (
           <FieldError>{state.fieldErrors.quantity}</FieldError>
@@ -419,7 +422,7 @@ function OverrideItem({ row }: { row: LeaveOverrideRow }) {
           <ReasonAndAuthority state={editState} reason={row.reason} authority={row.authority} idPrefix={`edit-${row.id}`} />
           {row.kind === "OFFER_LEAVE" || row.kind === "WAIVE_WAITING_PERIOD" ? (
             <div>
-              <FieldLabel htmlFor={`edit-${row.id}-to`}>Until (optional)</FieldLabel>
+              <FieldLabel className="block" htmlFor={`edit-${row.id}-to`}>Until (optional)</FieldLabel>
               <Input id={`edit-${row.id}-to`} name="effectiveTo" type="date" defaultValue={row.effectiveTo ?? ""} className="mt-2 max-w-[12rem]" />
               {editState.fieldErrors?.effectiveTo ? <FieldError>{editState.fieldErrors.effectiveTo}</FieldError> : <FieldHint>To end it, enter its last day.</FieldHint>}
             </div>
