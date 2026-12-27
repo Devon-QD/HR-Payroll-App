@@ -65,8 +65,8 @@ const audit = (tx: Prisma.TransactionClient, ctx: Context, action: "CREATE" | "U
   recordAuditEvent(tx, { userId: ctx.userId, organizationId: ctx.organizationId, moduleKey: "hr", action, entityType: "LeaveEventVersion", entityId, description, ...(newValues ? { newValues } : {}), ...ctx.metadata });
 
 const toCreate = (kinds: readonly LeaveEventKindRow[]) =>
-  kinds.map(({ key, name, helpText, relationships, asksEventDate, daysAllowed, dayBasis, maxEvents, period, periodMonths, startsWithinDaysBefore, startsWithinDaysAfter, needsDocument, documentKindId }, sortOrder) => ({
-    key, name, helpText, relationships, asksEventDate, daysAllowed, dayBasis, maxEvents, period, periodMonths, startsWithinDaysBefore, startsWithinDaysAfter, needsDocument, documentKindId, sortOrder,
+  kinds.map(({ key, name, helpText, relationships, asksEventDate, daysAllowed, dayBasis, maxEvents, period, periodMonths, startsWithinDaysBefore, startsWithinDaysAfter, needsDocument, documentKindId, minimumServiceMonths, minimumDaysWorked, daysWorkedMonths, noticeDaysBeforeEvent, statement, paidOnceInMonths }, sortOrder) => ({
+    key, name, helpText, relationships, asksEventDate, daysAllowed, dayBasis, maxEvents, period, periodMonths, startsWithinDaysBefore, startsWithinDaysAfter, needsDocument, documentKindId, minimumServiceMonths, minimumDaysWorked, daysWorkedMonths, noticeDaysBeforeEvent, statement, paidOnceInMonths, sortOrder,
   }));
 
 /** A new draft, copied from the latest version in use. */

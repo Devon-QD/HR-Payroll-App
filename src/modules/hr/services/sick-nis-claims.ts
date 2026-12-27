@@ -181,7 +181,7 @@ export async function deleteNisClaim(actor: ClaimActor, input: { caseId: string;
 async function syncOffset(actor: ClaimActor, caseNumber: string, leaveRequestId: string): Promise<string | null> {
   const [claims, leave] = await Promise.all([
     prisma.sickNisClaim.findMany({ where: { leaveRequestId, confirmedAmount: { not: null } }, select: { confirmedAmount: true } }),
-    prisma.leaveRequest.findUnique({ where: { id: leaveRequestId }, select: { leaveType: { select: { name: true, offsetsNisBenefit: true } }, nisBenefitOffset: { select: { amount: true, paidPayRunId: true } } } }),
+    prisma.leaveRequest.findUnique({ where: { id: leaveRequestId }, select: { leaveType: { select: { name: true, offsetsNisBenefit: true, nisBenefitTopsUp: true } }, nisBenefitOffset: { select: { amount: true, paidPayRunId: true } } } }),
   ]);
   if (!leave) return null;
   const total = Math.round(claims.reduce((sum, c) => sum + Number(c.confirmedAmount), 0) * 100) / 100;
@@ -196,7 +196,7 @@ async function syncOffset(actor: ClaimActor, caseNumber: string, leaveRequestId:
   if (total > 0) {
     if (current && Number(current.amount) === total) return null;
     const result = await saveNisBenefit(actor, { leaveRequestId, amount: total, note });
-    return result.ok ? "The confirmed amount comes off their next regular payslip after the leave ends." : result.message;
+    return result.ok ? leave.leaveType.nisBenefitTopsUp ? "Their next regular payslip after the leave ends makes it up to full pay, counting the confirmed amount." : "The confirmed amount comes off their next regular payslip after the leave ends." : result.message;
   }
   if (current) {
     const result = await deleteNisBenefit(actor, leaveRequestId);

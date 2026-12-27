@@ -7,7 +7,7 @@ import { versionOn } from "@/src/modules/hr/lib/employment-profile";
  * Pure and client-safe: the form and the server judge with the same code. No
  * number lives here; every limit comes from the version HR put in force.
  */
-export const LEAVE_EVENT_LIMITS = { name: 80, helpText: 300, relationship: 60, relationships: 30, kinds: 30, note: 500, changeNote: 500, days: 1000, times: 100, months: 600 } as const;
+export const LEAVE_EVENT_LIMITS = { name: 80, helpText: 300, relationship: 60, relationships: 30, kinds: 30, note: 500, statement: 300, changeNote: 500, days: 1000, times: 100, months: 600 } as const;
 
 export const LEAVE_EVENT_PERIODS = ["CALENDAR_YEAR", "CONTRACT", "LAST_MONTHS", "EVER"] as const;
 export type LeaveEventPeriod = (typeof LEAVE_EVENT_PERIODS)[number];
@@ -31,6 +31,16 @@ export type LeaveEventKindRow = {
   startsWithinDaysAfter: number | null;
   needsDocument: boolean;
   documentKindId: string | null;
+  /** Conditions for having the leave. Null or missing: not asked. */
+  minimumServiceMonths?: number | null;
+  /** Daily-paid people: days worked in the months before the event, in place of months of service. */
+  minimumDaysWorked?: number | null;
+  daysWorkedMonths?: number | null;
+  noticeDaysBeforeEvent?: number | null;
+  /** What the person confirms when asking. */
+  statement?: string | null;
+  /** Another event of this kind within these months of a paid one is without pay. */
+  paidOnceInMonths?: number | null;
 };
 
 export type LeaveEventKindInUse = LeaveEventKindRow & { id: string; documentKindName: string | null };
@@ -45,7 +55,7 @@ export type LeaveEventVersionInUse = {
 };
 
 /** What the person says about the event. */
-export type LeaveEventAnswer = { eventKindId: string; relationship: string | null; eventDate: string | null; note: string | null };
+export type LeaveEventAnswer = { eventKindId: string; relationship: string | null; eventDate: string | null; note: string | null; /** They confirmed the event's statement. */ confirmed?: boolean };
 
 /** Earlier leave of the person for an event, pending or final. */
 export type LeaveEventRecord = {
@@ -66,11 +76,11 @@ export function leaveEventsOn(versions: readonly LeaveEventVersionInUse[], on: s
   return version && version.kinds.length > 0 ? version : null;
 }
 
-export type LeaveEventField = "eventKindId" | "eventRelationship" | "eventDate" | "eventNote";
+export type LeaveEventField = "eventKindId" | "eventRelationship" | "eventDate" | "eventNote" | "eventStatement";
 export type LeaveEventProblem = { field: LeaveEventField; message: string };
 
 const DAY_MS = 86_400_000;
-const dayNumber = (iso: string) => Math.floor(Date.parse(`${iso}T00:00:00.000Z`) / DAY_MS);
+export const dayNumber = (iso: string) => Math.floor(Date.parse(`${iso}T00:00:00.000Z`) / DAY_MS);
 const isRealDay = (iso: string) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
   const time = Date.parse(`${iso}T00:00:00.000Z`);
@@ -79,14 +89,14 @@ const isRealDay = (iso: string) => {
 const plural = (value: number, one: string, many = `${one}s`) => `${value} ${value === 1 ? one : many}`;
 const daysText = (value: number, basis: LeaveEventDayBasis) => `${value} ${basis === "CALENDAR" ? "calendar" : "working"} ${value === 1 ? "day" : "days"}`;
 
-function addMonths(iso: string, months: number): string {
+export function addMonths(iso: string, months: number): string {
   const [year, month, date] = iso.split("-").map(Number) as [number, number, number];
   const last = new Date(Date.UTC(year, month - 1 + months + 1, 0)).getUTCDate();
   return new Date(Date.UTC(year, month - 1 + months, Math.min(date, last))).toISOString().slice(0, 10);
 }
 
 /** Whether the answers are complete and allowed by the version. */
-export function checkLeaveEventAnswer(version: LeaveEventVersionInUse, answer: LeaveEventAnswer): { ok: true; kind: LeaveEventKindInUse } | ({ ok: false } & LeaveEventProblem) {
+export function checkLeaveEventAnswer(version: LeaveEventVersionInUse, answer: LeaveEventAnswer, options: { /** Leave already agreed on paper: nothing to confirm now. */ pastRecord?: boolean } = {}): { ok: true; kind: LeaveEventKindInUse } | ({ ok: false } & LeaveEventProblem) {
   const refuse = (field: LeaveEventField, message: string) => ({ ok: false as const, field, message });
   const kind = version.kinds.find((row) => row.id === answer.eventKindId);
   if (!kind) return refuse("eventKindId", "Choose what this leave is for.");
@@ -97,6 +107,7 @@ export function checkLeaveEventAnswer(version: LeaveEventVersionInUse, answer: L
   if (kind.asksEventDate && !answer.eventDate) return refuse("eventDate", "Enter the date of the event.");
   if (answer.eventDate && !isRealDay(answer.eventDate)) return refuse("eventDate", "Enter a valid date for the event.");
   if (answer.note && answer.note.length > LEAVE_EVENT_LIMITS.note) return refuse("eventNote", `Keep the private note under ${LEAVE_EVENT_LIMITS.note} characters.`);
+  if (kind.statement && !answer.confirmed && !options.pastRecord) return refuse("eventStatement", "Tick the statement to confirm it.");
   return { ok: true, kind };
 }
 
@@ -116,6 +127,39 @@ function eventStarts(records: readonly LeaveEventRecord[]): { startDate: string;
     } else events.push({ sample: record, startDate: record.startDate, contractIds: new Set([record.contractId]) });
   }
   return events;
+}
+
+/**
+ * Whether leave for this event is without pay: another event of the kind,
+ * itself paid, started too few months before it (paidOnceInMonths). Several
+ * requests for one event share its answer.
+ */
+export function isLeaveEventWithoutPay(
+  input: { kind: Pick<LeaveEventKindRow, "key" | "paidOnceInMonths">; leaveTypeId: string; relationship: string | null; eventDate: string | null; startDate: string },
+  history: readonly LeaveEventRecord[],
+): boolean {
+  const months = input.kind.paidOnceInMonths;
+  if (!months) return false;
+  const mine: LeaveEventRecord = { leaveTypeId: input.leaveTypeId, key: input.kind.key, relationship: input.relationship, eventDate: input.eventDate, startDate: input.startDate, endDate: input.startDate, quantity: 0, contractId: "" };
+  const events = eventStarts([mine, ...history.filter((row) => row.leaveTypeId === mine.leaveTypeId && row.key === mine.key)]);
+  const own = events[0]!;
+  let paidFrom: string | null = null;
+  for (const event of [...events].sort((a, b) => a.startDate.localeCompare(b.startDate) || Number(a === own) - Number(b === own))) {
+    const unpaid = paidFrom != null && event.startDate < addMonths(paidFrom, months);
+    if (event === own) return unpaid;
+    if (!unpaid) paidFrom = event.startDate;
+  }
+  return false;
+}
+
+/** The conditions of an event that aren't about its days, in plain words. */
+export function leaveEventConditions(kind: LeaveEventKindRow): string[] {
+  const lines: string[] = [];
+  if (kind.minimumServiceMonths) lines.push(`Needs ${plural(kind.minimumServiceMonths, "month")} of service by the date of the event`);
+  if (kind.minimumDaysWorked) lines.push(`Daily-paid: needs ${plural(kind.minimumDaysWorked, "day")} worked in the ${plural(kind.daysWorkedMonths ?? 0, "month")} before the event`);
+  if (kind.noticeDaysBeforeEvent) lines.push(`Ask at least ${plural(kind.noticeDaysBeforeEvent, "day")} before the event`);
+  if (kind.paidOnceInMonths) lines.push(`Paid once in ${plural(kind.paidOnceInMonths, "month")}, then without pay`);
+  return lines;
 }
 
 export type LeaveEventCheck = {
@@ -206,6 +250,8 @@ export function describeLeaveEvent(kind: LeaveEventKindRow & { documentKindName?
     ].filter(Boolean);
     lines.push(`Starts ${parts.join(" or ")} the event`);
   }
+  lines.push(...leaveEventConditions(kind));
+  if (kind.statement) lines.push(`They confirm: "${kind.statement}"`);
   if (kind.needsDocument) lines.push(`Needs a document${kind.documentKindName ? `: ${kind.documentKindName}` : ""}`);
   return lines;
 }
@@ -228,6 +274,11 @@ export function checkLeaveEventKinds(kinds: readonly LeaveEventKindRow[], docume
     if (kind.period === "LAST_MONTHS" && (kind.periodMonths == null || !whole(kind.periodMonths, LEAVE_EVENT_LIMITS.months, 1))) problems.push(`${label}: say how many months.`);
     if (!whole(kind.startsWithinDaysBefore, LEAVE_EVENT_LIMITS.days) || !whole(kind.startsWithinDaysAfter, LEAVE_EVENT_LIMITS.days)) problems.push(`${label}: days before and after must be whole numbers up to ${LEAVE_EVENT_LIMITS.days}.`);
     if (!kind.asksEventDate && (kind.startsWithinDaysBefore != null || kind.startsWithinDaysAfter != null)) problems.push(`${label}: ask for the date of the event, or clear the days before and after.`);
+    const { minimumServiceMonths = null, minimumDaysWorked = null, daysWorkedMonths = null, noticeDaysBeforeEvent = null, paidOnceInMonths = null } = kind;
+    if (![minimumServiceMonths, daysWorkedMonths, paidOnceInMonths].every((value) => whole(value, LEAVE_EVENT_LIMITS.months, 1))) problems.push(`${label}: months must be whole numbers from 1 to ${LEAVE_EVENT_LIMITS.months}.`);
+    if (!whole(minimumDaysWorked, LEAVE_EVENT_LIMITS.days, 1) || !whole(noticeDaysBeforeEvent, LEAVE_EVENT_LIMITS.days, 1)) problems.push(`${label}: days worked and days of notice must be whole numbers from 1 to ${LEAVE_EVENT_LIMITS.days}.`);
+    if ((minimumDaysWorked == null) !== (daysWorkedMonths == null)) problems.push(`${label}: say both the days worked and over how many months.`);
+    if (!kind.asksEventDate && (minimumServiceMonths ?? minimumDaysWorked ?? noticeDaysBeforeEvent) != null) problems.push(`${label}: ask for the date of the event, or clear its service and notice.`);
     if (kind.documentKindId && !known.has(kind.documentKindId)) problems.push(`${label}: its document no longer exists. Choose it again.`);
   }
   return [...new Set(problems)];
@@ -267,12 +318,18 @@ export function readLeaveEventKinds(raw: string): LeaveEventKindRow[] | null {
       startsWithinDaysAfter: number(item.startsWithinDaysAfter),
       needsDocument,
       documentKindId: needsDocument && typeof item.documentKindId === "string" && item.documentKindId ? item.documentKindId : null,
+      minimumServiceMonths: number(item.minimumServiceMonths),
+      minimumDaysWorked: number(item.minimumDaysWorked),
+      daysWorkedMonths: number(item.daysWorkedMonths),
+      noticeDaysBeforeEvent: number(item.noticeDaysBeforeEvent),
+      statement: words(item.statement, LEAVE_EVENT_LIMITS.statement),
+      paidOnceInMonths: number(item.paidOnceInMonths),
     });
   }
   return rows;
 }
 
-export type LeaveEventDetails = { name: string; relationship: string | null; eventDate: string | null; note: string | null; documentName: string | null };
+export type LeaveEventDetails = { name: string; relationship: string | null; eventDate: string | null; note: string | null; /** What they confirmed when asking. */ statement?: string | null; documentName: string | null };
 
 /** "Death in the family · Parent · 4 Jan 2027" */
 export function leaveEventLine(event: Pick<LeaveEventDetails, "name" | "relationship" | "eventDate">): string {

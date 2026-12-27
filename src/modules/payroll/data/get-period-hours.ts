@@ -3,6 +3,7 @@
  * the shared holiday list and the overtime rules. Used by the payslip
  * builder (and so by every pay run) and the hours screen.
  */
+import { getLeaveIdsWithoutPay } from "@/src/modules/hr/data/leave-event-access";
 import { leaveCountsForPayWhere } from "@/src/modules/hr/lib/leave-counts-for-pay";
 import { prisma } from "@/lib/prisma";
 import { holidaysInYear } from "@/src/modules/hr/lib/tt-public-holidays";
@@ -62,7 +63,7 @@ export async function loadPeriodHours(input: {
   const contextFrom = new Date(Date.parse(`${start}T00:00:00Z`) - 6 * 86_400_000).toISOString().slice(0, 10);
   const previousKey = monthPeriodKey(new Date(Date.parse(`${start}T00:00:00Z`) - 86_400_000));
   const ids = [...new Set(input.employeeIds)];
-  const [sheets, previous, holidays, { versions }, leaveRequests] = await Promise.all([
+  const [sheets, previous, holidays, { versions }, leaveRequests, withoutPay] = await Promise.all([
     prisma.timeSheet.findMany({
       where: { organizationId: input.organizationId, employeeId: { in: ids }, periodKey },
       select: { employeeId: true, status: true, entries: { select: { date: true, hours: true } } },
@@ -85,6 +86,7 @@ export async function loadPeriodHours(input: {
         endDate: { gte: input.periodStart },
       },
       select: {
+        id: true,
         employeeId: true,
         startDate: true,
         endDate: true,
@@ -92,6 +94,7 @@ export async function loadPeriodHours(input: {
         leaveType: { select: { name: true, unit: true, category: true, chargesWeekendBetween: true } },
       },
     }),
+    getLeaveIdsWithoutPay(ids),
   ]);
   // Leave can start before the period: its days are counted from its own start.
   const leaveFrom = leaveRequests.reduce((min, request) => (iso(request.startDate) < min ? iso(request.startDate) : min), start);
@@ -117,7 +120,7 @@ export async function loadPeriodHours(input: {
       contextDays: contextBy.get(id) ?? [],
       leave: paidLeaveDays(
         leaveRequests
-          .filter((request) => request.employeeId === id)
+          .filter((request) => request.employeeId === id && !withoutPay.has(request.id))
           .map((request) => ({
             startDate: iso(request.startDate),
             endDate: iso(request.endDate),

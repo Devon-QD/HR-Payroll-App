@@ -25,7 +25,9 @@ const toRow = (kind: LeaveEventKindRow): Row => ({ ...rulesOf(kind), people: kin
 /** Only what is saved, in one order, so "unsaved changes" compares like with like. */
 function rulesOf(row: LeaveEventKindRow): LeaveEventKindRow {
   const { key, name, helpText, relationships, asksEventDate, daysAllowed, dayBasis, maxEvents, period, periodMonths, startsWithinDaysBefore, startsWithinDaysAfter, needsDocument, documentKindId } = row;
-  return { key, name, helpText, relationships, asksEventDate, daysAllowed, dayBasis, maxEvents, period, periodMonths, startsWithinDaysBefore, startsWithinDaysAfter, needsDocument, documentKindId };
+  // Older drafts hold no conditions: nothing asked.
+  const { minimumServiceMonths = null, minimumDaysWorked = null, daysWorkedMonths = null, noticeDaysBeforeEvent = null, statement = null, paidOnceInMonths = null } = row;
+  return { key, name, helpText, relationships, asksEventDate, daysAllowed, dayBasis, maxEvents, period, periodMonths, startsWithinDaysBefore, startsWithinDaysAfter, needsDocument, documentKindId, minimumServiceMonths, minimumDaysWorked, daysWorkedMonths, noticeDaysBeforeEvent, statement, paidOnceInMonths };
 }
 
 export function NewLeaveEventDraftButton({ leaveTypeId, label }: { leaveTypeId: string; label: string }) {
@@ -166,7 +168,7 @@ export function LeaveEventVersionEditor({
               </Field>
               <div className="space-y-3">
                 <label className="flex items-center gap-2 text-sm font-medium">
-                  <input type="checkbox" className="size-4" checked={row.asksEventDate} disabled={busy} onChange={(event) => change(index, event.target.checked ? { asksEventDate: true } : { asksEventDate: false, startsWithinDaysBefore: null, startsWithinDaysAfter: null })} />
+                  <input type="checkbox" className="size-4" checked={row.asksEventDate} disabled={busy} onChange={(event) => change(index, event.target.checked ? { asksEventDate: true } : { asksEventDate: false, minimumServiceMonths: null, minimumDaysWorked: null, daysWorkedMonths: null, noticeDaysBeforeEvent: null, startsWithinDaysBefore: null, startsWithinDaysAfter: null })} />
                   Ask for the date of the event
                 </label>
                 {row.asksEventDate ? (
@@ -189,6 +191,35 @@ export function LeaveEventVersionEditor({
                 ) : null}
               </div>
             </div>
+            <details className="rounded-lg border border-border px-4 py-3" data-testid="leave-event-conditions-editor" open={[row.minimumServiceMonths, row.minimumDaysWorked, row.noticeDaysBeforeEvent, row.statement, row.paidOnceInMonths].some((value) => value != null) || undefined}>
+              <summary className="cursor-pointer text-sm font-medium">Who can have it, notice and pay</summary>
+              <div className="mt-4 grid gap-4 md:grid-cols-2">
+                {row.asksEventDate ? (
+                  <>
+                    <Field label="Months of service by the event" hint="Blank: none. HR can waive it, and the notice, for one person.">
+                      <Input type="number" min={1} step="1" className="w-24" value={row.minimumServiceMonths ?? ""} disabled={busy} onChange={(event) => change(index, { minimumServiceMonths: number(event.target.value) })} />
+                    </Field>
+                    <Field label="Days of notice before the event" hint="Counted from the day the request is sent. Blank: none.">
+                      <Input type="number" min={1} step="1" className="w-24" value={row.noticeDaysBeforeEvent ?? ""} disabled={busy} onChange={(event) => change(index, { noticeDaysBeforeEvent: number(event.target.value) })} />
+                    </Field>
+                    <Field label="People paid by the day" hint="Counted from their time sheets, in place of the months of service.">
+                      <span className="flex flex-wrap items-center gap-2">
+                        <Input type="number" min={1} step="1" aria-label="Days worked needed" className="w-24" value={row.minimumDaysWorked ?? ""} disabled={busy} onChange={(event) => change(index, { minimumDaysWorked: number(event.target.value) })} />
+                        <span>days worked in</span>
+                        <Input type="number" min={1} step="1" aria-label="Months the days worked are counted over" className="w-20" value={row.daysWorkedMonths ?? ""} disabled={busy} onChange={(event) => change(index, { daysWorkedMonths: number(event.target.value) })} />
+                        <span>months</span>
+                      </span>
+                    </Field>
+                  </>
+                ) : null}
+                <Field label="Paid once in … months" hint="Another event of this kind sooner than that is allowed, without pay. Blank: always paid as the leave type says.">
+                  <Input type="number" min={1} step="1" className="w-24" value={row.paidOnceInMonths ?? ""} disabled={busy} onChange={(event) => change(index, { paidOnceInMonths: number(event.target.value) })} />
+                </Field>
+                <Field label="What they must confirm" hint="They tick this when asking, and the words are kept with the request. Blank: nothing.">
+                  <Input value={row.statement ?? ""} maxLength={LEAVE_EVENT_LIMITS.statement} placeholder="For example, I intend to return to work after this leave" disabled={busy} onChange={(event) => change(index, { statement: event.target.value || null })} />
+                </Field>
+              </div>
+            </details>
             <p className="text-xs text-muted-foreground">{describeLeaveEvent({ ...row, documentKindName: documentKinds.find((kind) => kind.id === row.documentKindId)?.name }).join(" · ")}</p>
           </li>
         ))}

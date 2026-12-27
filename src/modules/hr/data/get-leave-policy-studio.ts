@@ -193,7 +193,7 @@ const SECTIONS: Record<StudioSectionKey, (ask: Ask) => Promise<StudioContent>> =
           title: type.name,
           href: `/people/leave/types/${type.id}`,
           status: !type.isPaid ? { label: "Unpaid", tone: "off" } : type.paySteps ? { label: "Paid in steps", tone: "wait" } : { label: "Paid", tone: "good" },
-          lines: lines(type.isPaid ? leavePayStepsText(type.paySteps) : "No pay for these days", type.offsetsNisBenefit && "The NIS benefit comes off pay", type.payOutAtContractEnd && "Unused days are paid when the contract ends"),
+          lines: lines(type.isPaid ? leavePayStepsText(type.paySteps) : "No pay for these days", type.offsetsNisBenefit && (type.nisBenefitTopsUp ? "Made up to full pay with the NIS benefit" : "The NIS benefit comes off pay"), type.countsFullyForGratuity && "Counts in full for gratuity", type.payOutAtContractEnd && "Unused days are paid when the contract ends"),
         })),
         ...sick.filter((policy) => !policy.isArchived).flatMap((policy): StudioRow[] => {
           const inForce = policy.versions.find((version) => profileVersionState(version, policy.versions, today) === "IN_FORCE");

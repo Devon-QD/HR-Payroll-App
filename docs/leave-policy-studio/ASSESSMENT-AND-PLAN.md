@@ -162,7 +162,7 @@ Links:
 - The 2006 circular gives 20 vacation days above $5,000 a month. On the staging copy, some current contracts above that figure hold 15. Salaries on staging may have been altered, and contracts may have been agreed otherwise. Compare with the signed contracts; nothing is changed by this work.
 - Carry-over is allowed for vacation in the live settings. The circular says unused leave does not pass to a new contract. Confirm which applies between years of one contract.
 - Service for vacation: the 2013 circular counts only unbroken contracts (weekends and public holidays aside). Production counts from the hire date. The app's break setting is a number of days, so it can't tell a weekend from a working day; earlier service recorded for one person can.
-- Maternity: pay in steps and taking the NIS benefit off pay exist, but the app doesn't work out the section 9(3) top-up to full pay.
+- Maternity: the app can now follow each section of the Act. [MATERNITY-ACT.md](MATERNITY-ACT.md) lists the setting for each, for HR to check before use. Nothing is set up.
 
 ## 5c. Step 3 design
 

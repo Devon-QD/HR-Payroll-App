@@ -1020,6 +1020,8 @@ export const LeaveTypeScalarFieldEnum = {
   carryIntoRenewal: 'carryIntoRenewal',
   paySteps: 'paySteps',
   offsetsNisBenefit: 'offsetsNisBenefit',
+  nisBenefitTopsUp: 'nisBenefitTopsUp',
+  countsFullyForGratuity: 'countsFullyForGratuity',
   chargesWeekendBetween: 'chargesWeekendBetween',
   countsCalendarDays: 'countsCalendarDays',
   balanceLink: 'balanceLink',
@@ -6448,6 +6450,12 @@ export const LeaveEventKindScalarFieldEnum = {
   startsWithinDaysAfter: 'startsWithinDaysAfter',
   needsDocument: 'needsDocument',
   documentKindId: 'documentKindId',
+  minimumServiceMonths: 'minimumServiceMonths',
+  minimumDaysWorked: 'minimumDaysWorked',
+  daysWorkedMonths: 'daysWorkedMonths',
+  noticeDaysBeforeEvent: 'noticeDaysBeforeEvent',
+  statement: 'statement',
+  paidOnceInMonths: 'paidOnceInMonths',
   sortOrder: 'sortOrder'
 } as const
 
@@ -6460,6 +6468,7 @@ export const LeaveRequestEventScalarFieldEnum = {
   relationship: 'relationship',
   eventDate: 'eventDate',
   note: 'note',
+  statement: 'statement',
   createdAt: 'createdAt'
 } as const
 

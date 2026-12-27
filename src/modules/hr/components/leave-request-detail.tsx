@@ -704,6 +704,7 @@ export function LeaveRequestDetailView({
                 <span data-testid="leave-event-detail">
                   {leaveEventLine(request.event)}
                   {request.event.documentName ? <span className="block text-muted-foreground">Document: {request.event.documentName}</span> : null}
+                  {request.event.statement ? <span className="block font-normal text-muted-foreground" data-testid="leave-event-confirmed">Confirmed: {request.event.statement}</span> : null}
                   {request.event.note ? <span className="block whitespace-pre-wrap font-normal">{request.event.note}</span> : null}
                 </span>
               }

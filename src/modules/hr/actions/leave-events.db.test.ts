@@ -254,4 +254,42 @@ describe.skipIf(!url)("leave without a balance and leave for an event (database)
     expect(await act(events.saveLeaveEventDraft, { versionId, kinds: "[]" })).toMatchObject({ status: "error" });
     expect(await act(events.newLeaveEventDraft, { leaveTypeId: family })).toMatchObject({ status: "error" });
   });
+
+  it("asks for service, notice and a statement, which HR can waive for one person", async () => {
+    const statement = "I intend to return to work";
+    // Hired 1 January 2024; today is 14 December 2026.
+    const eventKindId = await putInForce({ minimumServiceMonths: 36, noticeDaysBeforeEvent: 14, statement, daysAllowed: null });
+    const sent = (more: Record<string, string>) => ask({ ...about(eventKindId, more), startDate: "2026-12-29", endDate: "2026-12-30" });
+    expect(await sent({ eventDate: "2027-01-04" })).toMatchObject({ status: "error", fieldErrors: { eventStatement: expect.any(String) } });
+    const confirmed = { eventStatement: "on" };
+    expect((await sent({ ...confirmed, eventDate: "2026-12-27" })).message).toContain("at least 14 days before the event. This is 13 days before");
+    expect((await sent({ ...confirmed, eventDate: "2026-12-31" })).message).toContain("36 months of service by the date of the event. It comes to 35");
+    expect(await requests()).toHaveLength(0);
+    // Service is counted to the event, not to today or the first day of leave.
+    expect(await sent({ ...confirmed, eventDate: "2027-01-01" })).toMatchObject({ status: "sent" });
+    expect((await requests())[0]!.event).toMatchObject({ statement });
+
+    await prisma.leaveRequest.deleteMany({ where: { employeeId: o.employee.ao1 } });
+    await prisma.leaveOverride.create({ data: { organizationId: o.organizationId, employeeId: o.employee.ao1, contractId: o.contract.ao1, leaveTypeId: family, kind: "WAIVE_WAITING_PERIOD", reason: "Born early", authority: "HR manager", recordedByUserId: o.user.adm } });
+    expect(await sent({ ...confirmed, eventDate: "2026-12-20" })).toMatchObject({ status: "sent" });
+  });
+
+  it("lists leave with such an event among what HR can waive", async () => {
+    const { getLeaveOverridePanelData } = await import("@/src/modules/hr/data/get-leave-overrides");
+    expect((await getLeaveOverridePanelData(o.employee.ao1)).waivable.map((row) => row.leaveTypeId)).not.toContain(family);
+    await putInForce({ minimumServiceMonths: 12 });
+    expect((await getLeaveOverridePanelData(o.employee.ao1)).waivable).toContainEqual(expect.objectContaining({ leaveTypeId: family, months: 0, contractId: o.contract.ao1 }));
+  });
+
+  it("counts days worked for people paid by the day, and months when there are no time sheets", async () => {
+    const eventKindId = await putInForce({ minimumServiceMonths: 60, minimumDaysWorked: 20, daysWorkedMonths: 12 });
+    const sent = () => ask({ ...about(eventKindId, { eventDate: "2026-12-21" }), startDate: "2026-12-21", endDate: "2026-12-22" });
+    await prisma.employmentContract.update({ where: { id: o.contract.ao1 }, data: { payBasis: "DAILY" } });
+    expect((await sent()).message).toContain("60 months of service");
+    const sheet = await prisma.timeSheet.create({ data: { organizationId: o.organizationId, employeeId: o.employee.ao1, periodKey: "2026-11", periodStart: day("2026-11-01"), periodEnd: day("2026-11-30"), status: "APPROVED", entries: { create: Array.from({ length: 15 }, (_, index) => ({ date: day(`2026-11-${String(index + 1).padStart(2, "0")}`), hours: index === 0 ? 0 : 8 })) } }, select: { id: true } });
+    // 14 worked, and only 4 working days left before it.
+    expect((await sent()).message).toContain("20 days worked in the 12 months before the event");
+    await prisma.timeEntry.createMany({ data: ["2026-11-16", "2026-11-17"].map((date) => ({ timeSheetId: sheet.id, date: day(date), hours: 8 })) });
+    expect(await sent()).toMatchObject({ status: "sent" });
+  });
 });

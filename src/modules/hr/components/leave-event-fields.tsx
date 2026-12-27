@@ -4,10 +4,10 @@ import { Lock } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { checkLeaveEventAnswer, checkLeaveEventLimits, LEAVE_EVENT_LIMITS, type LeaveEventCheck, type LeaveEventKindInUse, type LeaveEventProblem, type LeaveEventRecord, type LeaveEventVersionInUse } from "@/src/modules/hr/lib/leave-event";
+import { checkLeaveEventAnswer, checkLeaveEventLimits, isLeaveEventWithoutPay, leaveEventConditions, LEAVE_EVENT_LIMITS, type LeaveEventCheck, type LeaveEventKindInUse, type LeaveEventProblem, type LeaveEventRecord, type LeaveEventVersionInUse } from "@/src/modules/hr/lib/leave-event";
 
 /** What is typed so far. The event is held by its key, which stays the same when the dates move into another version. */
-export type LeaveEventDraft = { key: string; relationship: string; eventDate: string; note: string };
+export type LeaveEventDraft = { key: string; relationship: string; eventDate: string; note: string; /** The event's statement is ticked. */ confirmed?: boolean };
 export const EMPTY_LEAVE_EVENT: LeaveEventDraft = { key: "", relationship: "", eventDate: "", note: "" };
 
 export type LeaveEventState = {
@@ -17,12 +17,18 @@ export type LeaveEventState = {
   check: LeaveEventCheck | null;
   /** False when the viewer isn't told the person's earlier events, so days left can't be stated. */
   historyKnown: boolean;
+  /** Another event of this kind was paid too recently. Only said when the history is known. */
+  withoutPay: boolean;
   ready: boolean;
 };
 
 /** The draft judged as the server will judge it. */
 export function judgeLeaveEvent(input: JudgeInput): LeaveEventState {
-  return { ...judge(input), historyKnown: input.history != null };
+  const state = judge(input);
+  const { startDate, leaveTypeId, history, draft } = input;
+  const withoutPay = state.check != null && history != null && state.kind != null
+    && isLeaveEventWithoutPay({ kind: state.kind, leaveTypeId, relationship: state.kind.relationships.length > 0 ? draft.relationship : null, eventDate: state.kind.asksEventDate ? draft.eventDate : null, startDate }, history);
+  return { ...state, historyKnown: history != null, withoutPay };
 }
 
 type JudgeInput = {
@@ -38,13 +44,13 @@ type JudgeInput = {
   pastRecord: boolean;
 };
 
-function judge(input: JudgeInput): Omit<LeaveEventState, "historyKnown"> {
+function judge(input: JudgeInput): Omit<LeaveEventState, "historyKnown" | "withoutPay"> {
   const { version, draft, startDate, endDate } = input;
   const kind = version.kinds.find((row) => row.key === draft.key) ?? null;
   if (!kind && input.pastRecord) return { kind: null, missing: null, check: null, ready: true };
   const relationship = kind?.relationships.includes(draft.relationship) ? draft.relationship : null;
   const eventDate = (kind?.asksEventDate && draft.eventDate) || null;
-  const answer = checkLeaveEventAnswer(version, { eventKindId: kind?.id ?? "", relationship, eventDate, note: draft.note || null });
+  const answer = checkLeaveEventAnswer(version, { eventKindId: kind?.id ?? "", relationship, eventDate, note: draft.note || null, confirmed: draft.confirmed === true }, { pastRecord: input.pastRecord });
   if (!answer.ok) return { kind, missing: { field: answer.field, message: answer.message }, check: null, ready: false };
   if (input.pastRecord || !startDate || !endDate || endDate < startDate) return { kind, missing: null, check: null, ready: true };
   const check = checkLeaveEventLimits({ kind: answer.kind, leaveTypeId: input.leaveTypeId, relationship, eventDate, startDate, endDate, quantity: input.quantity, contractId: input.contractId, history: input.history ?? [] });
@@ -120,6 +126,11 @@ export function LeaveEventFields({
         ) : null}
       </div>
       {kind?.helpText ? <p className="text-sm text-muted-foreground">{kind.helpText}</p> : null}
+      {kind && !optional && leaveEventConditions(kind).length > 0 ? (
+        <ul className="list-disc space-y-0.5 pl-5 text-sm text-muted-foreground" data-testid="leave-event-conditions">
+          {leaveEventConditions(kind).map((line) => <li key={line}>{line}</li>)}
+        </ul>
+      ) : null}
       {kind?.needsDocument ? <p className="text-sm">Needs a document: {kind.documentKindName ?? "any supporting document"}. You can add it on the next step.</p> : null}
       {check?.problem ? (
         <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm font-medium text-destructive" data-testid="leave-event-problem">
@@ -131,6 +142,20 @@ export function LeaveEventFields({
         <p className="text-sm text-muted-foreground" data-testid="leave-event-left">
           {Math.round((check.daysAllowed - check.usedDays - check.requestedDays) * 100) / 100} of {check.daysAllowed} days for this event left after this.
         </p>
+      ) : null}
+      {state.withoutPay ? (
+        <p className="rounded-lg bg-warning-bg p-3 text-sm font-medium text-warning-ink" data-testid="leave-event-without-pay">
+          This leave would be without pay: another one of its kind was paid less than {kind?.paidOnceInMonths} months before it.
+        </p>
+      ) : null}
+      {kind?.statement && !optional ? (
+        <div>
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" className="mt-0.5 size-4" checked={draft.confirmed === true} onChange={(event) => onChange({ confirmed: event.target.checked })} data-testid="leave-event-statement" />
+            <span>{isOnBehalf ? <span className="block text-xs text-muted-foreground">They have told us in writing:</span> : null}{kind.statement}</span>
+          </label>
+          {error("eventStatement")}
+        </div>
       ) : null}
       {kind ? (
         <div>

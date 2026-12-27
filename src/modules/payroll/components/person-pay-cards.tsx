@@ -184,11 +184,11 @@ function NisBenefitRow({ view, leave, canManage, currency }: { view: PersonPayVi
   return (
     <li className="space-y-2 py-3 text-sm" data-testid="nis-benefit-leave">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <p className="font-medium">{leave.leaveType} <span className="font-normal text-muted-foreground">{span}</span>{leave.takenOn ? <Badge variant="success" className="ml-2">Taken off</Badge> : leave.amount !== null ? <Badge variant="outline" className="ml-2">On the next payslip</Badge> : null}</p>
+        <p className="font-medium">{leave.leaveType} <span className="font-normal text-muted-foreground">{span}</span>{leave.takenOn ? <Badge variant="success" className="ml-2">{leave.topsUp ? "Settled" : "Taken off"}</Badge> : leave.amount !== null ? <Badge variant="outline" className="ml-2">On the next payslip</Badge> : null}</p>
         <p className="tabular-nums">{leave.amount !== null ? formatMoney(leave.amount, { currency }) : <span className="text-muted-foreground">Not recorded</span>}</p>
       </div>
-      {leave.takenOn ? <p className="text-muted-foreground">Taken off on <Link href={`/payroll/runs/${leave.takenOn.id}`} className="font-medium text-primary underline-offset-2 hover:underline">{leave.takenOn.number}</Link>.</p>
-        : leave.amount !== null ? <p className="text-muted-foreground">Comes off the next regular payslip after the leave ends.</p> : null}
+      {leave.takenOn ? <p className="text-muted-foreground">{leave.topsUp ? "Made up to full pay on" : "Taken off on"} <Link href={`/payroll/runs/${leave.takenOn.id}`} className="font-medium text-primary underline-offset-2 hover:underline">{leave.takenOn.number}</Link>.</p>
+        : leave.amount !== null ? <p className="text-muted-foreground">{leave.topsUp ? "The next regular payslip after the leave ends adds what is still missing from full pay. Nothing is added when NIS and the leave pay already come to full pay." : "Comes off the next regular payslip after the leave ends."}</p> : null}
       {leave.note ? <p className="text-muted-foreground">{leave.note}</p> : null}
       {leave.did.length > 0 ? <WhoDidWhat steps={leave.did} /> : null}
       {mayAct && !open ? (
@@ -201,7 +201,7 @@ function NisBenefitRow({ view, leave, canManage, currency }: { view: PersonPayVi
               label={`More for the NIS benefit for ${leave.leaveType}`}
               hasOtherItems
               title={`Delete the NIS benefit of ${amountText} for ${leave.leaveType} (${span})?`}
-              detail="It will no longer come off the next payslip."
+              detail={leave.topsUp ? "The leave will no longer be made up to full pay on the next payslip." : "It will no longer come off the next payslip."}
               onConfirm={() => deleteLeaveNisBenefit({ employeeId: view.employeeId, leaveRequestId: leave.leaveRequestId })}
             >
               <DropdownMenuItem onClick={() => setOpen(true)}>Change</DropdownMenuItem>
@@ -243,8 +243,8 @@ export function PersonPayCards({ view, canManage }: { view: PersonPayView; canMa
         </CalmCard>
       ) : null}
       {view.nisBenefit.length > 0 ? (
-        <CalmCard id="nis-benefit" className="scroll-mt-28" icon={HeartPulse} title="NIS benefit" meta={<span className="text-sm text-muted-foreground">Leave whose type takes it off pay</span>}>
-          <p className="text-sm text-muted-foreground">When NIS pays them a benefit for a leave, record it here. It comes off their pay once, so the leave isn&apos;t paid twice. Pay rules decide whether it comes off before or after tax.</p>
+        <CalmCard id="nis-benefit" className="scroll-mt-28" icon={HeartPulse} title="NIS benefit" meta={<span className="text-sm text-muted-foreground">Leave whose type counts it in pay</span>}>
+          <p className="text-sm text-muted-foreground">When NIS pays them a benefit for a leave, record it here. It is settled once, on the next payslip after the leave: taken off, or the leave made up to full pay, as the leave type says. Pay rules decide whether that is before or after tax.</p>
           <ul className="divide-y divide-border">{view.nisBenefit.map((leave) => <NisBenefitRow key={leave.leaveRequestId} view={view} leave={leave} canManage={canManage} currency={currency} />)}</ul>
         </CalmCard>
       ) : null}

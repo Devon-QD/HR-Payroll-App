@@ -13,6 +13,10 @@ export type SteppedLeaveGroup = {
   countFrom: string;
   /** The leave counted, oldest first (one leave, or all of it in the leave year so far). */
   requests: PaidLeaveRequest[];
+  /** Set when this leave is made up to full pay with the NIS benefit: its id, kept on the payslip line. */
+  leaveRequestId?: string;
+  /** Gratuity counts its days in full. */
+  countsForGratuity?: boolean;
 };
 
 const iso10 = (date: Date) => date.toISOString().slice(0, 10);
@@ -27,6 +31,8 @@ export async function loadSteppedLeave(input: {
   employeeIds: string[];
   periodStart: Date;
   periodEnd: Date;
+  /** Leave that is without pay although its type is paid (getLeaveIdsWithoutPay). */
+  withoutPay?: ReadonlySet<string>;
 }): Promise<Map<string, SteppedLeaveGroup[]>> {
   const result = new Map<string, SteppedLeaveGroup[]>();
   if (input.employeeIds.length === 0) return result;
@@ -64,7 +70,7 @@ export async function loadSteppedLeave(input: {
         requestedQuantity: true,
         extendedQuantity: true,
         extendedFrom: true,
-        leaveType: { select: { name: true, unit: true, category: true, chargesWeekendBetween: true, paySteps: true } },
+        leaveType: { select: { name: true, unit: true, category: true, chargesWeekendBetween: true, paySteps: true, offsetsNisBenefit: true, nisBenefitTopsUp: true, countsFullyForGratuity: true } },
       },
     }),
     prisma.employeeLeaveBalance.findMany({
@@ -87,7 +93,8 @@ export async function loadSteppedLeave(input: {
     const own = requests.filter((row) => row.employeeId === employeeId);
     for (const request of own) {
       const steps = parseLeavePaySteps(request.leaveType.paySteps);
-      if (!steps) continue;
+      if (!steps || input.withoutPay?.has(request.id)) continue;
+      const gratuity = request.leaveType.countsFullyForGratuity ? { countsForGratuity: true } : {};
       // Sick days past the balance are held as unpaid leave, not paid in steps.
       const ordinary = balanceDaysOf(request);
       if (ordinary <= 0) continue;
@@ -104,12 +111,12 @@ export async function loadSteppedLeave(input: {
       };
       if (steps.count === "EACH_LEAVE") {
         if (start > periodTo || end < periodFrom) continue;
-        groups.set(request.id, { leaveTypeName: request.leaveType.name, steps, countFrom: start, requests: [asRequest] });
+        groups.set(request.id, { leaveTypeName: request.leaveType.name, steps, countFrom: start, requests: [asRequest], ...gratuity, ...(request.leaveType.offsetsNisBenefit && request.leaveType.nisBenefitTopsUp ? { leaveRequestId: request.id } : {}) });
         continue;
       }
       const countFrom = yearStart(employeeId, request.leaveTypeId, start);
       const key = `${request.leaveTypeId}:${countFrom}`;
-      const group = groups.get(key) ?? { leaveTypeName: request.leaveType.name, steps, countFrom, requests: [] };
+      const group = groups.get(key) ?? { leaveTypeName: request.leaveType.name, steps, countFrom, requests: [], ...gratuity };
       group.requests.push(asRequest);
       groups.set(key, group);
     }

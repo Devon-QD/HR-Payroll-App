@@ -2061,6 +2061,10 @@ model LeaveType {
   paySteps               Json?
   /// Take the NIS benefit (sickness, maternity) paid for this leave off pay.
   offsetsNisBenefit      Boolean           @default(false)
+  /// With offsetsNisBenefit: pay what the steps give, or full pay less the NIS benefit when that is more. False: all of the benefit comes off.
+  nisBenefitTopsUp       Boolean           @default(false)
+  /// Days of this leave not paid in full still count in full for gratuity.
+  countsFullyForGratuity Boolean           @default(false)
   /// Charge a weekend that falls between two days of this leave. Null: only for sick leave (as before).
   chargesWeekendBetween  Boolean?
   /// Count every day of this leave, weekends and holidays too. Pay still follows working days.
@@ -11895,6 +11899,17 @@ model LeaveEventKind {
   needsDocument          Boolean           @default(false)
   /// Null = any supporting document.
   documentKindId         String?
+  /// Completed months of service needed by the date of the event. Null: none.
+  minimumServiceMonths   Int?
+  /// Daily-paid people: days worked needed in the months before the event, in place of the months of service.
+  minimumDaysWorked      Int?
+  daysWorkedMonths       Int?
+  /// The request must be sent at least this many days before the event.
+  noticeDaysBeforeEvent  Int?
+  /// What the person must confirm when asking ("I intend to return to work").
+  statement              String?
+  /// Leave for another event of this kind starting within this many months of one that was paid is without pay.
+  paidOnceInMonths       Int?
   sortOrder              Int               @default(0)
 
   version      LeaveEventVersion   @relation(fields: [versionId], references: [id], onDelete: Cascade)
@@ -11916,6 +11931,8 @@ model LeaveRequestEvent {
   relationship   String?
   eventDate      DateTime? @db.Date
   note           String?
+  /// The words the person confirmed, as they stood that day.
+  statement      String?
   createdAt      DateTime  @default(now())
 
   leaveRequest LeaveRequest   @relation(fields: [leaveRequestId], references: [id], onDelete: Cascade)

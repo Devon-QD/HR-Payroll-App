@@ -43,14 +43,15 @@ const initialState: LeaveTypeFormState = {
 };
 
 /** Pay while on this leave: full pay, or in steps (Pay engine). */
-function PayStepsFields({ steps, error, offsetsNisBenefit }: { steps: LeavePaySteps | null; error?: string; offsetsNisBenefit: boolean }) {
+function PayStepsFields({ steps, error, offsetsNisBenefit, nisBenefitTopsUp, countsFullyForGratuity }: { steps: LeavePaySteps | null; error?: string; offsetsNisBenefit: boolean; nisBenefitTopsUp: boolean; countsFullyForGratuity: boolean }) {
+  const [nis, setNis] = useState(offsetsNisBenefit);
   const [mode, setMode] = useState<"FULL" | "STEPS">(steps ? "STEPS" : "FULL");
   return (
     <fieldset className="space-y-3 py-6" data-testid="leave-pay-steps">
       <legend className="text-sm font-medium">Pay while on this leave</legend>
       <p className="text-xs text-muted-foreground">
         For paid leave. Full pay is as before. Steps pay a share of a normal day for a number of days, for
-        example maternity at 100% for 30 days, 50% for 60 days, then 0%. The part not paid comes off the
+        example 100% for 30 days, 50% for 60 days, then 0%. The part not paid comes off the
         payslip like unpaid leave, using the Pay rules for unpaid leave.
       </p>
       <div className="flex flex-wrap gap-4 text-sm">
@@ -100,18 +101,51 @@ function PayStepsFields({ steps, error, offsetsNisBenefit }: { steps: LeavePaySt
               </label>
             ))}
           </div>
+          <div className="space-y-1 text-sm">
+            <span className="text-muted-foreground">Days in the steps are</span>
+            {([["WORKING", "Working days of the leave"], ["CALENDAR", "Calendar days, weekends and holidays too"]] as const).map(([value, label]) => (
+              <label key={value} className="flex items-center gap-2">
+                <input type="radio" name="payStepsDayUnit" value={value} defaultChecked={(steps?.dayUnit ?? "WORKING") === value} />
+                {label}
+              </label>
+            ))}
+          </div>
           <p className="text-xs text-muted-foreground">Leave a step blank to use fewer steps.</p>
         </div>
       ) : null}
       {error ? <p className="text-xs text-destructive">{error}</p> : null}
       <label className="flex items-start gap-2 pt-2 text-sm" data-testid="leave-offsets-nis-benefit">
-        <input type="checkbox" name="offsetsNisBenefit" className="mt-0.5 size-4" defaultChecked={offsetsNisBenefit} />
+        <input type="checkbox" name="offsetsNisBenefit" className="mt-0.5 size-4" checked={nis} onChange={(event) => setNis(event.target.checked)} />
         <span>
-          <span className="block font-medium">Take the NIS benefit off pay</span>
+          <span className="block font-medium">Count the NIS benefit in the pay for this leave</span>
           <span className="block text-xs text-muted-foreground">
             For leave NIS pays a benefit for, such as sickness or maternity. Payroll records what NIS paid for each
-            leave on the person&apos;s Pay page, and it comes off their next payslip after the leave ends, so the
-            leave isn&apos;t paid twice.
+            leave on the person&apos;s Pay page, and it is settled on their next payslip after the leave ends.
+          </span>
+        </span>
+      </label>
+      {nis ? (
+        <div className="space-y-2 pl-6 text-sm" data-testid="leave-nis-benefit-rule">
+          {([
+            ["TAKE_OFF", "Take all of it off", "So the leave isn't paid twice."],
+            ["TOP_UP", "Make it up to full pay", "They get what the steps pay. If that and the NIS benefit come to less than full pay for the leave, the difference is added. Needs steps counted for each leave."],
+          ] as const).map(([value, label, help]) => (
+            <label key={value} className="flex items-start gap-2">
+              <input type="radio" name="nisBenefitRule" value={value} className="mt-0.5" defaultChecked={(nisBenefitTopsUp ? "TOP_UP" : "TAKE_OFF") === value} />
+              <span>
+                <span className="block font-medium">{label}</span>
+                <span className="block text-xs text-muted-foreground">{help}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+      ) : null}
+      <label className="flex items-start gap-2 pt-2 text-sm" data-testid="leave-counts-for-gratuity">
+        <input type="checkbox" name="countsFullyForGratuity" className="mt-0.5 size-4" defaultChecked={countsFullyForGratuity} />
+        <span>
+          <span className="block font-medium">Counts in full for gratuity</span>
+          <span className="block text-xs text-muted-foreground">
+            Only matters when the Gratuity policy lets unpaid leave lower the earnings counted. Ticked: this leave doesn&apos;t lower them.
           </span>
         </span>
       </label>
@@ -583,7 +617,7 @@ export function LeaveTypeForm({
           fieldErrors={state.fieldErrors}
         />
 
-        <PayStepsFields steps={leaveType?.paySteps ?? null} error={state.fieldErrors?.paySteps} offsetsNisBenefit={leaveType?.offsetsNisBenefit ?? false} />
+        <PayStepsFields steps={leaveType?.paySteps ?? null} error={state.fieldErrors?.paySteps} offsetsNisBenefit={leaveType?.offsetsNisBenefit ?? false} nisBenefitTopsUp={leaveType?.nisBenefitTopsUp ?? false} countsFullyForGratuity={leaveType?.countsFullyForGratuity ?? false} />
       <FormSaveBar state={state}
             cancelHref={
               leaveType

@@ -25,7 +25,7 @@ export const TEMPLATE_SOURCES: readonly TemplateSource[] = [
     issuedOn: "2006-05-18",
     link: "https://www.cpo.gov.tt/new/web/sites/default/files/2024-11/Circular%20-%20Revised%20Guidelines%20For%20Contract%20Employment.pdf",
     notes:
-      "Read on 27 December 2026. HR to confirm: that no later circular changed it, and that it applies to this organisation.\nIt also says: vacation not before the end of month 11; personal leave 5 days, first year only, out of vacation; compassionate leave 3 days; maternity leave 1 month on full and 2 months on half pay after 12 continuous months; a sick certificate after 2 days; each contract is a separate period, and an extension is part of the original.",
+      "Read on 27 December 2026. HR to confirm that it applies to this organisation, and that nothing later changed it. The Personnel Department's procurement circular (positions from 1 May 2018) still relies on its vacation rules.\nIt also says: vacation not before the end of month 11; personal leave 5 days, first year only, out of vacation; compassionate leave 3 days; maternity leave 1 month on full and 2 months on half pay after 12 continuous months; a sick certificate after 2 days; each contract is a separate period, and an extension is part of the original.\nSee the 2013 circular for how unbroken service is counted, and for contracts under one year.",
   },
   {
     ...base,
@@ -45,7 +45,10 @@ export const TEMPLATE_SOURCES: readonly TemplateSource[] = [
     kind: "ACT",
     title: "Maternity Protection Act, Chapter 45:57",
     issuingAuthority: "Parliament of Trinidad and Tobago",
-    notes: "Not read. HR to add the current text and confirm what it requires.",
+    effectiveFrom: "1998-04-15",
+    link: "https://laws.gov.tt/ttdll-web2/revision/download/79174?type=act",
+    notes:
+      "Read on 27 December 2026 in the unofficial version updated to 31 December 2014 (Act 4 of 1998, amended by Act 7 of 2012). HR to confirm that nothing later amended it.\nSection 9: 14 weeks, from up to 6 weeks before the due date. The employer pays one month at full pay and two months at half pay. If that plus the NIS maternity benefit is less than full pay, the employer pays the difference.\nSection 8: 12 months' continuous employment by the due date (daily rated: 150 working days in 12 months), written notice 8 weeks before, a medical certificate, and written intention to return.\nSection 10: up to 12 more weeks for medical reasons (6 at half pay, 6 without pay), or up to 4 weeks without pay for other reasons.\nSection 18: paid once in 24 months; the leave itself has no limit.\nSection 19: on top of vacation and sick leave.\nSection 7: paid time off for prenatal appointments.\nSection 5: better terms in another law, an industrial award or a collective agreement apply instead.",
   },
   {
     ...base,
@@ -66,7 +69,8 @@ export const TEMPLATE_SOURCES: readonly TemplateSource[] = [
     issuingAuthority: "Personnel Department",
     issuedOn: "2013-01-18",
     link: "https://www.cpo.gov.tt/new/web/sites/default/files/2024-11/Circular%20-%20Administrative%20Framework%2001-18-2013.pdf",
-    notes: "Not read. HR to confirm whether it changes the 2006 contract guidelines.",
+    notes:
+      "Read on 27 December 2026, as far as it is published. The file stops at the title page of Appendix 3, so the sample contracts and their leave schedules were not read. HR to ask the Personnel Department for Appendix 3.\nIt changes no number of vacation days.\nParagraph 14: a contract of less than one year has no leave or gratuity.\nParagraph 15: vacation follows salary and unbroken service. A break between contracts ends the service, unless the break is only weekends or public holidays.\nIt covers clerical, secretarial, manipulative, human resource, communications and legal positions. Other contract positions stay on the 2006 guidelines.\nHR to confirm that it applies to this organisation.",
   },
 ];
 

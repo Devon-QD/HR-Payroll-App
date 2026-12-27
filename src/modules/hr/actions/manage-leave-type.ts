@@ -241,9 +241,15 @@ function validateLeaveType(formData: FormData) {
       })),
       after: formData.get("payStepsAfter"),
       count: formData.get("payStepsCount"),
+      dayUnit: formData.get("payStepsDayUnit"),
     });
     if (checked.ok) paySteps = checked.value;
     else fieldErrors.paySteps = checked.message;
+  }
+  const offsetsNisBenefit = formData.get("offsetsNisBenefit") === "on";
+  const nisBenefitTopsUp = offsetsNisBenefit && formData.get("nisBenefitRule") === "TOP_UP";
+  if (nisBenefitTopsUp && !fieldErrors.paySteps && paySteps?.count !== "EACH_LEAVE") {
+    fieldErrors.paySteps = "To make pay up to full pay, pay the leave in steps counted for each leave on its own.";
   }
 
   const category = isLeaveTypeCategory(categoryRaw)
@@ -282,7 +288,9 @@ function validateLeaveType(formData: FormData) {
       payOutAtContractEnd: formData.get("payOutAtContractEnd") === "on",
       carryIntoRenewal: formData.get("carryIntoRenewal") === "on",
       paySteps,
-      offsetsNisBenefit: formData.get("offsetsNisBenefit") === "on",
+      offsetsNisBenefit,
+      nisBenefitTopsUp,
+      countsFullyForGratuity: formData.get("countsFullyForGratuity") === "on",
       chargesWeekendBetween: weekendChoice(formData.get("chargesWeekendBetween")),
       countsCalendarDays: formData.get("dayCount") === "CALENDAR",
       balanceLink,

@@ -74,6 +74,8 @@ export type LeaveTypeMinAggregateOutputType = {
   payOutAtContractEnd: boolean | null
   carryIntoRenewal: boolean | null
   offsetsNisBenefit: boolean | null
+  nisBenefitTopsUp: boolean | null
+  countsFullyForGratuity: boolean | null
   chargesWeekendBetween: boolean | null
   countsCalendarDays: boolean | null
   balanceLink: $Enums.LeaveBalanceLink | null
@@ -116,6 +118,8 @@ export type LeaveTypeMaxAggregateOutputType = {
   payOutAtContractEnd: boolean | null
   carryIntoRenewal: boolean | null
   offsetsNisBenefit: boolean | null
+  nisBenefitTopsUp: boolean | null
+  countsFullyForGratuity: boolean | null
   chargesWeekendBetween: boolean | null
   countsCalendarDays: boolean | null
   balanceLink: $Enums.LeaveBalanceLink | null
@@ -159,6 +163,8 @@ export type LeaveTypeCountAggregateOutputType = {
   carryIntoRenewal: number
   paySteps: number
   offsetsNisBenefit: number
+  nisBenefitTopsUp: number
+  countsFullyForGratuity: number
   chargesWeekendBetween: number
   countsCalendarDays: number
   balanceLink: number
@@ -227,6 +233,8 @@ export type LeaveTypeMinAggregateInputType = {
   payOutAtContractEnd?: true
   carryIntoRenewal?: true
   offsetsNisBenefit?: true
+  nisBenefitTopsUp?: true
+  countsFullyForGratuity?: true
   chargesWeekendBetween?: true
   countsCalendarDays?: true
   balanceLink?: true
@@ -269,6 +277,8 @@ export type LeaveTypeMaxAggregateInputType = {
   payOutAtContractEnd?: true
   carryIntoRenewal?: true
   offsetsNisBenefit?: true
+  nisBenefitTopsUp?: true
+  countsFullyForGratuity?: true
   chargesWeekendBetween?: true
   countsCalendarDays?: true
   balanceLink?: true
@@ -312,6 +322,8 @@ export type LeaveTypeCountAggregateInputType = {
   carryIntoRenewal?: true
   paySteps?: true
   offsetsNisBenefit?: true
+  nisBenefitTopsUp?: true
+  countsFullyForGratuity?: true
   chargesWeekendBetween?: true
   countsCalendarDays?: true
   balanceLink?: true
@@ -442,6 +454,8 @@ export type LeaveTypeGroupByOutputType = {
   carryIntoRenewal: boolean
   paySteps: runtime.JsonValue | null
   offsetsNisBenefit: boolean
+  nisBenefitTopsUp: boolean
+  countsFullyForGratuity: boolean
   chargesWeekendBetween: boolean | null
   countsCalendarDays: boolean
   balanceLink: $Enums.LeaveBalanceLink | null
@@ -508,6 +522,8 @@ export type LeaveTypeWhereInput = {
   carryIntoRenewal?: Prisma.BoolFilter<"LeaveType"> | boolean
   paySteps?: Prisma.JsonNullableFilter<"LeaveType">
   offsetsNisBenefit?: Prisma.BoolFilter<"LeaveType"> | boolean
+  nisBenefitTopsUp?: Prisma.BoolFilter<"LeaveType"> | boolean
+  countsFullyForGratuity?: Prisma.BoolFilter<"LeaveType"> | boolean
   chargesWeekendBetween?: Prisma.BoolNullableFilter<"LeaveType"> | boolean | null
   countsCalendarDays?: Prisma.BoolFilter<"LeaveType"> | boolean
   balanceLink?: Prisma.EnumLeaveBalanceLinkNullableFilter<"LeaveType"> | $Enums.LeaveBalanceLink | null
@@ -565,6 +581,8 @@ export type LeaveTypeOrderByWithRelationInput = {
   carryIntoRenewal?: Prisma.SortOrder
   paySteps?: Prisma.SortOrderInput | Prisma.SortOrder
   offsetsNisBenefit?: Prisma.SortOrder
+  nisBenefitTopsUp?: Prisma.SortOrder
+  countsFullyForGratuity?: Prisma.SortOrder
   chargesWeekendBetween?: Prisma.SortOrderInput | Prisma.SortOrder
   countsCalendarDays?: Prisma.SortOrder
   balanceLink?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -627,6 +645,8 @@ export type LeaveTypeWhereUniqueInput = Prisma.AtLeast<{
   carryIntoRenewal?: Prisma.BoolFilter<"LeaveType"> | boolean
   paySteps?: Prisma.JsonNullableFilter<"LeaveType">
   offsetsNisBenefit?: Prisma.BoolFilter<"LeaveType"> | boolean
+  nisBenefitTopsUp?: Prisma.BoolFilter<"LeaveType"> | boolean
+  countsFullyForGratuity?: Prisma.BoolFilter<"LeaveType"> | boolean
   chargesWeekendBetween?: Prisma.BoolNullableFilter<"LeaveType"> | boolean | null
   countsCalendarDays?: Prisma.BoolFilter<"LeaveType"> | boolean
   balanceLink?: Prisma.EnumLeaveBalanceLinkNullableFilter<"LeaveType"> | $Enums.LeaveBalanceLink | null
@@ -684,6 +704,8 @@ export type LeaveTypeOrderByWithAggregationInput = {
   carryIntoRenewal?: Prisma.SortOrder
   paySteps?: Prisma.SortOrderInput | Prisma.SortOrder
   offsetsNisBenefit?: Prisma.SortOrder
+  nisBenefitTopsUp?: Prisma.SortOrder
+  countsFullyForGratuity?: Prisma.SortOrder
   chargesWeekendBetween?: Prisma.SortOrderInput | Prisma.SortOrder
   countsCalendarDays?: Prisma.SortOrder
   balanceLink?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -735,6 +757,8 @@ export type LeaveTypeScalarWhereWithAggregatesInput = {
   carryIntoRenewal?: Prisma.BoolWithAggregatesFilter<"LeaveType"> | boolean
   paySteps?: Prisma.JsonNullableWithAggregatesFilter<"LeaveType">
   offsetsNisBenefit?: Prisma.BoolWithAggregatesFilter<"LeaveType"> | boolean
+  nisBenefitTopsUp?: Prisma.BoolWithAggregatesFilter<"LeaveType"> | boolean
+  countsFullyForGratuity?: Prisma.BoolWithAggregatesFilter<"LeaveType"> | boolean
   chargesWeekendBetween?: Prisma.BoolNullableWithAggregatesFilter<"LeaveType"> | boolean | null
   countsCalendarDays?: Prisma.BoolWithAggregatesFilter<"LeaveType"> | boolean
   balanceLink?: Prisma.EnumLeaveBalanceLinkNullableWithAggregatesFilter<"LeaveType"> | $Enums.LeaveBalanceLink | null
@@ -777,6 +801,8 @@ export type LeaveTypeCreateInput = {
   carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean | null
   countsCalendarDays?: boolean
   balanceLink?: $Enums.LeaveBalanceLink | null
@@ -833,6 +859,8 @@ export type LeaveTypeUncheckedCreateInput = {
   carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean | null
   countsCalendarDays?: boolean
   balanceLink?: $Enums.LeaveBalanceLink | null
@@ -887,6 +915,8 @@ export type LeaveTypeUpdateInput = {
   carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisBenefitTopsUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  countsFullyForGratuity?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   countsCalendarDays?: Prisma.BoolFieldUpdateOperationsInput | boolean
   balanceLink?: Prisma.NullableEnumLeaveBalanceLinkFieldUpdateOperationsInput | $Enums.LeaveBalanceLink | null
@@ -943,6 +973,8 @@ export type LeaveTypeUncheckedUpdateInput = {
   carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisBenefitTopsUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  countsFullyForGratuity?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   countsCalendarDays?: Prisma.BoolFieldUpdateOperationsInput | boolean
   balanceLink?: Prisma.NullableEnumLeaveBalanceLinkFieldUpdateOperationsInput | $Enums.LeaveBalanceLink | null
@@ -998,6 +1030,8 @@ export type LeaveTypeCreateManyInput = {
   carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean | null
   countsCalendarDays?: boolean
   balanceLink?: $Enums.LeaveBalanceLink | null
@@ -1040,6 +1074,8 @@ export type LeaveTypeUpdateManyMutationInput = {
   carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisBenefitTopsUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  countsFullyForGratuity?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   countsCalendarDays?: Prisma.BoolFieldUpdateOperationsInput | boolean
   balanceLink?: Prisma.NullableEnumLeaveBalanceLinkFieldUpdateOperationsInput | $Enums.LeaveBalanceLink | null
@@ -1082,6 +1118,8 @@ export type LeaveTypeUncheckedUpdateManyInput = {
   carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisBenefitTopsUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  countsFullyForGratuity?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   countsCalendarDays?: Prisma.BoolFieldUpdateOperationsInput | boolean
   balanceLink?: Prisma.NullableEnumLeaveBalanceLinkFieldUpdateOperationsInput | $Enums.LeaveBalanceLink | null
@@ -1150,6 +1188,8 @@ export type LeaveTypeCountOrderByAggregateInput = {
   carryIntoRenewal?: Prisma.SortOrder
   paySteps?: Prisma.SortOrder
   offsetsNisBenefit?: Prisma.SortOrder
+  nisBenefitTopsUp?: Prisma.SortOrder
+  countsFullyForGratuity?: Prisma.SortOrder
   chargesWeekendBetween?: Prisma.SortOrder
   countsCalendarDays?: Prisma.SortOrder
   balanceLink?: Prisma.SortOrder
@@ -1204,6 +1244,8 @@ export type LeaveTypeMaxOrderByAggregateInput = {
   payOutAtContractEnd?: Prisma.SortOrder
   carryIntoRenewal?: Prisma.SortOrder
   offsetsNisBenefit?: Prisma.SortOrder
+  nisBenefitTopsUp?: Prisma.SortOrder
+  countsFullyForGratuity?: Prisma.SortOrder
   chargesWeekendBetween?: Prisma.SortOrder
   countsCalendarDays?: Prisma.SortOrder
   balanceLink?: Prisma.SortOrder
@@ -1246,6 +1288,8 @@ export type LeaveTypeMinOrderByAggregateInput = {
   payOutAtContractEnd?: Prisma.SortOrder
   carryIntoRenewal?: Prisma.SortOrder
   offsetsNisBenefit?: Prisma.SortOrder
+  nisBenefitTopsUp?: Prisma.SortOrder
+  countsFullyForGratuity?: Prisma.SortOrder
   chargesWeekendBetween?: Prisma.SortOrder
   countsCalendarDays?: Prisma.SortOrder
   balanceLink?: Prisma.SortOrder
@@ -1599,6 +1643,8 @@ export type LeaveTypeCreateWithoutOrganizationInput = {
   carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean | null
   countsCalendarDays?: boolean
   balanceLink?: $Enums.LeaveBalanceLink | null
@@ -1653,6 +1699,8 @@ export type LeaveTypeUncheckedCreateWithoutOrganizationInput = {
   carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean | null
   countsCalendarDays?: boolean
   balanceLink?: $Enums.LeaveBalanceLink | null
@@ -1737,6 +1785,8 @@ export type LeaveTypeScalarWhereInput = {
   carryIntoRenewal?: Prisma.BoolFilter<"LeaveType"> | boolean
   paySteps?: Prisma.JsonNullableFilter<"LeaveType">
   offsetsNisBenefit?: Prisma.BoolFilter<"LeaveType"> | boolean
+  nisBenefitTopsUp?: Prisma.BoolFilter<"LeaveType"> | boolean
+  countsFullyForGratuity?: Prisma.BoolFilter<"LeaveType"> | boolean
   chargesWeekendBetween?: Prisma.BoolNullableFilter<"LeaveType"> | boolean | null
   countsCalendarDays?: Prisma.BoolFilter<"LeaveType"> | boolean
   balanceLink?: Prisma.EnumLeaveBalanceLinkNullableFilter<"LeaveType"> | $Enums.LeaveBalanceLink | null
@@ -1779,6 +1829,8 @@ export type LeaveTypeCreateWithoutLinkedFromInput = {
   carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean | null
   countsCalendarDays?: boolean
   balanceLink?: $Enums.LeaveBalanceLink | null
@@ -1834,6 +1886,8 @@ export type LeaveTypeUncheckedCreateWithoutLinkedFromInput = {
   carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean | null
   countsCalendarDays?: boolean
   balanceLink?: $Enums.LeaveBalanceLink | null
@@ -1892,6 +1946,8 @@ export type LeaveTypeCreateWithoutLinkedLeaveTypeInput = {
   carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean | null
   countsCalendarDays?: boolean
   balanceLink?: $Enums.LeaveBalanceLink | null
@@ -1947,6 +2003,8 @@ export type LeaveTypeUncheckedCreateWithoutLinkedLeaveTypeInput = {
   carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean | null
   countsCalendarDays?: boolean
   balanceLink?: $Enums.LeaveBalanceLink | null
@@ -2021,6 +2079,8 @@ export type LeaveTypeUpdateWithoutLinkedFromInput = {
   carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisBenefitTopsUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  countsFullyForGratuity?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   countsCalendarDays?: Prisma.BoolFieldUpdateOperationsInput | boolean
   balanceLink?: Prisma.NullableEnumLeaveBalanceLinkFieldUpdateOperationsInput | $Enums.LeaveBalanceLink | null
@@ -2076,6 +2136,8 @@ export type LeaveTypeUncheckedUpdateWithoutLinkedFromInput = {
   carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisBenefitTopsUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  countsFullyForGratuity?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   countsCalendarDays?: Prisma.BoolFieldUpdateOperationsInput | boolean
   balanceLink?: Prisma.NullableEnumLeaveBalanceLinkFieldUpdateOperationsInput | $Enums.LeaveBalanceLink | null
@@ -2145,6 +2207,8 @@ export type LeaveTypeCreateWithoutEntitlementRulesInput = {
   carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean | null
   countsCalendarDays?: boolean
   balanceLink?: $Enums.LeaveBalanceLink | null
@@ -2200,6 +2264,8 @@ export type LeaveTypeUncheckedCreateWithoutEntitlementRulesInput = {
   carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean | null
   countsCalendarDays?: boolean
   balanceLink?: $Enums.LeaveBalanceLink | null
@@ -2269,6 +2335,8 @@ export type LeaveTypeUpdateWithoutEntitlementRulesInput = {
   carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisBenefitTopsUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  countsFullyForGratuity?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   countsCalendarDays?: Prisma.BoolFieldUpdateOperationsInput | boolean
   balanceLink?: Prisma.NullableEnumLeaveBalanceLinkFieldUpdateOperationsInput | $Enums.LeaveBalanceLink | null
@@ -2324,6 +2392,8 @@ export type LeaveTypeUncheckedUpdateWithoutEntitlementRulesInput = {
   carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisBenefitTopsUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  countsFullyForGratuity?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   countsCalendarDays?: Prisma.BoolFieldUpdateOperationsInput | boolean
   balanceLink?: Prisma.NullableEnumLeaveBalanceLinkFieldUpdateOperationsInput | $Enums.LeaveBalanceLink | null
@@ -2377,6 +2447,8 @@ export type LeaveTypeCreateWithoutBalancesInput = {
   carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean | null
   countsCalendarDays?: boolean
   balanceLink?: $Enums.LeaveBalanceLink | null
@@ -2432,6 +2504,8 @@ export type LeaveTypeUncheckedCreateWithoutBalancesInput = {
   carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean | null
   countsCalendarDays?: boolean
   balanceLink?: $Enums.LeaveBalanceLink | null
@@ -2501,6 +2575,8 @@ export type LeaveTypeUpdateWithoutBalancesInput = {
   carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisBenefitTopsUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  countsFullyForGratuity?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   countsCalendarDays?: Prisma.BoolFieldUpdateOperationsInput | boolean
   balanceLink?: Prisma.NullableEnumLeaveBalanceLinkFieldUpdateOperationsInput | $Enums.LeaveBalanceLink | null
@@ -2556,6 +2632,8 @@ export type LeaveTypeUncheckedUpdateWithoutBalancesInput = {
   carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisBenefitTopsUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  countsFullyForGratuity?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   countsCalendarDays?: Prisma.BoolFieldUpdateOperationsInput | boolean
   balanceLink?: Prisma.NullableEnumLeaveBalanceLinkFieldUpdateOperationsInput | $Enums.LeaveBalanceLink | null
@@ -2609,6 +2687,8 @@ export type LeaveTypeCreateWithoutTransactionsInput = {
   carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean | null
   countsCalendarDays?: boolean
   balanceLink?: $Enums.LeaveBalanceLink | null
@@ -2664,6 +2744,8 @@ export type LeaveTypeUncheckedCreateWithoutTransactionsInput = {
   carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean | null
   countsCalendarDays?: boolean
   balanceLink?: $Enums.LeaveBalanceLink | null
@@ -2733,6 +2815,8 @@ export type LeaveTypeUpdateWithoutTransactionsInput = {
   carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisBenefitTopsUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  countsFullyForGratuity?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   countsCalendarDays?: Prisma.BoolFieldUpdateOperationsInput | boolean
   balanceLink?: Prisma.NullableEnumLeaveBalanceLinkFieldUpdateOperationsInput | $Enums.LeaveBalanceLink | null
@@ -2788,6 +2872,8 @@ export type LeaveTypeUncheckedUpdateWithoutTransactionsInput = {
   carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisBenefitTopsUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  countsFullyForGratuity?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   countsCalendarDays?: Prisma.BoolFieldUpdateOperationsInput | boolean
   balanceLink?: Prisma.NullableEnumLeaveBalanceLinkFieldUpdateOperationsInput | $Enums.LeaveBalanceLink | null
@@ -2841,6 +2927,8 @@ export type LeaveTypeCreateWithoutOverridesInput = {
   carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean | null
   countsCalendarDays?: boolean
   balanceLink?: $Enums.LeaveBalanceLink | null
@@ -2896,6 +2984,8 @@ export type LeaveTypeUncheckedCreateWithoutOverridesInput = {
   carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean | null
   countsCalendarDays?: boolean
   balanceLink?: $Enums.LeaveBalanceLink | null
@@ -2965,6 +3055,8 @@ export type LeaveTypeUpdateWithoutOverridesInput = {
   carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisBenefitTopsUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  countsFullyForGratuity?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   countsCalendarDays?: Prisma.BoolFieldUpdateOperationsInput | boolean
   balanceLink?: Prisma.NullableEnumLeaveBalanceLinkFieldUpdateOperationsInput | $Enums.LeaveBalanceLink | null
@@ -3020,6 +3112,8 @@ export type LeaveTypeUncheckedUpdateWithoutOverridesInput = {
   carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisBenefitTopsUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  countsFullyForGratuity?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   countsCalendarDays?: Prisma.BoolFieldUpdateOperationsInput | boolean
   balanceLink?: Prisma.NullableEnumLeaveBalanceLinkFieldUpdateOperationsInput | $Enums.LeaveBalanceLink | null
@@ -3073,6 +3167,8 @@ export type LeaveTypeCreateWithoutRequestsInput = {
   carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean | null
   countsCalendarDays?: boolean
   balanceLink?: $Enums.LeaveBalanceLink | null
@@ -3128,6 +3224,8 @@ export type LeaveTypeUncheckedCreateWithoutRequestsInput = {
   carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean | null
   countsCalendarDays?: boolean
   balanceLink?: $Enums.LeaveBalanceLink | null
@@ -3186,6 +3284,8 @@ export type LeaveTypeCreateWithoutLinkedRequestsInput = {
   carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean | null
   countsCalendarDays?: boolean
   balanceLink?: $Enums.LeaveBalanceLink | null
@@ -3241,6 +3341,8 @@ export type LeaveTypeUncheckedCreateWithoutLinkedRequestsInput = {
   carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean | null
   countsCalendarDays?: boolean
   balanceLink?: $Enums.LeaveBalanceLink | null
@@ -3310,6 +3412,8 @@ export type LeaveTypeUpdateWithoutRequestsInput = {
   carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisBenefitTopsUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  countsFullyForGratuity?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   countsCalendarDays?: Prisma.BoolFieldUpdateOperationsInput | boolean
   balanceLink?: Prisma.NullableEnumLeaveBalanceLinkFieldUpdateOperationsInput | $Enums.LeaveBalanceLink | null
@@ -3365,6 +3469,8 @@ export type LeaveTypeUncheckedUpdateWithoutRequestsInput = {
   carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisBenefitTopsUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  countsFullyForGratuity?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   countsCalendarDays?: Prisma.BoolFieldUpdateOperationsInput | boolean
   balanceLink?: Prisma.NullableEnumLeaveBalanceLinkFieldUpdateOperationsInput | $Enums.LeaveBalanceLink | null
@@ -3429,6 +3535,8 @@ export type LeaveTypeUpdateWithoutLinkedRequestsInput = {
   carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisBenefitTopsUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  countsFullyForGratuity?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   countsCalendarDays?: Prisma.BoolFieldUpdateOperationsInput | boolean
   balanceLink?: Prisma.NullableEnumLeaveBalanceLinkFieldUpdateOperationsInput | $Enums.LeaveBalanceLink | null
@@ -3484,6 +3592,8 @@ export type LeaveTypeUncheckedUpdateWithoutLinkedRequestsInput = {
   carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisBenefitTopsUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  countsFullyForGratuity?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   countsCalendarDays?: Prisma.BoolFieldUpdateOperationsInput | boolean
   balanceLink?: Prisma.NullableEnumLeaveBalanceLinkFieldUpdateOperationsInput | $Enums.LeaveBalanceLink | null
@@ -3537,6 +3647,8 @@ export type LeaveTypeCreateWithoutDocumentRulesInput = {
   carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean | null
   countsCalendarDays?: boolean
   balanceLink?: $Enums.LeaveBalanceLink | null
@@ -3592,6 +3704,8 @@ export type LeaveTypeUncheckedCreateWithoutDocumentRulesInput = {
   carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean | null
   countsCalendarDays?: boolean
   balanceLink?: $Enums.LeaveBalanceLink | null
@@ -3661,6 +3775,8 @@ export type LeaveTypeUpdateWithoutDocumentRulesInput = {
   carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisBenefitTopsUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  countsFullyForGratuity?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   countsCalendarDays?: Prisma.BoolFieldUpdateOperationsInput | boolean
   balanceLink?: Prisma.NullableEnumLeaveBalanceLinkFieldUpdateOperationsInput | $Enums.LeaveBalanceLink | null
@@ -3716,6 +3832,8 @@ export type LeaveTypeUncheckedUpdateWithoutDocumentRulesInput = {
   carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisBenefitTopsUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  countsFullyForGratuity?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   countsCalendarDays?: Prisma.BoolFieldUpdateOperationsInput | boolean
   balanceLink?: Prisma.NullableEnumLeaveBalanceLinkFieldUpdateOperationsInput | $Enums.LeaveBalanceLink | null
@@ -3769,6 +3887,8 @@ export type LeaveTypeCreateWithoutEventVersionsInput = {
   carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean | null
   countsCalendarDays?: boolean
   balanceLink?: $Enums.LeaveBalanceLink | null
@@ -3824,6 +3944,8 @@ export type LeaveTypeUncheckedCreateWithoutEventVersionsInput = {
   carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean | null
   countsCalendarDays?: boolean
   balanceLink?: $Enums.LeaveBalanceLink | null
@@ -3893,6 +4015,8 @@ export type LeaveTypeUpdateWithoutEventVersionsInput = {
   carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisBenefitTopsUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  countsFullyForGratuity?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   countsCalendarDays?: Prisma.BoolFieldUpdateOperationsInput | boolean
   balanceLink?: Prisma.NullableEnumLeaveBalanceLinkFieldUpdateOperationsInput | $Enums.LeaveBalanceLink | null
@@ -3948,6 +4072,8 @@ export type LeaveTypeUncheckedUpdateWithoutEventVersionsInput = {
   carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisBenefitTopsUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  countsFullyForGratuity?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   countsCalendarDays?: Prisma.BoolFieldUpdateOperationsInput | boolean
   balanceLink?: Prisma.NullableEnumLeaveBalanceLinkFieldUpdateOperationsInput | $Enums.LeaveBalanceLink | null
@@ -4001,6 +4127,8 @@ export type LeaveTypeCreateWithoutProfileLeaveInput = {
   carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean | null
   countsCalendarDays?: boolean
   balanceLink?: $Enums.LeaveBalanceLink | null
@@ -4056,6 +4184,8 @@ export type LeaveTypeUncheckedCreateWithoutProfileLeaveInput = {
   carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean | null
   countsCalendarDays?: boolean
   balanceLink?: $Enums.LeaveBalanceLink | null
@@ -4125,6 +4255,8 @@ export type LeaveTypeUpdateWithoutProfileLeaveInput = {
   carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisBenefitTopsUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  countsFullyForGratuity?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   countsCalendarDays?: Prisma.BoolFieldUpdateOperationsInput | boolean
   balanceLink?: Prisma.NullableEnumLeaveBalanceLinkFieldUpdateOperationsInput | $Enums.LeaveBalanceLink | null
@@ -4180,6 +4312,8 @@ export type LeaveTypeUncheckedUpdateWithoutProfileLeaveInput = {
   carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisBenefitTopsUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  countsFullyForGratuity?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   countsCalendarDays?: Prisma.BoolFieldUpdateOperationsInput | boolean
   balanceLink?: Prisma.NullableEnumLeaveBalanceLinkFieldUpdateOperationsInput | $Enums.LeaveBalanceLink | null
@@ -4233,6 +4367,8 @@ export type LeaveTypeCreateWithoutProfileAmountsInput = {
   carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean | null
   countsCalendarDays?: boolean
   balanceLink?: $Enums.LeaveBalanceLink | null
@@ -4288,6 +4424,8 @@ export type LeaveTypeUncheckedCreateWithoutProfileAmountsInput = {
   carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean | null
   countsCalendarDays?: boolean
   balanceLink?: $Enums.LeaveBalanceLink | null
@@ -4357,6 +4495,8 @@ export type LeaveTypeUpdateWithoutProfileAmountsInput = {
   carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisBenefitTopsUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  countsFullyForGratuity?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   countsCalendarDays?: Prisma.BoolFieldUpdateOperationsInput | boolean
   balanceLink?: Prisma.NullableEnumLeaveBalanceLinkFieldUpdateOperationsInput | $Enums.LeaveBalanceLink | null
@@ -4412,6 +4552,8 @@ export type LeaveTypeUncheckedUpdateWithoutProfileAmountsInput = {
   carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisBenefitTopsUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  countsFullyForGratuity?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   countsCalendarDays?: Prisma.BoolFieldUpdateOperationsInput | boolean
   balanceLink?: Prisma.NullableEnumLeaveBalanceLinkFieldUpdateOperationsInput | $Enums.LeaveBalanceLink | null
@@ -4465,6 +4607,8 @@ export type LeaveTypeCreateWithoutPolicySourceLinksInput = {
   carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean | null
   countsCalendarDays?: boolean
   balanceLink?: $Enums.LeaveBalanceLink | null
@@ -4520,6 +4664,8 @@ export type LeaveTypeUncheckedCreateWithoutPolicySourceLinksInput = {
   carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean | null
   countsCalendarDays?: boolean
   balanceLink?: $Enums.LeaveBalanceLink | null
@@ -4589,6 +4735,8 @@ export type LeaveTypeUpdateWithoutPolicySourceLinksInput = {
   carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisBenefitTopsUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  countsFullyForGratuity?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   countsCalendarDays?: Prisma.BoolFieldUpdateOperationsInput | boolean
   balanceLink?: Prisma.NullableEnumLeaveBalanceLinkFieldUpdateOperationsInput | $Enums.LeaveBalanceLink | null
@@ -4644,6 +4792,8 @@ export type LeaveTypeUncheckedUpdateWithoutPolicySourceLinksInput = {
   carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisBenefitTopsUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  countsFullyForGratuity?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   countsCalendarDays?: Prisma.BoolFieldUpdateOperationsInput | boolean
   balanceLink?: Prisma.NullableEnumLeaveBalanceLinkFieldUpdateOperationsInput | $Enums.LeaveBalanceLink | null
@@ -4697,6 +4847,8 @@ export type LeaveTypeCreateManyOrganizationInput = {
   carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean | null
   countsCalendarDays?: boolean
   balanceLink?: $Enums.LeaveBalanceLink | null
@@ -4739,6 +4891,8 @@ export type LeaveTypeUpdateWithoutOrganizationInput = {
   carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisBenefitTopsUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  countsFullyForGratuity?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   countsCalendarDays?: Prisma.BoolFieldUpdateOperationsInput | boolean
   balanceLink?: Prisma.NullableEnumLeaveBalanceLinkFieldUpdateOperationsInput | $Enums.LeaveBalanceLink | null
@@ -4793,6 +4947,8 @@ export type LeaveTypeUncheckedUpdateWithoutOrganizationInput = {
   carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisBenefitTopsUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  countsFullyForGratuity?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   countsCalendarDays?: Prisma.BoolFieldUpdateOperationsInput | boolean
   balanceLink?: Prisma.NullableEnumLeaveBalanceLinkFieldUpdateOperationsInput | $Enums.LeaveBalanceLink | null
@@ -4847,6 +5003,8 @@ export type LeaveTypeUncheckedUpdateManyWithoutOrganizationInput = {
   carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisBenefitTopsUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  countsFullyForGratuity?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   countsCalendarDays?: Prisma.BoolFieldUpdateOperationsInput | boolean
   balanceLink?: Prisma.NullableEnumLeaveBalanceLinkFieldUpdateOperationsInput | $Enums.LeaveBalanceLink | null
@@ -4890,6 +5048,8 @@ export type LeaveTypeCreateManyLinkedLeaveTypeInput = {
   carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean | null
   countsCalendarDays?: boolean
   balanceLink?: $Enums.LeaveBalanceLink | null
@@ -4931,6 +5091,8 @@ export type LeaveTypeUpdateWithoutLinkedLeaveTypeInput = {
   carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisBenefitTopsUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  countsFullyForGratuity?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   countsCalendarDays?: Prisma.BoolFieldUpdateOperationsInput | boolean
   balanceLink?: Prisma.NullableEnumLeaveBalanceLinkFieldUpdateOperationsInput | $Enums.LeaveBalanceLink | null
@@ -4986,6 +5148,8 @@ export type LeaveTypeUncheckedUpdateWithoutLinkedLeaveTypeInput = {
   carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisBenefitTopsUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  countsFullyForGratuity?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   countsCalendarDays?: Prisma.BoolFieldUpdateOperationsInput | boolean
   balanceLink?: Prisma.NullableEnumLeaveBalanceLinkFieldUpdateOperationsInput | $Enums.LeaveBalanceLink | null
@@ -5040,6 +5204,8 @@ export type LeaveTypeUncheckedUpdateManyWithoutLinkedLeaveTypeInput = {
   carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisBenefitTopsUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  countsFullyForGratuity?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   countsCalendarDays?: Prisma.BoolFieldUpdateOperationsInput | boolean
   balanceLink?: Prisma.NullableEnumLeaveBalanceLinkFieldUpdateOperationsInput | $Enums.LeaveBalanceLink | null
@@ -5212,6 +5378,8 @@ export type LeaveTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   carryIntoRenewal?: boolean
   paySteps?: boolean
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean
   countsCalendarDays?: boolean
   balanceLink?: boolean
@@ -5270,6 +5438,8 @@ export type LeaveTypeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   carryIntoRenewal?: boolean
   paySteps?: boolean
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean
   countsCalendarDays?: boolean
   balanceLink?: boolean
@@ -5315,6 +5485,8 @@ export type LeaveTypeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   carryIntoRenewal?: boolean
   paySteps?: boolean
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean
   countsCalendarDays?: boolean
   balanceLink?: boolean
@@ -5360,6 +5532,8 @@ export type LeaveTypeSelectScalar = {
   carryIntoRenewal?: boolean
   paySteps?: boolean
   offsetsNisBenefit?: boolean
+  nisBenefitTopsUp?: boolean
+  countsFullyForGratuity?: boolean
   chargesWeekendBetween?: boolean
   countsCalendarDays?: boolean
   balanceLink?: boolean
@@ -5378,7 +5552,7 @@ export type LeaveTypeSelectScalar = {
   updatedAt?: boolean
 }
 
-export type LeaveTypeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "description" | "category" | "unit" | "isPaid" | "requiresBalance" | "requiresDocument" | "documentRequiredAfter" | "minimumNoticeDays" | "maximumConsecutiveDays" | "allowsHalfDay" | "allowsNegativeBalance" | "carryForwardAllowed" | "carryForwardLimit" | "carryForwardExpiryDays" | "waitBeforeUseMonths" | "waitCountsEachYear" | "payOutAtContractEnd" | "carryIntoRenewal" | "paySteps" | "offsetsNisBenefit" | "chargesWeekendBetween" | "countsCalendarDays" | "balanceLink" | "linkedLeaveTypeId" | "documentRulesMatch" | "missingDocumentMode" | "documentDueDays" | "documentReminderDays" | "allowsDocumentWaiver" | "leaveYearBasis" | "colour" | "sortOrder" | "isSystem" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["leaveType"]>
+export type LeaveTypeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "description" | "category" | "unit" | "isPaid" | "requiresBalance" | "requiresDocument" | "documentRequiredAfter" | "minimumNoticeDays" | "maximumConsecutiveDays" | "allowsHalfDay" | "allowsNegativeBalance" | "carryForwardAllowed" | "carryForwardLimit" | "carryForwardExpiryDays" | "waitBeforeUseMonths" | "waitCountsEachYear" | "payOutAtContractEnd" | "carryIntoRenewal" | "paySteps" | "offsetsNisBenefit" | "nisBenefitTopsUp" | "countsFullyForGratuity" | "chargesWeekendBetween" | "countsCalendarDays" | "balanceLink" | "linkedLeaveTypeId" | "documentRulesMatch" | "missingDocumentMode" | "documentDueDays" | "documentReminderDays" | "allowsDocumentWaiver" | "leaveYearBasis" | "colour" | "sortOrder" | "isSystem" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["leaveType"]>
 export type LeaveTypeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   entitlementRules?: boolean | Prisma.LeaveType$entitlementRulesArgs<ExtArgs>
@@ -5471,6 +5645,14 @@ export type $LeaveTypePayload<ExtArgs extends runtime.Types.Extensions.InternalA
      * Take the NIS benefit (sickness, maternity) paid for this leave off pay.
      */
     offsetsNisBenefit: boolean
+    /**
+     * With offsetsNisBenefit: pay what the steps give, or full pay less the NIS benefit when that is more. False: all of the benefit comes off.
+     */
+    nisBenefitTopsUp: boolean
+    /**
+     * Days of this leave not paid in full still count in full for gratuity.
+     */
+    countsFullyForGratuity: boolean
     /**
      * Charge a weekend that falls between two days of this leave. Null: only for sick leave (as before).
      */
@@ -5975,6 +6157,8 @@ export interface LeaveTypeFieldRefs {
   readonly carryIntoRenewal: Prisma.FieldRef<"LeaveType", 'Boolean'>
   readonly paySteps: Prisma.FieldRef<"LeaveType", 'Json'>
   readonly offsetsNisBenefit: Prisma.FieldRef<"LeaveType", 'Boolean'>
+  readonly nisBenefitTopsUp: Prisma.FieldRef<"LeaveType", 'Boolean'>
+  readonly countsFullyForGratuity: Prisma.FieldRef<"LeaveType", 'Boolean'>
   readonly chargesWeekendBetween: Prisma.FieldRef<"LeaveType", 'Boolean'>
   readonly countsCalendarDays: Prisma.FieldRef<"LeaveType", 'Boolean'>
   readonly balanceLink: Prisma.FieldRef<"LeaveType", 'LeaveBalanceLink'>

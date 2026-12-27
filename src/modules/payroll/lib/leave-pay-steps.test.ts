@@ -44,4 +44,14 @@ describe("leave pay steps", () => {
     expect(result.parts).toEqual([{ percent: 100, days: 1.5 }, { percent: 50, days: 0.5 }]);
     expect(result.unpaidDays).toBe(0.25);
   });
+
+  it("keeps the calendar-day choice, and values each day by its own pay", () => {
+    const calendar = { ...maternity, dayUnit: "CALENDAR" as const };
+    expect(parseLeavePaySteps(calendar)).toEqual(calendar);
+    expect(parseLeavePaySteps({ ...maternity, dayUnit: "WORKING" })).toEqual(maternity);
+    expect(leavePayStepsText(calendar)).toBe("30 calendar days at 100%, 60 calendar days at 50%, then 0% (counted for each leave)");
+    // A weekend uses up two days of the step and holds no pay.
+    const days = [{ date: "2027-02-05", weight: 1, pay: 1 }, { date: "2027-02-06", weight: 1, pay: 0 }, { date: "2027-02-07", weight: 1, pay: 0 }, { date: "2027-02-08", weight: 1, pay: 1 }];
+    expect(leavePayInPeriod({ steps: { steps: [{ days: 3, percent: 100 }], after: 50, count: "EACH_LEAVE" }, days, from: "2027-02-01" })).toMatchObject({ parts: [{ percent: 100, days: 3 }, { percent: 50, days: 1 }], unpaidDays: 0.5 });
+  });
 });

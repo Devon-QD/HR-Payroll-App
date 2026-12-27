@@ -32,6 +32,11 @@ export type LeaveEventKindAvgAggregateOutputType = {
   periodMonths: number | null
   startsWithinDaysBefore: number | null
   startsWithinDaysAfter: number | null
+  minimumServiceMonths: number | null
+  minimumDaysWorked: number | null
+  daysWorkedMonths: number | null
+  noticeDaysBeforeEvent: number | null
+  paidOnceInMonths: number | null
   sortOrder: number | null
 }
 
@@ -41,6 +46,11 @@ export type LeaveEventKindSumAggregateOutputType = {
   periodMonths: number | null
   startsWithinDaysBefore: number | null
   startsWithinDaysAfter: number | null
+  minimumServiceMonths: number | null
+  minimumDaysWorked: number | null
+  daysWorkedMonths: number | null
+  noticeDaysBeforeEvent: number | null
+  paidOnceInMonths: number | null
   sortOrder: number | null
 }
 
@@ -60,6 +70,12 @@ export type LeaveEventKindMinAggregateOutputType = {
   startsWithinDaysAfter: number | null
   needsDocument: boolean | null
   documentKindId: string | null
+  minimumServiceMonths: number | null
+  minimumDaysWorked: number | null
+  daysWorkedMonths: number | null
+  noticeDaysBeforeEvent: number | null
+  statement: string | null
+  paidOnceInMonths: number | null
   sortOrder: number | null
 }
 
@@ -79,6 +95,12 @@ export type LeaveEventKindMaxAggregateOutputType = {
   startsWithinDaysAfter: number | null
   needsDocument: boolean | null
   documentKindId: string | null
+  minimumServiceMonths: number | null
+  minimumDaysWorked: number | null
+  daysWorkedMonths: number | null
+  noticeDaysBeforeEvent: number | null
+  statement: string | null
+  paidOnceInMonths: number | null
   sortOrder: number | null
 }
 
@@ -99,6 +121,12 @@ export type LeaveEventKindCountAggregateOutputType = {
   startsWithinDaysAfter: number
   needsDocument: number
   documentKindId: number
+  minimumServiceMonths: number
+  minimumDaysWorked: number
+  daysWorkedMonths: number
+  noticeDaysBeforeEvent: number
+  statement: number
+  paidOnceInMonths: number
   sortOrder: number
   _all: number
 }
@@ -110,6 +138,11 @@ export type LeaveEventKindAvgAggregateInputType = {
   periodMonths?: true
   startsWithinDaysBefore?: true
   startsWithinDaysAfter?: true
+  minimumServiceMonths?: true
+  minimumDaysWorked?: true
+  daysWorkedMonths?: true
+  noticeDaysBeforeEvent?: true
+  paidOnceInMonths?: true
   sortOrder?: true
 }
 
@@ -119,6 +152,11 @@ export type LeaveEventKindSumAggregateInputType = {
   periodMonths?: true
   startsWithinDaysBefore?: true
   startsWithinDaysAfter?: true
+  minimumServiceMonths?: true
+  minimumDaysWorked?: true
+  daysWorkedMonths?: true
+  noticeDaysBeforeEvent?: true
+  paidOnceInMonths?: true
   sortOrder?: true
 }
 
@@ -138,6 +176,12 @@ export type LeaveEventKindMinAggregateInputType = {
   startsWithinDaysAfter?: true
   needsDocument?: true
   documentKindId?: true
+  minimumServiceMonths?: true
+  minimumDaysWorked?: true
+  daysWorkedMonths?: true
+  noticeDaysBeforeEvent?: true
+  statement?: true
+  paidOnceInMonths?: true
   sortOrder?: true
 }
 
@@ -157,6 +201,12 @@ export type LeaveEventKindMaxAggregateInputType = {
   startsWithinDaysAfter?: true
   needsDocument?: true
   documentKindId?: true
+  minimumServiceMonths?: true
+  minimumDaysWorked?: true
+  daysWorkedMonths?: true
+  noticeDaysBeforeEvent?: true
+  statement?: true
+  paidOnceInMonths?: true
   sortOrder?: true
 }
 
@@ -177,6 +227,12 @@ export type LeaveEventKindCountAggregateInputType = {
   startsWithinDaysAfter?: true
   needsDocument?: true
   documentKindId?: true
+  minimumServiceMonths?: true
+  minimumDaysWorked?: true
+  daysWorkedMonths?: true
+  noticeDaysBeforeEvent?: true
+  statement?: true
+  paidOnceInMonths?: true
   sortOrder?: true
   _all?: true
 }
@@ -284,6 +340,12 @@ export type LeaveEventKindGroupByOutputType = {
   startsWithinDaysAfter: number | null
   needsDocument: boolean
   documentKindId: string | null
+  minimumServiceMonths: number | null
+  minimumDaysWorked: number | null
+  daysWorkedMonths: number | null
+  noticeDaysBeforeEvent: number | null
+  statement: string | null
+  paidOnceInMonths: number | null
   sortOrder: number
   _count: LeaveEventKindCountAggregateOutputType | null
   _avg: LeaveEventKindAvgAggregateOutputType | null
@@ -327,6 +389,12 @@ export type LeaveEventKindWhereInput = {
   startsWithinDaysAfter?: Prisma.IntNullableFilter<"LeaveEventKind"> | number | null
   needsDocument?: Prisma.BoolFilter<"LeaveEventKind"> | boolean
   documentKindId?: Prisma.StringNullableFilter<"LeaveEventKind"> | string | null
+  minimumServiceMonths?: Prisma.IntNullableFilter<"LeaveEventKind"> | number | null
+  minimumDaysWorked?: Prisma.IntNullableFilter<"LeaveEventKind"> | number | null
+  daysWorkedMonths?: Prisma.IntNullableFilter<"LeaveEventKind"> | number | null
+  noticeDaysBeforeEvent?: Prisma.IntNullableFilter<"LeaveEventKind"> | number | null
+  statement?: Prisma.StringNullableFilter<"LeaveEventKind"> | string | null
+  paidOnceInMonths?: Prisma.IntNullableFilter<"LeaveEventKind"> | number | null
   sortOrder?: Prisma.IntFilter<"LeaveEventKind"> | number
   version?: Prisma.XOR<Prisma.LeaveEventVersionScalarRelationFilter, Prisma.LeaveEventVersionWhereInput>
   documentKind?: Prisma.XOR<Prisma.LeaveDocumentKindNullableScalarRelationFilter, Prisma.LeaveDocumentKindWhereInput> | null
@@ -350,6 +418,12 @@ export type LeaveEventKindOrderByWithRelationInput = {
   startsWithinDaysAfter?: Prisma.SortOrderInput | Prisma.SortOrder
   needsDocument?: Prisma.SortOrder
   documentKindId?: Prisma.SortOrderInput | Prisma.SortOrder
+  minimumServiceMonths?: Prisma.SortOrderInput | Prisma.SortOrder
+  minimumDaysWorked?: Prisma.SortOrderInput | Prisma.SortOrder
+  daysWorkedMonths?: Prisma.SortOrderInput | Prisma.SortOrder
+  noticeDaysBeforeEvent?: Prisma.SortOrderInput | Prisma.SortOrder
+  statement?: Prisma.SortOrderInput | Prisma.SortOrder
+  paidOnceInMonths?: Prisma.SortOrderInput | Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   version?: Prisma.LeaveEventVersionOrderByWithRelationInput
   documentKind?: Prisma.LeaveDocumentKindOrderByWithRelationInput
@@ -377,6 +451,12 @@ export type LeaveEventKindWhereUniqueInput = Prisma.AtLeast<{
   startsWithinDaysAfter?: Prisma.IntNullableFilter<"LeaveEventKind"> | number | null
   needsDocument?: Prisma.BoolFilter<"LeaveEventKind"> | boolean
   documentKindId?: Prisma.StringNullableFilter<"LeaveEventKind"> | string | null
+  minimumServiceMonths?: Prisma.IntNullableFilter<"LeaveEventKind"> | number | null
+  minimumDaysWorked?: Prisma.IntNullableFilter<"LeaveEventKind"> | number | null
+  daysWorkedMonths?: Prisma.IntNullableFilter<"LeaveEventKind"> | number | null
+  noticeDaysBeforeEvent?: Prisma.IntNullableFilter<"LeaveEventKind"> | number | null
+  statement?: Prisma.StringNullableFilter<"LeaveEventKind"> | string | null
+  paidOnceInMonths?: Prisma.IntNullableFilter<"LeaveEventKind"> | number | null
   sortOrder?: Prisma.IntFilter<"LeaveEventKind"> | number
   version?: Prisma.XOR<Prisma.LeaveEventVersionScalarRelationFilter, Prisma.LeaveEventVersionWhereInput>
   documentKind?: Prisma.XOR<Prisma.LeaveDocumentKindNullableScalarRelationFilter, Prisma.LeaveDocumentKindWhereInput> | null
@@ -400,6 +480,12 @@ export type LeaveEventKindOrderByWithAggregationInput = {
   startsWithinDaysAfter?: Prisma.SortOrderInput | Prisma.SortOrder
   needsDocument?: Prisma.SortOrder
   documentKindId?: Prisma.SortOrderInput | Prisma.SortOrder
+  minimumServiceMonths?: Prisma.SortOrderInput | Prisma.SortOrder
+  minimumDaysWorked?: Prisma.SortOrderInput | Prisma.SortOrder
+  daysWorkedMonths?: Prisma.SortOrderInput | Prisma.SortOrder
+  noticeDaysBeforeEvent?: Prisma.SortOrderInput | Prisma.SortOrder
+  statement?: Prisma.SortOrderInput | Prisma.SortOrder
+  paidOnceInMonths?: Prisma.SortOrderInput | Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   _count?: Prisma.LeaveEventKindCountOrderByAggregateInput
   _avg?: Prisma.LeaveEventKindAvgOrderByAggregateInput
@@ -428,6 +514,12 @@ export type LeaveEventKindScalarWhereWithAggregatesInput = {
   startsWithinDaysAfter?: Prisma.IntNullableWithAggregatesFilter<"LeaveEventKind"> | number | null
   needsDocument?: Prisma.BoolWithAggregatesFilter<"LeaveEventKind"> | boolean
   documentKindId?: Prisma.StringNullableWithAggregatesFilter<"LeaveEventKind"> | string | null
+  minimumServiceMonths?: Prisma.IntNullableWithAggregatesFilter<"LeaveEventKind"> | number | null
+  minimumDaysWorked?: Prisma.IntNullableWithAggregatesFilter<"LeaveEventKind"> | number | null
+  daysWorkedMonths?: Prisma.IntNullableWithAggregatesFilter<"LeaveEventKind"> | number | null
+  noticeDaysBeforeEvent?: Prisma.IntNullableWithAggregatesFilter<"LeaveEventKind"> | number | null
+  statement?: Prisma.StringNullableWithAggregatesFilter<"LeaveEventKind"> | string | null
+  paidOnceInMonths?: Prisma.IntNullableWithAggregatesFilter<"LeaveEventKind"> | number | null
   sortOrder?: Prisma.IntWithAggregatesFilter<"LeaveEventKind"> | number
 }
 
@@ -446,6 +538,12 @@ export type LeaveEventKindCreateInput = {
   startsWithinDaysBefore?: number | null
   startsWithinDaysAfter?: number | null
   needsDocument?: boolean
+  minimumServiceMonths?: number | null
+  minimumDaysWorked?: number | null
+  daysWorkedMonths?: number | null
+  noticeDaysBeforeEvent?: number | null
+  statement?: string | null
+  paidOnceInMonths?: number | null
   sortOrder?: number
   version: Prisma.LeaveEventVersionCreateNestedOneWithoutKindsInput
   documentKind?: Prisma.LeaveDocumentKindCreateNestedOneWithoutEventKindsInput
@@ -469,6 +567,12 @@ export type LeaveEventKindUncheckedCreateInput = {
   startsWithinDaysAfter?: number | null
   needsDocument?: boolean
   documentKindId?: string | null
+  minimumServiceMonths?: number | null
+  minimumDaysWorked?: number | null
+  daysWorkedMonths?: number | null
+  noticeDaysBeforeEvent?: number | null
+  statement?: string | null
+  paidOnceInMonths?: number | null
   sortOrder?: number
   requests?: Prisma.LeaveRequestEventUncheckedCreateNestedManyWithoutEventKindInput
 }
@@ -488,6 +592,12 @@ export type LeaveEventKindUpdateInput = {
   startsWithinDaysBefore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   startsWithinDaysAfter?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   needsDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minimumServiceMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  minimumDaysWorked?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  daysWorkedMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  noticeDaysBeforeEvent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  statement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidOnceInMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   version?: Prisma.LeaveEventVersionUpdateOneRequiredWithoutKindsNestedInput
   documentKind?: Prisma.LeaveDocumentKindUpdateOneWithoutEventKindsNestedInput
@@ -511,6 +621,12 @@ export type LeaveEventKindUncheckedUpdateInput = {
   startsWithinDaysAfter?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   needsDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
   documentKindId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumServiceMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  minimumDaysWorked?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  daysWorkedMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  noticeDaysBeforeEvent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  statement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidOnceInMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   requests?: Prisma.LeaveRequestEventUncheckedUpdateManyWithoutEventKindNestedInput
 }
@@ -532,6 +648,12 @@ export type LeaveEventKindCreateManyInput = {
   startsWithinDaysAfter?: number | null
   needsDocument?: boolean
   documentKindId?: string | null
+  minimumServiceMonths?: number | null
+  minimumDaysWorked?: number | null
+  daysWorkedMonths?: number | null
+  noticeDaysBeforeEvent?: number | null
+  statement?: string | null
+  paidOnceInMonths?: number | null
   sortOrder?: number
 }
 
@@ -550,6 +672,12 @@ export type LeaveEventKindUpdateManyMutationInput = {
   startsWithinDaysBefore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   startsWithinDaysAfter?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   needsDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minimumServiceMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  minimumDaysWorked?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  daysWorkedMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  noticeDaysBeforeEvent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  statement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidOnceInMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
@@ -570,6 +698,12 @@ export type LeaveEventKindUncheckedUpdateManyInput = {
   startsWithinDaysAfter?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   needsDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
   documentKindId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumServiceMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  minimumDaysWorked?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  daysWorkedMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  noticeDaysBeforeEvent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  statement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidOnceInMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
@@ -605,6 +739,12 @@ export type LeaveEventKindCountOrderByAggregateInput = {
   startsWithinDaysAfter?: Prisma.SortOrder
   needsDocument?: Prisma.SortOrder
   documentKindId?: Prisma.SortOrder
+  minimumServiceMonths?: Prisma.SortOrder
+  minimumDaysWorked?: Prisma.SortOrder
+  daysWorkedMonths?: Prisma.SortOrder
+  noticeDaysBeforeEvent?: Prisma.SortOrder
+  statement?: Prisma.SortOrder
+  paidOnceInMonths?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
 }
 
@@ -614,6 +754,11 @@ export type LeaveEventKindAvgOrderByAggregateInput = {
   periodMonths?: Prisma.SortOrder
   startsWithinDaysBefore?: Prisma.SortOrder
   startsWithinDaysAfter?: Prisma.SortOrder
+  minimumServiceMonths?: Prisma.SortOrder
+  minimumDaysWorked?: Prisma.SortOrder
+  daysWorkedMonths?: Prisma.SortOrder
+  noticeDaysBeforeEvent?: Prisma.SortOrder
+  paidOnceInMonths?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
 }
 
@@ -633,6 +778,12 @@ export type LeaveEventKindMaxOrderByAggregateInput = {
   startsWithinDaysAfter?: Prisma.SortOrder
   needsDocument?: Prisma.SortOrder
   documentKindId?: Prisma.SortOrder
+  minimumServiceMonths?: Prisma.SortOrder
+  minimumDaysWorked?: Prisma.SortOrder
+  daysWorkedMonths?: Prisma.SortOrder
+  noticeDaysBeforeEvent?: Prisma.SortOrder
+  statement?: Prisma.SortOrder
+  paidOnceInMonths?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
 }
 
@@ -652,6 +803,12 @@ export type LeaveEventKindMinOrderByAggregateInput = {
   startsWithinDaysAfter?: Prisma.SortOrder
   needsDocument?: Prisma.SortOrder
   documentKindId?: Prisma.SortOrder
+  minimumServiceMonths?: Prisma.SortOrder
+  minimumDaysWorked?: Prisma.SortOrder
+  daysWorkedMonths?: Prisma.SortOrder
+  noticeDaysBeforeEvent?: Prisma.SortOrder
+  statement?: Prisma.SortOrder
+  paidOnceInMonths?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
 }
 
@@ -661,6 +818,11 @@ export type LeaveEventKindSumOrderByAggregateInput = {
   periodMonths?: Prisma.SortOrder
   startsWithinDaysBefore?: Prisma.SortOrder
   startsWithinDaysAfter?: Prisma.SortOrder
+  minimumServiceMonths?: Prisma.SortOrder
+  minimumDaysWorked?: Prisma.SortOrder
+  daysWorkedMonths?: Prisma.SortOrder
+  noticeDaysBeforeEvent?: Prisma.SortOrder
+  paidOnceInMonths?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
 }
 
@@ -795,6 +957,12 @@ export type LeaveEventKindCreateWithoutDocumentKindInput = {
   startsWithinDaysBefore?: number | null
   startsWithinDaysAfter?: number | null
   needsDocument?: boolean
+  minimumServiceMonths?: number | null
+  minimumDaysWorked?: number | null
+  daysWorkedMonths?: number | null
+  noticeDaysBeforeEvent?: number | null
+  statement?: string | null
+  paidOnceInMonths?: number | null
   sortOrder?: number
   version: Prisma.LeaveEventVersionCreateNestedOneWithoutKindsInput
   requests?: Prisma.LeaveRequestEventCreateNestedManyWithoutEventKindInput
@@ -816,6 +984,12 @@ export type LeaveEventKindUncheckedCreateWithoutDocumentKindInput = {
   startsWithinDaysBefore?: number | null
   startsWithinDaysAfter?: number | null
   needsDocument?: boolean
+  minimumServiceMonths?: number | null
+  minimumDaysWorked?: number | null
+  daysWorkedMonths?: number | null
+  noticeDaysBeforeEvent?: number | null
+  statement?: string | null
+  paidOnceInMonths?: number | null
   sortOrder?: number
   requests?: Prisma.LeaveRequestEventUncheckedCreateNestedManyWithoutEventKindInput
 }
@@ -866,6 +1040,12 @@ export type LeaveEventKindScalarWhereInput = {
   startsWithinDaysAfter?: Prisma.IntNullableFilter<"LeaveEventKind"> | number | null
   needsDocument?: Prisma.BoolFilter<"LeaveEventKind"> | boolean
   documentKindId?: Prisma.StringNullableFilter<"LeaveEventKind"> | string | null
+  minimumServiceMonths?: Prisma.IntNullableFilter<"LeaveEventKind"> | number | null
+  minimumDaysWorked?: Prisma.IntNullableFilter<"LeaveEventKind"> | number | null
+  daysWorkedMonths?: Prisma.IntNullableFilter<"LeaveEventKind"> | number | null
+  noticeDaysBeforeEvent?: Prisma.IntNullableFilter<"LeaveEventKind"> | number | null
+  statement?: Prisma.StringNullableFilter<"LeaveEventKind"> | string | null
+  paidOnceInMonths?: Prisma.IntNullableFilter<"LeaveEventKind"> | number | null
   sortOrder?: Prisma.IntFilter<"LeaveEventKind"> | number
 }
 
@@ -884,6 +1064,12 @@ export type LeaveEventKindCreateWithoutVersionInput = {
   startsWithinDaysBefore?: number | null
   startsWithinDaysAfter?: number | null
   needsDocument?: boolean
+  minimumServiceMonths?: number | null
+  minimumDaysWorked?: number | null
+  daysWorkedMonths?: number | null
+  noticeDaysBeforeEvent?: number | null
+  statement?: string | null
+  paidOnceInMonths?: number | null
   sortOrder?: number
   documentKind?: Prisma.LeaveDocumentKindCreateNestedOneWithoutEventKindsInput
   requests?: Prisma.LeaveRequestEventCreateNestedManyWithoutEventKindInput
@@ -905,6 +1091,12 @@ export type LeaveEventKindUncheckedCreateWithoutVersionInput = {
   startsWithinDaysAfter?: number | null
   needsDocument?: boolean
   documentKindId?: string | null
+  minimumServiceMonths?: number | null
+  minimumDaysWorked?: number | null
+  daysWorkedMonths?: number | null
+  noticeDaysBeforeEvent?: number | null
+  statement?: string | null
+  paidOnceInMonths?: number | null
   sortOrder?: number
   requests?: Prisma.LeaveRequestEventUncheckedCreateNestedManyWithoutEventKindInput
 }
@@ -950,6 +1142,12 @@ export type LeaveEventKindCreateWithoutRequestsInput = {
   startsWithinDaysBefore?: number | null
   startsWithinDaysAfter?: number | null
   needsDocument?: boolean
+  minimumServiceMonths?: number | null
+  minimumDaysWorked?: number | null
+  daysWorkedMonths?: number | null
+  noticeDaysBeforeEvent?: number | null
+  statement?: string | null
+  paidOnceInMonths?: number | null
   sortOrder?: number
   version: Prisma.LeaveEventVersionCreateNestedOneWithoutKindsInput
   documentKind?: Prisma.LeaveDocumentKindCreateNestedOneWithoutEventKindsInput
@@ -972,6 +1170,12 @@ export type LeaveEventKindUncheckedCreateWithoutRequestsInput = {
   startsWithinDaysAfter?: number | null
   needsDocument?: boolean
   documentKindId?: string | null
+  minimumServiceMonths?: number | null
+  minimumDaysWorked?: number | null
+  daysWorkedMonths?: number | null
+  noticeDaysBeforeEvent?: number | null
+  statement?: string | null
+  paidOnceInMonths?: number | null
   sortOrder?: number
 }
 
@@ -1006,6 +1210,12 @@ export type LeaveEventKindUpdateWithoutRequestsInput = {
   startsWithinDaysBefore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   startsWithinDaysAfter?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   needsDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minimumServiceMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  minimumDaysWorked?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  daysWorkedMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  noticeDaysBeforeEvent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  statement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidOnceInMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   version?: Prisma.LeaveEventVersionUpdateOneRequiredWithoutKindsNestedInput
   documentKind?: Prisma.LeaveDocumentKindUpdateOneWithoutEventKindsNestedInput
@@ -1028,6 +1238,12 @@ export type LeaveEventKindUncheckedUpdateWithoutRequestsInput = {
   startsWithinDaysAfter?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   needsDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
   documentKindId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumServiceMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  minimumDaysWorked?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  daysWorkedMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  noticeDaysBeforeEvent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  statement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidOnceInMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
@@ -1047,6 +1263,12 @@ export type LeaveEventKindCreateManyDocumentKindInput = {
   startsWithinDaysBefore?: number | null
   startsWithinDaysAfter?: number | null
   needsDocument?: boolean
+  minimumServiceMonths?: number | null
+  minimumDaysWorked?: number | null
+  daysWorkedMonths?: number | null
+  noticeDaysBeforeEvent?: number | null
+  statement?: string | null
+  paidOnceInMonths?: number | null
   sortOrder?: number
 }
 
@@ -1065,6 +1287,12 @@ export type LeaveEventKindUpdateWithoutDocumentKindInput = {
   startsWithinDaysBefore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   startsWithinDaysAfter?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   needsDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minimumServiceMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  minimumDaysWorked?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  daysWorkedMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  noticeDaysBeforeEvent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  statement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidOnceInMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   version?: Prisma.LeaveEventVersionUpdateOneRequiredWithoutKindsNestedInput
   requests?: Prisma.LeaveRequestEventUpdateManyWithoutEventKindNestedInput
@@ -1086,6 +1314,12 @@ export type LeaveEventKindUncheckedUpdateWithoutDocumentKindInput = {
   startsWithinDaysBefore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   startsWithinDaysAfter?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   needsDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minimumServiceMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  minimumDaysWorked?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  daysWorkedMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  noticeDaysBeforeEvent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  statement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidOnceInMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   requests?: Prisma.LeaveRequestEventUncheckedUpdateManyWithoutEventKindNestedInput
 }
@@ -1106,6 +1340,12 @@ export type LeaveEventKindUncheckedUpdateManyWithoutDocumentKindInput = {
   startsWithinDaysBefore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   startsWithinDaysAfter?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   needsDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minimumServiceMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  minimumDaysWorked?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  daysWorkedMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  noticeDaysBeforeEvent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  statement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidOnceInMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
@@ -1125,6 +1365,12 @@ export type LeaveEventKindCreateManyVersionInput = {
   startsWithinDaysAfter?: number | null
   needsDocument?: boolean
   documentKindId?: string | null
+  minimumServiceMonths?: number | null
+  minimumDaysWorked?: number | null
+  daysWorkedMonths?: number | null
+  noticeDaysBeforeEvent?: number | null
+  statement?: string | null
+  paidOnceInMonths?: number | null
   sortOrder?: number
 }
 
@@ -1143,6 +1389,12 @@ export type LeaveEventKindUpdateWithoutVersionInput = {
   startsWithinDaysBefore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   startsWithinDaysAfter?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   needsDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minimumServiceMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  minimumDaysWorked?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  daysWorkedMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  noticeDaysBeforeEvent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  statement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidOnceInMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   documentKind?: Prisma.LeaveDocumentKindUpdateOneWithoutEventKindsNestedInput
   requests?: Prisma.LeaveRequestEventUpdateManyWithoutEventKindNestedInput
@@ -1164,6 +1416,12 @@ export type LeaveEventKindUncheckedUpdateWithoutVersionInput = {
   startsWithinDaysAfter?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   needsDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
   documentKindId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumServiceMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  minimumDaysWorked?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  daysWorkedMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  noticeDaysBeforeEvent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  statement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidOnceInMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   requests?: Prisma.LeaveRequestEventUncheckedUpdateManyWithoutEventKindNestedInput
 }
@@ -1184,6 +1442,12 @@ export type LeaveEventKindUncheckedUpdateManyWithoutVersionInput = {
   startsWithinDaysAfter?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   needsDocument?: Prisma.BoolFieldUpdateOperationsInput | boolean
   documentKindId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumServiceMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  minimumDaysWorked?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  daysWorkedMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  noticeDaysBeforeEvent?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  statement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paidOnceInMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
@@ -1235,6 +1499,12 @@ export type LeaveEventKindSelect<ExtArgs extends runtime.Types.Extensions.Intern
   startsWithinDaysAfter?: boolean
   needsDocument?: boolean
   documentKindId?: boolean
+  minimumServiceMonths?: boolean
+  minimumDaysWorked?: boolean
+  daysWorkedMonths?: boolean
+  noticeDaysBeforeEvent?: boolean
+  statement?: boolean
+  paidOnceInMonths?: boolean
   sortOrder?: boolean
   version?: boolean | Prisma.LeaveEventVersionDefaultArgs<ExtArgs>
   documentKind?: boolean | Prisma.LeaveEventKind$documentKindArgs<ExtArgs>
@@ -1259,6 +1529,12 @@ export type LeaveEventKindSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   startsWithinDaysAfter?: boolean
   needsDocument?: boolean
   documentKindId?: boolean
+  minimumServiceMonths?: boolean
+  minimumDaysWorked?: boolean
+  daysWorkedMonths?: boolean
+  noticeDaysBeforeEvent?: boolean
+  statement?: boolean
+  paidOnceInMonths?: boolean
   sortOrder?: boolean
   version?: boolean | Prisma.LeaveEventVersionDefaultArgs<ExtArgs>
   documentKind?: boolean | Prisma.LeaveEventKind$documentKindArgs<ExtArgs>
@@ -1281,6 +1557,12 @@ export type LeaveEventKindSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   startsWithinDaysAfter?: boolean
   needsDocument?: boolean
   documentKindId?: boolean
+  minimumServiceMonths?: boolean
+  minimumDaysWorked?: boolean
+  daysWorkedMonths?: boolean
+  noticeDaysBeforeEvent?: boolean
+  statement?: boolean
+  paidOnceInMonths?: boolean
   sortOrder?: boolean
   version?: boolean | Prisma.LeaveEventVersionDefaultArgs<ExtArgs>
   documentKind?: boolean | Prisma.LeaveEventKind$documentKindArgs<ExtArgs>
@@ -1303,10 +1585,16 @@ export type LeaveEventKindSelectScalar = {
   startsWithinDaysAfter?: boolean
   needsDocument?: boolean
   documentKindId?: boolean
+  minimumServiceMonths?: boolean
+  minimumDaysWorked?: boolean
+  daysWorkedMonths?: boolean
+  noticeDaysBeforeEvent?: boolean
+  statement?: boolean
+  paidOnceInMonths?: boolean
   sortOrder?: boolean
 }
 
-export type LeaveEventKindOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "versionId" | "key" | "name" | "helpText" | "relationships" | "asksEventDate" | "daysAllowed" | "dayBasis" | "maxEvents" | "period" | "periodMonths" | "startsWithinDaysBefore" | "startsWithinDaysAfter" | "needsDocument" | "documentKindId" | "sortOrder", ExtArgs["result"]["leaveEventKind"]>
+export type LeaveEventKindOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "versionId" | "key" | "name" | "helpText" | "relationships" | "asksEventDate" | "daysAllowed" | "dayBasis" | "maxEvents" | "period" | "periodMonths" | "startsWithinDaysBefore" | "startsWithinDaysAfter" | "needsDocument" | "documentKindId" | "minimumServiceMonths" | "minimumDaysWorked" | "daysWorkedMonths" | "noticeDaysBeforeEvent" | "statement" | "paidOnceInMonths" | "sortOrder", ExtArgs["result"]["leaveEventKind"]>
 export type LeaveEventKindInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   version?: boolean | Prisma.LeaveEventVersionDefaultArgs<ExtArgs>
   documentKind?: boolean | Prisma.LeaveEventKind$documentKindArgs<ExtArgs>
@@ -1358,6 +1646,27 @@ export type $LeaveEventKindPayload<ExtArgs extends runtime.Types.Extensions.Inte
      * Null = any supporting document.
      */
     documentKindId: string | null
+    /**
+     * Completed months of service needed by the date of the event. Null: none.
+     */
+    minimumServiceMonths: number | null
+    /**
+     * Daily-paid people: days worked needed in the months before the event, in place of the months of service.
+     */
+    minimumDaysWorked: number | null
+    daysWorkedMonths: number | null
+    /**
+     * The request must be sent at least this many days before the event.
+     */
+    noticeDaysBeforeEvent: number | null
+    /**
+     * What the person must confirm when asking ("I intend to return to work").
+     */
+    statement: string | null
+    /**
+     * Leave for another event of this kind starting within this many months of one that was paid is without pay.
+     */
+    paidOnceInMonths: number | null
     sortOrder: number
   }, ExtArgs["result"]["leaveEventKind"]>
   composites: {}
@@ -1801,6 +2110,12 @@ export interface LeaveEventKindFieldRefs {
   readonly startsWithinDaysAfter: Prisma.FieldRef<"LeaveEventKind", 'Int'>
   readonly needsDocument: Prisma.FieldRef<"LeaveEventKind", 'Boolean'>
   readonly documentKindId: Prisma.FieldRef<"LeaveEventKind", 'String'>
+  readonly minimumServiceMonths: Prisma.FieldRef<"LeaveEventKind", 'Int'>
+  readonly minimumDaysWorked: Prisma.FieldRef<"LeaveEventKind", 'Int'>
+  readonly daysWorkedMonths: Prisma.FieldRef<"LeaveEventKind", 'Int'>
+  readonly noticeDaysBeforeEvent: Prisma.FieldRef<"LeaveEventKind", 'Int'>
+  readonly statement: Prisma.FieldRef<"LeaveEventKind", 'String'>
+  readonly paidOnceInMonths: Prisma.FieldRef<"LeaveEventKind", 'Int'>
   readonly sortOrder: Prisma.FieldRef<"LeaveEventKind", 'Int'>
 }
     

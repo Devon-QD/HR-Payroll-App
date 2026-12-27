@@ -1,13 +1,13 @@
 import { EmploymentType, Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { formatDisplayDate } from "@/src/lib/format";
-import { getLeaveEventVersions } from "@/src/modules/hr/data/leave-event-access";
+import { getLeaveEventHistory, getLeaveEventVersions } from "@/src/modules/hr/data/leave-event-access";
 import { getOrganizationHolidayDatesInRange } from "@/src/modules/hr/data/get-organization-holidays";
 import { checkLeaveOffered, getLeaveOfferExceptions, getProfileAssignments, profileAmountSelect, toProfileAmount } from "@/src/modules/hr/data/get-leave-terms";
 import { calculateContractLeaveEntitlementDays, serviceMonthsFor } from "@/src/modules/hr/lib/contract-leave-entitlement";
 import { leaveTermsOn, type ProfileAssignmentInUse } from "@/src/modules/hr/lib/employment-profile";
 import { leaveClashMessage } from "@/src/modules/hr/lib/leave-day-clash";
-import { leaveEventsOn, type LeaveEventRecord } from "@/src/modules/hr/lib/leave-event";
+import { isLeaveEventWithoutPay, leaveEventConditions, leaveEventsOn, type LeaveEventRecord } from "@/src/modules/hr/lib/leave-event";
 import type { LeaveAbsenceRecord } from "@/src/modules/hr/lib/leave-document-rules";
 import type { SimulationInput, SimulationResult } from "@/src/modules/hr/lib/leave-simulation";
 import { describeProfileAmount } from "@/src/modules/hr/lib/profile-amount";
@@ -30,7 +30,7 @@ import {
   type LeaveAssumptions,
   type ValidatedContractLeaveRequest,
 } from "@/src/modules/hr/services/validate-contract-leave-request";
-import { leavePayInPeriod, leavePayStepsText, parseLeavePaySteps } from "@/src/modules/payroll/lib/leave-pay-steps";
+import { calendarDates, leavePayInPeriod, leavePayStepsText, parseLeavePaySteps } from "@/src/modules/payroll/lib/leave-pay-steps";
 
 type Tx = Prisma.TransactionClient;
 /** Something chosen on the form is not there, in plain words. */
@@ -62,7 +62,7 @@ async function run(tx: Tx, organizationId: string, input: SimulationInput) {
   const end = date(input.endDate);
   const type = await tx.leaveType.findFirst({
     where: { id: input.leaveTypeId, organizationId, isActive: true },
-    select: { id: true, name: true, category: true, isPaid: true, paySteps: true, requiresBalance: true, minimumNoticeDays: true, waitBeforeUseMonths: true, waitCountsEachYear: true, maximumConsecutiveDays: true, chargesWeekendBetween: true, countsCalendarDays: true, offsetsNisBenefit: true, balanceLink: true, linkedLeaveType: { select: { name: true } } },
+    select: { id: true, name: true, category: true, isPaid: true, paySteps: true, requiresBalance: true, minimumNoticeDays: true, waitBeforeUseMonths: true, waitCountsEachYear: true, maximumConsecutiveDays: true, chargesWeekendBetween: true, countsCalendarDays: true, offsetsNisBenefit: true, nisBenefitTopsUp: true, balanceLink: true, linkedLeaveType: { select: { name: true } } },
   });
   if (!type) throw new SimulationRefused("That leave type isn't available any more. Refresh the page.");
   const counting = await loadOrganizationLeaveCounting(tx, organizationId);
@@ -143,8 +143,8 @@ async function run(tx: Tx, organizationId: string, input: SimulationInput) {
       leaveTypeId: type.id,
       startDate: start,
       endDate: end,
-      event: input.event ? { ...input.event, note: null } : null,
-      assume: { ...(subject.kind === "MADE_UP" ? { contract: { organizationId, startDate: contract.startDate, endDate: contract.endDate }, person: assumedPerson } : {}), balanceOn: balances, history, events },
+      event: input.event ? { ...input.event, note: null, confirmed: true } : null,
+      assume: { ...(subject.kind === "MADE_UP" ? { contract: { organizationId, startDate: contract.startDate, endDate: contract.endDate }, person: assumedPerson } : {}), balanceOn: balances, history, events, ...(subject.kind === "MADE_UP" ? { serviceFrom: subject.serviceFrom } : {}) },
       db: tx,
       ...options,
     });
@@ -189,6 +189,7 @@ async function run(tx: Tx, organizationId: string, input: SimulationInput) {
   if (type.waitBeforeUseMonths) reasons.push({ label: "Waiting period", text: `Can be taken after ${type.waitBeforeUseMonths} months of ${type.waitCountsEachYear ? "each contract year" : "the contract"}.` });
   if (type.maximumConsecutiveDays) reasons.push({ label: "Longest leave", text: `At most ${days(Number(type.maximumConsecutiveDays))} at a time.` });
   if (eventKind) reasons.push({ label: "Event", text: `${eventKind.name}${eventKind.daysAllowed == null ? "" : `: up to ${days(eventKind.daysAllowed)}`}.` });
+  if (eventKind) for (const text of leaveEventConditions(eventKind)) reasons.push({ label: "Condition", text: `${text}.` });
 
   const asked = validated ? Number(validated.requestedQuantity) : await countDays(start, end);
   const fromLinked = validated?.linkedLeaveTypeId || validated?.vacationSliceQuantity != null ? Number(validated!.vacationSliceQuantity) : 0;
@@ -207,14 +208,19 @@ async function run(tx: Tx, organizationId: string, input: SimulationInput) {
   // Pay.
   const pay: string[] = [];
   const steps = type.isPaid ? parseLeavePaySteps(type.paySteps) : null;
-  if (!type.isPaid) pay.push("Unpaid leave.");
+  // Paid once in so many months: this one may be without pay.
+  const pastEvents = eventKind?.paidOnceInMonths ? [...(subject.kind === "PERSON" ? await getLeaveEventHistory(subject.employeeId, {}, tx) : []), ...events] : [];
+  const withoutPay = eventKind != null && isLeaveEventWithoutPay({ kind: eventKind, leaveTypeId: type.id, relationship: input.event!.relationship, eventDate: input.event!.eventDate, startDate: input.startDate }, pastEvents);
+  if (withoutPay) pay.push(`Without pay: another ${eventKind.name} was paid less than ${eventKind.paidOnceInMonths} months before.`);
+  else if (!type.isPaid) pay.push("Unpaid leave.");
   else if (!steps) pay.push("Full pay.");
   else {
     pay.push(`${leavePayStepsText(steps)}.`);
     if (validated) {
       const ordinary = validated.days.filter((day) => day.portion !== "EXTENDED").map((day) => ({ date: iso(day.leaveDate), weight: Number(day.quantity) }));
       const before = steps.count === "LEAVE_YEAR" && input.earlier && (!own || input.earlier.startDate >= iso(own.cycleStart)) ? history.map((row) => ({ date: row.startDate, weight: row.quantity })) : [];
-      const parts = leavePayInPeriod({ steps, days: [...before, ...ordinary], from: input.startDate }).parts;
+      const taken = steps.dayUnit === "CALENDAR" ? calendarDates(input.startDate, input.endDate).map((day) => ({ date: day, weight: 1 })) : ordinary;
+      const parts = leavePayInPeriod({ steps, days: [...before, ...taken], from: input.startDate }).parts;
       if (parts.length > 0) pay.push(`This leave: ${parts.map((part) => `${days(part.days)} at ${part.percent}%`).join(", ")}.`);
       if (steps.count === "LEAVE_YEAR" && subject.kind === "PERSON") warnings.push("Pay steps count over the leave year. Leave this person really took this year is not counted in the pay shown here, only the earlier leave typed on this page.");
     }
@@ -225,7 +231,7 @@ async function run(tx: Tx, organizationId: string, input: SimulationInput) {
     for (const part of sick.parts) pay.push(`Proposed: ${days(part.days)} from ${formatDisplayDate(part.from)} on ${part.payClassName}.`);
     reasons.push({ label: "Sick leave policy", text: `${sick.policyName}, version ${sick.policyVersion}, covers the days from ${formatDisplayDate(sick.extendedFrom)}.` });
   }
-  if (type.isPaid && type.offsetsNisBenefit) pay.push("The NIS benefit for this leave is taken off pay.");
+  if (type.isPaid && type.offsetsNisBenefit && !withoutPay) pay.push(type.nisBenefitTopsUp ? "If this and the NIS benefit come to less than full pay, the difference is paid after the leave." : "The NIS benefit for this leave is taken off pay.");
 
   return {
     who,

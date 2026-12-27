@@ -100,6 +100,8 @@ import {
 } from "@/src/modules/payroll/lib/money";
 import type { SickPayDay } from "@/src/modules/payroll/lib/extended-sick-pay";
 
+export type LeaveCutMark = { leaveRequestId?: string; countsForGratuity?: boolean };
+
 export type PayslipLineItem = {
   label: string;
   amount: number;
@@ -125,6 +127,8 @@ export type PayslipLineItem = {
   backPay?: { decisionId: string };
   /** NIS benefit taken off: the record it settles (marked taken when posted). */
   nisBenefit?: { offsetId: string };
+  /** Leave not paid in full: which leave (when it is made up to full pay), and whether gratuity still counts it in full. */
+  leaveCut?: LeaveCutMark;
 };
 
 /** Label hints for earning lines promoted into the identity meta rows. */
@@ -223,6 +227,8 @@ export type PayslipEarningInput = {
   backPay?: { decisionId: string };
   /** NIS benefit taken off: the record it settles (marked taken when posted). */
   nisBenefit?: { offsetId: string };
+  /** Leave not paid in full: which leave (when it is made up to full pay), and whether gratuity still counts it in full. */
+  leaveCut?: LeaveCutMark;
 };
 
 export type PayslipDeductionInput = {
@@ -236,6 +242,8 @@ export type PayslipDeductionInput = {
   recurringItemId?: string;
   /** NIS benefit taken off after tax: the record it settles. */
   nisBenefit?: { offsetId: string };
+  /** Leave not paid in full: which leave (when it is made up to full pay), and whether gratuity still counts it in full. */
+  leaveCut?: LeaveCutMark;
 };
 
 export type PayslipBankAccountInput = {
@@ -1393,6 +1401,7 @@ export function assemblePayslipPreview(
       ...(element.leavePayout ? { leavePayout: element.leavePayout } : {}),
       ...(element.backPay ? { backPay: element.backPay } : {}),
       ...(element.nisBenefit ? { nisBenefit: element.nisBenefit } : {}),
+      ...(element.leaveCut ? { leaveCut: element.leaveCut } : {}),
     });
 
     const periodAmountCents = toCents(periodAmount);
@@ -2044,6 +2053,7 @@ export function assemblePayslipPreview(
       amount,
       code: deduction.code,
       ...(deduction.nisBenefit ? { nisBenefit: deduction.nisBenefit } : {}),
+      ...(deduction.leaveCut ? { leaveCut: deduction.leaveCut } : {}),
       detail:
         amount < wanted
           ? [deduction.detail, `${amount.toFixed(2)} of ${wanted.toFixed(2)} taken: limit on deductions`].filter(Boolean).join(" · ")

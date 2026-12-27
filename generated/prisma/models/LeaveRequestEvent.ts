@@ -32,6 +32,7 @@ export type LeaveRequestEventMinAggregateOutputType = {
   relationship: string | null
   eventDate: Date | null
   note: string | null
+  statement: string | null
   createdAt: Date | null
 }
 
@@ -41,6 +42,7 @@ export type LeaveRequestEventMaxAggregateOutputType = {
   relationship: string | null
   eventDate: Date | null
   note: string | null
+  statement: string | null
   createdAt: Date | null
 }
 
@@ -50,6 +52,7 @@ export type LeaveRequestEventCountAggregateOutputType = {
   relationship: number
   eventDate: number
   note: number
+  statement: number
   createdAt: number
   _all: number
 }
@@ -61,6 +64,7 @@ export type LeaveRequestEventMinAggregateInputType = {
   relationship?: true
   eventDate?: true
   note?: true
+  statement?: true
   createdAt?: true
 }
 
@@ -70,6 +74,7 @@ export type LeaveRequestEventMaxAggregateInputType = {
   relationship?: true
   eventDate?: true
   note?: true
+  statement?: true
   createdAt?: true
 }
 
@@ -79,6 +84,7 @@ export type LeaveRequestEventCountAggregateInputType = {
   relationship?: true
   eventDate?: true
   note?: true
+  statement?: true
   createdAt?: true
   _all?: true
 }
@@ -161,6 +167,7 @@ export type LeaveRequestEventGroupByOutputType = {
   relationship: string | null
   eventDate: Date | null
   note: string | null
+  statement: string | null
   createdAt: Date
   _count: LeaveRequestEventCountAggregateOutputType | null
   _min: LeaveRequestEventMinAggregateOutputType | null
@@ -191,6 +198,7 @@ export type LeaveRequestEventWhereInput = {
   relationship?: Prisma.StringNullableFilter<"LeaveRequestEvent"> | string | null
   eventDate?: Prisma.DateTimeNullableFilter<"LeaveRequestEvent"> | Date | string | null
   note?: Prisma.StringNullableFilter<"LeaveRequestEvent"> | string | null
+  statement?: Prisma.StringNullableFilter<"LeaveRequestEvent"> | string | null
   createdAt?: Prisma.DateTimeFilter<"LeaveRequestEvent"> | Date | string
   leaveRequest?: Prisma.XOR<Prisma.LeaveRequestScalarRelationFilter, Prisma.LeaveRequestWhereInput>
   eventKind?: Prisma.XOR<Prisma.LeaveEventKindScalarRelationFilter, Prisma.LeaveEventKindWhereInput>
@@ -202,6 +210,7 @@ export type LeaveRequestEventOrderByWithRelationInput = {
   relationship?: Prisma.SortOrderInput | Prisma.SortOrder
   eventDate?: Prisma.SortOrderInput | Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
+  statement?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   leaveRequest?: Prisma.LeaveRequestOrderByWithRelationInput
   eventKind?: Prisma.LeaveEventKindOrderByWithRelationInput
@@ -216,6 +225,7 @@ export type LeaveRequestEventWhereUniqueInput = Prisma.AtLeast<{
   relationship?: Prisma.StringNullableFilter<"LeaveRequestEvent"> | string | null
   eventDate?: Prisma.DateTimeNullableFilter<"LeaveRequestEvent"> | Date | string | null
   note?: Prisma.StringNullableFilter<"LeaveRequestEvent"> | string | null
+  statement?: Prisma.StringNullableFilter<"LeaveRequestEvent"> | string | null
   createdAt?: Prisma.DateTimeFilter<"LeaveRequestEvent"> | Date | string
   leaveRequest?: Prisma.XOR<Prisma.LeaveRequestScalarRelationFilter, Prisma.LeaveRequestWhereInput>
   eventKind?: Prisma.XOR<Prisma.LeaveEventKindScalarRelationFilter, Prisma.LeaveEventKindWhereInput>
@@ -227,6 +237,7 @@ export type LeaveRequestEventOrderByWithAggregationInput = {
   relationship?: Prisma.SortOrderInput | Prisma.SortOrder
   eventDate?: Prisma.SortOrderInput | Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
+  statement?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.LeaveRequestEventCountOrderByAggregateInput
   _max?: Prisma.LeaveRequestEventMaxOrderByAggregateInput
@@ -242,6 +253,7 @@ export type LeaveRequestEventScalarWhereWithAggregatesInput = {
   relationship?: Prisma.StringNullableWithAggregatesFilter<"LeaveRequestEvent"> | string | null
   eventDate?: Prisma.DateTimeNullableWithAggregatesFilter<"LeaveRequestEvent"> | Date | string | null
   note?: Prisma.StringNullableWithAggregatesFilter<"LeaveRequestEvent"> | string | null
+  statement?: Prisma.StringNullableWithAggregatesFilter<"LeaveRequestEvent"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"LeaveRequestEvent"> | Date | string
 }
 
@@ -249,6 +261,7 @@ export type LeaveRequestEventCreateInput = {
   relationship?: string | null
   eventDate?: Date | string | null
   note?: string | null
+  statement?: string | null
   createdAt?: Date | string
   leaveRequest: Prisma.LeaveRequestCreateNestedOneWithoutEventInput
   eventKind: Prisma.LeaveEventKindCreateNestedOneWithoutRequestsInput
@@ -260,6 +273,7 @@ export type LeaveRequestEventUncheckedCreateInput = {
   relationship?: string | null
   eventDate?: Date | string | null
   note?: string | null
+  statement?: string | null
   createdAt?: Date | string
 }
 
@@ -267,6 +281,7 @@ export type LeaveRequestEventUpdateInput = {
   relationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   eventDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   leaveRequest?: Prisma.LeaveRequestUpdateOneRequiredWithoutEventNestedInput
   eventKind?: Prisma.LeaveEventKindUpdateOneRequiredWithoutRequestsNestedInput
@@ -278,6 +293,7 @@ export type LeaveRequestEventUncheckedUpdateInput = {
   relationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   eventDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -287,6 +303,7 @@ export type LeaveRequestEventCreateManyInput = {
   relationship?: string | null
   eventDate?: Date | string | null
   note?: string | null
+  statement?: string | null
   createdAt?: Date | string
 }
 
@@ -294,6 +311,7 @@ export type LeaveRequestEventUpdateManyMutationInput = {
   relationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   eventDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -303,6 +321,7 @@ export type LeaveRequestEventUncheckedUpdateManyInput = {
   relationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   eventDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -327,6 +346,7 @@ export type LeaveRequestEventCountOrderByAggregateInput = {
   relationship?: Prisma.SortOrder
   eventDate?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  statement?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -336,6 +356,7 @@ export type LeaveRequestEventMaxOrderByAggregateInput = {
   relationship?: Prisma.SortOrder
   eventDate?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  statement?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -345,6 +366,7 @@ export type LeaveRequestEventMinOrderByAggregateInput = {
   relationship?: Prisma.SortOrder
   eventDate?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  statement?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -426,6 +448,7 @@ export type LeaveRequestEventCreateWithoutLeaveRequestInput = {
   relationship?: string | null
   eventDate?: Date | string | null
   note?: string | null
+  statement?: string | null
   createdAt?: Date | string
   eventKind: Prisma.LeaveEventKindCreateNestedOneWithoutRequestsInput
 }
@@ -435,6 +458,7 @@ export type LeaveRequestEventUncheckedCreateWithoutLeaveRequestInput = {
   relationship?: string | null
   eventDate?: Date | string | null
   note?: string | null
+  statement?: string | null
   createdAt?: Date | string
 }
 
@@ -458,6 +482,7 @@ export type LeaveRequestEventUpdateWithoutLeaveRequestInput = {
   relationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   eventDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   eventKind?: Prisma.LeaveEventKindUpdateOneRequiredWithoutRequestsNestedInput
 }
@@ -467,6 +492,7 @@ export type LeaveRequestEventUncheckedUpdateWithoutLeaveRequestInput = {
   relationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   eventDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -474,6 +500,7 @@ export type LeaveRequestEventCreateWithoutEventKindInput = {
   relationship?: string | null
   eventDate?: Date | string | null
   note?: string | null
+  statement?: string | null
   createdAt?: Date | string
   leaveRequest: Prisma.LeaveRequestCreateNestedOneWithoutEventInput
 }
@@ -483,6 +510,7 @@ export type LeaveRequestEventUncheckedCreateWithoutEventKindInput = {
   relationship?: string | null
   eventDate?: Date | string | null
   note?: string | null
+  statement?: string | null
   createdAt?: Date | string
 }
 
@@ -521,6 +549,7 @@ export type LeaveRequestEventScalarWhereInput = {
   relationship?: Prisma.StringNullableFilter<"LeaveRequestEvent"> | string | null
   eventDate?: Prisma.DateTimeNullableFilter<"LeaveRequestEvent"> | Date | string | null
   note?: Prisma.StringNullableFilter<"LeaveRequestEvent"> | string | null
+  statement?: Prisma.StringNullableFilter<"LeaveRequestEvent"> | string | null
   createdAt?: Prisma.DateTimeFilter<"LeaveRequestEvent"> | Date | string
 }
 
@@ -529,6 +558,7 @@ export type LeaveRequestEventCreateManyEventKindInput = {
   relationship?: string | null
   eventDate?: Date | string | null
   note?: string | null
+  statement?: string | null
   createdAt?: Date | string
 }
 
@@ -536,6 +566,7 @@ export type LeaveRequestEventUpdateWithoutEventKindInput = {
   relationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   eventDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   leaveRequest?: Prisma.LeaveRequestUpdateOneRequiredWithoutEventNestedInput
 }
@@ -545,6 +576,7 @@ export type LeaveRequestEventUncheckedUpdateWithoutEventKindInput = {
   relationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   eventDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -553,6 +585,7 @@ export type LeaveRequestEventUncheckedUpdateManyWithoutEventKindInput = {
   relationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   eventDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -564,6 +597,7 @@ export type LeaveRequestEventSelect<ExtArgs extends runtime.Types.Extensions.Int
   relationship?: boolean
   eventDate?: boolean
   note?: boolean
+  statement?: boolean
   createdAt?: boolean
   leaveRequest?: boolean | Prisma.LeaveRequestDefaultArgs<ExtArgs>
   eventKind?: boolean | Prisma.LeaveEventKindDefaultArgs<ExtArgs>
@@ -575,6 +609,7 @@ export type LeaveRequestEventSelectCreateManyAndReturn<ExtArgs extends runtime.T
   relationship?: boolean
   eventDate?: boolean
   note?: boolean
+  statement?: boolean
   createdAt?: boolean
   leaveRequest?: boolean | Prisma.LeaveRequestDefaultArgs<ExtArgs>
   eventKind?: boolean | Prisma.LeaveEventKindDefaultArgs<ExtArgs>
@@ -586,6 +621,7 @@ export type LeaveRequestEventSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   relationship?: boolean
   eventDate?: boolean
   note?: boolean
+  statement?: boolean
   createdAt?: boolean
   leaveRequest?: boolean | Prisma.LeaveRequestDefaultArgs<ExtArgs>
   eventKind?: boolean | Prisma.LeaveEventKindDefaultArgs<ExtArgs>
@@ -597,10 +633,11 @@ export type LeaveRequestEventSelectScalar = {
   relationship?: boolean
   eventDate?: boolean
   note?: boolean
+  statement?: boolean
   createdAt?: boolean
 }
 
-export type LeaveRequestEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"leaveRequestId" | "eventKindId" | "relationship" | "eventDate" | "note" | "createdAt", ExtArgs["result"]["leaveRequestEvent"]>
+export type LeaveRequestEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"leaveRequestId" | "eventKindId" | "relationship" | "eventDate" | "note" | "statement" | "createdAt", ExtArgs["result"]["leaveRequestEvent"]>
 export type LeaveRequestEventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   leaveRequest?: boolean | Prisma.LeaveRequestDefaultArgs<ExtArgs>
   eventKind?: boolean | Prisma.LeaveEventKindDefaultArgs<ExtArgs>
@@ -626,6 +663,10 @@ export type $LeaveRequestEventPayload<ExtArgs extends runtime.Types.Extensions.I
     relationship: string | null
     eventDate: Date | null
     note: string | null
+    /**
+     * The words the person confirmed, as they stood that day.
+     */
+    statement: string | null
     createdAt: Date
   }, ExtArgs["result"]["leaveRequestEvent"]>
   composites: {}
@@ -1057,6 +1098,7 @@ export interface LeaveRequestEventFieldRefs {
   readonly relationship: Prisma.FieldRef<"LeaveRequestEvent", 'String'>
   readonly eventDate: Prisma.FieldRef<"LeaveRequestEvent", 'DateTime'>
   readonly note: Prisma.FieldRef<"LeaveRequestEvent", 'String'>
+  readonly statement: Prisma.FieldRef<"LeaveRequestEvent", 'String'>
   readonly createdAt: Prisma.FieldRef<"LeaveRequestEvent", 'DateTime'>
 }
     

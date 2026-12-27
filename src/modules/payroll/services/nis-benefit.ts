@@ -4,7 +4,7 @@ import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-even
 import { checkNisBenefitAmount } from "@/src/modules/payroll/lib/nis-benefit";
 import { isOwnRecord, type PayrollActor, type PayrollResult } from "@/src/modules/payroll/services/contract-salary";
 
-const TAKEN = "It was taken off a posted payslip, so it can't be changed. Put any mistake right with a correction.";
+const TAKEN = "It was settled on a posted payslip, so it can't be changed. Put any mistake right with a correction.";
 
 async function findLeave(actor: PayrollActor, leaveRequestId: string) {
   return prisma.leaveRequest.findFirst({
@@ -12,7 +12,7 @@ async function findLeave(actor: PayrollActor, leaveRequestId: string) {
     select: {
       employeeId: true,
       status: true,
-      leaveType: { select: { name: true, offsetsNisBenefit: true } },
+      leaveType: { select: { name: true, offsetsNisBenefit: true, nisBenefitTopsUp: true } },
       nisBenefitOffset: { select: { id: true, amount: true, paidPayRunId: true } },
     },
   });
@@ -27,7 +27,7 @@ export async function saveNisBenefit(
   if (!leave) return { ok: false, message: "We couldn't find this leave. It may have been cancelled — refresh the page." };
   if (await isOwnRecord(actor.userId, leave.employeeId)) return { ok: false, message: "Somebody else has to record this for you." };
   if (!leaveCountsForPay(leave.status)) return { ok: false, message: "Only approved or recorded leave can have an NIS benefit." };
-  if (!leave.leaveType.offsetsNisBenefit) return { ok: false, message: `${leave.leaveType.name} doesn't take the NIS benefit off pay. Turn it on for the leave type first.` };
+  if (!leave.leaveType.offsetsNisBenefit) return { ok: false, message: `${leave.leaveType.name} doesn't count the NIS benefit in its pay. Turn it on for the leave type first.` };
   if (leave.nisBenefitOffset?.paidPayRunId) return { ok: false, message: TAKEN };
   const checked = checkNisBenefitAmount(input.amount);
   if (!checked.ok) return checked;
@@ -60,7 +60,7 @@ export async function saveNisBenefit(
       newValues: { employeeId: leave.employeeId, amount: checked.amount, note },
       ...actor.audit,
     });
-    return { ok: true, message: "Saved. It comes off their next regular payslip after the leave ends. A draft run that is already open shows it once you recalculate it." };
+    return { ok: true, message: `Saved. ${leave.leaveType.nisBenefitTopsUp ? "What is still missing from full pay is added to" : "It comes off"} their next regular payslip after the leave ends. A draft run that is already open shows it once you recalculate it.` };
   });
 }
 

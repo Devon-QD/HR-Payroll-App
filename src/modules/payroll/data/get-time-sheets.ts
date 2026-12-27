@@ -8,6 +8,7 @@ import { payRulesOn } from "@/src/modules/payroll/lib/pay-rules";
 import { prisma } from "@/lib/prisma";
 import { didSteps, type DidStep } from "@/src/lib/who-did-what";
 import { userNames } from "@/src/lib/user-names";
+import { getLeaveIdsWithoutPay } from "@/src/modules/hr/data/leave-event-access";
 import { holidayNames, loadPeriodHours } from "@/src/modules/payroll/data/get-period-hours";
 import { getOvertimeRules } from "@/src/modules/payroll/data/get-overtime-rules";
 import type { HoursSegment } from "@/src/modules/payroll/lib/hours-pay";
@@ -216,11 +217,12 @@ export async function getTimeSheetDetail(organizationId: string, employeeId: str
       employeeNumber: true,
       leaveRequests: {
         where: { status: leaveCountsForPayWhere(), startDate: { lte: bounds.periodEnd }, endDate: { gte: bounds.periodStart } },
-        select: { startDate: true, endDate: true, leaveType: { select: { name: true, isPaid: true } } },
+        select: { id: true, startDate: true, endDate: true, leaveType: { select: { name: true, isPaid: true } } },
       },
     },
   });
   if (!employee) return null;
+  const withoutPay = await getLeaveIdsWithoutPay([employeeId]);
   const [contractsBy, sheet, holidays, { versions }, context, postedRun] = await Promise.all([
     loadSheetContracts(organizationId, [employeeId], periodKey),
     prisma.timeSheet.findUnique({
@@ -247,7 +249,7 @@ export async function getTimeSheetDetail(organizationId: string, employeeId: str
   const names = await userNames([sheet?.submittedById, sheet?.approvedById]);
   const leaveOn = (day: string) => {
     const request = employee.leaveRequests.find((entry) => iso(entry.startDate) <= day && iso(entry.endDate) >= day);
-    return request ? `${request.leaveType.isPaid ? "Paid" : "Unpaid"}: ${request.leaveType.name}` : null;
+    return request ? `${request.leaveType.isPaid && !withoutPay.has(request.id) ? "Paid" : "Unpaid"}: ${request.leaveType.name}` : null;
   };
   return {
     periodKey,

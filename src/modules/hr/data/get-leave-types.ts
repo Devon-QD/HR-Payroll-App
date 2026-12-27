@@ -33,6 +33,9 @@ export type LeaveTypeListRecord = {
   payOutAtContractEnd: boolean;
   carryIntoRenewal: boolean;
   offsetsNisBenefit: boolean;
+  /** Paid what the steps give, or full pay less the benefit when that is more. */
+  nisBenefitTopsUp: boolean;
+  countsFullyForGratuity: boolean;
   /** Charge a weekend between two leave days. Null: only for sick leave. */
   chargesWeekendBetween: boolean | null;
   /** Every day counts, weekends and holidays too. */
@@ -118,6 +121,8 @@ export async function getLeaveTypes(): Promise<LeaveTypeListRecord[]> {
       payOutAtContractEnd: true,
       carryIntoRenewal: true,
       offsetsNisBenefit: true,
+      nisBenefitTopsUp: true,
+      countsFullyForGratuity: true,
       chargesWeekendBetween: true,
       countsCalendarDays: true,
       balanceLink: true,
@@ -163,6 +168,8 @@ export async function getLeaveTypes(): Promise<LeaveTypeListRecord[]> {
     payOutAtContractEnd: leaveType.payOutAtContractEnd,
     carryIntoRenewal: leaveType.carryIntoRenewal,
     offsetsNisBenefit: leaveType.offsetsNisBenefit,
+    nisBenefitTopsUp: leaveType.nisBenefitTopsUp,
+    countsFullyForGratuity: leaveType.countsFullyForGratuity,
     chargesWeekendBetween: leaveType.chargesWeekendBetween,
     countsCalendarDays: leaveType.countsCalendarDays,
     balanceLink: leaveType.balanceLink,
@@ -252,6 +259,8 @@ export async function getLeaveTypeDetail(
     payOutAtContractEnd: leaveType.payOutAtContractEnd,
     carryIntoRenewal: leaveType.carryIntoRenewal,
     offsetsNisBenefit: leaveType.offsetsNisBenefit,
+    nisBenefitTopsUp: leaveType.nisBenefitTopsUp,
+    countsFullyForGratuity: leaveType.countsFullyForGratuity,
     chargesWeekendBetween: leaveType.chargesWeekendBetween,
     countsCalendarDays: leaveType.countsCalendarDays,
     balanceLink: leaveType.balanceLink,

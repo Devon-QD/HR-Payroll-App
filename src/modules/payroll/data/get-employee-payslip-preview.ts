@@ -14,6 +14,7 @@ import type { DeductionCode, EarningCode } from "@/src/modules/payroll/lib/pay-l
 import type { PayslipLineDetailVisibility } from "@/src/modules/payroll/lib/payslip-appearance";
 import { getOrganizationProfile } from "@/src/modules/admin/data/get-organization-profile";
 import { prisma } from "@/lib/prisma";
+import { parsePayslipSnapshot } from "@/src/modules/payroll/lib/payslip-snapshot";
 import {
   getVerifiedEmployeeOpeningYtdAmountsBatch,
   type EmployeeOpeningYtdAmounts,
@@ -48,6 +49,7 @@ import {
 } from "@/src/modules/payroll/data/get-statutory-overrides";
 import {
   assemblePayslipPreview,
+  type LeaveCutMark,
   type PayslipEarningInput,
   type PayslipPreview,
 } from "@/src/modules/payroll/lib/payslip-preview";
@@ -94,10 +96,11 @@ import {
 } from "@/src/modules/payroll/lib/leave-payout";
 import { leaveIsLostAtContractEnd } from "@/src/modules/hr/lib/leave-year";
 import { loadSteppedLeave, type SteppedLeaveGroup } from "@/src/modules/payroll/data/get-stepped-leave";
-import { leavePayInPeriod } from "@/src/modules/payroll/lib/leave-pay-steps";
+import { getLeaveIdsWithoutPay } from "@/src/modules/hr/data/leave-event-access";
+import { calendarDates, leavePayInPeriod } from "@/src/modules/payroll/lib/leave-pay-steps";
 import { SEVERANCE_LABEL, severancePay } from "@/src/modules/payroll/lib/severance";
 import { backPayLines } from "@/src/modules/payroll/lib/back-pay";
-import { nisBenefitDetail, nisBenefitLabel } from "@/src/modules/payroll/lib/nis-benefit";
+import { nisBenefitDetail, nisBenefitLabel, nisTopUpAmount, nisTopUpLabel, takenOffForLeave } from "@/src/modules/payroll/lib/nis-benefit";
 import {
   taxYearFromAsOfKey,
   toStatutoryAsOfDate,
@@ -408,7 +411,7 @@ type PayslipPreviewInputs = {
       startDate: Date;
       endDate: Date;
       requestedQuantity: { toString(): string };
-      leaveType: { name: string; unit: "DAYS" | "HOURS"; category: string; chargesWeekendBetween: boolean | null };
+      leaveType: { name: string; unit: "DAYS" | "HOURS"; category: string; chargesWeekendBetween: boolean | null; countsFullyForGratuity: boolean };
     }>;
     offboardingCases: Array<{ lastWorkingDate: Date | null; caseNumber: string | null }>;
     backPayDecisions: Array<{
@@ -421,7 +424,7 @@ type PayslipPreviewInputs = {
     nisBenefitOffsets: Array<{
       id: string;
       amount: { toString(): string };
-      leaveRequest: { startDate: Date; endDate: Date; leaveType: { name: string } };
+      leaveRequest: { id: string; startDate: Date; endDate: Date; leaveType: { name: string; nisBenefitTopsUp: boolean } };
     }>;
   } | null;
   contracts: Prisma.EmploymentContractGetPayload<{
@@ -438,6 +441,8 @@ type PayslipPreviewInputs = {
   leavePayout: Map<string, ContractLeavePayout>;
   /** Paid leave in the period of leave types that pay in steps. */
   steppedLeave: SteppedLeaveGroup[];
+  /** Leave made up to full pay, by request: what earlier payslips took off, and its months with no posted payslip. */
+  topUps: Map<string, { takenOff: number; missing: string[] }>;
   /** Sick days past the balance (extended sick leave). */
   extendedSick: ExtendedSickPayInputs | null;
 };
@@ -473,6 +478,8 @@ async function loadPayslipPreviewInputs(
 }> {
   const { periodStart, periodEnd, statutoryAsOf, taxYear } = period;
   const ids = [...new Set(employeeIds)];
+  // Paid leave that is without pay this time (its event is paid once in so many months).
+  const withoutPay = await getLeaveIdsWithoutPay(ids);
 
   const [
     setups,
@@ -508,7 +515,7 @@ async function loadPayslipPreviewInputs(
         leaveRequests: {
           where: {
             status: leaveCountsForPayWhere(),
-            leaveType: { isPaid: false },
+            OR: [{ leaveType: { isPaid: false } }, { id: { in: [...withoutPay] } }],
             startDate: { lte: periodEnd },
             endDate: { gte: periodStart },
           },
@@ -516,7 +523,7 @@ async function loadPayslipPreviewInputs(
             startDate: true,
             endDate: true,
             requestedQuantity: true,
-            leaveType: { select: { name: true, unit: true, category: true, chargesWeekendBetween: true } },
+            leaveType: { select: { name: true, unit: true, category: true, chargesWeekendBetween: true, countsFullyForGratuity: true } },
           },
         },
         // Retrenchment: an exit for redundancy whose last day is in the period.
@@ -550,9 +557,9 @@ async function loadPayslipPreviewInputs(
         nisBenefitOffsets: {
           where: {
             paidPayRunId: null,
-            leaveRequest: { status: leaveCountsForPayWhere(), endDate: { lte: periodEnd }, leaveType: { offsetsNisBenefit: true } },
+            leaveRequest: { status: leaveCountsForPayWhere(), endDate: { lte: periodEnd }, leaveType: { offsetsNisBenefit: true }, id: { notIn: [...withoutPay] } },
           },
-          select: { id: true, amount: true, leaveRequest: { select: { startDate: true, endDate: true, leaveType: { select: { name: true } } } } },
+          select: { id: true, amount: true, leaveRequest: { select: { id: true, startDate: true, endDate: true, leaveType: { select: { name: true, nisBenefitTopsUp: true } } } } },
         },
       },
     }),
@@ -599,7 +606,8 @@ async function loadPayslipPreviewInputs(
   // Leave counted in working days needs the holidays it skips, over the whole of each leave.
   const unpaidLeave = employeeExtrasRows.flatMap((row) => row.leaveRequests);
   // Paid leave that pays in steps: its days are counted from the leave's (or leave year's) start.
-  const steppedLeave = await loadSteppedLeave({ employeeIds: ids, periodStart, periodEnd });
+  const steppedLeave = await loadSteppedLeave({ employeeIds: ids, periodStart, periodEnd, withoutPay });
+  const topUps = await loadTopUps(employeeExtrasRows, periodStart);
   const steppedRequests = [...steppedLeave.values()].flat().flatMap((group) => group.requests);
   // Sick days past the balance: decided periods, and what posted payslips held.
   const extendedSick = await loadExtendedSickPay({ employeeIds: ids, periodStart, periodEnd });
@@ -648,6 +656,7 @@ async function loadPayslipPreviewInputs(
       hours: periodHours.byEmployee.get(employeeId) ?? null,
       leavePayout,
       steppedLeave: steppedLeave.get(employeeId) ?? [],
+      topUps,
       extendedSick: extendedSick.get(employeeId) ?? null,
     });
   }
@@ -668,6 +677,35 @@ async function loadPayslipPreviewInputs(
     },
     byEmployee,
   };
+}
+
+/** For NIS benefits that make leave up to full pay: what the posted payslips of the leave's earlier months took off. */
+async function loadTopUps(
+  people: ReadonlyArray<{ id: string; nisBenefitOffsets: ReadonlyArray<{ leaveRequest: { id: string; startDate: Date; endDate: Date; leaveType: { name: string; nisBenefitTopsUp: boolean } } }> }>,
+  periodStart: Date,
+): Promise<Map<string, { takenOff: number; missing: string[] }>> {
+  const result = new Map<string, { takenOff: number; missing: string[] }>();
+  const leaves = people.flatMap((person) => person.nisBenefitOffsets.filter((offset) => offset.leaveRequest.leaveType.nisBenefitTopsUp).map((offset) => ({ employeeId: person.id, ...offset.leaveRequest })));
+  if (leaves.length === 0) return result;
+  const slips = await prisma.payslip.findMany({
+    where: {
+      employeeId: { in: [...new Set(leaves.map((leave) => leave.employeeId))] },
+      status: "POSTED",
+      payRun: { runKind: "REGULAR" },
+      payrollPeriod: { periodEnd: { gte: new Date(Math.min(...leaves.map((leave) => leave.startDate.getTime()))), lt: periodStart } },
+    },
+    select: { employeeId: true, snapshot: true, payrollPeriod: { select: { periodStart: true, periodEnd: true } } },
+  });
+  for (const leave of leaves) {
+    const own = slips.filter((slip) => slip.employeeId === leave.employeeId && slip.payrollPeriod.periodStart <= leave.endDate && slip.payrollPeriod.periodEnd >= leave.startDate);
+    const missing: string[] = [];
+    for (let month = new Date(Date.UTC(leave.startDate.getUTCFullYear(), leave.startDate.getUTCMonth(), 1)); month < periodStart && month <= leave.endDate; month = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 1))) {
+      const key = iso10(month).slice(0, 7);
+      if (!own.some((slip) => iso10(slip.payrollPeriod.periodStart).slice(0, 7) === key)) missing.push(key);
+    }
+    result.set(leave.id, { takenOff: roundToCents(own.reduce((sum, slip) => sum + takenOffForLeave(parsePayslipSnapshot(slip.snapshot)?.payslip, { id: leave.id, leaveTypeName: leave.leaveType.name }), 0)), missing });
+  }
+  return result;
 }
 
 function buildEmployeePayslipPreview(
@@ -692,6 +730,7 @@ function buildEmployeePayslipPreview(
     hours,
     leavePayout,
     steppedLeave,
+    topUps,
   } = inputs;
   const settled = options?.settledMonth;
   // Sick days the posted payslip settled come back as its own lines.
@@ -990,7 +1029,7 @@ function buildEmployeePayslipPreview(
   // NIS benefit (sickness, maternity) paid for a leave: taken off once, on
   // the next regular payslip after the leave ends, before or after tax as
   // unpaid leave is (Pay rules).
-  const nisBenefitLines = (monthAlreadyPaid ? [] : (employeeExtras?.nisBenefitOffsets ?? [])).map((offset) => ({
+  const nisBenefitLines = (monthAlreadyPaid ? [] : (employeeExtras?.nisBenefitOffsets ?? []).filter((offset) => !offset.leaveRequest.leaveType.nisBenefitTopsUp)).map((offset) => ({
     label: nisBenefitLabel(offset.leaveRequest.leaveType.name),
     amount: roundToCents(Number(offset.amount.toString())),
     detail: nisBenefitDetail(iso10(offset.leaveRequest.startDate), iso10(offset.leaveRequest.endDate)),
@@ -1116,6 +1155,7 @@ function buildEmployeePayslipPreview(
     ? []
     : employeeExtras?.leaveRequests.map((request) => {
       const label = `Unpaid leave — ${request.leaveType.name}`;
+      const leaveCut = request.leaveType.countsFullyForGratuity ? { leaveCut: { countsForGratuity: true } } : {};
       if (rules.unpaidLeave === "CALENDAR_DAYS") {
         const days = calculateCalendarOverlapDays({
           periodStart,
@@ -1127,6 +1167,7 @@ function buildEmployeePayslipPreview(
         return {
           label,
           code: "UNPAID_LEAVE" as const,
+          ...leaveCut,
           amount: roundToCents(days * dailyRate),
           detail: `${days} calendar day${days === 1 ? "" : "s"} overlapping period${withAllowances}`,
         };
@@ -1157,6 +1198,7 @@ function buildEmployeePayslipPreview(
         return {
           label,
           code: "UNPAID_LEAVE" as const,
+          ...leaveCut,
           amount: workingDays > 0 ? roundToCents((monthly * days) / workingDays) : 0,
           detail: `${shown} of ${workingDays} working day${workingDays === 1 ? "" : "s"}${withAllowances}`,
         };
@@ -1165,6 +1207,7 @@ function buildEmployeePayslipPreview(
       return {
         label,
         code: "UNPAID_LEAVE" as const,
+        ...leaveCut,
         amount: roundToCents(hourly * hoursPerDay * days),
         detail: `${shown} day${shown === 1 ? "" : "s"} × ${Math.round(hoursPerDay * 100) / 100} h × ${hourly.toFixed(2)} an hour${withAllowances}`,
       };
@@ -1178,10 +1221,22 @@ function buildEmployeePayslipPreview(
         const firstRequest = group.requests.find((row) => row.endDate >= periodFrom) ?? group.requests[0]!;
         const leaveStart = new Date(`${(firstRequest.startDate > periodFrom ? firstRequest.startDate : periodFrom)}T12:00:00.000Z`);
         const hoursPerDay = hoursPerWeekOn(leaveStart) / 5;
-        const counted = paidLeaveDays(group.requests, shared.leaveHolidays, group.countFrom, periodTo).map((day) => ({
+        const working = paidLeaveDays(group.requests, shared.leaveHolidays, group.countFrom, periodTo).map((day) => ({
           date: day.date,
           weight: day.days ?? (day.hours ?? 0) / hoursPerDay,
         }));
+        // Steps in calendar days: weekends and holidays use up a step too. What
+        // each day is worth still follows the pay rules for unpaid leave.
+        const counted =
+          group.steps.dayUnit !== "CALENDAR"
+            ? working
+            : group.requests.flatMap((request) =>
+                calendarDates(request.startDate, request.endDate < periodTo ? request.endDate : periodTo).map((date) => ({
+                  date,
+                  weight: 1,
+                  pay: rules.unpaidLeave === "CALENDAR_DAYS" ? Math.min(1, request.quantity) : (working.find((day) => day.date === date)?.weight ?? 0),
+                })),
+              );
         const pay = leavePayInPeriod({ steps: group.steps, days: counted, from: periodFrom });
         if (pay.unpaidDays <= 0) return [];
         const monthly = monthlyForLeave(leaveStart);
@@ -1203,6 +1258,9 @@ function buildEmployeePayslipPreview(
             code: "UNPAID_LEAVE" as const,
             amount: roundToCents(amount),
             detail: `Days ${pay.firstDay}–${Math.ceil(pay.lastDay)} of ${span}: ${parts} (${pay.unpaidDays} day${pay.unpaidDays === 1 ? "" : "s"} not paid)${withAllowances}`,
+            ...(group.leaveRequestId || group.countsForGratuity
+              ? { leaveCut: { ...(group.leaveRequestId ? { leaveRequestId: group.leaveRequestId } : {}), ...(group.countsForGratuity ? { countsForGratuity: true } : {}) } }
+              : {}),
           },
         ];
       });
@@ -1235,7 +1293,7 @@ function buildEmployeePayslipPreview(
   // Pay rules: unpaid leave and leave at reduced pay come off before tax (a
   // minus line under earnings, so PAYE, NIS and Health Surcharge are on what
   // is paid) or after it (a deduction, as before v0.165.0).
-  const leaveLines: Array<{ label: string; amount: number; detail: string; code?: "UNPAID_LEAVE"; nisBenefit?: { offsetId: string } }> = [
+  const leaveLines: Array<{ label: string; amount: number; detail: string; code?: "UNPAID_LEAVE"; nisBenefit?: { offsetId: string }; leaveCut?: LeaveCutMark }> = [
     ...unpaidLeaveDeductions,
     ...steppedLeaveDeductions,
     ...extendedSickLeaveLines,
@@ -1252,8 +1310,36 @@ function buildEmployeePayslipPreview(
         detail: line.detail,
         code: "UNPAID_LEAVE" as const,
         ...(line.nisBenefit ? { nisBenefit: line.nisBenefit } : {}),
+        ...(line.leaveCut ? { leaveCut: line.leaveCut } : {}),
       }))
     : [];
+
+  // Leave made up to full pay (leave type): once it has ended and the NIS
+  // benefit is recorded, what the steps took off beyond the benefit is paid.
+  const topUpWarnings: string[] = [];
+  for (const offset of monthAlreadyPaid ? [] : (employeeExtras?.nisBenefitOffsets ?? [])) {
+    const { leaveRequest } = offset;
+    if (!leaveRequest.leaveType.nisBenefitTopsUp) continue;
+    const before = topUps.get(leaveRequest.id) ?? { takenOff: 0, missing: [] };
+    const notPaid = roundToCents(before.takenOff + takenOffForLeave({ deductions: steppedLeaveDeductions.filter((line) => line.leaveCut?.leaveRequestId === leaveRequest.id) }, { id: leaveRequest.id, leaveTypeName: leaveRequest.leaveType.name }));
+    const benefit = roundToCents(Number(offset.amount.toString()));
+    if (before.missing.length > 0) {
+      topUpWarnings.push(`${leaveRequest.leaveType.name}: no posted payslip here for ${before.missing.join(", ")}, so what those months took off is not in the amount that makes it up to full pay. Check it by hand.`);
+    }
+    const amount = nisTopUpAmount(notPaid, benefit);
+    if (amount <= 0) continue;
+    earnings.push({
+      label: nisTopUpLabel(leaveRequest.leaveType.name),
+      amount,
+      frequency: "Monthly",
+      // The leave came off before tax, so this is taxed; after tax, tax was already paid on it.
+      isTaxable: leaveBeforeTax,
+      source: "VARIABLE_EARNING",
+      code: "OTHER_EARNING",
+      detail: `${notPaid.toFixed(2)} not paid during the leave, less ${benefit.toFixed(2)} paid by NIS`,
+      nisBenefit: { offsetId: offset.id },
+    });
+  }
 
   const primarySegment =
     coverage.segments.find((segment) =>
@@ -1267,6 +1353,7 @@ function buildEmployeePayslipPreview(
 
   const coverageSoftWarnings = [
     ...(severanceNote ? [severanceNote] : []),
+    ...topUpWarnings,
     ...(coverage.unpaidGapDays > 0
       ? [
           `${coverage.unpaidGapDays} unpaid calendar day${coverage.unpaidGapDays === 1 ? "" : "s"} with no contract coverage in this period.`,

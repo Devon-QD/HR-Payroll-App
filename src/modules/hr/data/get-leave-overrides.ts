@@ -50,7 +50,7 @@ export type LeaveOverridePanelData = {
   notOffered: { id: string; name: string }[];
   profileName: string | null;
   /** Live contracts and the leave types that have a waiting period. */
-  waivable: { contractId: string; contractLabel: string; leaveTypeId: string; leaveTypeName: string; months: number }[];
+  waivable: { contractId: string; contractLabel: string; leaveTypeId: string; leaveTypeName: string; /** 0: only its events ask for service or notice. */ months: number }[];
 };
 
 function day(value: Date): string {
@@ -160,6 +160,21 @@ export async function getLeaveOverridePanelData(employeeId: string): Promise<Lea
   }
 
   const { organizationId } = await prisma.employee.findUniqueOrThrow({ where: { id: employeeId }, select: { organizationId: true } });
+  // Leave for an event may ask for service or notice too, often with no balance.
+  const [eventTypes, liveContracts] = await Promise.all([
+    prisma.leaveType.findMany({
+      where: { organizationId, isActive: true, eventVersions: { some: { status: "ACTIVATED", kinds: { some: { OR: [{ minimumServiceMonths: { not: null } }, { minimumDaysWorked: { not: null } }, { noticeDaysBeforeEvent: { not: null } }] } } } } },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+      select: { id: true, name: true },
+    }),
+    prisma.employmentContract.findMany({ where: { employeeId, isCurrent: true, status: "ACTIVE" }, orderBy: { startDate: "desc" }, select: { id: true, contractNumber: true, startDate: true, endDate: true } }),
+  ]);
+  for (const contract of liveContracts) {
+    for (const type of eventTypes) {
+      const key = `${contract.id}:${type.id}`;
+      if (!waivable.has(key)) waivable.set(key, { contractId: contract.id, contractLabel: contractLabel(contract), leaveTypeId: type.id, leaveTypeName: type.name, months: 0 });
+    }
+  }
   const [officers, types, assignments] = await Promise.all([
     prisma.user.findMany({ where: { organizationId, isActive: true, OR: [{ employeeId: null }, { employeeId: { not: employeeId } }] }, orderBy: [{ firstName: "asc" }, { lastName: "asc" }], select: { id: true, firstName: true, lastName: true } }),
     prisma.leaveType.findMany({ where: { organizationId, isActive: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { id: true, name: true } }),

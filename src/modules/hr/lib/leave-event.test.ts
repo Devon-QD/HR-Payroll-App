@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { checkLeaveEventAnswer, checkLeaveEventKinds, checkLeaveEventLimits, describeLeaveEvent, leaveEventsOn, maySeeLeaveEvent, readLeaveEventKinds, type LeaveEventKindInUse, type LeaveEventRecord, type LeaveEventVersionInUse } from "./leave-event";
+import { checkLeaveEventAnswer, checkLeaveEventKinds, checkLeaveEventLimits, describeLeaveEvent, isLeaveEventWithoutPay, leaveEventsOn, maySeeLeaveEvent, readLeaveEventKinds, type LeaveEventKindInUse, type LeaveEventRecord, type LeaveEventVersionInUse } from "./leave-event";
 
 const kind = (more: Partial<LeaveEventKindInUse> = {}): LeaveEventKindInUse => ({
   id: "k1", key: "death", name: "Death in the family", helpText: null, relationships: ["Parent", "Spouse"], asksEventDate: true, daysAllowed: 4, dayBasis: "CHARGEABLE",
@@ -92,7 +92,7 @@ describe("setting the rules up", () => {
   });
   it("tidies what the editor sends and refuses what it can't read", () => {
     const { id: _id, documentKindName: _name, ...row } = kind();
-    expect(readLeaveEventKinds(JSON.stringify([{ ...row, relationships: [" Parent ", "Parent", ""], documentKindId: "d", periodMonths: 3 }]))).toEqual([{ ...row, relationships: ["Parent"] }]);
+    expect(readLeaveEventKinds(JSON.stringify([{ ...row, relationships: [" Parent ", "Parent", ""], documentKindId: "d", periodMonths: 3 }]))).toEqual([{ ...row, relationships: ["Parent"], minimumServiceMonths: null, minimumDaysWorked: null, daysWorkedMonths: null, noticeDaysBeforeEvent: null, statement: null, paidOnceInMonths: null }]);
     expect(readLeaveEventKinds("nope")).toBeNull();
     expect(readLeaveEventKinds(JSON.stringify([row, row]))).toBeNull();
   });
@@ -109,4 +109,40 @@ it("only the person, who sent it and HR see the event, unless HR lets the people
   expect(maySeeLeaveEvent({ ...nobody, isOnRoute: true }, true)).toBe(true);
   expect(maySeeLeaveEvent(nobody, true)).toBe(false);
   for (const who of ["isOwner", "isFiler", "canManageLeave"] as const) expect(maySeeLeaveEvent({ ...nobody, [who]: true }, false)).toBe(true);
+});
+
+describe("conditions on an event", () => {
+  it("asks for the statement to be confirmed, except for leave already agreed on paper", () => {
+    const rules = version("2027-01-01", [kind({ statement: "I intend to return" })]);
+    const answer = { eventKindId: "k1", relationship: "Parent", eventDate: "2027-03-01", note: null };
+    expect(checkLeaveEventAnswer(rules, answer)).toMatchObject({ ok: false, field: "eventStatement" });
+    expect(checkLeaveEventAnswer(rules, { ...answer, confirmed: true }).ok).toBe(true);
+    expect(checkLeaveEventAnswer(rules, answer, { pastRecord: true }).ok).toBe(true);
+  });
+
+  it("pays again only when the months have passed since the last paid one", () => {
+    const paidOnce = kind({ paidOnceInMonths: 24 });
+    const birth = (startDate: string) => earlier({ eventDate: startDate, startDate, endDate: startDate });
+    const unpaid = (startDate: string, history: LeaveEventRecord[], eventDate = startDate) => isLeaveEventWithoutPay({ kind: paidOnce, leaveTypeId: "t", relationship: "Parent", eventDate, startDate }, history);
+    expect(unpaid("2027-03-01", [])).toBe(false);
+    expect(unpaid("2027-03-01", [birth("2025-03-02")])).toBe(true);
+    expect(unpaid("2027-03-02", [birth("2025-03-02")])).toBe(false);
+    // The one between was itself unpaid, so it starts no new count.
+    expect(unpaid("2027-03-02", [birth("2025-03-02"), birth("2026-06-01")])).toBe(false);
+    // A second request for the same event, and leave booked for later, change nothing.
+    expect(unpaid("2027-03-20", [birth("2027-03-01")], "2027-03-01")).toBe(false);
+    expect(unpaid("2027-03-01", [birth("2027-09-01")])).toBe(false);
+    expect(isLeaveEventWithoutPay({ kind: kind(), leaveTypeId: "t", relationship: "Parent", eventDate: "2027-03-01", startDate: "2027-03-01" }, [birth("2027-02-01")])).toBe(false);
+  });
+
+  it("checks and describes them, and reads an older draft without them", () => {
+    const full = kind({ minimumServiceMonths: 12, minimumDaysWorked: 150, daysWorkedMonths: 12, noticeDaysBeforeEvent: 56, paidOnceInMonths: 24, statement: "I intend to return" });
+    expect(checkLeaveEventKinds([full], [])).toEqual([]);
+    expect(describeLeaveEvent(full).join(" | ")).toContain("Needs 12 months of service by the date of the event | Daily-paid: needs 150 days worked in the 12 months before the event | Ask at least 56 days before the event | Paid once in 24 months, then without pay");
+    expect(checkLeaveEventKinds([kind({ minimumDaysWorked: 150 })], [])).toHaveLength(1);
+    expect(checkLeaveEventKinds([kind({ minimumServiceMonths: 1.5 })], [])).toHaveLength(1);
+    expect(checkLeaveEventKinds([kind({ noticeDaysBeforeEvent: 56, asksEventDate: false })], [])).toHaveLength(1);
+    expect(readLeaveEventKinds(JSON.stringify([full]))![0]).toMatchObject({ minimumServiceMonths: 12, statement: "I intend to return", paidOnceInMonths: 24 });
+    expect(readLeaveEventKinds(JSON.stringify([{ key: "death", name: "Death" }]))![0]).toMatchObject({ minimumServiceMonths: null, statement: null });
+  });
 });

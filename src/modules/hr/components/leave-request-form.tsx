@@ -545,6 +545,7 @@ export function LeaveRequestForm({
           <input type="hidden" name="eventRelationship" value={eventRelationship} />
           <input type="hidden" name="eventDate" value={eventDate} />
           <input type="hidden" name="eventNote" value={eventDraft.note} />
+          {eventKind.statement && eventDraft.confirmed ? <input type="hidden" name="eventStatement" value="on" /> : null}
         </>
       ) : null}
 
@@ -918,7 +919,7 @@ export function LeaveRequestForm({
                 isOnBehalf={isOnBehalf}
                 optional={historicalRecord}
                 fieldErrors={state.fieldErrors}
-                onChange={(values) => setEventDraft((current) => ({ ...current, ...values }))}
+                onChange={(values) => setEventDraft((current) => ({ ...current, ...(values.key != null && values.key !== current.key ? { confirmed: false } : {}), ...values }))}
               />
             ) : null}
 

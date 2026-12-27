@@ -225,6 +225,7 @@ export async function createLeaveRequest(
     relationship: nullableText(formData, "eventRelationship"),
     eventDate: nullableText(formData, "eventDate"),
     note: nullableText(formData, "eventNote"),
+    confirmed: formData.get("eventStatement") === "on",
   };
 
   const fieldErrors: Record<string, string> = {};
@@ -308,6 +309,7 @@ export async function createLeaveRequest(
   // Correcting a request that was returned: it must be this employee's and
   // still in RETURNED. The returned request stays as it is (history); the
   // correction is a new request linked to it in the workflow engine.
+  let firstAskedOn: Date | null = null;
   if (resubmitOfLeaveRequestId) {
     const returned = await prisma.leaveRequest.findFirst({
       where: {
@@ -316,7 +318,7 @@ export async function createLeaveRequest(
         employeeId: targetEmployee.id,
         status: LeaveRequestStatus.RETURNED,
       },
-      select: { id: true, leaveTypeId: true, leaveTypeLabel: true },
+      select: { id: true, leaveTypeId: true, leaveTypeLabel: true, createdAt: true },
     });
     if (!returned || historicalRecord) {
       return {
@@ -325,6 +327,7 @@ export async function createLeaveRequest(
       };
     }
     if (returned.leaveTypeId === leaveTypeId) {
+      firstAskedOn = returned.createdAt;
       refusedByTerms = null;
       leaveTypeLabel = returned.leaveTypeLabel ?? leaveTypeLabel;
     }
@@ -354,6 +357,7 @@ export async function createLeaveRequest(
       actorUserId: actorUser.id,
       event,
       pastRecord: historicalRecord,
+      firstAskedOn,
     });
   } catch (error) {
     if (error instanceof LeaveEventError) {
@@ -739,7 +743,7 @@ export async function createLeaveRequest(
       if (validated.event) {
         const { eventKindId, relationship, eventDate, note } = validated.event.answer;
         await transaction.leaveRequestEvent.create({
-          data: { leaveRequestId: created.id, eventKindId, relationship, eventDate: eventDate ? new Date(`${eventDate}T00:00:00.000Z`) : null, note },
+          data: { leaveRequestId: created.id, eventKindId, relationship, eventDate: eventDate ? new Date(`${eventDate}T00:00:00.000Z`) : null, note, statement: validated.event.answer.confirmed ? (validated.event.kind.statement ?? null) : null },
         });
       }
 

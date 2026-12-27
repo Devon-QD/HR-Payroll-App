@@ -58,6 +58,8 @@ export type LeaveAssumptions = {
   /** Earlier leave of the person that is only assumed. */
   history: LeaveAbsenceRecord[];
   events: LeaveEventRecord[];
+  /** A made-up person: when their service counts from. */
+  serviceFrom?: string;
   person?: AssumedSickPerson;
 };
 
@@ -263,6 +265,7 @@ export async function validateContractLeaveRequest({
   requestId = null,
   event: eventAnswer,
   pastRecord = false,
+  firstAskedOn = null,
   assume,
   db = prisma,
 }: {
@@ -299,6 +302,8 @@ export async function validateContractLeaveRequest({
   event?: LeaveEventAnswer | null;
   /** HR is recording leave already approved on paper. */
   pastRecord?: boolean;
+  /** Sent again after a correction: the day it was first sent. */
+  firstAskedOn?: Date | null;
   /** Trying a policy: never given for a real request. */
   assume?: LeaveAssumptions;
   db?: Db;
@@ -443,6 +448,7 @@ export async function validateContractLeaveRequest({
     pastRecord,
     shortens,
     assumedHistory: assume?.events,
+    conditions: { waived: waived.has(leaveType.id), firstAskedOn, assumedServiceFrom: assume?.serviceFrom },
   }, db);
 
   // Leave dated in a later leave/contract year of this contract: that year's

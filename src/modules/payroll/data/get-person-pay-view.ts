@@ -44,7 +44,7 @@ export async function getPersonPayView(organizationId: string, employeeId: strin
       take: 30,
       select: {
         id: true, startDate: true, endDate: true,
-        leaveType: { select: { name: true } },
+        leaveType: { select: { name: true, nisBenefitTopsUp: true } },
         nisBenefitOffset: { select: { amount: true, note: true, recordedByUserId: true, recordedAt: true, updatedByUserId: true, updatedAt: true, paidAt: true, paidPayRunId: true } },
       },
     }),
@@ -114,6 +114,7 @@ export async function getPersonPayView(organizationId: string, employeeId: strin
     return {
       leaveRequestId: leave.id,
       leaveType: leave.leaveType.name,
+      topsUp: leave.leaveType.nisBenefitTopsUp,
       start: iso(leave.startDate)!,
       end: iso(leave.endDate)!,
       amount: offset ? Number(offset.amount) : null,

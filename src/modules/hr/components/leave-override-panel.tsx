@@ -255,7 +255,7 @@ function WaiveForm({ employeeId, data }: { employeeId: string; data: LeaveOverri
     data.waivable[0] ? `${data.waivable[0].contractId}:${data.waivable[0].leaveTypeId}` : "",
   );
   if (data.waivable.length === 0) {
-    return <p className="text-sm text-muted-foreground">No leave type for this person has a waiting period.</p>;
+    return <p className="text-sm text-muted-foreground">No leave type for this person has a waiting period, or an event that asks for service or notice.</p>;
   }
   const [contractId, leaveTypeId] = choice.split(":");
   return (
@@ -269,7 +269,7 @@ function WaiveForm({ employeeId, data }: { employeeId: string; data: LeaveOverri
         <select id="override-waive" value={choice} onChange={(event) => setChoice(event.target.value)} className={selectClass}>
           {data.waivable.map((w) => (
             <option key={`${w.contractId}:${w.leaveTypeId}`} value={`${w.contractId}:${w.leaveTypeId}`}>
-              {w.leaveTypeName} (wait {w.months} month{w.months === 1 ? "" : "s"}) · {w.contractLabel}
+              {w.leaveTypeName} ({w.months > 0 ? `wait ${w.months} month${w.months === 1 ? "" : "s"}` : "service or notice"}) · {w.contractLabel}
             </option>
           ))}
         </select>

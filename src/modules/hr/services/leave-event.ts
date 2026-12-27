@@ -1,7 +1,12 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { todayIsoDate } from "@/src/lib/today";
 import { getLeaveEventHistory, getLeaveEventVersions, getStoredLeaveEvent } from "@/src/modules/hr/data/leave-event-access";
-import { checkLeaveEventAnswer, checkLeaveEventLimits, leaveEventsOn, type LeaveEventAnswer, type LeaveEventField, type LeaveEventKindInUse, type LeaveEventRecord } from "@/src/modules/hr/lib/leave-event";
+import { completedServiceMonths } from "@/src/modules/hr/lib/contract-leave-entitlement";
+import { addMonths, checkLeaveEventAnswer, checkLeaveEventLimits, dayNumber, leaveEventsOn, type LeaveEventAnswer, type LeaveEventField, type LeaveEventKindInUse, type LeaveEventRecord } from "@/src/modules/hr/lib/leave-event";
+
+import { loadServiceStart } from "@/src/modules/hr/services/leave-service";
+import { loadOrganizationLeaveCounting } from "@/src/modules/hr/services/rolling-leave-cycles";
 
 type Db = Prisma.TransactionClient | typeof prisma;
 
@@ -50,6 +55,72 @@ export async function refuseLeaveEventPastLimits(request: EventRequest, event: C
   if (problem) throw new LeaveEventError(problem.field, problem.message, problem.field === "eventKindId");
 }
 
+/** What the conditions of an event are judged by, besides the request itself. */
+export type LeaveEventConditionFacts = {
+  /** HR waived this leave's waiting period for the contract: service and notice aren't asked. */
+  waived?: boolean;
+  /** A request sent back for correction keeps the day it was first sent. */
+  firstAskedOn?: Date | null;
+  /** Trying a policy on a made-up person: when their service counts from. */
+  assumedServiceFrom?: string | null;
+};
+
+const WAIVE = "HR can waive this on Leave balances, with a reason.";
+
+/** Throws when the person hasn't the service, or gave too little notice, that the event asks for. */
+async function refuseUnmetConditions(request: EventRequest, event: CheckedLeaveEvent, facts: LeaveEventConditionFacts, db: Db): Promise<void> {
+  const { kind } = event;
+  const eventDate = event.answer.eventDate;
+  if (facts.waived || !eventDate) return;
+  const today = todayIsoDate();
+  if (kind.noticeDaysBeforeEvent) {
+    const asked = facts.firstAskedOn ? iso(facts.firstAskedOn) : today;
+    const given = dayNumber(eventDate) - dayNumber(asked);
+    if (given < kind.noticeDaysBeforeEvent) {
+      throw new LeaveEventError("eventDate", `This leave must be asked for at least ${kind.noticeDaysBeforeEvent} days before the event. This is ${given < 0 ? "after it" : `${given} ${given === 1 ? "day" : "days"} before`}. ${WAIVE}`);
+    }
+  }
+  if (kind.minimumDaysWorked && kind.daysWorkedMonths && request.employeeId) {
+    const verdict = await enoughDaysWorked(request, { eventDate, today, needed: kind.minimumDaysWorked, months: kind.daysWorkedMonths }, db);
+    if (verdict === "TOO_FEW") {
+      throw new LeaveEventError("eventDate", `This leave needs ${kind.minimumDaysWorked} days worked in the ${kind.daysWorkedMonths} months before the event, and the time sheets can't reach that. ${WAIVE}`);
+    }
+    if (verdict === "ENOUGH") return;
+    // Not paid by the day, or no time sheets here to count: months of service decide.
+  }
+  if (kind.minimumServiceMonths) {
+    let from = facts.assumedServiceFrom ? new Date(`${facts.assumedServiceFrom}T00:00:00.000Z`) : null;
+    if (!from) {
+      const person = await db.employee.findUniqueOrThrow({ where: { id: request.employeeId }, select: { id: true, hireDate: true, organizationId: true } });
+      const contract = await db.employmentContract.findUnique({ where: { id: request.contractId }, select: { startDate: true } });
+      const serviceStart = await loadServiceStart(db, person, await loadOrganizationLeaveCounting(db, person.organizationId), request.contractId);
+      from = serviceStart(new Date(`${eventDate}T00:00:00.000Z`)) ?? contract?.startDate ?? null;
+    }
+    const months = from ? completedServiceMonths(from, new Date(`${eventDate}T00:00:00.000Z`)) : 0;
+    if (months < kind.minimumServiceMonths) {
+      throw new LeaveEventError("eventDate", `This leave needs ${kind.minimumServiceMonths} months of service by the date of the event. It comes to ${months}. ${WAIVE}`);
+    }
+  }
+}
+
+/** For someone paid by the day: worked, or can still work, the days needed before the event? Null: can't be told from the time sheets. */
+async function enoughDaysWorked(request: EventRequest, rule: { eventDate: string; today: string; needed: number; months: number }, db: Db): Promise<"ENOUGH" | "TOO_FEW" | null> {
+  const contract = await db.employmentContract.findUnique({ where: { id: request.contractId }, select: { payBasis: true } });
+  if (contract?.payBasis !== "DAILY") return null;
+  const from = addMonths(rule.eventDate, -rule.months);
+  const upTo = rule.today < rule.eventDate ? rule.today : rule.eventDate;
+  const entries = await db.timeEntry.findMany({
+    where: { hours: { gt: 0 }, date: { gte: new Date(`${from}T00:00:00.000Z`), lte: new Date(`${upTo}T00:00:00.000Z`) }, timeSheet: { employeeId: request.employeeId } },
+    select: { date: true },
+  });
+  if (entries.length === 0) return null;
+  // Every day from tomorrow to the event could still be worked, up to the leave's first day.
+  const stop = iso(request.startDate) < rule.eventDate ? iso(request.startDate) : rule.eventDate;
+  let toCome = 0;
+  for (let day = dayNumber(rule.today) + 1; day < dayNumber(stop); day += 1) if (![0, 6].includes(new Date(day * 86_400_000).getUTCDay())) toCome += 1;
+  return new Set(entries.map((entry) => iso(entry.date))).size + toCome >= rule.needed ? "ENOUGH" : "TOO_FEW";
+}
+
 /**
  * The event of a request, checked. Null: this leave asks for none. A request
  * whose dates change keeps the event, and the version, it was sent with.
@@ -62,6 +133,7 @@ export async function resolveLeaveEvent(
     pastRecord?: boolean;
     /** The new dates only give days back. */
     shortens?: boolean;
+    conditions?: LeaveEventConditionFacts;
   },
   db: Db = prisma,
 ): Promise<CheckedLeaveEvent | null> {
@@ -78,10 +150,13 @@ export async function resolveLeaveEvent(
   if (!version) return null;
   if (request.pastRecord && !request.answer?.eventKindId) return null;
   const answer = request.answer ?? { eventKindId: "", relationship: null, eventDate: null, note: null };
-  const checked = checkLeaveEventAnswer(version, answer);
+  const checked = checkLeaveEventAnswer(version, answer, { pastRecord: request.pastRecord });
   if (!checked.ok) throw new LeaveEventError(checked.field, checked.message);
   const event = { answer, kind: checked.kind };
-  if (!request.pastRecord) await refuseLeaveEventPastLimits(request, event, db);
+  if (!request.pastRecord) {
+    await refuseUnmetConditions(request, event, request.conditions ?? {}, db);
+    await refuseLeaveEventPastLimits(request, event, db);
+  }
   return event;
 }
 

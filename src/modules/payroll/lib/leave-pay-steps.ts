@@ -15,6 +15,8 @@ export type LeavePaySteps = {
   /** Pay after the last step, in %. */
   after: number;
   count: LeavePayStepCount;
+  /** The steps are in calendar days. Missing: the leave's working days. */
+  dayUnit?: "CALENDAR";
 };
 
 export const LEAVE_PAY_STEP_COUNT_LABEL: Record<LeavePayStepCount, string> = {
@@ -48,7 +50,7 @@ export function checkLeavePaySteps(value: unknown): Checked {
   if (!percentOk(after)) return { ok: false, message: "Pay after the steps must be from 0 to 100%." };
   if (steps.length === 0) return { ok: false, message: "Add at least one step, or choose full pay." };
   const count = (LEAVE_PAY_STEP_COUNTS as readonly string[]).includes(raw.count as string) ? (raw.count as LeavePayStepCount) : "EACH_LEAVE";
-  return { ok: true, value: { steps, after: Math.round(after * 100) / 100, count } };
+  return { ok: true, value: { steps, after: Math.round(after * 100) / 100, count, ...(raw.dayUnit === "CALENDAR" ? { dayUnit: "CALENDAR" as const } : {}) } };
 }
 
 /** Tolerant reader for a saved value: anything invalid reads as full pay. */
@@ -60,7 +62,7 @@ export function parseLeavePaySteps(value: unknown): LeavePaySteps | null {
 /** "30 days at 100%, 60 days at 50%, then 0%" or "Full pay". */
 export function leavePayStepsText(steps: LeavePaySteps | null): string {
   if (!steps) return "Full pay";
-  const parts = steps.steps.map((step) => `${step.days} day${step.days === 1 ? "" : "s"} at ${step.percent}%`);
+  const parts = steps.steps.map((step) => `${step.days} ${steps.dayUnit === "CALENDAR" ? "calendar " : ""}day${step.days === 1 ? "" : "s"} at ${step.percent}%`);
   return `${parts.join(", ")}, then ${steps.after}% (${steps.count === "LEAVE_YEAR" ? "counted over the leave year" : "counted for each leave"})`;
 }
 
@@ -74,7 +76,20 @@ function percentAfter(steps: LeavePaySteps, daysUsed: number): { percent: number
   return { percent: steps.after, left: Number.POSITIVE_INFINITY };
 }
 
-export type LeaveDayWeight = { date: string; weight: number };
+export type LeaveDayWeight = {
+  date: string;
+  /** How much of a step's days it uses. */
+  weight: number;
+  /** How much pay it stands for, when that differs: a Saturday uses a calendar day but holds no working day's pay. */
+  pay?: number;
+};
+
+/** Every date from the first to the last, for steps in calendar days. */
+export function calendarDates(start: string, end: string): string[] {
+  const dates: string[] = [];
+  for (let time = Date.parse(`${start}T00:00:00.000Z`); time <= Date.parse(`${end}T00:00:00.000Z`); time += 86_400_000) dates.push(new Date(time).toISOString().slice(0, 10));
+  return dates;
+}
 
 /**
  * Walks the leave's days in date order (from where counting starts) and
@@ -95,6 +110,7 @@ export function leavePayInPeriod(input: {
   let lastDay = 0;
   for (const day of [...input.days].sort((a, b) => a.date.localeCompare(b.date))) {
     let weight = Math.max(0, day.weight);
+    const payPerDay = day.pay == null || weight === 0 ? 1 : day.pay / weight;
     const inPeriod = day.date >= input.from;
     if (inPeriod && firstDay === 0) firstDay = used + 1;
     while (weight > 1e-9) {
@@ -102,7 +118,7 @@ export function leavePayInPeriod(input: {
       const part = Math.min(weight, left);
       if (inPeriod) {
         byPercent.set(percent, (byPercent.get(percent) ?? 0) + part);
-        unpaid += (part * (100 - percent)) / 100;
+        unpaid += (part * payPerDay * (100 - percent)) / 100;
       }
       used += part;
       weight -= part;
