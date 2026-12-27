@@ -150,6 +150,11 @@ async function assign(run: Run, plan: Extract<StagePlan, { kind: "ASSIGN" }>, wh
     if (wanted.some((o) => same(task, o))) continue;
     await setTask(run, task, { status: "CANCELLED", decidedAt: run.now, decisionComment: why ?? "Moved to another officer." });
     if (task.status === "PENDING") await event(run, "REASSIGNED", { taskId: task.id, comment: why, data: { from: task.assigneeUserId, to: wanted.map((o) => o.userId) } });
+    // The one who had it is told, so they stop looking for it.
+    if (task.status === "PENDING" && task.assigneeUserId && task.assigneeUserId !== run.actorUserId && !wanted.some((o) => o.userId === task.assigneeUserId)) run.messages.push({
+      eventKey: `task:${task.id}:moved`, topic: "TASK_MOVED", title: `No longer with you: ${run.info.label}`, message: `${run.info.employeeName}, ${run.info.label}, ${run.info.detail}, has gone to someone else at "${plan.stage.name}". You don't need to do anything.`,
+      moduleKey: run.info.moduleKey, actionUrl: "/notifications", relatedType: run.instance.subjectType, relatedId: run.instance.subjectId, userIds: [task.assigneeUserId],
+    });
   }
   for (const officer of wanted) {
     if (open.some((t) => same(t, officer))) continue;
@@ -481,7 +486,7 @@ export async function cancelWorkflow(tx: Tx, input: { subjectType: string; subje
   const officers = [...new Set(run.tasks.filter((t) => t.status === "PENDING" || t.status === "COMPLETED").flatMap((t) => t.decidedByUserId ?? t.assigneeUserId ?? []))].filter((id) => id !== input.actorUserId && id !== run.info.employeeUserId);
   for (const t of run.tasks.filter((t) => (OPEN_TASKS as readonly string[]).includes(t.status))) await setTask(run, t, { status: "CANCELLED", decidedAt: run.now });
   run.state = { ...run.state, ended: true };
-  if (officers.length) run.messages.push({ eventKey: `instance:${run.instance.id}:cancelled:officers`, topic: "TASK_ASSIGNED", title: `${wasOpen ? "Withdrawn" : "Cancelled"}: ${run.info.label}`, message: `${run.info.employeeName}, ${run.info.label}, ${run.info.detail}, was ${wasOpen ? "withdrawn" : "cancelled"}.${input.comment ? ` Reason: ${input.comment}` : ""}`, moduleKey: run.info.moduleKey, actionUrl: run.info.actionUrl, relatedType: run.instance.subjectType, relatedId: run.instance.subjectId, userIds: officers });
+  if (officers.length) run.messages.push({ eventKey: `instance:${run.instance.id}:cancelled:officers`, topic: "TASK_MOVED", title: `${wasOpen ? "Withdrawn" : "Cancelled"}: ${run.info.label}`, message: `${run.info.employeeName}, ${run.info.label}, ${run.info.detail}, was ${wasOpen ? "withdrawn" : "cancelled"}.${input.comment ? ` Reason: ${input.comment}` : ""}`, moduleKey: run.info.moduleKey, actionUrl: run.info.actionUrl, relatedType: run.instance.subjectType, relatedId: run.instance.subjectId, userIds: officers });
   tellEmployee(run, "cancelled", "EMPLOYEE_OUTCOME", input.message ?? { title: "Request cancelled", message: `Your ${run.info.label}, ${run.info.detail}, was cancelled.${input.comment ? ` Reason: ${input.comment}` : ""}`, severity: "INFORMATION" });
   await event(run, "CANCELLED", { comment: input.comment, data: { afterOutcome: !wasOpen } });
   // A finished approval stays on record as approved; only the event is added.

@@ -4,7 +4,7 @@ import { formatDisplayDate } from "@/src/lib/format";
 import { todayIsoDate } from "@/src/lib/today";
 import { checkQueryReason } from "@/src/modules/appraisals/lib/appraisal-flow";
 import { APPEAL_REQUEST_TYPE, appraisalRequestType, isMainEvaluation, partOf, shortStage } from "@/src/modules/appraisals/lib/appraisal-governed";
-import { finalsOf, finalsProblem, json, keepRevision, loadForWork, obj, ratingsProblem, readFinals, readRatings, reviewRatings, sameFinals, scoreOf, startFinals, words, writeFinals, writeRatings, type WorkRow } from "@/src/modules/appraisals/services/appraisal-work";
+import { finalsOf, finalsProblem, json, keepRevision, loadForWork, obj, ratingsProblem, readFinals, readRatings, reviewRatings, sameFinals, scoreOf, startFinals, tellHrOfDispute, words, writeFinals, writeRatings, type WorkRow } from "@/src/modules/appraisals/services/appraisal-work";
 import type { Facts, Stage, WorkflowGraph } from "@/src/modules/governance/lib/model";
 import type { StageWork, Tx, WorkflowSubject } from "@/src/modules/governance/services/subjects";
 import { validateSignature } from "@/src/modules/signoff/lib/sign-off";
@@ -92,6 +92,7 @@ async function completeStage(tx: Tx, id: string, { stage, graph, task, actorUser
     const reason = words(w.queryReason), problem = checkQueryReason(reason);
     if (problem) return { refusal: problem, fields: { queryReason: problem } };
     await save({ employeeAcceptedAt: null, queryReason: reason, queryRaisedAt: now, queryOutcome: null, queryResponse: null, queryAnsweredAt: null });
+    await tellHrOfDispute(tx, { id, organizationId: a.employee.organizationId, employeeName: `${a.employee.firstName} ${a.employee.lastName}`, employeeUserId: a.employee.user?.id ?? null }, "DISAGREED", task.id);
     return { facts: { disagreed: true } };
   }
   if (part === "SIGN_EMPLOYEE" || part === "SIGN_SUPERVISOR") {

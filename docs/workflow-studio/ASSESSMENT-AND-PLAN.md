@@ -170,6 +170,17 @@ Each migration runs on a throwaway database, then on the anonymised staging copy
 - **Going back.** Switch appraisals to the earlier process and let the open ones finish. Then the new tables and columns can be dropped.
 - Not covered: choosing a template by role, scales other than 1 to 5, attached files as evidence, and follow-ups on the shared calendar (they are reminded three days before).
 
+### Step 7 as built (27 December 2026, not released)
+
+- **Which notices are sent.** Approval policy → Notices sets each one for the app and for email. New work, final decisions, "nobody can sign" and "signing cover needed" always show in the app, because work would stop without them.
+- **Personal choices now count.** Workflow notices used to ignore each person's notification preferences. They now follow them. Two were added: Appraisals, and Your own requests.
+- **New notices.** A deadline coming up, a request that moved to someone else, temporary signing authority starting or about to end, and an appraisal dispute (HR is told that there is one, not what was said).
+- **No flooding.** Several reminders for one person go out as one. A deadline warning goes once. The number of reminders can be limited; there is no limit until someone sets one.
+- **Needs you.** Home and the inbox also show leave returned to you, requests nobody can sign (one line however many), appraisal follow-ups, and your own appraisal when it waits for you.
+- **Progress for the employee.** Their own leave and appraisal pages say where it is, with whom, the steps done, what they must do, papers still owed, comments they may read, the outcome and when they signed. Private reviewers stay hidden.
+- **Going back.** Nothing in the database changes. Older code ignores the new setting.
+- Not covered: notice wording cannot be edited, and permanent signing authorities do not warn before they end.
+
 ## 7. Risks
 
 - **Live leave.** Steps 1 and 4 touch code that routes production leave. The compare tool must show every route unchanged before release.

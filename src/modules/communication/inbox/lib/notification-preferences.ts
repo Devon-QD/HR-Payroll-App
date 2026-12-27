@@ -12,6 +12,16 @@ export const NOTIFICATION_TYPES = [
     description: "Leave waiting for your approval or acknowledgement.",
   },
   {
+    key: "appraisals",
+    label: "Appraisals",
+    description: "Appraisals waiting for you to rate, answer, check or sign.",
+  },
+  {
+    key: "my_requests",
+    label: "Your own requests",
+    description: "Where your leave and appraisals have reached. A final decision always shows in the app.",
+  },
+  {
     key: "payroll",
     label: "Pay-run and payment approvals",
     description: "Pay runs and payment (ACH) batches waiting for a second person.",

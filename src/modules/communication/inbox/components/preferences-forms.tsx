@@ -86,7 +86,7 @@ export function NotificationPreferencesForm({
         </table>
       </div>
       <p className="text-xs text-muted-foreground">
-        These apply to inbox and announcement notifications. Your inbox always lists what is waiting on you, whatever you choose
+        These apply to inbox, workflow and announcement notifications. New work and final decisions always show in the app. Your inbox always lists what is waiting on you, whatever you choose
         here. Older notification types (letters, payslips, assets) keep their current behaviour for now.
       </p>
 

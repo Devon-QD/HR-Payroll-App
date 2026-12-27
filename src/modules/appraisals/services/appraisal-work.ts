@@ -1,4 +1,5 @@
 /** Reading, checking and storing what people write on a governed appraisal. */
+import { enqueue } from "@/src/modules/governance/services/outbox";
 import { Prisma, type PerformanceAppraisal } from "@/generated/prisma/client";
 import { TEXT_MAX } from "@/src/modules/appraisals/lib/appraisal-flow";
 import { isFinalRating, isWholeRating, overallScore, ratingGap, suggestedFinalRating, validateFinalRatings, validateRatings, type OverallScore } from "@/src/modules/appraisals/lib/appraisal-scoring";
@@ -20,8 +21,17 @@ export async function loadForWork(tx: Tx, id: string) {
       criteria: { orderBy: [{ sectionSortOrder: "asc" }, { sortOrder: "asc" }] },
       template: { select: { requireCommentAtExtremes: true, appealDays: true } },
       reviews: true, followUps: true,
+      employee: { select: { firstName: true, lastName: true, organizationId: true, user: { select: { id: true } } } },
     },
   });
+}
+/** HR hears that there is a dispute, not what was said. The notice opens the appraisal. */
+export async function tellHrOfDispute(tx: Tx, a: { id: string; organizationId: string; employeeName: string; employeeUserId: string | null }, what: "DISAGREED" | "APPEALED", key: string): Promise<void> {
+  const did = what === "APPEALED" ? "appealed a finished appraisal" : "disagreed with the ratings in an appraisal";
+  await enqueue(tx, a.organizationId, [{
+    eventKey: `appraisal:${a.id}:${what.toLowerCase()}:${key}`, topic: "DISAGREEMENT", title: `Appraisal ${what === "APPEALED" ? "appeal" : "disagreement"}: ${a.employeeName}`, message: `${a.employeeName} ${did}. It follows its workflow; you don't need to do anything unless a stage is yours.`,
+    moduleKey: "hr", actionUrl: `/appraisals/${a.id}`, relatedType: "PerformanceAppraisal", relatedId: a.id, userIds: [], capabilityCode: "people.manage", excludeUserIds: a.employeeUserId ? [a.employeeUserId] : [], preference: "appraisals",
+  }]);
 }
 export type WorkRow = NonNullable<Awaited<ReturnType<typeof loadForWork>>>;
 type Criterion = WorkRow["criteria"][number];

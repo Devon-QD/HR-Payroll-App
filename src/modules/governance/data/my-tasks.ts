@@ -117,6 +117,8 @@ export async function governedLeaveEmployees(viewer: Viewer): Promise<string[]> 
 
 export type GovernedStage = {
   key: string; name: string; action: string;
+  /** The employee does this one. */
+  own: boolean;
   status: "WAITING" | "CURRENT" | "HELD" | "DONE" | "SKIPPED";
   officers: { taskId: string; name: string; positionTitle: string | null; capacity: string; onBehalfOfName: string | null; canAct: boolean; /** False for the employee's own stages. */ canReassign: boolean; since: string }[];
   statements: { text: string; comment: string | null; at: string }[];
@@ -125,7 +127,7 @@ export type GovernedStage = {
   heldTaskId: string | null;
 };
 export type GovernedRequest = {
-  instanceId: string; workflowName: string; version: number | null; status: string; outcome: string | null;
+  instanceId: string; startedAt: string; workflowName: string; version: number | null; status: string; outcome: string | null;
   stages: GovernedStage[];
   history: { id: string; text: string; by: string | null; at: string; comment: string | null }[];
   employeeNotified: { at: string; delivered: boolean } | null;
@@ -182,7 +184,7 @@ export async function getGovernedRequest(viewer: Viewer, subjectType: string, su
     if (ended && status === "WAITING") return [];
     const e = last?.explanation as (Explanation & { trace?: GovernedStage["trace"] }) | undefined;
     return [{
-      key: stage.key, name: stage.name, action: stage.action, status,
+      key: stage.key, name: stage.name, action: stage.action, own: stage.selector.kind === "SUBJECT", status,
       officers: pending.map((t) => ({ taskId: t.id, ...(hidden(stage.key) ? { name: "A reviewer", positionTitle: null, capacity: "PRIMARY", onBehalfOfName: null } : { name: name(t.assigneeUserId) ?? "Anyone with the permission", positionTitle: seats.find((s) => s.id === t.assigneePositionId)?.title ?? null, capacity: t.capacity ?? "PRIMARY", onBehalfOfName: (t.explanation as Explanation)?.onBehalfOf?.name ?? null }), canAct: mine.has(t.id), canReassign: t.capacity !== "EMPLOYEE", since: (t.activatedAt ?? t.createdAt).toISOString() })),
       statements: signed.map((d) => ({ text: hidden(d.stageKey) ? "Completed by a reviewer." : d.statement, comment: noteOf(d.stageKey, d.decision, d.actorUserId, d.comment), at: d.decidedAt.toISOString() })),
       trace: hidden(stage.key) ? [] : (e?.trace ?? []), note: hidden(stage.key) ? null : (e?.note ?? null), heldTaskId: last?.status === "HELD" && stage.selector.kind !== "SUBJECT" ? last.id : null,
@@ -194,7 +196,7 @@ export async function getGovernedRequest(viewer: Viewer, subjectType: string, su
   const at = act && graph.stages.find((s) => s.key === act.stageKey);
   const done = (key: string) => stages.find((s) => s.key === key)?.status === "DONE";
   return {
-    instanceId: instance.id, workflowName: instance.definition.name, version: instance.definition.templateVersion, status: instance.status, outcome: instance.outcome, stages,
+    instanceId: instance.id, startedAt: instance.startedAt.toISOString(), workflowName: instance.definition.name, version: instance.definition.templateVersion, status: instance.status, outcome: instance.outcome, stages,
     history: instance.events.map((e) => ({ e, secret: hidden(instance.tasks.find((t) => t.id === e.taskId)?.stageKey ?? null) })).map(({ e, secret }) => ({ id: e.id, text: !secret && typeof (e.data as { statement?: unknown } | null)?.statement === "string" ? (e.data as { statement: string }).statement : (EVENT_TEXT[e.eventType] ?? e.eventType), by: secret || (e.eventType !== "DECIDED" && behind.has(e.actorUserId)) ? null : name(e.actorUserId), at: e.createdAt.toISOString(), comment: secret ? null : noteOf(instance.tasks.find((t) => t.id === e.taskId)?.stageKey ?? null, String((e.data as { decision?: unknown } | null)?.decision ?? ""), e.actorUserId, e.comment) })),
     employeeNotified: told ? { at: told.createdAt.toISOString(), delivered: (told.data as { delivered?: boolean } | null)?.delivered !== false } : null,
     act: act && my ? { taskId: act.id, action: act.action, stageName: act.label ?? "Stage", canReject: !subject.sendBackOnly && mayReject(act.action), canReturn: !subject.sendBackOnly && !own, sendBackTo: own ? [] : graph.stages.filter((s) => at?.sendBackTo?.includes(s.key) && done(s.key)).map((s) => ({ key: s.key, name: s.name })), needsNote: at?.needsNote === true, needsDocument: at?.needsDocument === true, privateNotes: at?.privateNotes === true, own, capacity: my.mine === "cover" ? "TEMPORARY" : my.capacity, onBehalfOfName: my.mine === "cover" ? name(act.assigneeUserId) : my.onBehalfOfName, authorityReference: act.authorityReference } : null,

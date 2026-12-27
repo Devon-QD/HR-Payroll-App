@@ -5,14 +5,19 @@
  */
 import { NotificationSeverity, type Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { loadPreferencesFor, queueEmailOnly } from "@/src/modules/communication/inbox/services/notification-preference-service";
+import type { NotificationTypeKey } from "@/src/modules/communication/inbox/lib/notification-preferences";
+import { channelsFor, preferenceFor, type NoticeTopic } from "@/src/modules/governance/lib/notices";
+import { getNoticeSettings } from "@/src/modules/governance/services/notices";
 import { findUsersWithPermission } from "@/src/modules/hr/data/find-users-with-permission";
 import { createSystemNotification } from "@/src/modules/notifications/services/create-system-notification";
 
 export const MAX_ATTEMPTS = 8;
+const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
 export type OutboxMessage = {
   eventKey: string;
-  topic: "EMPLOYEE_OUTCOME" | "EMPLOYEE_PROGRESS" | "TASK_ASSIGNED" | "TASK_REMINDER" | "HELD" | "COVERAGE_REQUEST" | "COVERAGE_CHANGED";
+  topic: NoticeTopic;
   title: string;
   message: string;
   severity?: "SUCCESS" | "INFORMATION" | "WARNING";
@@ -25,6 +30,8 @@ export type OutboxMessage = {
   capabilityCode?: string | null;
   excludeUserIds?: string[];
   emailSubject?: string;
+  /** Which personal choice it follows, when the record does not say. */
+  preference?: NotificationTypeKey | null;
   instanceId?: string | null;
 };
 
@@ -36,14 +43,19 @@ export async function enqueue(tx: Prisma.TransactionClient, organizationId: stri
   });
 }
 
-async function deliver(row: { id: string; organizationId: string; topic: string; payload: Prisma.JsonValue }, send: typeof createSystemNotification) {
+async function deliver(row: { id: string; organizationId: string; topic: string; payload: Prisma.JsonValue; createdAt: Date }, send: typeof createSystemNotification) {
   const p = row.payload as unknown as Omit<OutboxMessage, "eventKey" | "topic">;
   const [named, pool] = await Promise.all([
     prisma.user.findMany({ where: { id: { in: p.userIds }, organizationId: row.organizationId, isActive: true }, select: { id: true, email: true, firstName: true, lastName: true } }),
     p.capabilityCode ? findUsersWithPermission(row.organizationId, p.capabilityCode) : [],
   ]);
   const people = [...named, ...pool].filter((u, i, all) => !p.excludeUserIds?.includes(u.id) && all.findIndex((x) => x.id === u.id) === i);
-  if (people.length) {
+  const settings = await getNoticeSettings(row.organizationId);
+  const choice = p.preference !== undefined ? p.preference : preferenceFor(row.topic, p.relatedType);
+  const choices = choice ? await loadPreferencesFor(people.map((u) => u.id)) : null;
+  const channels = (id: string) => channelsFor(settings, row.topic, choice ? (choices?.get(id)?.[choice] ?? null) : null);
+  const inApp = people.filter((u) => channels(u.id).app);
+  if (inApp.length) {
     await send({
       id: `gov_${row.id}`,
       title: p.title,
@@ -53,9 +65,16 @@ async function deliver(row: { id: string; organizationId: string; topic: string;
       actionUrl: p.actionUrl,
       relatedType: p.relatedType,
       relatedId: p.relatedId,
-      recipients: people.map((u) => ({ userId: u.id, email: u.email, name: `${u.firstName} ${u.lastName}`, sendEmail: Boolean(u.email) })),
+      recipients: inApp.map((u) => ({ userId: u.id, email: u.email, name: `${u.firstName} ${u.lastName}`, sendEmail: Boolean(u.email) && channels(u.id).email })),
       email: { subject: p.emailSubject ?? p.title, textBody: p.message },
     });
+  }
+  // Those who only want the email. A retry skips anyone already written to.
+  const mailOnly = people.filter((u) => u.email && !channels(u.id).app && channels(u.id).email);
+  if (mailOnly.length) {
+    const subject = p.emailSubject ?? p.title;
+    const sent = await prisma.emailDelivery.findMany({ where: { recipientUserId: { in: mailOnly.map((u) => u.id) }, relatedType: p.relatedType, relatedId: p.relatedId, subject, createdAt: { gte: row.createdAt } }, select: { recipientUserId: true } });
+    await queueEmailOnly({ people: mailOnly.filter((u) => !sent.some((s) => s.recipientUserId === u.id)), title: p.title, subject, textBody: p.message, bodyHtml: `<p>${escapeHtml(p.message)}</p>`, actionLabel: null, actionUrl: p.actionUrl, moduleKey: p.moduleKey ?? "hr", relatedType: p.relatedType, relatedId: p.relatedId });
   }
   if (p.instanceId && row.topic.startsWith("EMPLOYEE")) {
     await prisma.workflowEvent.create({

@@ -30,7 +30,7 @@ export const SETTING_WORDS: Readonly<Record<string, string>> = {
   "/governance/studio": "change the steps, add an approver, leave approval steps, publish a route",
   "/governance/relationships": "reporting officer, supervisor, exception for one person",
   "/governance/authority": "delegation, acting, cover for an approver, limit, sign on behalf",
-  "/governance/settings": "approver away, on leave, same person twice, vacant post",
+  "/governance/settings": "approver away, on leave, same person twice, vacant post, workflow notices, reminders, deadline warning, emails",
   "/payroll/settings/nis": "national insurance, contribution, earnings class",
   "/payroll/settings/nis/class-z": "national insurance, over 65, under 16, pensioner, injury",
   "/payroll/settings/paye": "income tax, personal allowance, tax rate, 25%",

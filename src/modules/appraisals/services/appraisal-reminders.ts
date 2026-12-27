@@ -49,8 +49,10 @@ export async function notifyAppraisalRoundReminders(now = new Date()): Promise<A
     },
   });
   // On a Workflow Studio route only whoever has the stage now is reminded.
-  const waiting = await prisma.workflowTask.findMany({ where: { status: "PENDING", instance: { subjectType: APPRAISAL_RELATED_TYPE, subjectId: { in: rows.filter((r) => r.governed).map((r) => r.id) } } }, select: { assigneeUserId: true, instance: { select: { subjectId: true } } } });
-  const hasStage = (id: string, userId: string | null) => waiting.some((t) => t.instance.subjectId === id && t.assigneeUserId === userId);
+  const waiting = await prisma.workflowTask.findMany({ where: { status: "PENDING", instance: { subjectType: APPRAISAL_RELATED_TYPE, subjectId: { in: rows.filter((r) => r.governed).map((r) => r.id) } } }, select: { remindedAt: true, assigneeUserId: true, instance: { select: { subjectId: true } } } });
+  const hasStage = (id: string, userId: string | null) => waiting.some((t) => t.instance.subjectId === id && t.assigneeUserId === userId
+    // The stage's own reminder just went: this one waits a day.
+    && (!t.remindedAt || now.getTime() - t.remindedAt.getTime() >= 20 * 3_600_000));
   let notified = 0;
   for (const row of rows) {
     if (!isAppraisalStage(row.stage)) continue;

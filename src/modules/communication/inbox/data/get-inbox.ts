@@ -23,6 +23,7 @@ import { getProbationWarningDays } from "@/src/modules/hr/data/probation-warning
 import { listAnnouncementsForReader } from "@/src/modules/communication/announcements/data/get-announcements";
 import { getExpensesPage } from "@/src/modules/expenses/data/get-expenses";
 import { getMyAppraisals } from "@/src/modules/appraisals/data/get-appraisals";
+import { listWorkflowTodos } from "@/src/modules/governance/data/workflow-todos";
 import { ACTION_LABEL, TODO_ACTIONS } from "@/src/modules/appraisals/lib/appraisal-flow";
 import { askLabel } from "@/src/modules/signoff/lib/policy-modes";
 import { getSignOffPage, listPolicyDuties } from "@/src/modules/signoff/data/get-sign-off";
@@ -781,6 +782,31 @@ async function appraisalItems(): Promise<InboxItem[]> {
   return items;
 }
 
+const WORKFLOW_TODO = { RETURNED: { type: "leave", badge: "Returned" }, HELD: { type: "workflow", badge: "On hold" }, FOLLOW_UP: { type: "appraisal", badge: "Follow-up" } } as const;
+
+/** Returned leave to correct, requests nobody can sign, and appraisal follow-ups. */
+async function workflowTodoItems(user: { id: string; employeeId: string | null; organizationId: string }, permissions: readonly string[]): Promise<InboxItem[]> {
+  const today = todayIsoDate();
+  return (await listWorkflowTodos(user.id, user.organizationId, user.employeeId, permissions.join(" "))).map((t) => {
+    const late = t.kind === "HELD" || (t.dueOn != null && t.dueOn < today);
+    return {
+      key: `workflow-todo:${t.key}`,
+      type: WORKFLOW_TODO[t.kind].type,
+      tab: "todo" as const,
+      title: t.title,
+      subtitle: `${t.detail}${t.kind === "FOLLOW_UP" && t.dueOn ? ` · due ${formatDisplayDate(t.dueOn)}` : ""}`,
+      at: t.at,
+      href: t.href,
+      urgency: late ? ("high" as const) : ("medium" as const),
+      badge: { label: WORKFLOW_TODO[t.kind].badge, tone: "warning" as const },
+      unread: true,
+      // They may decide not to ask for the leave again.
+      canMarkDone: t.kind === "RETURNED",
+      ref: {},
+    };
+  });
+}
+
 /** Registry requisitions waiting for the viewer's approval (named, or through a permission). */
 async function requisitionItems(): Promise<InboxItem[]> {
   const viewer = await getRegistryViewer();
@@ -882,6 +908,7 @@ async function loadInbox({ todoOnly = false } = {}): Promise<InboxData> {
     reportingChangeItems(organizationId, user, permissions),
     workflowItems(organizationId, user, permissions),
     probationReviewItems(organizationId, user.id),
+    workflowTodoItems(user, permissions),
     capabilities ? dutyItems(organizationId, capabilities) : [],
   ]);
   const raw: InboxItem[] = [];

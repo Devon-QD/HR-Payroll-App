@@ -554,6 +554,17 @@ export async function getNeedsYouActions(
       href: "/reports/people/missing-documents",
     });
   }
+  for (const todo of (dashboard.workflowTodos ?? []).slice(0, 6)) {
+    followUp({
+      id: `workflow-${todo.key}`,
+      title: todo.title,
+      shortTitle: todo.title,
+      reason: todo.detail,
+      href: todo.href,
+      dueInDays: todo.dueOn ? daysFromToday(todo.dueOn, todayIsoDate()) : undefined,
+      high: todo.kind !== "FOLLOW_UP",
+    });
+  }
   if ((dashboard.appraisalsWaitingCount ?? 0) > 0) {
     const n = dashboard.appraisalsWaitingCount ?? 0;
     followUp({

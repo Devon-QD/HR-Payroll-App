@@ -12,6 +12,8 @@ import { AppraisalBandBadge, AppraisalStageBadge } from "@/src/modules/appraisal
 import { AppraisalWorkspace } from "@/src/modules/appraisals/components/appraisal-workspace";
 import { getAppraisalDetail } from "@/src/modules/appraisals/data/get-appraisals";
 import { kindName } from "@/src/modules/appraisals/lib/appraisal-governed";
+import { RequestProgress } from "@/src/modules/governance/components/request-progress";
+import { progressOf } from "@/src/modules/governance/lib/progress";
 import { GovernedRequestSection } from "@/src/modules/governance/components/governed-request-section";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
 
@@ -56,6 +58,7 @@ export default async function AppraisalPage({ params }: { params: Promise<{ id: 
             ) : null
           }
         />
+        {detail.governed && detail.roles.includes("employee") ? <RequestProgress progress={progressOf(detail.governed.workflow, { finished: "Finished" })} submittedAt={null} /> : null}
         <AppraisalWorkspace detail={detail} />
         {detail.governed ? <GovernedRequestSection workflow={detail.governed.workflow} people={detail.governed.people} title="Workflow" /> : null}
         {detail.governed?.appeal.list.map((a) => (a.workflow ? <GovernedRequestSection key={a.id} workflow={a.workflow} people={detail.governed!.people} title="Appeal workflow" /> : null))}

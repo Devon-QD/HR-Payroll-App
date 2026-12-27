@@ -5,7 +5,7 @@ import { isUniqueConstraintError } from "@/src/lib/db-concurrency";
 import { checkQueryReason } from "@/src/modules/appraisals/lib/appraisal-flow";
 import { appealProblem, APPEAL_REQUEST_TYPE, appraisalRequestType, appraisalWorkflowProblem, partOf } from "@/src/modules/appraisals/lib/appraisal-governed";
 import { APPEAL, APPRAISAL } from "@/src/modules/appraisals/services/appraisal-subject";
-import { finalsProblem, loadForWork, obj, ratingsProblem, readFinals, readRatings, reviewRatings, words, writeFinals, writeRatings } from "@/src/modules/appraisals/services/appraisal-work";
+import { finalsProblem, loadForWork, obj, ratingsProblem, readFinals, readRatings, reviewRatings, tellHrOfDispute, words, writeFinals, writeRatings } from "@/src/modules/appraisals/services/appraisal-work";
 import { loadOrgSnapshot } from "@/src/modules/governance/data/load-snapshot";
 import { listGovernedTasks } from "@/src/modules/governance/data/my-tasks";
 import type { OrgSnapshot, WorkflowGraph } from "@/src/modules/governance/lib/model";
@@ -136,6 +136,8 @@ export async function makeAppeal(actor: Actor & { employeeId: string | null }, i
   try {
     return await prisma.$transaction(async (tx) => {
       const appeal = await tx.appraisalAppeal.create({ data: { organizationId: actor.organizationId, appraisalId: a.id, employeeId: a.employeeId, reason } });
+      const who = await tx.employee.findUniqueOrThrow({ where: { id: a.employeeId }, select: { firstName: true, lastName: true } });
+      await tellHrOfDispute(tx, { id: a.id, organizationId: actor.organizationId, employeeName: `${who.firstName} ${who.lastName}`, employeeUserId: actor.userId }, "APPEALED", appeal.id);
       await startWorkflow(tx, { subjectType: APPEAL, subjectId: appeal.id, definitionId: chosen.definitionId, startedByUserId: actor.userId, now });
       await audit(tx, actor, { action: "appraisal.appealed", entityType: APPRAISAL, entityId: a.id, description: "Appealed a finished appraisal." });
       return { ok: true as const, message: "Your appeal was sent. Nobody who took part in the appraisal can decide it.", appealId: appeal.id };

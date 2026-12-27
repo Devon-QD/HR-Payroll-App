@@ -18,6 +18,8 @@ import { loadOrgSnapshot } from "@/src/modules/governance/data/load-snapshot";
 import { isCategory } from "@/src/modules/governance/lib/library";
 import { DUPLICATE_POLICIES, FALLBACK_STEPS, PENDING_POLICIES, SCOPE_TYPES, type GovernancePolicy, type ScopeType, type WorkflowGraph } from "@/src/modules/governance/lib/model";
 import * as setup from "@/src/modules/governance/services/authority-setup";
+import { parseNoticeSettings, type NoticeSettings } from "@/src/modules/governance/lib/notices";
+import { getNoticeSettings, saveNoticeSettings } from "@/src/modules/governance/services/notices";
 import { recheckOpenWorkflows } from "@/src/modules/governance/services/engine";
 import { previewImpact, previewPublish, type PublishImpact, routesFor, simulateRequest, type Impact, type ProposedChange, type RouteSummary, type RouteView } from "@/src/modules/governance/services/impact";
 import { refreshLeaveCover } from "@/src/modules/governance/services/leave-checks";
@@ -279,6 +281,22 @@ export async function saveGovernanceSettings(input: GovernancePolicy): Promise<R
     return { ok: true as const, message: "Saved." };
   });
   await settle(actor.organizationId, "The approval policy changed.");
+  return result;
+}
+
+export async function saveWorkflowNotices(input: NoticeSettings): Promise<Result> {
+  const gate = await actorFor("governance.manage");
+  if (!gate.ok) return gate;
+  const { actor } = gate, after = parseNoticeSettings(input);
+  if (after.warnHours !== input?.warnHours) return refuse("Warn between 1 and 240 hours before.");
+  if (after.maxReminders !== (input.maxReminders ?? null)) return refuse("Allow between 1 and 50 reminders, or leave it empty for no limit.");
+  const result = await changing(actor.organizationId, async (tx) => {
+    const before = await getNoticeSettings(actor.organizationId, tx);
+    await saveNoticeSettings(tx, actor.organizationId, after);
+    await audit(tx, actor, { action: "UPDATE", entityType: "WorkflowNotices", entityId: actor.organizationId, description: "Changed which workflow notices are sent.", before, after });
+    return { ok: true as const, message: "Saved." };
+  });
+  revalidatePath("/governance/settings");
   return result;
 }
 
