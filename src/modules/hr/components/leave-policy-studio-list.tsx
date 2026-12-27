@@ -8,8 +8,8 @@ import { Input } from "@/components/ui/input";
 import { searchStudioRows, type StudioRow, type StudioTone } from "@/src/modules/hr/lib/leave-policy-studio";
 
 const TONE: Record<StudioTone, string> = {
-  good: "bg-emerald-500/15 text-emerald-800 dark:text-emerald-200",
-  wait: "bg-amber-500/15 text-amber-900 dark:text-amber-200",
+  good: "bg-success-bg text-success",
+  wait: "bg-warning-bg text-warning-ink",
   off: "bg-muted text-foreground",
 };
 
