@@ -37,8 +37,11 @@ export async function fetchLeaveOverlapHints(input: {
   const organizationId = await requireSessionOrganizationId();
 
   return getLeaveOverlapHints({
-    ...input,
+    employeeId: input.employeeId,
+    startDate: input.startDate,
+    endDate: input.endDate,
     organizationId,
+    forViewer: true,
   });
 }
 

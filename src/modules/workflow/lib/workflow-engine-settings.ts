@@ -10,7 +10,11 @@ export const WORKFLOW_ENGINE_SETTING_CODE = "workflow.engine";
 export const WORKFLOW_LEAVE_MODES = ["SHADOW", "AUTHORITATIVE", "GOVERNANCE"] as const;
 export type WorkflowLeaveMode = (typeof WORKFLOW_LEAVE_MODES)[number];
 
+/** Where new appraisals run. */
+export type AppraisalMode = "EARLIER" | "GOVERNANCE";
+
 export type WorkflowEngineSettings = {
+  appraisalMode: AppraisalMode;
   leaveMode: WorkflowLeaveMode;
   remindersEnabled: boolean;
   escalationEnabled: boolean;
@@ -19,6 +23,7 @@ export type WorkflowEngineSettings = {
 };
 
 export const DEFAULT_WORKFLOW_ENGINE_SETTINGS: WorkflowEngineSettings = {
+  appraisalMode: "EARLIER",
   leaveMode: "SHADOW",
   remindersEnabled: false,
   escalationEnabled: false,
@@ -46,6 +51,7 @@ export function parseWorkflowEngineSettings(value: unknown): WorkflowEngineSetti
     hours(record.escalateAfterHours, DEFAULT_WORKFLOW_ENGINE_SETTINGS.escalateAfterHours),
   );
   return {
+    appraisalMode: record.appraisalMode === "GOVERNANCE" ? "GOVERNANCE" : "EARLIER",
     leaveMode: WORKFLOW_LEAVE_MODES.find((m) => m === record.leaveMode) ?? "SHADOW",
     remindersEnabled: record.remindersEnabled === true,
     escalationEnabled: record.escalationEnabled === true,

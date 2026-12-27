@@ -134,7 +134,7 @@ export function StagePanel({ graph, stage, index, total, data, mode, disabled, i
   const human = stage.action !== "NOTIFY", own = stage.selector.kind === "SUBJECT";
   const earlier = graph.stages.filter((s) => s.key !== stage.key && isHumanAction(s.action) && stagesAfter(graph, s.key).has(stage.key));
   const back = stage.sendBackTo ?? [];
-  const extra = (label: string, hint: string, key: "needsNote" | "needsDocument" | "privateNotes") => <label className="flex items-start gap-2"><input type="checkbox" className="mt-0.5" checked={stage[key] === true} onChange={(e) => onStage({ [key]: e.target.checked || undefined })} /><span>{label}<span className="block text-xs text-muted-foreground">{hint}</span></span></label>;
+  const extra = (label: string, hint: string, key: "needsNote" | "needsDocument" | "privateNotes" | "waitForOfficer") => <label className="flex items-start gap-2"><input type="checkbox" className="mt-0.5" checked={stage[key] === true} onChange={(e) => onStage({ [key]: e.target.checked || undefined })} /><span>{label}<span className="block text-xs text-muted-foreground">{hint}</span></span></label>;
   const order = stage.fallback ?? o.fallback;
   const name = (key: string) => (key === END ? "Finish" : key === START ? "Start" : (graph.stages.find((s) => s.key === key)?.name ?? key));
   const several = stage.selector.kind === "GROUP" || stage.selector.kind === "POSITION";
@@ -173,7 +173,8 @@ export function StagePanel({ graph, stage, index, total, data, mode, disabled, i
               <>
                 {extra("Needs a note", "They have to write something before they can finish.", "needsNote")}
                 {extra("Needs a supporting document", "It cannot be finished until one is on the request. Used for leave.", "needsDocument")}
-                {extra("Notes are private", "Only the officers and leave managers read them. A rejection or a return still gives the employee its reason.", "privateNotes")}
+                {own ? null : extra("Wait for the usual officer", "It stays with them while they are away on leave. Nobody covers it.", "waitForOfficer")}
+                {extra("Notes are private", "Only the officers and the people who manage these requests read them. In an appraisal, the employee does not see who did this stage either. A rejection or a return still gives the employee its reason.", "privateNotes")}
                 <fieldset className="min-w-0 space-y-1.5">
                   <legend className="font-medium">May send it back to</legend>
                   <p className="text-xs text-muted-foreground">{earlier.length ? "That stage and everything after it is done again. What was signed before stays on the record." : "There is no earlier stage. It can always be returned to the employee for correction."}</p>

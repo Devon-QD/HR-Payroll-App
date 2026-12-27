@@ -8,6 +8,7 @@ import { formatDisplayDate, formatDisplayDateTime } from "@/src/lib/format";
 import { WithdrawNoticeButton } from "@/src/modules/governance/components/absence-notice-form";
 import { DecisionForm } from "@/src/modules/governance/components/decision-forms";
 import { GovernedRequestSection } from "@/src/modules/governance/components/governed-request-section";
+import { LeaveOverlapPanel } from "@/src/modules/hr/components/leave-overlap-panel";
 import type { NoticeRow, NoticeView } from "@/src/modules/governance/data/absence-notices";
 
 const STATUS: Record<string, { label: string; variant: "success" | "warning" | "secondary" | "destructive" }> = { PENDING: { label: "Waiting", variant: "warning" }, RECEIVED: { label: "Received", variant: "success" }, REJECTED: { label: "Not accepted", variant: "destructive" }, RETURNED: { label: "Sent back", variant: "warning" }, CANCELLED: { label: "Withdrawn", variant: "secondary" } };
@@ -23,6 +24,7 @@ export function AbsenceNoticeView({ notice }: { notice: NoticeView }) {
           <p>{notice.reason}</p>
           {notice.note ? <p className="whitespace-pre-wrap text-muted-foreground">{notice.note}</p> : null}
           <p className="text-xs text-muted-foreground">Sent{notice.reportedBy ? ` by ${notice.reportedBy}` : ""}, {formatDisplayDateTime(notice.reportedAt)}</p>
+          {notice.overlap ? <LeaveOverlapPanel overlap={notice.overlap} mayOpen={false} /> : null}
           {notice.workflow?.act ? <div className="border-t border-border pt-3"><DecisionForm act={notice.workflow.act} /></div> : null}
           {notice.mayWithdraw ? <WithdrawNoticeButton noticeId={notice.id} /> : null}
         </div>

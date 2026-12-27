@@ -593,6 +593,10 @@ export const ModelName = {
   EmployeeCaseEntry: 'EmployeeCaseEntry',
   ApprovalPolicyVersion: 'ApprovalPolicyVersion',
   AppraisalTemplate: 'AppraisalTemplate',
+  AppraisalReview: 'AppraisalReview',
+  AppraisalRevision: 'AppraisalRevision',
+  AppraisalAppeal: 'AppraisalAppeal',
+  AppraisalFollowUp: 'AppraisalFollowUp',
   AppraisalTemplateSection: 'AppraisalTemplateSection',
   AppraisalTemplateQuestion: 'AppraisalTemplateQuestion',
   AppraisalRound: 'AppraisalRound',
@@ -696,7 +700,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "organizationHoliday" | "user" | "userHomeLayout" | "kindNote" | "userReportMark" | "userSession" | "userMfaFactor" | "userMfaRecoveryCode" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "backupRun" | "operationHold" | "numberingSequence" | "moduleStatus" | "department" | "departmentName" | "departmentAssetRole" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveOverride" | "leavePlanDraft" | "leaveRequest" | "leaveChangeRequest" | "dutySignOff" | "absenceNotice" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "leaveDocumentKind" | "leaveDocumentRule" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "contractSalaryStep" | "employeeJobChange" | "probationPlan" | "probationReview" | "employmentProbationDecision" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "allowanceCategoryTaxRevision" | "employmentContractAllowance" | "storedFile" | "employeeProfilePhoto" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateVersion" | "lifecycleDocument" | "employeeLifecycleTemplateTask" | "employeeRegistration" | "employeePreviousPeriod" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "exitAssetItem" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeeTd1Revision" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "payrollSuspension" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "finalPay" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payEngineJob" | "timeSheet" | "timeEntry" | "payRun" | "payslip" | "payrollLineItem" | "employeePayrollStanding" | "backPayDecision" | "nisBenefitOffset" | "td4EmployeeYear" | "td4Certificate" | "td4EmployerFiling" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "phoneAlertKey" | "phoneAlertDevice" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetMaintenance" | "assetMaintenanceSchedule" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine" | "workflowDefinition" | "workflowDefinitionStep" | "workflowInstance" | "workflowTask" | "workflowEvent" | "workflowDelegation" | "workflowApproverOverride" | "workflowBackupApprover" | "expenseCategory" | "expenseClaim" | "announcement" | "announcementVersion" | "announcementAttachment" | "announcementRecipient" | "announcementAcknowledgement" | "announcementReminder" | "employeeWorkLocation" | "inboxItemState" | "userNotificationPreference" | "helpDeskTicket" | "helpDeskMessage" | "helpDeskTicketRead" | "messageConversation" | "messageConversationKey" | "messageParticipant" | "userArchive" | "userDeletedItem" | "directMessage" | "employeeEmergencyContact" | "employeeChangeRequest" | "recordDraft" | "recordComment" | "assetAccessGrant" | "assetCountSnapshot" | "systemHealthCheck" | "policy" | "policyVersion" | "policySignature" | "policyQuizAttempt" | "policyQuestion" | "policyCampaign" | "policyRequest" | "employmentContractSignature" | "employeeCase" | "employeeCaseEntry" | "approvalPolicyVersion" | "appraisalTemplate" | "appraisalTemplateSection" | "appraisalTemplateQuestion" | "appraisalRound" | "positionJobDescriptionFile" | "assetManagementGroup" | "assetGroupMember" | "assetCategoryDefinition" | "assetFieldDefinition" | "assetClassification" | "locationName" | "locationAlias" | "locationRedirect" | "employmentModel" | "employmentFieldDefinition" | "employmentRecord" | "employmentFieldValue" | "employmentConfigVersion" | "employmentRegisterUserView" | "numberingSchemeVersion" | "numberingCounter" | "numberIssuance" | "registryReferenceType" | "registryDestination" | "registryCategory" | "registryRecord" | "registryImportBatch" | "registryExpenditure" | "registryDocumentTemplate" | "registryApiKey" | "registrySavedView" | "registryCorrespondence" | "registryMeeting" | "registryDecision" | "registryRequisition" | "registryRequisitionLine" | "registryApprovalStep" | "registryAction" | "registryLink" | "registryRecordActivity" | "registryRecordAttachment" | "jobClassification" | "relationshipType" | "governanceRule" | "signingAuthority" | "authorityGroup" | "authorityGroupMember" | "authorityCoverageRequirement" | "workflowTemplate" | "workflowDecision" | "reportingLineHistory" | "orgChangeSet" | "orgChangeItem" | "governanceOutbox" | "inventoryCategory" | "inventoryFieldDefinition" | "inventoryUnit" | "inventoryItem" | "inventoryItemUnit" | "inventoryItemDocument" | "inventorySupplier" | "inventoryItemSupplier" | "inventoryCompatibility" | "inventoryLocationSetting" | "inventoryBatch" | "inventoryBalance" | "inventoryTransaction" | "inventoryTransactionLine" | "inventoryTransactionDocument" | "inventoryReorderPolicy" | "inventorySequence" | "inventoryStocktake" | "inventoryStocktakeLine" | "inventoryRequest" | "inventoryRequestLine" | "inventoryReservation" | "sickPayClass" | "collectiveAgreement" | "sickPolicy" | "sickPolicyVersion" | "sickPolicyScope" | "sickPolicyStage" | "sickCase" | "sickCaseEvent" | "sickCasePeriod" | "sickCaseDecision" | "sickCaseDocument" | "sickPayCharge" | "sickNisClaim"
+    modelProps: "organization" | "organizationHoliday" | "user" | "userHomeLayout" | "kindNote" | "userReportMark" | "userSession" | "userMfaFactor" | "userMfaRecoveryCode" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "backupRun" | "operationHold" | "numberingSequence" | "moduleStatus" | "department" | "departmentName" | "departmentAssetRole" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveOverride" | "leavePlanDraft" | "leaveRequest" | "leaveChangeRequest" | "dutySignOff" | "absenceNotice" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "leaveDocumentKind" | "leaveDocumentRule" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "contractSalaryStep" | "employeeJobChange" | "probationPlan" | "probationReview" | "employmentProbationDecision" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "allowanceCategoryTaxRevision" | "employmentContractAllowance" | "storedFile" | "employeeProfilePhoto" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateVersion" | "lifecycleDocument" | "employeeLifecycleTemplateTask" | "employeeRegistration" | "employeePreviousPeriod" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "exitAssetItem" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeeTd1Revision" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "payrollSuspension" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "finalPay" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payEngineJob" | "timeSheet" | "timeEntry" | "payRun" | "payslip" | "payrollLineItem" | "employeePayrollStanding" | "backPayDecision" | "nisBenefitOffset" | "td4EmployeeYear" | "td4Certificate" | "td4EmployerFiling" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "phoneAlertKey" | "phoneAlertDevice" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetMaintenance" | "assetMaintenanceSchedule" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine" | "workflowDefinition" | "workflowDefinitionStep" | "workflowInstance" | "workflowTask" | "workflowEvent" | "workflowDelegation" | "workflowApproverOverride" | "workflowBackupApprover" | "expenseCategory" | "expenseClaim" | "announcement" | "announcementVersion" | "announcementAttachment" | "announcementRecipient" | "announcementAcknowledgement" | "announcementReminder" | "employeeWorkLocation" | "inboxItemState" | "userNotificationPreference" | "helpDeskTicket" | "helpDeskMessage" | "helpDeskTicketRead" | "messageConversation" | "messageConversationKey" | "messageParticipant" | "userArchive" | "userDeletedItem" | "directMessage" | "employeeEmergencyContact" | "employeeChangeRequest" | "recordDraft" | "recordComment" | "assetAccessGrant" | "assetCountSnapshot" | "systemHealthCheck" | "policy" | "policyVersion" | "policySignature" | "policyQuizAttempt" | "policyQuestion" | "policyCampaign" | "policyRequest" | "employmentContractSignature" | "employeeCase" | "employeeCaseEntry" | "approvalPolicyVersion" | "appraisalTemplate" | "appraisalReview" | "appraisalRevision" | "appraisalAppeal" | "appraisalFollowUp" | "appraisalTemplateSection" | "appraisalTemplateQuestion" | "appraisalRound" | "positionJobDescriptionFile" | "assetManagementGroup" | "assetGroupMember" | "assetCategoryDefinition" | "assetFieldDefinition" | "assetClassification" | "locationName" | "locationAlias" | "locationRedirect" | "employmentModel" | "employmentFieldDefinition" | "employmentRecord" | "employmentFieldValue" | "employmentConfigVersion" | "employmentRegisterUserView" | "numberingSchemeVersion" | "numberingCounter" | "numberIssuance" | "registryReferenceType" | "registryDestination" | "registryCategory" | "registryRecord" | "registryImportBatch" | "registryExpenditure" | "registryDocumentTemplate" | "registryApiKey" | "registrySavedView" | "registryCorrespondence" | "registryMeeting" | "registryDecision" | "registryRequisition" | "registryRequisitionLine" | "registryApprovalStep" | "registryAction" | "registryLink" | "registryRecordActivity" | "registryRecordAttachment" | "jobClassification" | "relationshipType" | "governanceRule" | "signingAuthority" | "authorityGroup" | "authorityGroupMember" | "authorityCoverageRequirement" | "workflowTemplate" | "workflowDecision" | "reportingLineHistory" | "orgChangeSet" | "orgChangeItem" | "governanceOutbox" | "inventoryCategory" | "inventoryFieldDefinition" | "inventoryUnit" | "inventoryItem" | "inventoryItemUnit" | "inventoryItemDocument" | "inventorySupplier" | "inventoryItemSupplier" | "inventoryCompatibility" | "inventoryLocationSetting" | "inventoryBatch" | "inventoryBalance" | "inventoryTransaction" | "inventoryTransactionLine" | "inventoryTransactionDocument" | "inventoryReorderPolicy" | "inventorySequence" | "inventoryStocktake" | "inventoryStocktakeLine" | "inventoryRequest" | "inventoryRequestLine" | "inventoryReservation" | "sickPayClass" | "collectiveAgreement" | "sickPolicy" | "sickPolicyVersion" | "sickPolicyScope" | "sickPolicyStage" | "sickCase" | "sickCaseEvent" | "sickCasePeriod" | "sickCaseDecision" | "sickCaseDocument" | "sickPayCharge" | "sickNisClaim"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -15204,6 +15208,302 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AppraisalReview: {
+      payload: Prisma.$AppraisalReviewPayload<ExtArgs>
+      fields: Prisma.AppraisalReviewFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AppraisalReviewFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalReviewPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AppraisalReviewFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalReviewPayload>
+        }
+        findFirst: {
+          args: Prisma.AppraisalReviewFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalReviewPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AppraisalReviewFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalReviewPayload>
+        }
+        findMany: {
+          args: Prisma.AppraisalReviewFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalReviewPayload>[]
+        }
+        create: {
+          args: Prisma.AppraisalReviewCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalReviewPayload>
+        }
+        createMany: {
+          args: Prisma.AppraisalReviewCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AppraisalReviewCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalReviewPayload>[]
+        }
+        delete: {
+          args: Prisma.AppraisalReviewDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalReviewPayload>
+        }
+        update: {
+          args: Prisma.AppraisalReviewUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalReviewPayload>
+        }
+        deleteMany: {
+          args: Prisma.AppraisalReviewDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AppraisalReviewUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AppraisalReviewUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalReviewPayload>[]
+        }
+        upsert: {
+          args: Prisma.AppraisalReviewUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalReviewPayload>
+        }
+        aggregate: {
+          args: Prisma.AppraisalReviewAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAppraisalReview>
+        }
+        groupBy: {
+          args: Prisma.AppraisalReviewGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AppraisalReviewGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AppraisalReviewCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AppraisalReviewCountAggregateOutputType> | number
+        }
+      }
+    }
+    AppraisalRevision: {
+      payload: Prisma.$AppraisalRevisionPayload<ExtArgs>
+      fields: Prisma.AppraisalRevisionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AppraisalRevisionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalRevisionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AppraisalRevisionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalRevisionPayload>
+        }
+        findFirst: {
+          args: Prisma.AppraisalRevisionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalRevisionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AppraisalRevisionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalRevisionPayload>
+        }
+        findMany: {
+          args: Prisma.AppraisalRevisionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalRevisionPayload>[]
+        }
+        create: {
+          args: Prisma.AppraisalRevisionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalRevisionPayload>
+        }
+        createMany: {
+          args: Prisma.AppraisalRevisionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AppraisalRevisionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalRevisionPayload>[]
+        }
+        delete: {
+          args: Prisma.AppraisalRevisionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalRevisionPayload>
+        }
+        update: {
+          args: Prisma.AppraisalRevisionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalRevisionPayload>
+        }
+        deleteMany: {
+          args: Prisma.AppraisalRevisionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AppraisalRevisionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AppraisalRevisionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalRevisionPayload>[]
+        }
+        upsert: {
+          args: Prisma.AppraisalRevisionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalRevisionPayload>
+        }
+        aggregate: {
+          args: Prisma.AppraisalRevisionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAppraisalRevision>
+        }
+        groupBy: {
+          args: Prisma.AppraisalRevisionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AppraisalRevisionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AppraisalRevisionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AppraisalRevisionCountAggregateOutputType> | number
+        }
+      }
+    }
+    AppraisalAppeal: {
+      payload: Prisma.$AppraisalAppealPayload<ExtArgs>
+      fields: Prisma.AppraisalAppealFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AppraisalAppealFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalAppealPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AppraisalAppealFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalAppealPayload>
+        }
+        findFirst: {
+          args: Prisma.AppraisalAppealFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalAppealPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AppraisalAppealFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalAppealPayload>
+        }
+        findMany: {
+          args: Prisma.AppraisalAppealFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalAppealPayload>[]
+        }
+        create: {
+          args: Prisma.AppraisalAppealCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalAppealPayload>
+        }
+        createMany: {
+          args: Prisma.AppraisalAppealCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AppraisalAppealCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalAppealPayload>[]
+        }
+        delete: {
+          args: Prisma.AppraisalAppealDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalAppealPayload>
+        }
+        update: {
+          args: Prisma.AppraisalAppealUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalAppealPayload>
+        }
+        deleteMany: {
+          args: Prisma.AppraisalAppealDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AppraisalAppealUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AppraisalAppealUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalAppealPayload>[]
+        }
+        upsert: {
+          args: Prisma.AppraisalAppealUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalAppealPayload>
+        }
+        aggregate: {
+          args: Prisma.AppraisalAppealAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAppraisalAppeal>
+        }
+        groupBy: {
+          args: Prisma.AppraisalAppealGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AppraisalAppealGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AppraisalAppealCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AppraisalAppealCountAggregateOutputType> | number
+        }
+      }
+    }
+    AppraisalFollowUp: {
+      payload: Prisma.$AppraisalFollowUpPayload<ExtArgs>
+      fields: Prisma.AppraisalFollowUpFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AppraisalFollowUpFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalFollowUpPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AppraisalFollowUpFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalFollowUpPayload>
+        }
+        findFirst: {
+          args: Prisma.AppraisalFollowUpFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalFollowUpPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AppraisalFollowUpFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalFollowUpPayload>
+        }
+        findMany: {
+          args: Prisma.AppraisalFollowUpFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalFollowUpPayload>[]
+        }
+        create: {
+          args: Prisma.AppraisalFollowUpCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalFollowUpPayload>
+        }
+        createMany: {
+          args: Prisma.AppraisalFollowUpCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AppraisalFollowUpCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalFollowUpPayload>[]
+        }
+        delete: {
+          args: Prisma.AppraisalFollowUpDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalFollowUpPayload>
+        }
+        update: {
+          args: Prisma.AppraisalFollowUpUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalFollowUpPayload>
+        }
+        deleteMany: {
+          args: Prisma.AppraisalFollowUpDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AppraisalFollowUpUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AppraisalFollowUpUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalFollowUpPayload>[]
+        }
+        upsert: {
+          args: Prisma.AppraisalFollowUpUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AppraisalFollowUpPayload>
+        }
+        aggregate: {
+          args: Prisma.AppraisalFollowUpAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAppraisalFollowUp>
+        }
+        groupBy: {
+          args: Prisma.AppraisalFollowUpGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AppraisalFollowUpGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AppraisalFollowUpCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AppraisalFollowUpCountAggregateOutputType> | number
+        }
+      }
+    }
     AppraisalTemplateSection: {
       payload: Prisma.$AppraisalTemplateSectionPayload<ExtArgs>
       fields: Prisma.AppraisalTemplateSectionFieldRefs
@@ -23045,7 +23345,10 @@ export const PerformanceAppraisalScalarFieldEnum = {
   lockedAt: 'lockedAt',
   cancelledAt: 'cancelledAt',
   cancelReason: 'cancelReason',
-  lastReminderKey: 'lastReminderKey'
+  lastReminderKey: 'lastReminderKey',
+  governed: 'governed',
+  kind: 'kind',
+  appealUntil: 'appealUntil'
 } as const
 
 export type PerformanceAppraisalScalarFieldEnum = (typeof PerformanceAppraisalScalarFieldEnum)[keyof typeof PerformanceAppraisalScalarFieldEnum]
@@ -26056,12 +26359,82 @@ export const AppraisalTemplateScalarFieldEnum = {
   status: 'status',
   ratingLabels: 'ratingLabels',
   requireCommentAtExtremes: 'requireCommentAtExtremes',
+  appealDays: 'appealDays',
   createdByUserId: 'createdByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type AppraisalTemplateScalarFieldEnum = (typeof AppraisalTemplateScalarFieldEnum)[keyof typeof AppraisalTemplateScalarFieldEnum]
+
+
+export const AppraisalReviewScalarFieldEnum = {
+  id: 'id',
+  appraisalId: 'appraisalId',
+  stageKey: 'stageKey',
+  stageName: 'stageName',
+  reviewerUserId: 'reviewerUserId',
+  ratings: 'ratings',
+  comment: 'comment',
+  submittedAt: 'submittedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AppraisalReviewScalarFieldEnum = (typeof AppraisalReviewScalarFieldEnum)[keyof typeof AppraisalReviewScalarFieldEnum]
+
+
+export const AppraisalRevisionScalarFieldEnum = {
+  id: 'id',
+  appraisalId: 'appraisalId',
+  revision: 'revision',
+  reason: 'reason',
+  note: 'note',
+  overallScore: 'overallScore',
+  overallBand: 'overallBand',
+  snapshot: 'snapshot',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type AppraisalRevisionScalarFieldEnum = (typeof AppraisalRevisionScalarFieldEnum)[keyof typeof AppraisalRevisionScalarFieldEnum]
+
+
+export const AppraisalAppealScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  appraisalId: 'appraisalId',
+  employeeId: 'employeeId',
+  reason: 'reason',
+  status: 'status',
+  proposedRatings: 'proposedRatings',
+  proposedByUserId: 'proposedByUserId',
+  outcomeComment: 'outcomeComment',
+  decidedAt: 'decidedAt',
+  decidedByUserId: 'decidedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AppraisalAppealScalarFieldEnum = (typeof AppraisalAppealScalarFieldEnum)[keyof typeof AppraisalAppealScalarFieldEnum]
+
+
+export const AppraisalFollowUpScalarFieldEnum = {
+  id: 'id',
+  appraisalId: 'appraisalId',
+  title: 'title',
+  dueOn: 'dueOn',
+  ownerUserId: 'ownerUserId',
+  createdByUserId: 'createdByUserId',
+  doneAt: 'doneAt',
+  doneByUserId: 'doneByUserId',
+  doneNote: 'doneNote',
+  remindedAt: 'remindedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AppraisalFollowUpScalarFieldEnum = (typeof AppraisalFollowUpScalarFieldEnum)[keyof typeof AppraisalFollowUpScalarFieldEnum]
 
 
 export const AppraisalTemplateSectionScalarFieldEnum = {
@@ -26105,6 +26478,7 @@ export const AppraisalRoundScalarFieldEnum = {
   completeByDate: 'completeByDate',
   status: 'status',
   audience: 'audience',
+  kind: 'kind',
   createdByUserId: 'createdByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -30633,6 +31007,10 @@ export type GlobalOmitConfig = {
   employeeCaseEntry?: Prisma.EmployeeCaseEntryOmit
   approvalPolicyVersion?: Prisma.ApprovalPolicyVersionOmit
   appraisalTemplate?: Prisma.AppraisalTemplateOmit
+  appraisalReview?: Prisma.AppraisalReviewOmit
+  appraisalRevision?: Prisma.AppraisalRevisionOmit
+  appraisalAppeal?: Prisma.AppraisalAppealOmit
+  appraisalFollowUp?: Prisma.AppraisalFollowUpOmit
   appraisalTemplateSection?: Prisma.AppraisalTemplateSectionOmit
   appraisalTemplateQuestion?: Prisma.AppraisalTemplateQuestionOmit
   appraisalRound?: Prisma.AppraisalRoundOmit

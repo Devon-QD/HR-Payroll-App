@@ -764,7 +764,7 @@ async function appraisalItems(): Promise<InboxItem[]> {
     if (!action) continue;
     const overdue = Boolean(a.dueDate && a.dueDate < today);
     items.push({
-      key: `appraisal:${a.id}:${a.stage}`,
+      key: `appraisal:${a.id}:${a.taskId ?? a.stage}`,
       type: "appraisal" as const,
       tab: "todo" as const,
       title: a.roles.includes("employee") ? `Appraisal · ${ACTION_LABEL[action]}` : `Appraisal · ${a.employeeName} · ${ACTION_LABEL[action]}`,

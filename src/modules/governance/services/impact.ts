@@ -2,7 +2,7 @@
 import { prisma } from "@/lib/prisma";
 import { todayIsoDate } from "@/src/lib/today";
 import { loadOrgSnapshot } from "@/src/modules/governance/data/load-snapshot";
-import { fieldsFor, leaveKinds, USUAL_FACTS } from "@/src/modules/governance/lib/contexts";
+import { fieldsFor, appraisalKinds, leaveKinds, USUAL_FACTS } from "@/src/modules/governance/lib/contexts";
 import { checkedConditions, type CheckedCondition } from "@/src/modules/governance/lib/explain";
 import { baseFacts } from "@/src/modules/governance/lib/facts";
 import { testsOf } from "@/src/modules/governance/lib/graph";
@@ -45,7 +45,7 @@ const asksLeaveType = (published: PublishedTemplates) => [...published.values()]
 
 export function compareRoutes(before: OrgSnapshot, after: OrgSnapshot, published: PublishedTemplates, at: Date, publishedAfter: PublishedTemplates = published): Impact["changes"] {
   const changes: Impact["changes"] = [];
-  const kinds = [...new Set([...leaveKinds(before, asksLeaveType(published) || asksLeaveType(publishedAfter)), ...leaveKinds(after)])];
+  const kinds = [...new Set([...leaveKinds(before, asksLeaveType(published) || asksLeaveType(publishedAfter)), ...leaveKinds(after), ...appraisalKinds(before), ...appraisalKinds(after)])];
   const route = (org: OrgSnapshot, workflows: PublishedTemplates, employeeId: string, requestType: string) => {
     const w = chooseWorkflow(org, workflows, employeeId, requestType, at);
     if (w.status !== "FOUND") return { text: w.message, held: true };
@@ -133,7 +133,7 @@ export async function previewPublish(organizationId: string, templateId: string,
   const now = published.get(templateId);
   const after: PublishedTemplates = new Map([...published, [templateId, { definitionId: now?.definitionId ?? "", name: now?.name ?? "", version: null, graph }]]);
   const changes = compareRoutes(org, org, published, at, after);
-  const kinds = leaveKinds(org);
+  const kinds = [...leaveKinds(org), ...appraisalKinds(org)];
   const covered = [...org.employees.values()].filter((e) => !e.isBoard && ["ACTIVE", "ON_LEAVE"].includes(e.status) && kinds.some((k) => { const w = chooseWorkflow(org, after, e.id, k, at); return w.status === "FOUND" && w.templateId === templateId; }));
   const definitions = await prisma.workflowDefinition.findMany({ where: { organizationId, sourceType: "TEMPLATE", sourceKey: templateId }, select: { id: true } });
   const waiting = await prisma.workflowInstance.count({ where: { organizationId, engineVersion: 2, status: { in: ["ACTIVE", "HELD"] }, definitionId: { in: definitions.map((d) => d.id) } } });

@@ -44,7 +44,7 @@ export default async function AppraisalsPage({ searchParams }: { searchParams: P
     <PageShell size="lg">
       <PageHeader
         title="Appraisals"
-        description="Performance appraisals by round: blind self and supervisor ratings, review, sign-off, HR review and General Manager approval. Confidential to the people involved."
+        description="Performance appraisals by round: blind self and supervisor ratings, review, sign-off and approval. Confidential to the people involved."
         icon={ClipboardCheck}
         actions={
           isHr ? (

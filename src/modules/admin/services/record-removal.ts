@@ -6,6 +6,7 @@ import { leaveTypeCode } from "@/src/modules/governance/lib/contexts";
 import { prisma } from "@/lib/prisma";
 import { permanentRemovalBlockers } from "@/src/modules/registry/services/registry-lifecycle-service";
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
+import { removeAppraisalWorkflows } from "@/src/modules/appraisals/services/governed-appraisals";
 import { APPRAISAL_RELATED_TYPE } from "@/src/modules/appraisals/services/appraisal-notifications";
 import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import type { AssetAction } from "@/src/modules/assets/authz/asset-actions";
@@ -108,6 +109,7 @@ const STARTED_APPRAISAL: Prisma.PerformanceAppraisalWhereInput = {
 
 const appraisalRelated = async (tx: Tx, appraisalIds: string[]) => {
   if (appraisalIds.length) {
+    await removeAppraisalWorkflows(tx, appraisalIds);
     await purgeNotificationsForRelatedEntities(
       tx,
       appraisalIds.map((relatedId) => ({ relatedType: APPRAISAL_RELATED_TYPE, relatedId })),

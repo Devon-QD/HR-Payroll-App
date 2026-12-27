@@ -1,28 +1,10 @@
-import Link from "next/link";
-import { CalendarRange, Scale } from "lucide-react";
+import { Scale } from "lucide-react";
 
 import { CalmCard } from "@/src/components/record/detail";
-import { formatDisplayDate } from "@/src/lib/format";
-import { UI_MOTION } from "@/src/config/ui-typography";
-import { cn } from "@/lib/utils";
+import { LeaveOverlapPanel } from "@/src/modules/hr/components/leave-overlap-panel";
+import type { LeaveOverlap } from "@/src/modules/hr/lib/leave-overlap";
 import type { LeaveApproverBalanceContext } from "@/src/modules/hr/data/get-leave-calendar";
 import type { LeaveRequestDetail } from "@/src/modules/hr/data/get-leave-requests";
-
-type OverlapHint = {
-  id: string;
-  employeeName: string;
-  leaveTypeName: string;
-  startDate: string;
-  endDate: string;
-  status: string;
-};
-
-function label(value: string): string {
-  return value
-    .replaceAll("_", " ")
-    .toLowerCase()
-    .replace(/\b\w/g, (character) => character.toUpperCase());
-}
 
 /**
  * Approver-only context: department overlap + balance forecast.
@@ -30,13 +12,16 @@ function label(value: string): string {
  */
 export function LeaveApproverDecisionPanel({
   request,
-  overlapHints,
+  overlap,
+  mayOpenLeave = false,
   balance,
   staffingChange,
   embedded = false,
 }: {
   request: LeaveRequestDetail;
-  overlapHints: OverlapHint[];
+  overlap: LeaveOverlap | null;
+  /** Leave managers may open the other requests. */
+  mayOpenLeave?: boolean;
   balance: LeaveApproverBalanceContext | null;
   staffingChange?: string | null;
   /** Sit inside What’s next instead of a second card. */
@@ -48,42 +33,7 @@ export function LeaveApproverDecisionPanel({
   const recording = request.leaveTypeCategory.toUpperCase() === "SICK";
   const body = (
       <div className="grid gap-4 sm:grid-cols-2 sm:gap-6">
-        <div>
-          <div className="mb-2 flex items-center gap-1.5">
-            <CalendarRange className="size-3.5 text-muted-foreground" aria-hidden />
-            <p className="text-xs font-semibold text-muted-foreground">
-              Department overlap
-            </p>
-          </div>
-          {staffingChange ? (
-            <p className="mb-2 text-sm text-foreground">{staffingChange}</p>
-          ) : null}
-          {overlapHints.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No other department leave overlaps these dates.
-            </p>
-          ) : (
-            <ul className="divide-y divide-border/70">
-              {overlapHints.map((hint) => (
-                <li key={hint.id} className="py-2 first:pt-0 last:pb-0">
-                  <Link
-                    href={`/people/leave/${hint.id}`}
-                    className={cn(
-                      "text-sm font-medium underline-offset-2 hover:underline",
-                      UI_MOTION.interactive,
-                    )}
-                  >
-                    {hint.employeeName}
-                  </Link>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    {hint.leaveTypeName} · {formatDisplayDate(hint.startDate)}–
-                    {formatDisplayDate(hint.endDate)} · {label(hint.status)}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+        <LeaveOverlapPanel overlap={overlap} note={staffingChange} mayOpen={mayOpenLeave} />
 
         <div>
           <div className="mb-2 flex items-center gap-1.5">

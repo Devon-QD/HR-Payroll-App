@@ -5,6 +5,7 @@ import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organizatio
 import { LeaveRequestDetailView } from "@/src/modules/hr/components/leave-request-detail";
 import {
   getLeaveApproverBalanceContext,
+  getLeaveOverlap,
   getLeaveOverlapHints,
 } from "@/src/modules/hr/data/get-leave-calendar";
 import { getLeaveRequestDetail } from "@/src/modules/hr/data/get-leave-requests";
@@ -126,6 +127,16 @@ export default async function LeaveRequestPage({
         })
       : [];
 
+  const iso = (value: string) => value.slice(0, 10);
+  const overlapOf = (from: string, to: string) =>
+    getLeaveOverlap({ organizationId: viewerOrganizationId, employeeId: request.employeeId, from: iso(from), to: iso(to), excludeRequestId: request.id });
+  const pendingChange = changes?.pending ?? null;
+  const [overlap, changeOverlap] = await Promise.all([
+    showApproverContext ? overlapOf(request.startDate, request.endDate) : null,
+    // Only new dates can clash with anybody. The person asking is not an officer here.
+    pendingChange?.newFrom && pendingChange.newTo && !request.isOwner ? overlapOf(pendingChange.newFrom, pendingChange.newTo) : null,
+  ]);
+
   const previousStaffing = [
     ...request.approvalSteps.map((step) => step.staffingSnapshot),
     ...request.acknowledgements.map((item) => item.staffingSnapshot),
@@ -187,7 +198,7 @@ export default async function LeaveRequestPage({
             </CalmCard>
           ) : null,
         }}
-        pendingChange={changes?.pending ? <PendingLeaveChange leaveRequestId={request.id} change={changes.pending} people={changePeople} mayWithdraw={changes.mayWithdraw} /> : null}
+        pendingChange={changes?.pending ? <PendingLeaveChange leaveRequestId={request.id} change={changes.pending} people={changePeople} mayWithdraw={changes.mayWithdraw} overlap={changeOverlap} mayOpenLeave={canManageLeave} /> : null}
         changes={changes ? (
           <>
             {changes.changeDates ? <ChangeDatesCard key={`${changes.changeDates.from}${changes.changeDates.to}`} leaveRequestId={request.id} {...changes.changeDates} /> : null}
@@ -201,7 +212,7 @@ export default async function LeaveRequestPage({
         balanceContext={balance}
         approverContext={
           showApproverContext
-            ? { overlapHints, balance, staffingChange }
+            ? { overlap, balance, staffingChange, mayOpenLeave: canManageLeave }
             : null
         }
       />

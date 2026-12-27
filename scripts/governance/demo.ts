@@ -13,7 +13,7 @@ import "dotenv/config";
 import { prisma } from "../../lib/prisma";
 import { hashPassword } from "../../src/modules/auth/lib/password";
 import { loadOrgSnapshot } from "../../src/modules/governance/data/load-snapshot";
-import { STARTERS } from "../../src/modules/governance/lib/graph-edit";
+import { appraisalGraph, STARTERS } from "../../src/modules/governance/lib/graph-edit";
 import type { WorkflowGraph } from "../../src/modules/governance/lib/model";
 import { grantCover, setRules } from "../../src/modules/governance/services/authority-setup";
 import { createTemplate, publishDraft } from "../../src/modules/governance/services/templates";
@@ -90,11 +90,23 @@ async function main() {
     { kind: "RELATIONSHIP", contextCode: "leave.sick", scopeType: "DEPARTMENT", scopeId: dept.ACC!, targetPositionId: seat.hr!, effectiveFrom: today },
     { kind: "RELATIONSHIP", contextCode: "technical", scopeType: "EMPLOYEE", scopeId: ids.maya!, targetPositionId: seat.fin!, effectiveFrom: today },
   ]));
+  // Appraisals: today's route, plus a second reviewer the employee is not told about. Appeals go to the HR Officer.
+  const both = appraisalGraph({ hr: { kind: "CAPABILITY", capabilityCode: "people.manage" }, final: { kind: "RELATIONSHIP", contextCode: null, level: 2 } });
+  const second = { ...both.stages.find((s) => s.key === "evaluate")!, key: "second", name: "Second reviewer", selector: { kind: "POSITION" as const, positionId: seat.ops! }, privateNotes: true };
+  const appraisal = ok(await createTemplate(actor, { name: "Performance appraisal", description: "Both rate, a second reviewer rates, then both sign.", family: "appraisal", graph: {
+    ...both, stages: [...both.stages, second],
+    transitions: [...both.transitions.filter((t) => t.to !== "finals"), ...["self", "evaluate"].map((from) => ({ from, to: "second", condition: null, otherwise: false })), { from: "second", to: "finals", condition: null, otherwise: false }],
+  } })).templateId;
+  const appeal = ok(await createTemplate(actor, { name: "Appraisal appeal", description: "Someone with no part in the appraisal decides.", family: "appraisal", graph: { ...starter("one"), stages: starter("one").stages.map((s) => ({ ...s, name: "Appeal decision", selector: { kind: "POSITION" as const, positionId: seat.hr! } })) } })).templateId;
+  for (const templateId of [appraisal, appeal]) ok(await publishDraft(actor, { templateId, org: await loadOrgSnapshot(organizationId) }));
+  ok(await setRules(actor, [["appraisal", appraisal], ["appraisal.appeal", appeal]].map(([contextCode, templateId]) => ({ kind: "WORKFLOW" as const, contextCode: contextCode!, scopeType: "ORGANIZATION" as const, scopeId: null, templateId: templateId!, effectiveFrom: today }))));
+  await prisma.appraisalTemplate.create({ data: { organizationId, name: "Officer appraisal", status: "ACTIVE", ratingLabels: [], requireCommentAtExtremes: true, appealDays: 14, createdByUserId: user.adm!, sections: { create: [{ title: "Work", weight: 1, sortOrder: 0, questions: { create: ["Work is accurate and on time", "Works well with others"].map((prompt, sortOrder) => ({ prompt, weight: 1, sortOrder, allowComment: true })) } }] } } });
+
   // The Finance Manager is away now, with signing cover.
   const balance = await prisma.employeeLeaveBalance.findFirstOrThrow({ where: { employeeId: ids.fin, cycleEnd: yearEnd } });
   await prisma.leaveRequest.create({ data: { organizationId, employeeId: ids.fin!, contractId: balance.contractId, leaveTypeId: vacation.id, leaveBalanceId: balance.id, requestNumber: "LR-DEMO-1", startDate: plus(-2), endDate: plus(9), requestedQuantity: 8, status: "APPROVED", submittedAt: plus(-20), createdByUserId: user.fin } });
   const cover = ok(await grantCover({ userId: user.gm!, organizationId }, { fromUserId: user.fin!, toUserId: user.adm!, actions: ["APPROVE", "RECOMMEND"], requestTypes: ["leave"], scopeType: "ORGANIZATION", scopeId: null, startsOn: today, endsOn: plus(9), reason: "On vacation leave" } as Parameters<typeof grantCover>[1], true));
-  if (process.argv.includes("--live")) await prisma.domainSetting.upsert({ where: { organizationId_settingCode: { organizationId, settingCode: WORKFLOW_ENGINE_SETTING_CODE } }, update: { value: { leaveMode: "GOVERNANCE" } }, create: { organizationId, settingCode: WORKFLOW_ENGINE_SETTING_CODE, name: "Workflow engine", moduleKey: "workflow", dataType: "JSON", value: { leaveMode: "GOVERNANCE" } } });
+  if (process.argv.includes("--live")) await prisma.domainSetting.upsert({ where: { organizationId_settingCode: { organizationId, settingCode: WORKFLOW_ENGINE_SETTING_CODE } }, update: { value: { leaveMode: "GOVERNANCE", appraisalMode: "GOVERNANCE" } }, create: { organizationId, settingCode: WORKFLOW_ENGINE_SETTING_CODE, name: "Workflow engine", moduleKey: "workflow", dataType: "JSON", value: { leaveMode: "GOVERNANCE", appraisalMode: "GOVERNANCE" } } });
   console.log(`Ready. Cover ${cover.reference}. Sign in as alicia@example.test, maya@example.test, sam@example.test, gita@example.test and so on.`);
 }
 

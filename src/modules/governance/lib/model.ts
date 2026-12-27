@@ -128,6 +128,8 @@ export type Stage = {
   privateNotes?: boolean;
   /** Who else is told when this stage is done. They get no part in it. */
   alsoTell?: StageSelector[];
+  /** It stays with the usual officer while they are away on leave. Nobody covers it. */
+  waitForOfficer?: boolean;
 };
 
 export const START = "start";
@@ -337,6 +339,12 @@ export type RequestContext = {
   facts: Facts;
   /** The day availability and authority are judged on. */
   asOf: Date;
+  /** Whoever already supervises this one. They stay its officer when the reporting line changes. */
+  namedOfficerUserId?: string | null;
+  /** People who may take no part, such as those who decided what is now appealed. */
+  excludedUserIds?: string[];
+  /** Set for a stage that waits for its officer. */
+  ignoreAway?: boolean;
 };
 
 // ---------------------------------------------------------------- dates

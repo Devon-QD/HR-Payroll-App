@@ -7,7 +7,7 @@ import { Prisma, type WorkflowTask } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { lockAdvisoryXact } from "@/src/lib/db-concurrency";
 import { loadOrgSnapshot } from "@/src/modules/governance/data/load-snapshot";
-import { checkActor, checkOfficer, seatsOf, toTell, type Capacity, type Officer } from "@/src/modules/governance/lib/authority";
+import { atStage, checkActor, checkOfficer, seatsOf, toTell, type Capacity, type Officer } from "@/src/modules/governance/lib/authority";
 import { baseFacts } from "@/src/modules/governance/lib/facts";
 import { stagesAfter, testsOf, type Outcome } from "@/src/modules/governance/lib/graph";
 import { ACTION_LABEL, REJECTING_ACTIONS, type Facts, type GraphState, type HumanAction, type OrgSnapshot, type RequestContext, type Stage, type WorkflowGraph } from "@/src/modules/governance/lib/model";
@@ -24,7 +24,7 @@ const TX = { maxWait: 10_000, timeout: 30_000 };
 type Json = Prisma.InputJsonValue;
 const json = (value: unknown) => JSON.parse(JSON.stringify(value)) as Json;
 
-type StoredContext = { state: GraphState; request: { requestType: string; subjectEmployeeId: string; positionId: string | null; initiatorUserId: string | null; days: number | null; amount: number | null; facts: Facts } };
+type StoredContext = { state: GraphState; request: { requestType: string; subjectEmployeeId: string; positionId: string | null; initiatorUserId: string | null; days: number | null; amount: number | null; facts: Facts; excludedUserIds?: string[] } };
 type Explanation = { trace: unknown; required?: number; onBehalfOf?: Officer["onBehalfOf"]; note?: string };
 
 type Run = {
@@ -251,7 +251,7 @@ async function save(run: Run, outcome: WorkflowOutcome | null) {
     },
   });
   if (moved.count !== 1) throw new WorkflowRefusal("This request just changed. Refresh and try again.");
-  await run.subject.project?.(run.tx, run.instance.subjectId, run.tasks);
+  await run.subject.project?.(run.tx, run.instance.subjectId, run.tasks, run.graph);
   await enqueue(run.tx, run.instance.organizationId, run.messages);
 }
 
@@ -266,7 +266,7 @@ async function carryOn(run: Run, result: RunResult, comment: string | null = nul
 
 export async function startWorkflow(
   tx: Tx,
-  input: { subjectType: string; subjectId: string; definitionId: string; org?: OrgSnapshot; startedByUserId: string | null; resubmissionOfSubjectId?: string | null; now?: Date },
+  input: { subjectType: string; subjectId: string; definitionId: string; org?: OrgSnapshot; startedByUserId: string | null; /** Null when starting it gives no part in it, as with an appraisal round. Absent = whoever started it. */ initiatorUserId?: string | null; resubmissionOfSubjectId?: string | null; now?: Date },
 ): Promise<{ instanceId: string; outcome: string | null }> {
   const now = input.now ?? new Date();
   const subject = workflowSubject(input.subjectType);
@@ -288,7 +288,9 @@ export async function startWorkflow(
     requestType: info.requestType,
     subjectEmployeeId: info.subjectEmployeeId,
     positionId: info.positionId,
-    initiatorUserId: input.startedByUserId,
+    initiatorUserId: input.initiatorUserId === undefined ? input.startedByUserId : input.initiatorUserId,
+    namedOfficerUserId: info.namedOfficerUserId ?? null,
+    ...(info.excludedUserIds?.length ? { excludedUserIds: info.excludedUserIds } : {}),
     days: info.days,
     amount: info.amount,
     asOf: now,
@@ -336,7 +338,7 @@ async function open(tx: Tx, instanceId: string, actorUserId: string | null, now:
     tx, now, graph, subject, info, actorUserId,
     // Read inside the lock, so a change of authority a moment ago counts.
     org: await loadOrgSnapshot(instance.organizationId, { asOf: now, capabilityCodes: capabilityCodes(graph, subject), db: tx }),
-    request: { ...stored.request, asOf: now },
+    request: { ...stored.request, asOf: now, namedOfficerUserId: info.namedOfficerUserId ?? null },
     state: stored.state,
     tasks: instance.tasks,
     messages: [],
@@ -348,8 +350,8 @@ const isOpen = (run: Run) => run.info.open && !run.state.ended && run.tasks.some
 
 // ---------------------------------------------------------------- decide
 
-export type DecideInput = { taskId: string; organizationId: string; actorUserId: string; decision: "COMPLETE" | "REJECT" | "RETURN" | "SEND_BACK"; /** SEND_BACK: the stage it goes to. */ toStageKey?: string | null; comment?: string | null; audit?: { ipAddress?: string | null; userAgent?: string | null; clientHostName?: string | null }; now?: Date };
-export type DecideResult = { ok: true; message: string; outcome: string | null; statement: string } | { ok: false; message: string };
+export type DecideInput = { taskId: string; organizationId: string; actorUserId: string; decision: "COMPLETE" | "REJECT" | "RETURN" | "SEND_BACK"; /** COMPLETE: what the stage's own form sent, for subjects that keep some. */ work?: unknown; /** SEND_BACK: the stage it goes to. */ toStageKey?: string | null; comment?: string | null; audit?: { ipAddress?: string | null; userAgent?: string | null; clientHostName?: string | null }; now?: Date };
+export type DecideResult = { ok: true; message: string; outcome: string | null; statement: string } | { ok: false; message: string; fields?: Record<string, string> };
 
 export async function decideTask(input: DecideInput): Promise<DecideResult> {
   const now = input.now ?? new Date();
@@ -370,6 +372,7 @@ export async function decideTask(input: DecideInput): Promise<DecideResult> {
         if (before?.actorUserId === input.actorUserId && before.decision === word) return { ok: true, message: "Already recorded.", outcome: null, statement: before.statement };
         return { ok: false, message: before ? `${before.actorName} has already dealt with this.` : "This is no longer waiting for a decision." };
       }
+      if (run.subject.sendBackOnly && (input.decision === "REJECT" || input.decision === "RETURN")) return { ok: false, message: "This cannot be rejected or returned. Send it back to an earlier stage instead." };
       if (input.decision === "REJECT" && !REJECTING_ACTIONS.has(stage.action)) return { ok: false, message: `"${stage.name}" cannot reject a request. Return it for correction instead.` };
       if (input.decision !== "COMPLETE" && stage.selector.kind === "SUBJECT") return { ok: false, message: "This is your own request, so you can only complete your part. To stop the request, withdraw it." };
       const back = input.decision === "SEND_BACK" ? run.graph.stages.find((s) => s.key === input.toStageKey) : undefined;
@@ -383,10 +386,17 @@ export async function decideTask(input: DecideInput): Promise<DecideResult> {
       const allowed = checkActor(
         run.org, input.actorUserId, pool ? [task.capabilityCode!] : [],
         { assigneeUserId: task.assigneeUserId, capabilityCode: task.capabilityCode, delegationId: task.delegationId, capacity: (task.capacity ?? "PRIMARY") as Capacity, onBehalfOfUserId: task.originalAssigneeUserId, authorityReference: task.authorityReference },
-        { action: stage.action as HumanAction, request: run.request },
+        { action: stage.action as HumanAction, request: atStage(run.request, stage) },
         excluded,
       );
       if (!allowed.ok) return { ok: false, message: allowed.message };
+      if (input.decision === "COMPLETE" && run.subject.complete) {
+        const done = await run.subject.complete(tx, run.instance.subjectId, { stage, graph: run.graph, task, actorUserId: input.actorUserId, work: input.work, comment, now });
+        if ("refusal" in done) return { ok: false, message: done.refusal, fields: done.fields };
+        // What was just saved can change who comes next and which way it goes.
+        run.info = (await run.subject.load(tx, run.instance.subjectId)) ?? run.info;
+        run.request = { ...run.request, namedOfficerUserId: run.info.namedOfficerUserId ?? null, facts: { ...run.request.facts, ...done.facts } };
+      }
 
       const actor = run.org.users.get(input.actorUserId)!;
       const seat = run.org.positions.get(task.assigneeUserId === actor.id && task.assigneePositionId ? task.assigneePositionId : (seatsOf(run.org, actor.id)[0] ?? ""));
@@ -425,6 +435,8 @@ export async function decideTask(input: DecideInput): Promise<DecideResult> {
         const rounds = Object.fromEntries(run.graph.stages.map((s) => [s.key, Math.max(0, ...run.tasks.filter((t) => t.stageKey === s.key).map((t) => t.round))]));
         const next = reopenOn(run.org, run.graph, run.state, back.key, run.request, parties(run), rounds);
         for (const t of run.tasks.filter((t) => next.reopened.includes(t.stageKey ?? "") && (OPEN_TASKS as readonly string[]).includes(t.status))) await setTask(run, t, { status: "CANCELLED", decidedAt: now, decisionComment: `Sent back to "${back.name}".` });
+        const facts = await run.subject.reopened?.(tx, run.instance.subjectId, { stages: run.graph.stages.filter((s) => next.reopened.includes(s.key)), graph: run.graph, actorUserId: input.actorUserId, comment, now });
+        if (facts) run.request = { ...run.request, facts: { ...run.request.facts, ...facts } };
         await carryOn(run, next);
         return { ok: true, message: `Sent back to "${back.name}". What was already signed stays on record.`, outcome: next.outcome, statement };
       }
@@ -493,7 +505,7 @@ export async function assignByHand(input: { taskId: string; organizationId: stri
     if (run.info.employeeUserId === input.actorUserId) return { ok: false, message: "You cannot choose the officer for your own request." };
     const stage = run.graph.stages.find((s) => s.key === task.stageKey)!;
     if (stage.selector.kind === "SUBJECT") return { ok: false, message: "Only the employee can do this stage. It cannot be given to someone else." };
-    const check = checkOfficer(run.org, input.toUserId, run.request, excludedFor(run.graph, stage, parties(run)));
+    const check = checkOfficer(run.org, input.toUserId, atStage(run.request, stage), excludedFor(run.graph, stage, parties(run)));
     const officer = run.org.users.get(input.toUserId);
     if (!check.ok || !officer) return { ok: false, message: `${officer?.name ?? "That person"} ${check.note}.` };
     const before = task.assigneeUserId ? run.org.users.get(task.assigneeUserId) : undefined;
@@ -533,8 +545,8 @@ export async function recheckWorkflow(instanceId: string, options: { reason?: st
       if (stage.independent && run.request.initiatorUserId) excluded.add(run.request.initiatorUserId);
       const usable = pending.length > 0 && pending.every((t) =>
         t.assigneeUserId
-          ? checkActor(run.org, t.assigneeUserId, [], { assigneeUserId: t.assigneeUserId, capabilityCode: null, delegationId: t.delegationId, capacity: (t.capacity ?? "PRIMARY") as Capacity, onBehalfOfUserId: t.originalAssigneeUserId, authorityReference: t.authorityReference }, { action: stage.action as HumanAction, request: run.request }, excluded).ok
-          : (run.org.capabilityHolders.get(t.capabilityCode ?? "") ?? []).some((id) => checkOfficer(run.org, id, run.request, excluded).ok));
+          ? checkActor(run.org, t.assigneeUserId, [], { assigneeUserId: t.assigneeUserId, capabilityCode: null, delegationId: t.delegationId, capacity: (t.capacity ?? "PRIMARY") as Capacity, onBehalfOfUserId: t.originalAssigneeUserId, authorityReference: t.authorityReference }, { action: stage.action as HumanAction, request: atStage(run.request, stage) }, excluded).ok
+          : (run.org.capabilityHolders.get(t.capabilityCode ?? "") ?? []).some((id) => checkOfficer(run.org, id, atStage(run.request, stage), excluded).ok));
       // Waited too long: the next eligible officer gets it, once.
       const late = usable && !options.force && stage.selector.kind !== "SUBJECT" && stage.escalateAfterHours != null && pending.every((t) => t.assigneeUserId && !t.escalatedAt && t.dueAt && t.dueAt <= run.now);
       if (late) {

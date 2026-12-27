@@ -1,5 +1,5 @@
 /** How the Studio's library files workflows and says what each request uses. Pure and client-safe. */
-import { leaveKinds } from "./contexts";
+import { APPRAISAL_KIND_CODES, leaveKinds } from "./contexts";
 import type { ContextType, OrgSnapshot, WorkflowGraph } from "./model";
 import { contextChain, isLive, resolveRule } from "./rules";
 
@@ -48,7 +48,7 @@ export function inLibrary<T extends StateOf & { name: string; description: strin
 }
 
 /** Requests that do not run on a workflow yet, whatever rule names them. */
-const NOT_CONNECTED = new Set(["overtime", "appraisal", "assets", "procurement", "finance"]);
+const NOT_CONNECTED = new Set(["overtime", "assets", "procurement", "finance"]);
 /** These use a workflow only when they have one of their own. */
 const WITHOUT_ONE: Record<string, string> = {
   "leave.change": "Follows the leave type",
@@ -58,6 +58,7 @@ const WITHOUT_ONE: Record<string, string> = {
   "leave.sick.classify": "Works without one",
   "leave.sick.exception": "Needs one before it can be asked for",
   "inventory.request": "Works without one",
+  "appraisal.appeal": "No appeals until it has one",
 };
 
 export type KindRow = {
@@ -71,7 +72,7 @@ export type KindRow = {
 
 /** Every kind of request in the library, with the workflow it uses across the organisation. */
 export function kindRows(org: Pick<OrgSnapshot, "rules" | "contexts">, at: Date): KindRow[] {
-  const inherits = new Set(leaveKinds(org, true));
+  const inherits = new Set([...leaveKinds(org, true), ...APPRAISAL_KIND_CODES]);
   const scope = { scopes: [{ type: "ORGANIZATION" as const, id: null }] };
   const codes = [...inherits, ...Object.keys(WITHOUT_ONE), ...NOT_CONNECTED];
   return codes.flatMap((code): KindRow[] => {

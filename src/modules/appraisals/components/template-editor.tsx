@@ -88,6 +88,10 @@ export function TemplateEditor({ templateId, initial, initialStatus, usedByRound
             A rating of 1 or 5 needs a comment
           </label>
           <label className="flex items-center gap-2 text-sm">
+            Days to appeal
+            <Input type="number" min={1} max={365} inputMode="numeric" className="h-9 w-24" placeholder="None" value={t.appealDays ?? ""} onChange={(e) => setT({ ...t, appealDays: e.target.value === "" ? null : Number(e.target.value) })} aria-invalid={errors.appealDays ? true : undefined} aria-describedby="appeal-days-hint" data-testid="template-appeal-days" />
+          </label>
+          <label className="flex items-center gap-2 text-sm">
             Status
             <select value={status} onChange={(e) => setStatus(e.target.value)} className="h-9 rounded-lg border border-input bg-card px-2 text-sm" data-testid="template-status">
               <option value="DRAFT">Draft</option>
@@ -96,6 +100,8 @@ export function TemplateEditor({ templateId, initial, initialStatus, usedByRound
             </select>
           </label>
         </div>
+        <p id="appeal-days-hint" className="text-xs text-muted-foreground">After an appraisal finishes, the employee has this long to appeal. Empty means no appeals. Appeals also need their own workflow in Workflow Studio.</p>
+        {errors.appealDays ? <FieldError>{errors.appealDays}</FieldError> : null}
       </section>
 
       <section className="space-y-3 rounded-xl border border-border bg-card p-4 sm:p-5">

@@ -8,7 +8,7 @@ import { createHash } from "node:crypto";
 import type { ApprovalPolicyVersion, Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { loadOrgSnapshot } from "@/src/modules/governance/data/load-snapshot";
-import { fieldsFor, leaveKinds } from "@/src/modules/governance/lib/contexts";
+import { fieldsFor, appraisalKinds, leaveKinds } from "@/src/modules/governance/lib/contexts";
 import { finalOutcome, testsOf, validateGraph, type GraphIssue } from "@/src/modules/governance/lib/graph";
 import { resolveRule, subjectScope } from "@/src/modules/governance/lib/rules";
 import { CONDITION_OPERATORS, dayFrom, dayNumber, FALLBACK_STEPS, STAGE_ACTIONS, type Condition, type Fact, type OrgSnapshot, type Stage, type StageSelector, type WorkflowGraph } from "@/src/modules/governance/lib/model";
@@ -61,7 +61,7 @@ function stageExtras(s: Record<string, unknown>): Partial<Stage> {
   const tell = Array.isArray(s.alsoTell) ? s.alsoTell.slice(0, 10).flatMap((x) => parseSelector(x) ?? []).filter((x) => !["SUBJECT", "CHAIN", "AUTHORITY"].includes(x.kind)) : [];
   return {
     ...(back.length ? { sendBackTo: back } : {}), ...(tell.length ? { alsoTell: tell } : {}),
-    ...(s.needsNote === true ? { needsNote: true } : {}), ...(s.needsDocument === true ? { needsDocument: true } : {}), ...(s.privateNotes === true ? { privateNotes: true } : {}),
+    ...(s.needsNote === true ? { needsNote: true } : {}), ...(s.needsDocument === true ? { needsDocument: true } : {}), ...(s.privateNotes === true ? { privateNotes: true } : {}), ...(s.waitForOfficer === true ? { waitForOfficer: true } : {}),
   };
 }
 
@@ -237,20 +237,22 @@ export async function renameTemplate(actor: Actor, input: { templateId: string; 
   });
 }
 
-/** Who would have no leave workflow if this one's rules ended. Null = nobody. */
+/** Who would have no workflow for leave or appraisals if this one's rules ended. Null = nobody. */
 async function leftWithout(tx: Tx, organizationId: string, templateId: string, rules: { effectiveFrom: Date }[], now: Date): Promise<string | null> {
   if (!rules.length) return null;
   const setting = await tx.domainSetting.findUnique({ where: { organizationId_settingCode: { organizationId, settingCode: WORKFLOW_ENGINE_SETTING_CODE } }, select: { value: true } });
-  if (parseWorkflowEngineSettings(setting?.value ?? {}).leaveMode !== "GOVERNANCE") return null;
+  const live = parseWorkflowEngineSettings(setting?.value ?? {});
+  if (live.leaveMode !== "GOVERNANCE" && live.appraisalMode !== "GOVERNANCE") return null;
   const org = await loadOrgSnapshot(organizationId, { db: tx });
   const published = await loadPublished(organizationId, tx);
   const without: OrgSnapshot = { ...org, rules: org.rules.filter((r) => r.templateId !== templateId) };
   const today = dayFrom(dayNumber(now));
   const days = [today, ...rules.map((r) => r.effectiveFrom).filter((d) => d > today)];
   const left = new Set<string>(), kinds = new Set<string>();
+  const types = [...(live.leaveMode === "GOVERNANCE" ? leaveKinds(org) : []), ...(live.appraisalMode === "GOVERNANCE" ? appraisalKinds(org) : [])];
   for (const e of org.employees.values()) {
     if (e.isBoard || !["ACTIVE", "ON_LEAVE"].includes(e.status)) continue;
-    for (const type of leaveKinds(org)) for (const at of days) {
+    for (const type of types) for (const at of days) {
       const has = chooseWorkflow(org, published, e.id, type, at);
       if (has.status !== "FOUND" || has.templateId !== templateId || chooseWorkflow(without, published, e.id, type, at).status === "FOUND") continue;
       left.add(e.name);

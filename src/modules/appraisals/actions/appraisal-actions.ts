@@ -43,6 +43,10 @@ import {
   resolveAppraisalSupervisor,
   type ApprovalRoute,
 } from "@/src/modules/appraisals/services/appraisal-routing";
+import { parseKind } from "@/src/modules/appraisals/lib/appraisal-governed";
+import { appraisalsAreGoverned, cancelGoverned, changeSupervisor, planStarts, removeAppraisalWorkflows, startAppraisal } from "@/src/modules/appraisals/services/governed-appraisals";
+import { WorkflowRefusal } from "@/src/modules/governance/services/engine";
+import { deliverSoon } from "@/src/modules/governance/services/outbox";
 import { validateSignature } from "@/src/modules/signoff/lib/sign-off";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { isRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
@@ -173,6 +177,7 @@ export async function saveAppraisalTemplate(_previous: AppraisalFormState, formD
     description: input.description || null,
     status,
     requireCommentAtExtremes: input.requireCommentAtExtremes,
+    appealDays: input.appealDays,
     ratingLabels: input.ratingLabels as unknown as Prisma.InputJsonValue,
   } as const;
 
@@ -210,6 +215,7 @@ export async function createAppraisalRound(_previous: AppraisalFormState, formDa
   const supervisorDueDate = dateField(formData, "supervisorDueDate");
   const completeByRaw = text(formData, "completeByDate", 10);
   const completeByDate = completeByRaw ? dateField(formData, "completeByDate") : null;
+  const kind = parseKind(text(formData, "kind", 20));
   const audienceKind = text(formData, "audience", 20);
   const departmentId = text(formData, "departmentId", 40);
   const selectedIds = formData.getAll("employeeIds").filter((v): v is string => typeof v === "string" && v.length > 0);
@@ -271,8 +277,12 @@ export async function createAppraisalRound(_previous: AppraisalFormState, formDa
   const audience =
     audienceKind === "ALL" ? "All staff" : audienceKind === "DEPARTMENT" ? `${department?.name ?? "Department"}` : `${toCreate.length} ${toCreate.length === 1 ? "person" : "people"}`;
 
-  const planned: { employee: (typeof toCreate)[number]; supervisor: Awaited<ReturnType<typeof resolveAppraisalSupervisor>>; route: ApprovalRoute }[] = [];
+  const planned: { employee: (typeof toCreate)[number]; supervisor: Awaited<ReturnType<typeof resolveAppraisalSupervisor>>; route: ApprovalRoute | null }[] = [];
+  // On Workflow Studio routes the workflow finds everyone, the supervisor too.
+  const start = (await appraisalsAreGoverned(organizationId)) ? await planStarts(organizationId, toCreate.map((e) => ({ id: e.id, name: personName(e) })), kind) : null;
+  if (start && !start.ok) return fail(start.message);
   for (const employee of toCreate) {
+    if (start) { planned.push({ employee, supervisor: null, route: null }); continue; }
     const [supervisor, route] = await Promise.all([resolveAppraisalSupervisor(organizationId, employee.id), resolveApprovalRoute(organizationId, employee.id)]);
     planned.push({ employee, supervisor: supervisor && supervisor.userId !== employee.user?.id ? supervisor : null, route });
   }
@@ -292,7 +302,7 @@ export async function createAppraisalRound(_previous: AppraisalFormState, formDa
     })),
   );
 
-  const round = await prisma.$transaction(
+  const make = () => prisma.$transaction(
     async (tx) => {
       const created = await tx.appraisalRound.create({
         data: {
@@ -305,6 +315,7 @@ export async function createAppraisalRound(_previous: AppraisalFormState, formDa
           supervisorDueDate: supervisorDueDate!,
           completeByDate,
           audience,
+          kind,
           createdByUserId: actor.userId,
         },
         select: { id: true },
@@ -329,24 +340,36 @@ export async function createAppraisalRound(_previous: AppraisalFormState, formDa
             ratingLabels: parseRatingLabels(template.ratingLabels) as unknown as Prisma.InputJsonValue,
             supervisorUserId: p.supervisor?.userId ?? null,
             supervisorSource: p.supervisor ? "REPORTING_LINE" : null,
-            approvalRoute: p.route as unknown as Prisma.InputJsonValue,
+            ...(p.route ? { approvalRoute: p.route as unknown as Prisma.InputJsonValue } : {}),
+            kind,
+            governed: start != null,
             criteria: { create: criteria },
           },
           select: { id: true },
         });
         ids.push(a.id);
+        if (start) await startAppraisal(tx, { appraisalId: a.id, definitionId: start.definitions.get(p.employee.id)!, org: start.org, startedByUserId: actor.userId });
       }
       return { id: created.id, appraisalIds: ids };
     },
-    { timeout: 60_000 },
+    { timeout: start ? 180_000 : 60_000 },
   );
+  let round: Awaited<ReturnType<typeof make>>;
+  try {
+    round = await make();
+  } catch (error) {
+    if (error instanceof WorkflowRefusal) return fail(error.message);
+    throw error;
+  }
 
-  const noSupervisor = planned.filter((p) => !p.supervisor).length;
+  const noSupervisor = start ? await prisma.performanceAppraisal.count({ where: { roundId: round.id, supervisorUserId: null } }) : planned.filter((p) => !p.supervisor).length;
   await audit(actor, organizationId, { type: "AppraisalRound", id: round.id }, "appraisal.round.create", `Appraisal round "${title}" sent to ${planned.length} (${audience}).`, {
     newValues: { title, template: template.name, appraisals: planned.length, skippedExisting: skip.size, withoutSupervisor: noSupervisor },
   });
 
-  for (const [index, p] of planned.entries()) {
+  // The engine tells everyone who has a stage.
+  if (start) await deliverSoon(organizationId);
+  for (const [index, p] of start ? [] : planned.entries()) {
     const appraisalId = round.appraisalIds[index]!;
     const due = selfDueDate!.toISOString().slice(0, 10);
     await notifyAppraisal({
@@ -436,6 +459,7 @@ type Step = {
   actor: UserCapabilities;
   organizationId: string;
   appraisalId: string;
+  governed: boolean;
   facts: FlowFacts;
   updatedAt: Date;
   roundId: string | null;
@@ -452,6 +476,8 @@ async function beginStep(formData: FormData, action: AppraisalAction): Promise<{
   const appraisalId = text(formData, "appraisalId", 40);
   const access = await loadAppraisalAccess(appraisalId, result.actor);
   if (!access) return { ok: false, state: fail("This appraisal is not available to you.") };
+  // On a Workflow Studio route only HR's tools come through here. Stages go to workOnAppraisal.
+  if (access.row.governed && action !== "CHANGE_SUPERVISOR" && action !== "CANCEL" && action !== "DELETE") return { ok: false, state: fail("That step is not yours to take now. Reload the page to see where it is.") };
   if (!mayAct(access.roles, access.facts, action)) return { ok: false, state: fail("That step is not yours to take now. Reload the page to see where it is.") };
   const expected = text(formData, "updatedAt", 40);
   if (expected && expected !== access.row.updatedAt.toISOString()) return { ok: false, state: fail(CONFLICT) };
@@ -465,6 +491,7 @@ async function beginStep(formData: FormData, action: AppraisalAction): Promise<{
       actor: result.actor,
       organizationId: access.organizationId,
       appraisalId,
+      governed: access.row.governed,
       facts: access.facts,
       updatedAt: access.row.updatedAt,
       roundId: access.row.roundId,
@@ -949,6 +976,14 @@ export async function changeAppraisalSupervisor(_previous: AppraisalFormState, f
   const chosen = candidates.find((c) => c.userId === supervisorUserId);
   if (!chosen) return fail("Choose a current member of staff with a login.", { supervisorUserId: "Choose a current member of staff with a login." });
 
+  if (step.governed) {
+    const changed = await changeSupervisor({ userId: step.actor.userId, organizationId: step.organizationId, audit: await getAuditRequestMetadata() }, { appraisalId: step.appraisalId, supervisorUserId, reason });
+    if (!changed.ok) return fail(changed.message);
+    await deliverSoon(step.organizationId);
+    refresh(step.appraisalId, step.roundId);
+    return ok(`${chosen.name} is now the supervisor.`);
+  }
+
   // A new supervisor rates afresh while rating is open; once both ratings are
   // in, the new supervisor takes over finalising.
   const resetRatings = step.facts.stage === "RATING";
@@ -1020,6 +1055,7 @@ export async function deleteAppraisal(_previous: AppraisalFormState, formData: F
   if (!snapshot) return fail("This appraisal is no longer there. Reload the page.");
   try {
     await prisma.$transaction(async (tx) => {
+      if (step.governed) await removeAppraisalWorkflows(tx, [step.appraisalId]);
       const gone = await tx.performanceAppraisal.deleteMany({ where: { id: step.appraisalId, updatedAt: step.updatedAt } });
       if (gone.count !== 1) throw new Conflict();
       await tx.notification.deleteMany({ where: { relatedType: APPRAISAL_RELATED_TYPE, relatedId: step.appraisalId } });
@@ -1043,6 +1079,13 @@ export async function cancelAppraisal(_previous: AppraisalFormState, formData: F
   const step = begun.step;
   const reason = text(formData, "reason", 500);
   if (reason.length < 5) return fail("Say why it is cancelled.", { reason: "Say why it is cancelled." });
+  if (step.governed) {
+    const cancelled = await cancelGoverned({ userId: step.actor.userId, organizationId: step.organizationId, audit: await getAuditRequestMetadata() }, { appraisalId: step.appraisalId, reason, title: step.title });
+    if (!cancelled.ok) return fail(cancelled.message);
+    await deliverSoon(step.organizationId);
+    refresh(step.appraisalId, step.roundId);
+    return ok(cancelled.message);
+  }
   const result = await runStep(step, { type: "CANCELLED" }, async () => ({ cancelledAt: new Date(), cancelReason: reason }));
   if (!result.ok) return fail(result.message);
   await audit(step.actor, step.organizationId, { type: "PerformanceAppraisal", id: step.appraisalId }, "appraisal.cancelled", `Appraisal for ${step.employeeName} cancelled.`, { newValues: { reason } });

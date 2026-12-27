@@ -89,6 +89,31 @@ const officer: StageSelector = { kind: "RELATIONSHIP", contextCode: null, level:
 const next: StageSelector = { kind: "RELATIONSHIP", contextCode: null, level: 2 };
 const hr: StageSelector = { kind: "CAPABILITY", capabilityCode: "leave.manage" };
 
+/**
+ * The appraisal as it has always run: both rate, the supervisor sets the final
+ * ratings, the employee answers, a disagreement gets a second look, both sign,
+ * HR reviews and the last officer approves.
+ */
+export function appraisalGraph(last: { hr: StageSelector; hrName?: string; final: StageSelector; finalName?: string } = { hr: { kind: "CAPABILITY", capabilityCode: "people.manage" }, final: next }): WorkflowGraph {
+  const empty: WorkflowGraph = { version: 1, stages: [], transitions: [] };
+  const make = (key: string, name: string, action: StageAction, selector: StageSelector, over: Partial<Stage> = {}): Stage => ({ ...newStage(empty), key, name, action, selector, ...over });
+  // It is the supervisor's own job, so it waits while they are away.
+  const theirs: Partial<Stage> = { waitForOfficer: true, fallback: ["PRIMARY"] };
+  const self: StageSelector = { kind: "SUBJECT" };
+  return {
+    version: 1,
+    stages: [
+      make("self", "Self-assessment", "SELF_ASSESS", self), make("evaluate", "Supervisor evaluation", "EVALUATE", officer, theirs),
+      make("finals", "Final ratings", "MODERATE", officer, theirs), make("respond", "Employee response", "RESPOND", self),
+      make("answer", "Second look after a disagreement", "MODERATE", officer, { ...theirs, condition: { match: "ALL", tests: [{ field: "disagreed", op: "eq", value: true }] } }),
+      make("employee", "Employee acknowledgement", "ACKNOWLEDGE", self), make("supervisor", "Supervisor signature", "ACKNOWLEDGE", officer, theirs),
+      make("review", last.hrName ?? "HR review", "REVIEW", last.hr, { independent: true, sendBackTo: ["finals"] }),
+      make("final", last.finalName ?? "Final approval", "APPROVE", last.final, { sendBackTo: ["finals"] }),
+    ],
+    transitions: [link(START, "self"), link(START, "evaluate"), link("self", "finals"), link("evaluate", "finals"), link("finals", "respond"), link("respond", "answer"), link("answer", "employee"), link("answer", "supervisor"), link("employee", "review"), link("supervisor", "review"), link("review", "final"), link("final", END)],
+  };
+}
+
 /** Starting points for a new workflow. */
 export const STARTERS: { id: string; name: string; about: string; /** Offered for one category only. */ only?: "leave" | "appraisal"; graph: () => WorkflowGraph }[] = [
   { id: "one", name: "One approval", about: "The officer approves.", graph: () => line([named("Officer approval", "APPROVE", officer)]) },
@@ -99,5 +124,6 @@ export const STARTERS: { id: string; name: string; about: string; /** Offered fo
     named("Self-assessment", "SELF_ASSESS", { kind: "SUBJECT" }), named("Supervisor evaluation", "EVALUATE", officer), named("Moderation", "MODERATE", next, { privateNotes: true }),
     named("Employee response", "RESPOND", { kind: "SUBJECT" }), named("Final approval", "APPROVE", next), named("Employee acknowledgement", "ACKNOWLEDGE", { kind: "SUBJECT" }),
   ]) },
+  { id: "appraisal_both", only: "appraisal", name: "Both rate, then agree", about: "The employee and the supervisor rate separately. A disagreement gets a second look. Both sign, HR reviews and the next officer approves.", graph: () => appraisalGraph() },
   { id: "notice", name: "Notice only", about: "The department head is told. Nobody signs.", graph: () => line([named("Tell the department head", "NOTIFY", { kind: "DEPARTMENT_HEAD" }, { alsoTell: [{ kind: "DEPARTMENT_HEAD" }] })]) },
 ];

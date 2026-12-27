@@ -1152,6 +1152,26 @@ export type ApprovalPolicyVersion = Prisma.ApprovalPolicyVersionModel
  */
 export type AppraisalTemplate = Prisma.AppraisalTemplateModel
 /**
+ * Model AppraisalReview
+ * Ratings by anyone other than the employee and the supervisor.
+ */
+export type AppraisalReview = Prisma.AppraisalReviewModel
+/**
+ * Model AppraisalRevision
+ * The ratings, comments and response as they stood each time they were about to change.
+ */
+export type AppraisalRevision = Prisma.AppraisalRevisionModel
+/**
+ * Model AppraisalAppeal
+ * A formal appeal after the appraisal is finished. One open at a time (partial unique index).
+ */
+export type AppraisalAppeal = Prisma.AppraisalAppealModel
+/**
+ * Model AppraisalFollowUp
+ * Something agreed for after the appraisal, with a day to look at it again.
+ */
+export type AppraisalFollowUp = Prisma.AppraisalFollowUpModel
+/**
  * Model AppraisalTemplateSection
  * 
  */

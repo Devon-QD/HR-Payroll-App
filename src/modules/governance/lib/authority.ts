@@ -166,6 +166,9 @@ export function isAway(org: OrgSnapshot, employeeId: string | null, at: Date): b
   return employeeId != null && org.absences.some((a) => a.employeeId === employeeId && inDates(at, a.from, a.to));
 }
 
+/** The request as one stage judges it. */
+export const atStage = (request: RequestContext, stage: Stage): RequestContext => (stage.waitForOfficer ? { ...request, ignoreAway: true } : request);
+
 /** System access, availability and conflict of interest. Authority is separate. */
 export function checkOfficer(org: OrgSnapshot, userId: string, request: RequestContext, excluded?: ReadonlySet<string>): Check {
   const user = org.users.get(userId);
@@ -185,8 +188,9 @@ export function checkOfficer(org: OrgSnapshot, userId: string, request: RequestC
     return concerned && (r.targetUserId === userId || (r.targetPositionId != null && allSeatsOf(org, userId).includes(r.targetPositionId)));
   });
   if (barred) return { ok: false, kind: "CONFLICT", note: "has a recorded conflict of interest" };
+  if (request.excludedUserIds?.includes(userId)) return { ok: false, kind: "CONFLICT", note: "already took part in what this is about" };
   if (excluded?.has(userId)) return { ok: false, kind: "CONFLICT", note: "already has another part in this request" };
-  if (employee && (employee.status === "ON_LEAVE" || isAway(org, employee.id, request.asOf))) return { ok: false, kind: "AVAILABILITY", note: "is away" };
+  if (employee && !request.ignoreAway && (employee.status === "ON_LEAVE" || isAway(org, employee.id, request.asOf))) return { ok: false, kind: "AVAILABILITY", note: "is away" };
   return { ok: true, kind: "OK", note: "available" };
 }
 
@@ -465,7 +469,8 @@ function none(stage: Stage, trace: TraceStep[], reason: string): StageResolution
  * Who acts on a stage now. `excluded` are people who may not (independent
  * review, or a "different officer" policy).
  */
-export function resolveStage(org: OrgSnapshot, stage: Stage, request: RequestContext, excluded: ReadonlySet<string> = new Set()): StageResolution {
+export function resolveStage(org: OrgSnapshot, stage: Stage, given: RequestContext, excluded: ReadonlySet<string> = new Set()): StageResolution {
+  const request = atStage(given, stage);
   const trace: TraceStep[] = [];
   const need: Need = { action: stage.action as HumanAction, request };
   const at = request.asOf;
@@ -526,7 +531,10 @@ export function resolveStage(org: OrgSnapshot, stage: Stage, request: RequestCon
   let usesBackup = false;
   if (selector.kind === "RELATIONSHIP" || selector.kind === "AUTHORITY") {
     const contextCode = selector.contextCode ?? request.requestType;
-    const found = officerOf(org, request.subjectEmployeeId, request.positionId ?? null, contextCode, at);
+    const named = selector.kind === "RELATIONSHIP" && selector.level === 1 && !selector.contextCode ? request.namedOfficerUserId : null;
+    const found = named
+      ? { status: "FOUND" as const, primary: { userId: named, positionId: seatsOf(org, named)[0] ?? null, contextCode, why: "Already the supervisor for this one." } }
+      : officerOf(org, request.subjectEmployeeId, request.positionId ?? null, contextCode, at);
     if (found.status === "CONFLICT") {
       trace.push({ step: "PRIMARY", officer: null, ok: false, note: found.why });
       // Never guess between two rules, even on an optional stage.

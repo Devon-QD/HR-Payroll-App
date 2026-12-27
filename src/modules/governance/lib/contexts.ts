@@ -19,7 +19,12 @@ export const DEFAULT_CONTEXTS: readonly (ContextType & { description: string })[
   { code: "leave.cancellation", name: "Cancelling approved leave", parentCode: "leave", description: "" },
   { code: "leave.return", name: "Return to duty", parentCode: "leave", description: "" },
   { code: "overtime", name: "Overtime", parentCode: "administrative", description: "" },
-  { code: "appraisal", name: "Performance appraisals", parentCode: "administrative", description: "" },
+  { code: "appraisal", name: "Performance appraisals", parentCode: "administrative", description: "Used by every kind of appraisal without its own." },
+  { code: "appraisal.annual", name: "Annual appraisals", parentCode: "appraisal", description: "" },
+  { code: "appraisal.probation", name: "Probation appraisals", parentCode: "appraisal", description: "" },
+  { code: "appraisal.contract", name: "Contract appraisals", parentCode: "appraisal", description: "" },
+  { code: "appraisal.follow_up", name: "Follow-up appraisals", parentCode: "appraisal", description: "" },
+  { code: "appraisal.appeal", name: "Appraisal appeals", parentCode: "appraisal", description: "An employee's formal appeal against a finished appraisal. Needs a workflow of its own." },
   { code: "assets", name: "Asset authorisation", parentCode: "administrative", description: "" },
   { code: "procurement", name: "Procurement", parentCode: "administrative", description: "" },
   { code: "inventory.request", name: "Stock requests", parentCode: "administrative", description: "Asking for items from stock (toner, stationery, parts). Without a workflow, whoever issues stock decides." },
@@ -56,11 +61,15 @@ export const CONDITION_FIELDS: readonly ConditionField[] = [
   { field: "subjectIsOfficer", label: "The employee signs for others", type: "yesno" },
   { field: "noticeDays", label: "Days of notice given", type: "number" },
   { field: "payPercent", label: "Lowest pay % decided (sick leave)", type: "number" },
+  { field: "appraisalKind", label: "Kind of appraisal", type: "text", options: [{ value: "ANNUAL", label: "Annual" }, { value: "PROBATION", label: "Probation" }, { value: "CONTRACT", label: "Contract" }, { value: "FOLLOW_UP", label: "Follow-up" }] },
+  { field: "disagreed", label: "The employee disagrees with the appraisal", type: "yesno" },
+  { field: "overallRating", label: "Overall appraisal rating", type: "number" },
+  { field: "ratingGap", label: "Biggest gap between the two ratings", type: "number" },
   { field: "isException", label: "Outside the sick leave policy", type: "yesno" },
 ];
 
 /** What a try-out assumes until told otherwise. */
-export const USUAL_FACTS: Readonly<Record<string, string | number | boolean | null>> = { hasDocument: false, isPaid: true, overlapping: 0, belowMinimumStaffing: false, noticeDays: 14 };
+export const USUAL_FACTS: Readonly<Record<string, string | number | boolean | null>> = { hasDocument: false, isPaid: true, overlapping: 0, belowMinimumStaffing: false, noticeDays: 14, disagreed: false };
 
 const LEAVE_TYPE = "leave.type.";
 /** One leave type has its own code under its category, so a type without its own rule follows the category. */
@@ -81,6 +90,14 @@ export function leaveTypeContexts(types: readonly { id: string; name: string; ca
 export function leaveKinds(org: Pick<OrgSnapshot, "contexts" | "rules">, askedAbout = false): string[] {
   const named = new Set(org.rules.filter((r) => !r.endedAt).map((r) => r.contextCode));
   return [...LEAVE_CATEGORY_CODES, ...[...org.contexts.values()].filter((c) => c.leaveType && (named.has(c.code) || (askedAbout && c.leaveType.isActive))).map((c) => c.code)];
+}
+/** Kinds of appraisal that follow "Performance appraisals" unless they have their own. An appeal never does. */
+export const APPRAISAL_KIND_CODES = ["appraisal", "appraisal.annual", "appraisal.probation", "appraisal.contract", "appraisal.follow_up"] as const;
+/** The kinds in use: the general one, and any with a rule of its own. None while no appraisal has a workflow. */
+export function appraisalKinds(org: Pick<OrgSnapshot, "rules">): string[] {
+  const named = new Set(org.rules.filter((r) => !r.endedAt && r.kind === "WORKFLOW").map((r) => r.contextCode));
+  const own = APPRAISAL_KIND_CODES.filter((c) => named.has(c));
+  return own.length ? [...new Set(["appraisal", ...own])] : [];
 }
 export const LEAVE_CATEGORY_CODES = ["leave.vacation", "leave.sick", "leave.personal", "leave.other"] as const;
 

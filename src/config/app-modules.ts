@@ -46,6 +46,7 @@ import {
   ShieldCheck,
   Sparkles,
   Tags,
+  TriangleAlert,
   UserPlus,
   Users,
   Wallet,
@@ -489,6 +490,7 @@ export const APP_MODULES: readonly AppModuleDefinition[] = [
           { id: "governance-relationships", label: "Relationships", href: "/governance/relationships", icon: Waypoints, anyOf: GOVERNANCE_VIEW, hideForBoard: true },
           { id: "governance-authority", label: "Authority", href: "/governance/authority", icon: ShieldCheck, anyOf: GOVERNANCE_VIEW, hideForBoard: true },
           { id: "governance-studio", label: "Workflow Studio", href: "/governance/studio", icon: Workflow, anyOf: GOVERNANCE_VIEW, hideForBoard: true },
+          { id: "governance-exceptions", label: "Exceptions", href: "/governance/exceptions", icon: TriangleAlert, anyOf: [...GOVERNANCE_VIEW, "leave.manage", "people.manage", "inventory.issue"], hideForBoard: true },
         ],
       },
       {

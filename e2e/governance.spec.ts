@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from "playwright/test";
 
-import { applyForLeave, week } from "./governance-helpers";
+import { applyForLeave, signIn, week } from "./governance-helpers";
 
 /**
  * Governance engine in the browser, on the fictional organisation made by
@@ -14,18 +14,7 @@ test.describe.configure({ mode: "serial", timeout: 240_000 });
 test.use({ viewport: { width: 1440, height: 1000 } });
 
 const problems: string[] = [];
-async function as(browser: Browser, who: string): Promise<Page> {
-  const page = await (await browser.newContext()).newPage();
-  page.setDefaultTimeout(60_000);
-  page.on("pageerror", (e) => problems.push(`${who} ${page.url()}: ${e.message}`));
-  page.on("console", (m) => { if (m.type() === "error") problems.push(`${who} ${page.url()}: ${m.text().slice(0, 300)}`); });
-  await page.goto("/login");
-  await page.locator('input[name="email"]').first().fill(`${who}@example.test`);
-  await page.locator('input[type="password"]').first().fill(PASSWORD);
-  await page.locator('button[type="submit"]').first().click();
-  await page.waitForURL((u) => !u.pathname.startsWith("/login"));
-  return page;
-}
+const as = (browser: Browser, who: string): Promise<Page> => signIn(browser, who, PASSWORD, problems);
 const shot = (page: Page, name: string) => (SHOTS ? page.screenshot({ path: `${SHOTS}/gov-${name}.png` }) : Promise.resolve());
 const main = (page: Page) => page.locator("main");
 

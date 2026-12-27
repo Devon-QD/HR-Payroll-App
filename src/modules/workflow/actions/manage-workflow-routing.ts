@@ -79,6 +79,7 @@ export async function saveWorkflowEngineSettings(
   const previous = await getWorkflowEngineSettings(user.organizationId);
   // This form only knows the earlier modes. Switching to or from the
   // governance engine is done in Organisation & Governance.
+  next.appraisalMode = previous.appraisalMode;
   if (previous.leaveMode === "GOVERNANCE") next.leaveMode = "GOVERNANCE";
   else if (next.leaveMode === "GOVERNANCE") next.leaveMode = previous.leaveMode;
 

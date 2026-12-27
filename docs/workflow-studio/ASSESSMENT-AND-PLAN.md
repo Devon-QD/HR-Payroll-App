@@ -155,6 +155,21 @@ Each migration runs on a throwaway database, then on the anonymised staging copy
 - **Going back.** Bring archived workflows back, then drop the two columns.
 - Not covered: appraisal types as separate kinds, which come with step 6.
 
+### Step 6 as built (27 December 2026, not released)
+
+- **Leave overlap.** The officer at every stage of a leave request, a change to leave or an absence notice sees who in the department is away now or on those days, and the staffing it leaves. Names follow the Who's Out visibility setting.
+- **Exception queue** (Organisation → Exceptions). Requests nobody can sign, ones to check after the organisation changed, and late ones with nobody else to ask. Each shows only to people who manage that kind of request, and never to the person it is about. They can name an officer, with a reason, or check again.
+- **Appraisals can use a workflow.** Off until someone switches it, in Approval policy: make a workflow from today's route, compare, switch. New rounds then use it. Appraisals in progress finish where they started, and there is a way back.
+- **Kinds.** Annual, probation, contract and follow-up can each have a workflow; without one they use the general one. A probation or contract appraisal changes nothing about the person's employment.
+- **Stages.** Self-assessment, evaluation, more reviewers, final ratings, the employee's answer, a second look only when they disagree, signatures, HR, a final officer, and a plan with a follow-up. Templates, questions and scoring stay in Appraisals.
+- **Rating blind.** Nobody sees another's ratings until they have submitted their own. The employee never sees other reviewers' names, ratings or notes, in the page, the print or the history.
+- **The supervisor stays the same** for every stage of one appraisal. An evaluation waits for a supervisor who is on leave, instead of moving to someone who does not know the work. HR can change them, with a reason; a new one starts from nothing.
+- **Disagreement.** Signing is not agreeing. The ratings the employee disagreed with, their words and the answer are kept as an earlier version. Sending back also keeps a version, and both sign again. An appraisal can be sent back but not rejected.
+- **Appeal.** Open for the days set on the template, once, and only when appeals have their own workflow. Nobody who took part can decide it. Upholding needs a changed rating, and the finished appraisal is kept.
+- **Acting officers** can evaluate only when given authority for appraisals.
+- **Going back.** Switch appraisals to the earlier process and let the open ones finish. Then the new tables and columns can be dropped.
+- Not covered: choosing a template by role, scales other than 1 to 5, attached files as evidence, and follow-ups on the shared calendar (they are reminded three days before).
+
 ## 7. Risks
 
 - **Live leave.** Steps 1 and 4 touch code that routes production leave. The compare tool must show every route unchanged before release.

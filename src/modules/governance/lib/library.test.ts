@@ -34,7 +34,16 @@ describe("the workflow library", () => {
   });
 
   it("does not claim a workflow for requests the engine does not run", () => {
-    expect(kindRows(org([use("appraisal", "x")]), TODAY).find((r) => r.code === "appraisal")).toMatchObject({ templateId: null, note: "Does not run on a workflow yet", category: "appraisal" });
+    expect(kindRows(org([use("overtime", "x")]), TODAY).find((r) => r.code === "overtime")).toMatchObject({ templateId: null, note: "Does not run on a workflow yet" });
+  });
+
+  it("every kind of appraisal uses the general one until it has its own, but an appeal never does", () => {
+    const rows = kindRows(org([use("appraisal", "x"), use("appraisal.probation", "p")]), TODAY);
+    const row = (code: string) => rows.find((r) => r.code === code);
+    expect(row("appraisal")).toMatchObject({ templateId: "x", note: null, category: "appraisal" });
+    expect(row("appraisal.annual")).toMatchObject({ templateId: "x" });
+    expect(row("appraisal.probation")).toMatchObject({ templateId: "p" });
+    expect(row("appraisal.appeal")).toMatchObject({ templateId: null, note: "No appeals until it has one" });
   });
 
   it("names a rule that disagrees, one that has not started, and one for some people only", () => {

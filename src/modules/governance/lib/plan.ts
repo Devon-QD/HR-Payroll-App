@@ -4,6 +4,7 @@
  * simulator both call `runOn`.
  */
 import { resolveStage, type Officer, type StageResolution, type TraceStep } from "./authority";
+import { contextChain } from "./rules";
 import { advance, finalOutcome, initialState, reopen, type Outcome } from "./graph";
 import type { GraphState, OrgSnapshot, RequestContext, Stage, WorkflowGraph } from "./model";
 
@@ -28,6 +29,10 @@ export function excludedFor(graph: WorkflowGraph, stage: Stage, parties: Party[]
   return new Set((stage.independent ? others : others.filter((p) => stageOf(graph, p.stageKey)?.independent)).map((p) => p.userId));
 }
 
+/** An appraisal's supervisor rates, sets the finals and signs. Those are parts of one job, not one signature given twice. */
+const APPRAISAL_PARTS: ReadonlySet<string> = new Set(["EVALUATE", "MODERATE", "PLAN", "ACKNOWLEDGE", "RECORD"]);
+const partOfOneJob = (org: OrgSnapshot, stage: Stage, request: RequestContext) => APPRAISAL_PARTS.has(stage.action) && contextChain(org.contexts, request.requestType).includes("appraisal");
+
 export function planStage(org: OrgSnapshot, graph: WorkflowGraph, stage: Stage, request: RequestContext, parties: Party[], alsoExclude: ReadonlySet<string> = new Set()): StagePlan {
   if (stage.action === "NOTIFY") return { kind: "NOTIFY", stage };
   const excluded = new Set([...excludedFor(graph, stage, parties), ...alsoExclude]);
@@ -39,6 +44,7 @@ export function planStage(org: OrgSnapshot, graph: WorkflowGraph, stage: Stage, 
   // The employee's own part is never merged with anyone's signature, nor given to someone else.
   if (stage.selector.kind === "SUBJECT") return asPlan(first, null);
   if (first.status !== "RESOLVED" || first.officers.length !== 1) return asPlan(first, null);
+  if (partOfOneJob(org, stage, request)) return asPlan(first, null);
   const officer = first.officers[0]!;
   const earlier = parties.find((p) => p.userId === officer.userId && p.stageKey !== stage.key);
   if (!officer.userId || !earlier) return asPlan(first, null);

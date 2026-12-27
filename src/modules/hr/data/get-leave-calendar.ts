@@ -1,7 +1,10 @@
 import { prisma } from "@/lib/prisma";
 import { formatDisplayDate } from "@/src/lib/format";
+import { requestCache } from "@/src/lib/request-memo";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
-import type { UserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
+import { getUserCapabilities, type UserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
+import { staffingFor } from "@/src/modules/governance/services/leave-checks";
+import { overlapFor, type LeaveOverlap, type OverlapRow } from "@/src/modules/hr/lib/leave-overlap";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { isIsoDateInContractLeaveYearPeriod } from "@/src/modules/hr/components/contract-leave-year-display";
 import { getCalendarEvents } from "@/src/modules/hr/data/get-calendar-events";
@@ -96,7 +99,16 @@ export type LeaveCalendarAccess = {
  * leave.request ESS gets department-scoped read only.
  */
 export async function requireLeaveCalendarAccess(): Promise<LeaveCalendarAccess> {
-  const capabilities = await requireAuthenticatedCapabilities();
+  await requireAuthenticatedCapabilities();
+  const access = await resolveLeaveCalendarAccess();
+  if (!access) notFound();
+  return access;
+}
+
+/** Null when the person has no part in the leave calendar. */
+async function resolveLeaveCalendarAccess(): Promise<LeaveCalendarAccess | null> {
+  const capabilities = await getUserCapabilities();
+  if (!capabilities) return null;
   const canManageOrApprove = capabilities.canAny(
     "leave.manage",
     "people.manage",
@@ -105,9 +117,7 @@ export async function requireLeaveCalendarAccess(): Promise<LeaveCalendarAccess>
   );
   const canEssRead = capabilities.can("leave.request");
 
-  if (!canManageOrApprove && !canEssRead) {
-    notFound();
-  }
+  if (!canManageOrApprove && !canEssRead) return null;
 
   const user = await getCurrentUser();
   let myDepartmentId: string | null = null;
@@ -673,6 +683,36 @@ export async function getLeaveCalendarBoard(input: {
   };
 }
 
+const OVERLAP_STATUSES = ["SUBMITTED", "AWAITING_ACKNOWLEDGEMENT", "PENDING_APPROVAL", "MANAGER_APPROVED", "APPROVED", "RECEIVED"] as const;
+
+/** What the signed-in person may read of other people's leave, by the Who's Out setting. */
+const viewerDecision = requestCache(async (organizationId: string): Promise<{ decision: CalendarVisibilityDecision; employeeId: string | null }> => {
+  const access = await resolveLeaveCalendarAccess();
+  if (!access) return { decision: { everyone: false, full: new Set(), limitedAll: false, limitedToday: false, isManager: false }, employeeId: null };
+  return { decision: await loadVisibilityDecision(organizationId, access, await loadLeaveCalendarVisibility(organizationId)), employeeId: access.myEmployeeId };
+});
+
+/** Leave of others in the department on any of these days. Never reasons or documents. */
+async function departmentLeave(input: { organizationId: string; departmentId: string; employeeId: string; excludeRequestId?: string }, periods: { from: string; to: string }[], take: number): Promise<OverlapRow[]> {
+  const rows = await prisma.leaveRequest.findMany({
+    where: {
+      organizationId: input.organizationId,
+      employeeId: { not: input.employeeId },
+      ...(input.excludeRequestId ? { id: { not: input.excludeRequestId } } : {}),
+      status: { in: [...OVERLAP_STATUSES] },
+      OR: periods.map((p) => ({ startDate: { lte: new Date(`${p.to}T00:00:00.000Z`) }, endDate: { gte: new Date(`${p.from}T00:00:00.000Z`) } })),
+      employee: { departmentId: input.departmentId },
+    },
+    take,
+    orderBy: { startDate: "asc" },
+    select: { id: true, employeeId: true, status: true, startDate: true, endDate: true, coverEmployeeId: true, leaveType: { select: { name: true } }, employee: { select: { firstName: true, lastName: true } } },
+  });
+  return rows.map((row) => ({
+    id: row.id, employeeId: row.employeeId, employeeName: `${row.employee.firstName} ${row.employee.lastName}`, leaveTypeName: row.leaveType.name,
+    startDate: isoDay(row.startDate), endDate: isoDay(row.endDate), status: row.status, coverEmployeeId: row.coverEmployeeId,
+  }));
+}
+
 /** Overlapping approved/pending leave for the same department (no medical docs). */
 export async function getLeaveOverlapHints(input: {
   employeeId: string;
@@ -682,6 +722,8 @@ export async function getLeaveOverlapHints(input: {
   organizationId: string;
   /** Exclude this request (e.g. the one being approved). */
   excludeRequestId?: string;
+  /** Anything shown to a person: leave out what the Who's Out setting keeps from them. */
+  forViewer?: boolean;
 }): Promise<
   {
     id: string;
@@ -693,57 +735,35 @@ export async function getLeaveOverlapHints(input: {
   }[]
 > {
   if (!input.startDate || !input.endDate) return [];
-
-  const employee = await prisma.employee.findUnique({
-    where: { id: input.employeeId },
-    select: { id: true, departmentId: true, organizationId: true },
-  });
+  // board-allowed: a lookup of the one person the request is for, not a list
+  const employee = await prisma.employee.findFirst({ where: { id: input.employeeId, organizationId: input.organizationId }, select: { departmentId: true } });
   if (!employee?.departmentId) return [];
-  if (employee.organizationId !== input.organizationId) return [];
-
-  const start = new Date(`${input.startDate}T00:00:00.000Z`);
-  const end = new Date(`${input.endDate}T00:00:00.000Z`);
-
-  const rows = await prisma.leaveRequest.findMany({
-    where: {
-      organizationId: employee.organizationId,
-      employeeId: { not: employee.id },
-      ...(input.excludeRequestId ? { id: { not: input.excludeRequestId } } : {}),
-      status: {
-        in: [
-          "SUBMITTED",
-          "AWAITING_ACKNOWLEDGEMENT",
-          "PENDING_APPROVAL",
-          "MANAGER_APPROVED",
-          "APPROVED",
-          "RECEIVED",
-        ],
-      },
-      startDate: { lte: end },
-      endDate: { gte: start },
-      employee: { departmentId: employee.departmentId },
-    },
-    take: 12,
-    orderBy: { startDate: "asc" },
-    select: {
-      id: true,
-      status: true,
-      startDate: true,
-      endDate: true,
-      // No reason / attachments — medical stays confidential.
-      leaveType: { select: { name: true } },
-      employee: { select: { firstName: true, lastName: true } },
-    },
-  });
-
-  return rows.map((row) => ({
-    id: row.id,
-    employeeName: `${row.employee.firstName} ${row.employee.lastName}`,
-    leaveTypeName: row.leaveType.name,
-    startDate: isoDay(row.startDate),
-    endDate: isoDay(row.endDate),
-    status: row.status,
+  const period = { from: input.startDate, to: input.endDate };
+  // Hidden people are taken out before the list is cut short, so they never push a visible one off it.
+  const rows = await departmentLeave({ ...input, departmentId: employee.departmentId }, [period], input.forViewer ? 200 : 12);
+  if (!input.forViewer) return rows.map(({ id, employeeName, leaveTypeName, startDate, endDate, status }) => ({ id, employeeName, leaveTypeName, startDate, endDate, status }));
+  const viewer = await viewerDecision(input.organizationId);
+  return overlapFor(rows, period, todayIsoDate(), viewer.decision, viewer.employeeId).people.slice(0, 12).map((p) => ({
+    id: p.id, employeeName: p.employeeName, leaveTypeName: p.leaveTypeName ?? "Leave", startDate: p.startDate, endDate: p.endDate, status: rows.find((r) => r.id === p.id)!.status,
   }));
+}
+
+/**
+ * Who in the department is away now or on any of these days, with the
+ * staffing it leaves. For the officer at every stage of a leave request, a
+ * change to leave or an absence notice. Names follow the Who's Out setting.
+ */
+export async function getLeaveOverlap(input: { organizationId: string; employeeId: string; from: string; to: string; excludeRequestId?: string }): Promise<LeaveOverlap | null> {
+  // board-allowed: a lookup of the one person the request is for, not a list
+  const employee = await prisma.employee.findFirst({ where: { id: input.employeeId, organizationId: input.organizationId }, select: { departmentId: true, department: { select: { name: true } } } });
+  if (!employee?.departmentId) return null;
+  const today = todayIsoDate(), period = { from: input.from, to: input.to };
+  const [rows, viewer, staffing] = await Promise.all([
+    departmentLeave({ ...input, departmentId: employee.departmentId }, [period, { from: today, to: today }], 200),
+    viewerDecision(input.organizationId),
+    staffingFor(prisma, { departmentId: employee.departmentId, employeeId: input.employeeId, from: new Date(`${input.from}T00:00:00.000Z`), to: new Date(`${input.to}T00:00:00.000Z`) }),
+  ]);
+  return { ...period, department: employee.department?.name ?? null, staffing, ...overlapFor(rows, period, today, viewer.decision, viewer.employeeId) };
 }
 
 export type LeaveApproverBalanceContext = {

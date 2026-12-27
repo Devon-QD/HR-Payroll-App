@@ -31,6 +31,8 @@ import {
   type AppraisalFormState,
 } from "@/src/modules/appraisals/actions/appraisal-actions";
 import { AppraisalBandBadge } from "@/src/modules/appraisals/components/appraisal-badges";
+import { workOnAppraisal } from "@/src/modules/appraisals/actions/governed-actions";
+import { Appeals, FollowUps, PlanForm, Reviews, Revisions, SendBack, StageFields, StageForm, StageNote } from "@/src/modules/appraisals/components/governed-parts";
 import type { AppraisalDetail, CriterionView } from "@/src/modules/appraisals/data/get-appraisals";
 import { EMPLOYEE_ACKNOWLEDGEMENT, SUPERVISOR_DECLARATION } from "@/src/modules/appraisals/lib/appraisal-flow";
 import {
@@ -71,6 +73,7 @@ function draftSaver(action: Action) {
 }
 const saveRatingsDraft = draftSaver(saveAppraisalRatings);
 const saveFinalsDraft = draftSaver(finaliseAppraisal);
+const saveWorkDraft = draftSaver(workOnAppraisal);
 
 /** A long step form: saves its draft as you go, and warns if something typed is not stored yet. */
 function useDraftStep(action: Action, saveDraft: (data: FormData) => Promise<AutosaveResult>) {
@@ -89,6 +92,7 @@ function Hidden({ detail, savedAt }: { detail: AppraisalDetail; savedAt?: string
       <input type="hidden" name="appraisalId" value={detail.id} />
       {/* The page may still hold the version from before the last draft save. */}
       <input type="hidden" name="updatedAt" value={savedAt && savedAt > detail.updatedAt ? savedAt : detail.updatedAt} />
+      <StageFields detail={detail} />
     </>
   );
 }
@@ -126,13 +130,14 @@ const fmt = (v: number | null, places = 0) => (v == null ? "—" : places ? v.to
 
 type Draft = Record<string, { rating: number | null; comment: string }>;
 
-function RatingForm({ detail, side }: { detail: AppraisalDetail; side: "employee" | "supervisor" }) {
-  const { state, onSubmit, pending, setFormElement, unsavedDialog, autosave } = useDraftStep(saveAppraisalRatings, saveRatingsDraft);
+function RatingForm({ detail, side }: { detail: AppraisalDetail; side: "employee" | "supervisor" | "reviewer" }) {
+  const { state, onSubmit, pending, setFormElement, unsavedDialog, autosave } = useDraftStep(detail.governed ? workOnAppraisal : saveAppraisalRatings, detail.governed ? saveWorkDraft : saveRatingsDraft);
+  const mine = detail.governed?.myReview;
   const [draft, setDraft] = useState<Draft>(() =>
     Object.fromEntries(
       detail.criteria.map((c) => [
         c.id,
-        side === "employee" ? { rating: c.employeeRating, comment: c.employeeComment ?? "" } : { rating: c.supervisorRating, comment: c.supervisorComment ?? "" },
+        side === "reviewer" ? { rating: mine?.ratings[c.id]?.rating ?? null, comment: mine?.ratings[c.id]?.comment ?? "" } : side === "employee" ? { rating: c.employeeRating, comment: c.employeeComment ?? "" } : { rating: c.supervisorRating, comment: c.supervisorComment ?? "" },
       ]),
     ),
   );
@@ -144,6 +149,9 @@ function RatingForm({ detail, side }: { detail: AppraisalDetail; side: "employee
       <p className="text-sm text-muted-foreground">
         {side === "employee"
           ? "Your supervisor rates you separately. Neither of you sees the other's ratings until both have submitted."
+          : side === "reviewer"
+            ? "Rate from what you know. You see nobody else's ratings until you submit, and the employee does not see yours."
+          : detail.governed && !detail.governed.hasSelf ? "The employee does not rate themselves in this appraisal."
           : "The employee rates themselves separately. Neither of you sees the other's ratings until both have submitted."}
         {due ? ` Due ${formatDisplayDate(due)}.` : ""}
         {detail.requireCommentAtExtremes ? " A rating of 1 or 5 needs a comment." : ""}
@@ -192,6 +200,8 @@ function RatingForm({ detail, side }: { detail: AppraisalDetail; side: "employee
             })}
           </fieldset>
         ))}
+        {side === "reviewer" ? <TextBlock name="comment" label="Overall comment (optional)" defaultValue={mine?.comment ?? ""} /> : null}
+        <StageNote detail={detail} />
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
           <p className="text-sm text-muted-foreground">
             {answered} of {detail.criteria.length} answered · <AutosaveNote status={autosave.status} />
@@ -377,7 +387,7 @@ function ComparisonTable({ detail, finals, onFinal }: { detail: AppraisalDetail;
       </div>
       {showFinal ? (
         <p className="text-xs text-muted-foreground" data-testid="appraisal-final-note">
-          Final ratings start as a blend: 70% {supervisorName}&apos;s rating and 30% {employeeName}&apos;s self-rating.
+          {detail.governed && !v.employeeRatings ? "" : detail.governed && !detail.governed.hasSelf ? "Final ratings start from the supervisor's. " : <>Final ratings start as a blend: 70% {supervisorName}&apos;s rating and 30% {employeeName}&apos;s self-rating.</>}
           {editing
             ? " Change any of them after you have talked it through."
             : adjusted > 0
@@ -413,12 +423,15 @@ function finalsPayload(finals: Record<string, string>): string {
 }
 
 function FinaliseForm({ detail }: { detail: AppraisalDetail }) {
-  const { state, onSubmit, pending, setFormElement, unsavedDialog, autosave } = useDraftStep(finaliseAppraisal, saveFinalsDraft);
+  const { state, onSubmit, pending, setFormElement, unsavedDialog, autosave } = useDraftStep(detail.governed ? workOnAppraisal : finaliseAppraisal, detail.governed ? saveWorkDraft : saveFinalsDraft);
+  const act = detail.governed?.act;
+  // Only the supervisor writes the supervisor's part.
+  const writes = !act || act.asSupervisor;
   const [finals, setFinals] = useState(() => initialFinals(detail));
   const overall = useMemo(() => liveOverall(detail, finals), [detail, finals]);
   const errorCount = Object.keys(state.fieldErrors ?? {}).filter((k) => detail.criteria.some((c) => c.id === k)).length;
   return (
-    <Panel title="Set the final ratings" icon={ShieldCheck} testId="appraisal-finalise-form" tone="attention">
+    <Panel title={act?.stageName ?? "Set the final ratings"} icon={ShieldCheck} testId="appraisal-finalise-form" tone="attention">
       <p className="text-sm text-muted-foreground">
         Each final rating is pre-filled with a blend of 70% your rating and 30% {detail.employee.name}&apos;s. Change any of them (1.0 to 5.0) after you have talked it through; the record shows which ones you changed. Questions with a gap of 2 or more are highlighted.
       </p>
@@ -432,9 +445,14 @@ function FinaliseForm({ detail }: { detail: AppraisalDetail }) {
           <span className="text-muted-foreground">Overall (weighted)</span>
           <AppraisalBandBadge overall={overall} />
         </div>
+        {writes ? (
+          <>
         <TextBlock name="supervisorComments" label="Overall comments" defaultValue={detail.supervisorComments ?? ""} error={state.fieldErrors?.supervisorComments} />
         <TextBlock name="developmentPlan" label="Development plan (optional)" defaultValue={detail.developmentPlan ?? ""} />
         <TextBlock name="nextPeriodGoals" label="Goals for the next period (optional)" defaultValue={detail.nextPeriodGoals ?? ""} />
+          </>
+        ) : null}
+        <StageNote detail={detail} always={!writes} />
         <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
           <p className="mr-auto text-sm"><AutosaveNote status={autosave.status} /></p>
           <Button type="submit" name="intent" value="save" variant="outline" disabled={pending}>
@@ -442,7 +460,7 @@ function FinaliseForm({ detail }: { detail: AppraisalDetail }) {
           </Button>
           <Button type="submit" name="intent" value="submit" disabled={pending} data-testid="appraisal-finalise-submit">
             <Send />
-            Send to {detail.employee.name}
+            {act ? "Submit the final ratings" : `Send to ${detail.employee.name}`}
           </Button>
         </div>
       </form>
@@ -465,21 +483,23 @@ function TextBlock({ name, label, defaultValue, error, required, testId }: { nam
 // ---------------------------------------------------------------------------
 
 function ReviewForms({ detail }: { detail: AppraisalDetail }) {
-  const accept = useStep(respondToAppraisal);
-  const query = useStep(respondToAppraisal);
+  const governed = detail.governed != null;
+  const accept = useStep(governed ? workOnAppraisal : respondToAppraisal);
+  const query = useStep(governed ? workOnAppraisal : respondToAppraisal);
   const [querying, setQuerying] = useState(false);
-  const canQuery = detail.actions.includes("QUERY");
+  const canQuery = governed || detail.actions.includes("QUERY");
   return (
     <Panel title="Review your final ratings" icon={CheckCircle2} testId="appraisal-review-forms" tone="attention">
       <p className="text-sm text-muted-foreground">
-        Accept the ratings to go on to signing, or raise one query if you think something is wrong.
-        {canQuery ? " You can raise only one query, so put everything in it." : " You have already raised your query."}
+        {governed ? "Accept the ratings, or say that you disagree and why. What you write stays on the record with the ratings you disagreed with." : "Accept the ratings to go on to signing, or raise one query if you think something is wrong."}
+        {governed ? "" : canQuery ? " You can raise only one query, so put everything in it." : " You have already raised your query."}
       </p>
       {!querying ? (
         <div className="flex flex-wrap gap-2">
           <form onSubmit={accept.onSubmit}>
             <Hidden detail={detail} />
             <input type="hidden" name="decision" value="ACCEPT" />
+            <input type="hidden" name="response" value="ACCEPT" />
             <Button type="submit" disabled={accept.pending} data-testid="appraisal-accept">
               <CheckCircle2 />
               Accept the ratings
@@ -488,7 +508,7 @@ function ReviewForms({ detail }: { detail: AppraisalDetail }) {
           {canQuery ? (
             <Button type="button" variant="outline" onClick={() => setQuerying(true)} data-testid="appraisal-open-query">
               <MessageSquareWarning />
-              Raise a query
+              {governed ? "Disagree" : "Raise a query"}
             </Button>
           ) : null}
         </div>
@@ -496,10 +516,12 @@ function ReviewForms({ detail }: { detail: AppraisalDetail }) {
         <form onSubmit={query.onSubmit} className="space-y-3">
           <Hidden detail={detail} />
           <input type="hidden" name="decision" value="QUERY" />
+          <input type="hidden" name="response" value="DISAGREE" />
+          <StageNote detail={detail} />
           <TextBlock name="queryReason" label="What do you disagree with, and why?" required error={query.state.fieldErrors?.queryReason} testId="appraisal-query-reason" />
           <div className="flex flex-wrap gap-2">
             <Button type="submit" disabled={query.pending} data-testid="appraisal-query-submit">
-              Send query
+              {governed ? "Send my answer" : "Send query"}
             </Button>
             <Button type="button" variant="ghost" onClick={() => setQuerying(false)}>
               Back
@@ -512,16 +534,16 @@ function ReviewForms({ detail }: { detail: AppraisalDetail }) {
 }
 
 function AnswerQueryForm({ detail }: { detail: AppraisalDetail }) {
-  const { state, onSubmit, pending } = useStep(answerAppraisalQuery);
+  const { state, onSubmit, pending } = useStep(detail.governed ? workOnAppraisal : answerAppraisalQuery);
   const [outcome, setOutcome] = useState<"ADJUSTED" | "KEPT">("KEPT");
   const [finals, setFinals] = useState(() => initialFinals(detail));
   const overall = useMemo(() => liveOverall(detail, finals), [detail, finals]);
   return (
-    <Panel title="Answer the query" icon={MessageSquareWarning} testId="appraisal-answer-form" tone="attention">
+    <Panel title={detail.governed ? "Answer the disagreement" : "Answer the query"} icon={MessageSquareWarning} testId="appraisal-answer-form" tone="attention">
       <blockquote className="rounded-lg border-l-4 border-warning bg-warning-bg/40 p-3 text-sm">{detail.query?.reason}</blockquote>
       <form onSubmit={onSubmit} className="space-y-4">
         <Hidden detail={detail} />
-        <input type="hidden" name="finals" value={outcome === "ADJUSTED" ? finalsPayload(finals) : ""} />
+        <input type="hidden" name="finals" value={outcome === "ADJUSTED" ? finalsPayload(finals) : detail.governed ? finalsPayload(initialFinals(detail)) : ""} />
         <div role="radiogroup" className="flex flex-wrap gap-4 text-sm">
           {(
             [
@@ -546,6 +568,7 @@ function AnswerQueryForm({ detail }: { detail: AppraisalDetail }) {
           </>
         ) : null}
         <TextBlock name="queryResponse" label="Your answer to the employee" required error={state.fieldErrors?.queryResponse} testId="appraisal-query-response" />
+        <StageNote detail={detail} />
         <div className="flex justify-end">
           <Button type="submit" disabled={pending} data-testid="appraisal-answer-submit">
             <Send />
@@ -562,7 +585,7 @@ function AnswerQueryForm({ detail }: { detail: AppraisalDetail }) {
 // ---------------------------------------------------------------------------
 
 function SignForm({ detail, side }: { detail: AppraisalDetail; side: "employee" | "supervisor" }) {
-  const { state, onSubmit, pending } = useStep(signAppraisal);
+  const { state, onSubmit, pending } = useStep(detail.governed ? workOnAppraisal : signAppraisal);
   const person = side === "employee" ? detail.employee : detail.supervisorSignature;
   const expected = person ? `${(person.preferredName || person.firstName).trim()} ${person.lastName.trim()}` : "";
   return (
@@ -581,6 +604,7 @@ function SignForm({ detail, side }: { detail: AppraisalDetail; side: "employee" 
           <Input name="typedName" autoComplete="off" placeholder={expected} className="mt-1 max-w-sm" data-testid="appraisal-sign-name" aria-invalid={state.fieldErrors?.typedName ? true : undefined} />
           {state.fieldErrors?.typedName ? <FieldError>{state.fieldErrors.typedName}</FieldError> : null}
         </label>
+        <StageNote detail={detail} />
         <div className="flex justify-end">
           <Button type="submit" disabled={pending} data-testid="appraisal-sign-submit">
             <PenLine />
@@ -749,7 +773,7 @@ function Record({ detail }: { detail: AppraisalDetail }) {
   if (detail.nextPeriodGoals) entries.push({ label: "Goals for the next period", body: detail.nextPeriodGoals });
   if (detail.query)
     entries.push({
-      label: `Query raised ${formatDisplayDate(detail.query.raisedAt)}`,
+      label: `${detail.governed ? "The employee disagreed" : "Query raised"} ${formatDisplayDate(detail.query.raisedAt)}`,
       body: (
         <>
           <p>{detail.query.reason}</p>
@@ -793,11 +817,13 @@ function Record({ detail }: { detail: AppraisalDetail }) {
 
 export function AppraisalWorkspace({ detail }: { detail: AppraisalDetail }) {
   const a = detail.actions;
+  const governed = detail.governed;
+  const part = governed?.act?.part ?? null;
   const anyVisible = detail.visibility.employeeRatings || detail.visibility.supervisorRatings;
-  const rating = a.includes("SELF_RATE") ? "employee" : a.includes("SUPERVISOR_RATE") ? "supervisor" : null;
+  const rating = governed ? (part === "SELF" ? "employee" : part === "SUPERVISOR" ? "supervisor" : part === "REVIEWER" ? "reviewer" : null) : a.includes("SELF_RATE") ? "employee" : a.includes("SUPERVISOR_RATE") ? "supervisor" : null;
   // While rating, the rater's own form replaces the table.
-  const showTable = anyVisible && !rating && !a.includes("FINALISE") && !a.includes("ANSWER_QUERY") && detail.stage !== "RATING";
-  const route = appraisalRoute(
+  const showTable = anyVisible && !rating && !a.includes("FINALISE") && !a.includes("ANSWER_QUERY") && (governed ? detail.visibility.employeeRatings && detail.visibility.supervisorRatings : detail.stage !== "RATING");
+  const route = governed ? null : appraisalRoute(
     {
       stage: detail.stage,
       employeeSubmitted: detail.employeeSubmittedAt != null,
@@ -810,17 +836,21 @@ export function AppraisalWorkspace({ detail }: { detail: AppraisalDetail }) {
   return (
     <div className="space-y-5">
       {route ? <AppraisalRouteBar steps={route} /> : null}
-      {detail.stage === "RATING" && !rating ? (
+      {detail.stage === "RATING" && !rating && !showTable ? (
         <p className="rounded-lg bg-muted/40 p-3 text-sm text-muted-foreground" data-testid="appraisal-blind-note">
           Ratings are blind: they are shown side by side once both the employee and the supervisor have submitted.
         </p>
       ) : null}
       {rating ? <RatingForm detail={detail} side={rating} /> : null}
-      {a.includes("FINALISE") ? <FinaliseForm detail={detail} /> : null}
-      {a.includes("ACCEPT") ? <ReviewForms detail={detail} /> : null}
-      {a.includes("ANSWER_QUERY") ? <AnswerQueryForm detail={detail} /> : null}
-      {a.includes("EMPLOYEE_SIGN") ? <SignForm detail={detail} side="employee" /> : null}
-      {a.includes("SUPERVISOR_SIGN") ? <SignForm detail={detail} side="supervisor" /> : null}
+      {/* On a Workflow Studio route one stage is open to the viewer at a time. */}
+      {(governed ? part === "FINALS" : a.includes("FINALISE")) ? <FinaliseForm key={governed?.act?.taskId} detail={detail} /> : null}
+      {(governed ? part === "RESPOND" : a.includes("ACCEPT")) ? <ReviewForms detail={detail} /> : null}
+      {(governed ? part === "ANSWER" : a.includes("ANSWER_QUERY")) ? <AnswerQueryForm detail={detail} /> : null}
+      {(governed ? part === "SIGN_EMPLOYEE" : a.includes("EMPLOYEE_SIGN")) ? <SignForm detail={detail} side="employee" /> : null}
+      {(governed ? part === "SIGN_SUPERVISOR" : a.includes("SUPERVISOR_SIGN")) ? <SignForm detail={detail} side="supervisor" /> : null}
+      {part === "PLAN" ? <PlanForm detail={detail} /> : null}
+      {part === "STAGE" ? <StageForm key={governed?.act?.taskId} detail={detail} /> : null}
+      {governed ? <><SendBack key={`back-${governed.act?.taskId}`} detail={detail} /><Appeals detail={detail} /></> : null}
       {a.includes("HR_APPROVE") ? <DecisionForm detail={detail} who="hr" /> : null}
       {a.includes("GM_APPROVE") ? <DecisionForm detail={detail} who="gm" /> : null}
       {showTable ? (
@@ -834,10 +864,13 @@ export function AppraisalWorkspace({ detail }: { detail: AppraisalDetail }) {
           ) : null}
         </Panel>
       ) : null}
+      <Reviews detail={detail} />
       <Record detail={detail} />
+      <FollowUps detail={detail} />
+      <Revisions detail={detail} />
       <HrTools detail={detail} />
       <p className="text-xs text-muted-foreground">
-        Confidential: only the employee, their supervisor, HR and the General Manager can see this appraisal.
+        {governed ? "Confidential: only the employee, the officers in its workflow and HR can see this appraisal." : "Confidential: only the employee, their supervisor, HR and the General Manager can see this appraisal."}
       </p>
     </div>
   );

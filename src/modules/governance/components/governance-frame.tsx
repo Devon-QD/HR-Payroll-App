@@ -10,6 +10,7 @@ const TABS = [
   { id: "relationships", label: "Relationships" },
   { id: "authority", label: "Authority" },
   { id: "studio", label: "Workflow Studio" },
+  { id: "exceptions", label: "Exceptions" },
 ] as const;
 
 /** Header and tabs shared by the governance pages. */

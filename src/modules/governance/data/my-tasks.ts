@@ -1,7 +1,9 @@
 /** Waiting work on the governance engine: whose it is, and why. */
+import { arrange } from "@/src/modules/governance/lib/graph-edit";
 import { prisma } from "@/lib/prisma";
 import { requestCache } from "@/src/lib/request-memo";
 import { CHANGE_LABEL, LEAVE_CHANGE, type ChangeKind } from "@/src/modules/governance/services/leave-change-subject";
+import { workflowSubject } from "@/src/modules/governance/services/subjects";
 import { inDates, mayReject, type GraphState, type WorkflowGraph } from "@/src/modules/governance/lib/model";
 
 export type GovernedTask = {
@@ -138,7 +140,7 @@ const EVENT_TEXT: Record<string, string> = {
   HELD: "Put on hold", SKIPPED: "Stage passed over", CONSOLIDATED: "Earlier signature used", NOTIFIED: "Notice sent", ESCALATED: "Escalated", REVIEW_NEEDED: "Needs review", COMPLETED: "Completed", CANCELLED: "Cancelled", EMPLOYEE_NOTIFIED: "Employee told",
 };
 
-export async function getGovernedRequest(viewer: Viewer, subjectType: string, subjectId: string, canReassign: boolean): Promise<GovernedRequest | null> {
+export async function getGovernedRequest(viewer: Viewer, subjectType: string, subjectId: string, canReassign: boolean, options: { /** The employee is not told who did a stage whose notes are private. */ hideReviewers?: boolean } = {}): Promise<GovernedRequest | null> {
   const instance = await prisma.workflowInstance.findFirst({
     where: { subjectType, subjectId, organizationId: viewer.organizationId, engineVersion: 2 },
     include: { definition: { select: { name: true, graph: true, templateVersion: true } }, tasks: { orderBy: { sequence: "asc" } }, events: { orderBy: { createdAt: "asc" } }, decisions: { orderBy: { decidedAt: "asc" } } },
@@ -160,7 +162,15 @@ export async function getGovernedRequest(viewer: Viewer, subjectType: string, su
   const privateKeys = new Set(graph.stages.filter((s) => s.privateNotes).map((s) => s.key));
   const noteOf = (stageKey: string | null, decision: string, actorUserId: string | null, comment: string | null) => (comment && stageKey && privateKeys.has(stageKey) && !["REJECT", "RETURN"].includes(decision) && !seesNotes && actorUserId !== viewer.userId ? "A private note was written." : comment);
 
-  const stages = graph.stages.flatMap((stage): GovernedStage[] => {
+  const hidden = (key: string | null) => own && options.hideReviewers === true && key != null && privateKeys.has(key);
+  // Finishing a private stage also sends the request on, which would give them away.
+  const behind = new Set(instance.decisions.filter((d) => hidden(d.stageKey)).map((d) => d.actorUserId as string | null));
+  const subject = workflowSubject(subjectType);
+
+  // In the order they happen, whatever order they were added in.
+  const { spots } = arrange(graph);
+  const inOrder = [...graph.stages].sort((a, b) => spots.get(a.key)!.row - spots.get(b.key)!.row || spots.get(a.key)!.column - spots.get(b.key)!.column);
+  const stages = inOrder.flatMap((stage): GovernedStage[] => {
     const all = instance.tasks.filter((t) => t.stageKey === stage.key);
     // After it was sent back, only this time through says where the stage stands.
     const tasks = all.filter((t) => t.round > (since[stage.key] ?? 0));
@@ -173,9 +183,9 @@ export async function getGovernedRequest(viewer: Viewer, subjectType: string, su
     const e = last?.explanation as (Explanation & { trace?: GovernedStage["trace"] }) | undefined;
     return [{
       key: stage.key, name: stage.name, action: stage.action, status,
-      officers: pending.map((t) => ({ taskId: t.id, name: name(t.assigneeUserId) ?? "Anyone with the permission", positionTitle: seats.find((s) => s.id === t.assigneePositionId)?.title ?? null, capacity: t.capacity ?? "PRIMARY", onBehalfOfName: (t.explanation as Explanation)?.onBehalfOf?.name ?? null, canAct: mine.has(t.id), canReassign: t.capacity !== "EMPLOYEE", since: (t.activatedAt ?? t.createdAt).toISOString() })),
-      statements: signed.map((d) => ({ text: d.statement, comment: noteOf(d.stageKey, d.decision, d.actorUserId, d.comment), at: d.decidedAt.toISOString() })),
-      trace: e?.trace ?? [], note: e?.note ?? null, heldTaskId: last?.status === "HELD" && stage.selector.kind !== "SUBJECT" ? last.id : null,
+      officers: pending.map((t) => ({ taskId: t.id, ...(hidden(stage.key) ? { name: "A reviewer", positionTitle: null, capacity: "PRIMARY", onBehalfOfName: null } : { name: name(t.assigneeUserId) ?? "Anyone with the permission", positionTitle: seats.find((s) => s.id === t.assigneePositionId)?.title ?? null, capacity: t.capacity ?? "PRIMARY", onBehalfOfName: (t.explanation as Explanation)?.onBehalfOf?.name ?? null }), canAct: mine.has(t.id), canReassign: t.capacity !== "EMPLOYEE", since: (t.activatedAt ?? t.createdAt).toISOString() })),
+      statements: signed.map((d) => ({ text: hidden(d.stageKey) ? "Completed by a reviewer." : d.statement, comment: noteOf(d.stageKey, d.decision, d.actorUserId, d.comment), at: d.decidedAt.toISOString() })),
+      trace: hidden(stage.key) ? [] : (e?.trace ?? []), note: hidden(stage.key) ? null : (e?.note ?? null), heldTaskId: last?.status === "HELD" && stage.selector.kind !== "SUBJECT" ? last.id : null,
     }];
   });
   const told = instance.events.findLast((e) => e.eventType === "EMPLOYEE_NOTIFIED");
@@ -185,9 +195,9 @@ export async function getGovernedRequest(viewer: Viewer, subjectType: string, su
   const done = (key: string) => stages.find((s) => s.key === key)?.status === "DONE";
   return {
     instanceId: instance.id, workflowName: instance.definition.name, version: instance.definition.templateVersion, status: instance.status, outcome: instance.outcome, stages,
-    history: instance.events.map((e) => ({ id: e.id, text: typeof (e.data as { statement?: unknown } | null)?.statement === "string" ? (e.data as { statement: string }).statement : (EVENT_TEXT[e.eventType] ?? e.eventType), by: name(e.actorUserId), at: e.createdAt.toISOString(), comment: noteOf(instance.tasks.find((t) => t.id === e.taskId)?.stageKey ?? null, String((e.data as { decision?: unknown } | null)?.decision ?? ""), e.actorUserId, e.comment) })),
+    history: instance.events.map((e) => ({ e, secret: hidden(instance.tasks.find((t) => t.id === e.taskId)?.stageKey ?? null) })).map(({ e, secret }) => ({ id: e.id, text: !secret && typeof (e.data as { statement?: unknown } | null)?.statement === "string" ? (e.data as { statement: string }).statement : (EVENT_TEXT[e.eventType] ?? e.eventType), by: secret || (e.eventType !== "DECIDED" && behind.has(e.actorUserId)) ? null : name(e.actorUserId), at: e.createdAt.toISOString(), comment: secret ? null : noteOf(instance.tasks.find((t) => t.id === e.taskId)?.stageKey ?? null, String((e.data as { decision?: unknown } | null)?.decision ?? ""), e.actorUserId, e.comment) })),
     employeeNotified: told ? { at: told.createdAt.toISOString(), delivered: (told.data as { delivered?: boolean } | null)?.delivered !== false } : null,
-    act: act && my ? { taskId: act.id, action: act.action, stageName: act.label ?? "Stage", canReject: mayReject(act.action), canReturn: !own, sendBackTo: own ? [] : graph.stages.filter((s) => at?.sendBackTo?.includes(s.key) && done(s.key)).map((s) => ({ key: s.key, name: s.name })), needsNote: at?.needsNote === true, needsDocument: at?.needsDocument === true, privateNotes: at?.privateNotes === true, own, capacity: my.mine === "cover" ? "TEMPORARY" : my.capacity, onBehalfOfName: my.mine === "cover" ? name(act.assigneeUserId) : my.onBehalfOfName, authorityReference: act.authorityReference } : null,
+    act: act && my ? { taskId: act.id, action: act.action, stageName: act.label ?? "Stage", canReject: !subject.sendBackOnly && mayReject(act.action), canReturn: !subject.sendBackOnly && !own, sendBackTo: own ? [] : graph.stages.filter((s) => at?.sendBackTo?.includes(s.key) && done(s.key)).map((s) => ({ key: s.key, name: s.name })), needsNote: at?.needsNote === true, needsDocument: at?.needsDocument === true, privateNotes: at?.privateNotes === true, own, capacity: my.mine === "cover" ? "TEMPORARY" : my.capacity, onBehalfOfName: my.mine === "cover" ? name(act.assigneeUserId) : my.onBehalfOfName, authorityReference: act.authorityReference } : null,
     canReassign: canReassign && !ended,
   };
 }

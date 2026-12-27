@@ -103,7 +103,7 @@ export default async function AppraisalPrintPage({ params }: { params: Promise<{
           ["Supervisor's overall comments", d.supervisorComments],
           ["Development plan", d.developmentPlan],
           ["Goals for the next period", d.nextPeriodGoals],
-          ["Employee's query", d.query ? `${d.query.reason}${d.query.answeredAt ? `\n\nAnswer (${d.query.outcome === "ADJUSTED" ? "ratings adjusted" : "ratings kept"}): ${d.query.response ?? ""}` : ""}` : null],
+          [d.governed ? "The employee disagreed" : "Employee's query", d.query ? `${d.query.reason}${d.query.answeredAt ? `\n\nAnswer (${d.query.outcome === "ADJUSTED" ? "ratings adjusted" : "ratings kept"}): ${d.query.response ?? ""}` : ""}` : null],
           ["Employee's comments", d.employeeComments],
         ]
           .filter((e): e is [string, string] => Boolean(e[1]))
@@ -123,14 +123,19 @@ export default async function AppraisalPrintPage({ params }: { params: Promise<{
             <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Supervisor</h2>
             <p className="mt-1">{d.supervisorSigned ? `${d.supervisorSigned.name ?? ""} · ${formatDisplayDate(d.supervisorSigned.at)}` : "Not signed"}</p>
           </div>
-          <div>
+          {d.governed ? d.governed.workflow.stages.filter((s) => s.statements.length && !["SELF_ASSESS", "RESPOND", "ACKNOWLEDGE"].includes(s.action)).map((s) => (
+            <div key={s.key}>
+              <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{s.name}</h2>
+              {s.statements.map((x, i) => <p key={i} className="mt-1">{x.text.replace(/\.$/, "")} · {formatDisplayDate(x.at)}</p>)}
+            </div>
+          )) : <><div>
             <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">HR review</h2>
             <p className="mt-1">{d.hrReview ? `${d.hrReview.by ?? ""} · ${formatDisplayDate(d.hrReview.at)}` : "—"}</p>
           </div>
           <div>
             <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">General Manager approval</h2>
             <p className="mt-1">{d.gmApproval ? `${d.gmApproval.by ?? ""} · ${formatDisplayDate(d.gmApproval.at)}` : "—"}</p>
-          </div>
+          </div></>}
         </section>
         <DocumentBrandFooter />
       </article>

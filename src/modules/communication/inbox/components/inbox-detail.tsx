@@ -112,6 +112,7 @@ async function LeaveDetail({ item }: { item: InboxItem }) {
             endDate: request.endDate,
             organizationId,
             excludeRequestId: request.id,
+            forViewer: true,
           }),
         )
       : Promise.resolve([]),

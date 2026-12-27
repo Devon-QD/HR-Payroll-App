@@ -11,18 +11,23 @@ import { LEAVE_CHANGE } from "@/src/modules/governance/services/leave-change-sub
 import { INVENTORY_REQUEST } from "@/src/modules/inventory/services/request-subject";
 import { reserveForRequest } from "@/src/modules/inventory/services/requests";
 import { afterLeaveChange } from "@/src/modules/governance/services/leave-entry";
+import { workflowSubject } from "@/src/modules/governance/services/subjects";
 import { deliverSoon } from "@/src/modules/governance/services/outbox";
 import { prisma } from "@/lib/prisma";
 
 export type DecisionState = { status: "idle" | "success" | "error"; message: string };
 const text = (f: FormData, k: string) => (typeof f.get(k) === "string" ? (f.get(k) as string).trim() : "");
 
-async function subjectOf(taskId: string, organizationId: string): Promise<{ noticeId: string } | { leaveRequestId: string } | { stockRequestId: string } | null> {
+async function subjectOf(taskId: string, organizationId: string): Promise<{ noticeId: string } | { leaveRequestId: string } | { stockRequestId: string } | { path: string } | null> {
   const row = await prisma.workflowTask.findFirst({ where: { id: taskId, instance: { organizationId } }, select: { instance: { select: { subjectType: true, subjectId: true } } } });
   if (!row) return null;
   if (row.instance.subjectType === ABSENCE_NOTICE) return { noticeId: row.instance.subjectId };
   if (row.instance.subjectType === INVENTORY_REQUEST) return { stockRequestId: row.instance.subjectId };
-  if (row.instance.subjectType !== LEAVE_CHANGE) return { leaveRequestId: row.instance.subjectId };
+  if (row.instance.subjectType === "LeaveRequest") return { leaveRequestId: row.instance.subjectId };
+  if (row.instance.subjectType !== LEAVE_CHANGE) {
+    const info = await workflowSubject(row.instance.subjectType).load(prisma, row.instance.subjectId);
+    return info ? { path: info.actionUrl } : null;
+  }
   return prisma.leaveChangeRequest.findUnique({ where: { id: row.instance.subjectId }, select: { leaveRequestId: true } });
 }
 
@@ -53,6 +58,9 @@ export async function decideGovernedTask(_previous: DecisionState, form: FormDat
     revalidatePath(`/assets/inventory/requests/${row.stockRequestId}`);
     revalidatePath("/assets/inventory/requests");
     return { status: "success", message: result.message };
+  } else if (row && "path" in row) {
+    await deliverSoon(user.organizationId);
+    revalidatePath(row.path);
   } else if (row) {
     if (result.outcome) await afterLeaveChange({ organizationId: user.organizationId, leaveRequestId: row.leaveRequestId, actorUserId: user.id, awayChanged: result.outcome === "APPROVED" || result.outcome === "ACKNOWLEDGED" });
     revalidatePath(`/people/leave/${row.leaveRequestId}`);
@@ -62,17 +70,23 @@ export async function decideGovernedTask(_previous: DecisionState, form: FormDat
   return { status: "success", message: result.message };
 }
 
-/** A leave manager names the officer, with a reason. */
+/** Whoever manages this kind of request names the officer, with a reason. */
 export async function assignGovernedTask(_previous: DecisionState, form: FormData): Promise<DecisionState> {
-  const gate = await requireActor("leave.manage");
-  if (!gate.ok) return { status: "error", message: gate.message };
-  const user = await assertSession();
+  const user = await assertSession().catch(() => null);
+  if (!user) return { status: "error", message: "Sign in again to continue." };
   const taskId = text(form, "taskId");
+  const task = await prisma.workflowTask.findFirst({ where: { id: taskId, instance: { organizationId: user.organizationId, engineVersion: 2 } }, select: { instance: { select: { subjectType: true } } } });
+  if (!task) return { status: "error", message: "This is no longer waiting for an officer." };
+  // Each kind of request has its own managers.
+  const gate = await requireActor(workflowSubject(task.instance.subjectType).manageCapability);
+  if (!gate.ok) return { status: "error", message: gate.message };
   const result = await assignByHand({ taskId, organizationId: user.organizationId, toUserId: text(form, "toUserId"), actorUserId: user.id, reason: text(form, "reason") });
   const row = await subjectOf(taskId, user.organizationId);
   if (row && "noticeId" in row) refreshNotice(row.noticeId);
   else if (row && "stockRequestId" in row) revalidatePath(`/assets/inventory/requests/${row.stockRequestId}`);
+  else if (row && "path" in row) revalidatePath(row.path);
   else if (row) revalidatePath(`/people/leave/${row.leaveRequestId}`);
   revalidatePath("/people/leave/approvals");
+  revalidatePath("/governance/exceptions");
   return { status: result.ok ? "success" : "error", message: result.message };
 }

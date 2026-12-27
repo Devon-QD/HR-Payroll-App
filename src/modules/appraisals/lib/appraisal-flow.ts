@@ -71,7 +71,7 @@ export function isAtOrAfter(stage: AppraisalStageValue, than: AppraisalStageValu
  * can change the supervisor or cancel). hr_reviewer: whoever the route's HR
  * step goes to. gm: whoever the route's final step goes to.
  */
-export type ViewerRole = "employee" | "supervisor" | "hr" | "hr_reviewer" | "gm";
+export type ViewerRole = "employee" | "supervisor" | "hr" | "hr_reviewer" | "gm" | /** Has, or had, a stage of it in Workflow Studio. */ "reviewer";
 
 export type Viewer = {
   userId: string;
@@ -136,6 +136,12 @@ export type AppraisalAction =
   | "HR_APPROVE"
   | "GM_APPROVE"
   | "RETURN"
+  // Only on a Workflow Studio route.
+  | "REVIEWER_RATE"
+  | "RESPOND"
+  | "PLAN"
+  | "SIGN_STAGE"
+  | "DECIDE_APPEAL"
   | "CHANGE_SUPERVISOR"
   | "CANCEL"
   | "DELETE";
@@ -152,6 +158,11 @@ export const ACTION_LABEL: Record<AppraisalAction, string> = {
   HR_APPROVE: "Complete HR review",
   GM_APPROVE: "Approve",
   RETURN: "Return to supervisor",
+  REVIEWER_RATE: "Rate as reviewer",
+  RESPOND: "Respond to the ratings",
+  PLAN: "Agree the development plan",
+  SIGN_STAGE: "Review and sign",
+  DECIDE_APPEAL: "Decide the appeal",
   CHANGE_SUPERVISOR: "Change supervisor",
   CANCEL: "Cancel appraisal",
   DELETE: "Delete appraisal",
@@ -168,6 +179,11 @@ export const TODO_ACTIONS: readonly AppraisalAction[] = [
   "SUPERVISOR_SIGN",
   "HR_APPROVE",
   "GM_APPROVE",
+  "REVIEWER_RATE",
+  "RESPOND",
+  "PLAN",
+  "SIGN_STAGE",
+  "DECIDE_APPEAL",
 ];
 
 export function actionsFor(roles: readonly ViewerRole[], facts: FlowFacts): AppraisalAction[] {

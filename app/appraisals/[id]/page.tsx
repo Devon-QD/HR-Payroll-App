@@ -11,6 +11,8 @@ import { formatDisplayDate } from "@/src/lib/format";
 import { AppraisalBandBadge, AppraisalStageBadge } from "@/src/modules/appraisals/components/appraisal-badges";
 import { AppraisalWorkspace } from "@/src/modules/appraisals/components/appraisal-workspace";
 import { getAppraisalDetail } from "@/src/modules/appraisals/data/get-appraisals";
+import { kindName } from "@/src/modules/appraisals/lib/appraisal-governed";
+import { GovernedRequestSection } from "@/src/modules/governance/components/governed-request-section";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
 
 export const metadata: Metadata = { title: "Appraisal" };
@@ -27,6 +29,7 @@ export default async function AppraisalPage({ params }: { params: Promise<{ id: 
     { label: "Employee", value: `${detail.employee.name} (${detail.employee.number})` },
     { label: "Position", value: detail.employee.position ?? "—" },
     { label: "Supervisor", value: detail.supervisor?.name ?? "Not set: HR must choose one" },
+    ...(detail.kind ? [{ label: "Kind", value: kindName(detail.kind) ?? detail.kind }] : []),
     { label: "Period", value: `${formatDisplayDate(detail.periodStart)} – ${formatDisplayDate(detail.periodEnd)}` },
     ...(detail.selfDueDate ? [{ label: "Self-rating due", value: formatDisplayDate(detail.selfDueDate) }] : []),
     ...(detail.supervisorDueDate ? [{ label: "Supervisor rating due", value: formatDisplayDate(detail.supervisorDueDate) }] : []),
@@ -54,6 +57,8 @@ export default async function AppraisalPage({ params }: { params: Promise<{ id: 
           }
         />
         <AppraisalWorkspace detail={detail} />
+        {detail.governed ? <GovernedRequestSection workflow={detail.governed.workflow} people={detail.governed.people} title="Workflow" /> : null}
+        {detail.governed?.appeal.list.map((a) => (a.workflow ? <GovernedRequestSection key={a.id} workflow={a.workflow} people={detail.governed!.people} title="Appeal workflow" /> : null))}
       </PageShell>
     </>
   );

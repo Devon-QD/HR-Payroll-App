@@ -848,6 +848,7 @@ model Organization {
   assetClassifications     AssetClassification[]
   finalPays FinalPay[]
   kindNotes KindNote[]
+  appraisalAppeals AppraisalAppeal[]
 
   @@index([status])
   @@map("organizations")
@@ -1859,6 +1860,7 @@ model Employee {
   inventoryIssuedTo InventoryTransaction[] @relation("InventoryRecipientEmployee")
   inventoryRequests InventoryRequest[]     @relation("InventoryRequestFor")
   finalPays FinalPay[]
+  appraisalAppeals AppraisalAppeal[]
 
   @@unique([organizationId, employeeNumber])
   @@index([organizationId, isArchived, employmentStatus])
@@ -3127,6 +3129,12 @@ model PerformanceAppraisal {
   cancelReason             String?
   /// Last reminder sent, e.g. "self:3" (stage and days before due).
   lastReminderKey          String?
+  /// True: it runs on a Workflow Studio route, and "stage" is only a copy of where that is.
+  governed                 Boolean                    @default(false)
+  /// ANNUAL, PROBATION, CONTRACT or FOLLOW_UP. Null = no kind chosen.
+  kind                     String?
+  /// Last moment the employee may appeal. Null = no appeal.
+  appealUntil              DateTime?
 
   round          AppraisalRound?                 @relation(fields: [roundId], references: [id], onDelete: SetNull)
   template       AppraisalTemplate?              @relation(fields: [templateId], references: [id], onDelete: SetNull)
@@ -3135,6 +3143,10 @@ model PerformanceAppraisal {
   jobDescription PositionJobDescription?         @relation(fields: [jobDescriptionId], references: [id])
   supervisor     User?                           @relation("AppraisalSupervisor", fields: [supervisorUserId], references: [id], onDelete: SetNull)
   criteria       PerformanceAppraisalCriterion[]
+  reviews        AppraisalReview[]
+  revisions      AppraisalRevision[]
+  appeals        AppraisalAppeal[]
+  followUps      AppraisalFollowUp[]
 
   @@unique([employeeId, periodStart, periodEnd])
   @@index([assignmentId])
@@ -8849,6 +8861,8 @@ model AppraisalTemplate {
   ratingLabels             Json
   /// A comment is required with a rating of 1 or 5.
   requireCommentAtExtremes Boolean                 @default(true)
+  /// Days the employee has to appeal a finished appraisal. Null = no appeals.
+  appealDays               Int?
   createdByUserId          String?
   createdAt                DateTime                @default(now())
   updatedAt                DateTime                @updatedAt
@@ -8861,6 +8875,102 @@ model AppraisalTemplate {
   @@unique([organizationId, name])
   @@index([organizationId, status])
   @@map("appraisal_templates")
+  @@schema("hr")
+}
+
+/// Ratings by anyone other than the employee and the supervisor.
+model AppraisalReview {
+  id             String    @id @default(cuid())
+  appraisalId    String
+  stageKey       String
+  stageName      String
+  reviewerUserId String
+  /// { [criterionId]: { rating, comment } }
+  ratings        Json      @default("{}")
+  comment        String?
+  submittedAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  appraisal PerformanceAppraisal @relation(fields: [appraisalId], references: [id], onDelete: Cascade)
+
+  @@unique([appraisalId, stageKey, reviewerUserId])
+  @@index([reviewerUserId])
+  @@map("appraisal_reviews")
+  @@schema("hr")
+}
+
+/// The ratings, comments and response as they stood each time they were about to change.
+model AppraisalRevision {
+  id              String   @id @default(cuid())
+  appraisalId     String
+  revision        Int
+  /// CHANGED, SENT_BACK or APPEAL.
+  reason          String
+  note            String?
+  overallScore    Decimal? @db.Decimal(7, 2)
+  overallBand     String?
+  snapshot        Json
+  createdByUserId String?
+  createdAt       DateTime @default(now())
+
+  appraisal PerformanceAppraisal @relation(fields: [appraisalId], references: [id], onDelete: Cascade)
+
+  @@unique([appraisalId, revision])
+  @@map("appraisal_revisions")
+  @@schema("hr")
+}
+
+/// A formal appeal after the appraisal is finished. One open at a time (partial unique index).
+model AppraisalAppeal {
+  id               String    @id @default(cuid())
+  organizationId   String
+  appraisalId      String
+  employeeId       String
+  reason           String
+  /// PENDING, UPHELD, NOT_UPHELD, RETURNED, WITHDRAWN or NOTED.
+  status           String    @default("PENDING")
+  /// { [criterionId]: rating }: what the ratings become if it is upheld.
+  proposedRatings  Json?
+  proposedByUserId String?
+  outcomeComment   String?
+  decidedAt        DateTime?
+  decidedByUserId  String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  appraisal    PerformanceAppraisal @relation(fields: [appraisalId], references: [id], onDelete: Cascade)
+  employee     Employee             @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([appraisalId])
+  @@index([organizationId, status])
+  @@index([employeeId])
+  @@map("appraisal_appeals")
+  @@schema("hr")
+}
+
+/// Something agreed for after the appraisal, with a day to look at it again.
+model AppraisalFollowUp {
+  id              String    @id @default(cuid())
+  appraisalId     String
+  title           String
+  dueOn           DateTime  @db.Date
+  /// Who is reminded.
+  ownerUserId     String?
+  createdByUserId String?
+  doneAt          DateTime?
+  doneByUserId    String?
+  doneNote        String?
+  remindedAt      DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  appraisal PerformanceAppraisal @relation(fields: [appraisalId], references: [id], onDelete: Cascade)
+
+  @@index([appraisalId])
+  @@index([dueOn])
+  @@map("appraisal_follow_ups")
   @@schema("hr")
 }
 
@@ -8917,6 +9027,8 @@ model AppraisalRound {
   status            AppraisalRoundStatus @default(OPEN)
   /// Who it went to, in words ("All staff", "Finance department", "4 people").
   audience          String
+  /// ANNUAL, PROBATION, CONTRACT or FOLLOW_UP. Decides which workflow it uses.
+  kind              String?
   createdByUserId   String?
   createdAt         DateTime             @default(now())
   updatedAt         DateTime             @updatedAt

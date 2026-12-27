@@ -36,6 +36,7 @@ export type AppraisalRoundMinAggregateOutputType = {
   completeByDate: Date | null
   status: $Enums.AppraisalRoundStatus | null
   audience: string | null
+  kind: string | null
   createdByUserId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -53,6 +54,7 @@ export type AppraisalRoundMaxAggregateOutputType = {
   completeByDate: Date | null
   status: $Enums.AppraisalRoundStatus | null
   audience: string | null
+  kind: string | null
   createdByUserId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -70,6 +72,7 @@ export type AppraisalRoundCountAggregateOutputType = {
   completeByDate: number
   status: number
   audience: number
+  kind: number
   createdByUserId: number
   createdAt: number
   updatedAt: number
@@ -89,6 +92,7 @@ export type AppraisalRoundMinAggregateInputType = {
   completeByDate?: true
   status?: true
   audience?: true
+  kind?: true
   createdByUserId?: true
   createdAt?: true
   updatedAt?: true
@@ -106,6 +110,7 @@ export type AppraisalRoundMaxAggregateInputType = {
   completeByDate?: true
   status?: true
   audience?: true
+  kind?: true
   createdByUserId?: true
   createdAt?: true
   updatedAt?: true
@@ -123,6 +128,7 @@ export type AppraisalRoundCountAggregateInputType = {
   completeByDate?: true
   status?: true
   audience?: true
+  kind?: true
   createdByUserId?: true
   createdAt?: true
   updatedAt?: true
@@ -213,6 +219,7 @@ export type AppraisalRoundGroupByOutputType = {
   completeByDate: Date | null
   status: $Enums.AppraisalRoundStatus
   audience: string
+  kind: string | null
   createdByUserId: string | null
   createdAt: Date
   updatedAt: Date
@@ -251,6 +258,7 @@ export type AppraisalRoundWhereInput = {
   completeByDate?: Prisma.DateTimeNullableFilter<"AppraisalRound"> | Date | string | null
   status?: Prisma.EnumAppraisalRoundStatusFilter<"AppraisalRound"> | $Enums.AppraisalRoundStatus
   audience?: Prisma.StringFilter<"AppraisalRound"> | string
+  kind?: Prisma.StringNullableFilter<"AppraisalRound"> | string | null
   createdByUserId?: Prisma.StringNullableFilter<"AppraisalRound"> | string | null
   createdAt?: Prisma.DateTimeFilter<"AppraisalRound"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AppraisalRound"> | Date | string
@@ -271,6 +279,7 @@ export type AppraisalRoundOrderByWithRelationInput = {
   completeByDate?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   audience?: Prisma.SortOrder
+  kind?: Prisma.SortOrderInput | Prisma.SortOrder
   createdByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -294,6 +303,7 @@ export type AppraisalRoundWhereUniqueInput = Prisma.AtLeast<{
   completeByDate?: Prisma.DateTimeNullableFilter<"AppraisalRound"> | Date | string | null
   status?: Prisma.EnumAppraisalRoundStatusFilter<"AppraisalRound"> | $Enums.AppraisalRoundStatus
   audience?: Prisma.StringFilter<"AppraisalRound"> | string
+  kind?: Prisma.StringNullableFilter<"AppraisalRound"> | string | null
   createdByUserId?: Prisma.StringNullableFilter<"AppraisalRound"> | string | null
   createdAt?: Prisma.DateTimeFilter<"AppraisalRound"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AppraisalRound"> | Date | string
@@ -314,6 +324,7 @@ export type AppraisalRoundOrderByWithAggregationInput = {
   completeByDate?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   audience?: Prisma.SortOrder
+  kind?: Prisma.SortOrderInput | Prisma.SortOrder
   createdByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -337,6 +348,7 @@ export type AppraisalRoundScalarWhereWithAggregatesInput = {
   completeByDate?: Prisma.DateTimeNullableWithAggregatesFilter<"AppraisalRound"> | Date | string | null
   status?: Prisma.EnumAppraisalRoundStatusWithAggregatesFilter<"AppraisalRound"> | $Enums.AppraisalRoundStatus
   audience?: Prisma.StringWithAggregatesFilter<"AppraisalRound"> | string
+  kind?: Prisma.StringNullableWithAggregatesFilter<"AppraisalRound"> | string | null
   createdByUserId?: Prisma.StringNullableWithAggregatesFilter<"AppraisalRound"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AppraisalRound"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"AppraisalRound"> | Date | string
@@ -352,6 +364,7 @@ export type AppraisalRoundCreateInput = {
   completeByDate?: Date | string | null
   status?: $Enums.AppraisalRoundStatus
   audience: string
+  kind?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -372,6 +385,7 @@ export type AppraisalRoundUncheckedCreateInput = {
   completeByDate?: Date | string | null
   status?: $Enums.AppraisalRoundStatus
   audience: string
+  kind?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -388,6 +402,7 @@ export type AppraisalRoundUpdateInput = {
   completeByDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAppraisalRoundStatusFieldUpdateOperationsInput | $Enums.AppraisalRoundStatus
   audience?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -408,6 +423,7 @@ export type AppraisalRoundUncheckedUpdateInput = {
   completeByDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAppraisalRoundStatusFieldUpdateOperationsInput | $Enums.AppraisalRoundStatus
   audience?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -426,6 +442,7 @@ export type AppraisalRoundCreateManyInput = {
   completeByDate?: Date | string | null
   status?: $Enums.AppraisalRoundStatus
   audience: string
+  kind?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -441,6 +458,7 @@ export type AppraisalRoundUpdateManyMutationInput = {
   completeByDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAppraisalRoundStatusFieldUpdateOperationsInput | $Enums.AppraisalRoundStatus
   audience?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -458,6 +476,7 @@ export type AppraisalRoundUncheckedUpdateManyInput = {
   completeByDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAppraisalRoundStatusFieldUpdateOperationsInput | $Enums.AppraisalRoundStatus
   audience?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -490,6 +509,7 @@ export type AppraisalRoundCountOrderByAggregateInput = {
   completeByDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   audience?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -507,6 +527,7 @@ export type AppraisalRoundMaxOrderByAggregateInput = {
   completeByDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   audience?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -524,6 +545,7 @@ export type AppraisalRoundMinOrderByAggregateInput = {
   completeByDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   audience?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -643,6 +665,7 @@ export type AppraisalRoundCreateWithoutOrganizationInput = {
   completeByDate?: Date | string | null
   status?: $Enums.AppraisalRoundStatus
   audience: string
+  kind?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -661,6 +684,7 @@ export type AppraisalRoundUncheckedCreateWithoutOrganizationInput = {
   completeByDate?: Date | string | null
   status?: $Enums.AppraisalRoundStatus
   audience: string
+  kind?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -708,6 +732,7 @@ export type AppraisalRoundScalarWhereInput = {
   completeByDate?: Prisma.DateTimeNullableFilter<"AppraisalRound"> | Date | string | null
   status?: Prisma.EnumAppraisalRoundStatusFilter<"AppraisalRound"> | $Enums.AppraisalRoundStatus
   audience?: Prisma.StringFilter<"AppraisalRound"> | string
+  kind?: Prisma.StringNullableFilter<"AppraisalRound"> | string | null
   createdByUserId?: Prisma.StringNullableFilter<"AppraisalRound"> | string | null
   createdAt?: Prisma.DateTimeFilter<"AppraisalRound"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AppraisalRound"> | Date | string
@@ -723,6 +748,7 @@ export type AppraisalRoundCreateWithoutAppraisalsInput = {
   completeByDate?: Date | string | null
   status?: $Enums.AppraisalRoundStatus
   audience: string
+  kind?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -742,6 +768,7 @@ export type AppraisalRoundUncheckedCreateWithoutAppraisalsInput = {
   completeByDate?: Date | string | null
   status?: $Enums.AppraisalRoundStatus
   audience: string
+  kind?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -773,6 +800,7 @@ export type AppraisalRoundUpdateWithoutAppraisalsInput = {
   completeByDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAppraisalRoundStatusFieldUpdateOperationsInput | $Enums.AppraisalRoundStatus
   audience?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -792,6 +820,7 @@ export type AppraisalRoundUncheckedUpdateWithoutAppraisalsInput = {
   completeByDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAppraisalRoundStatusFieldUpdateOperationsInput | $Enums.AppraisalRoundStatus
   audience?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -807,6 +836,7 @@ export type AppraisalRoundCreateWithoutTemplateInput = {
   completeByDate?: Date | string | null
   status?: $Enums.AppraisalRoundStatus
   audience: string
+  kind?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -825,6 +855,7 @@ export type AppraisalRoundUncheckedCreateWithoutTemplateInput = {
   completeByDate?: Date | string | null
   status?: $Enums.AppraisalRoundStatus
   audience: string
+  kind?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -868,6 +899,7 @@ export type AppraisalRoundCreateManyOrganizationInput = {
   completeByDate?: Date | string | null
   status?: $Enums.AppraisalRoundStatus
   audience: string
+  kind?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -883,6 +915,7 @@ export type AppraisalRoundUpdateWithoutOrganizationInput = {
   completeByDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAppraisalRoundStatusFieldUpdateOperationsInput | $Enums.AppraisalRoundStatus
   audience?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -901,6 +934,7 @@ export type AppraisalRoundUncheckedUpdateWithoutOrganizationInput = {
   completeByDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAppraisalRoundStatusFieldUpdateOperationsInput | $Enums.AppraisalRoundStatus
   audience?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -918,6 +952,7 @@ export type AppraisalRoundUncheckedUpdateManyWithoutOrganizationInput = {
   completeByDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAppraisalRoundStatusFieldUpdateOperationsInput | $Enums.AppraisalRoundStatus
   audience?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -934,6 +969,7 @@ export type AppraisalRoundCreateManyTemplateInput = {
   completeByDate?: Date | string | null
   status?: $Enums.AppraisalRoundStatus
   audience: string
+  kind?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -949,6 +985,7 @@ export type AppraisalRoundUpdateWithoutTemplateInput = {
   completeByDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAppraisalRoundStatusFieldUpdateOperationsInput | $Enums.AppraisalRoundStatus
   audience?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -967,6 +1004,7 @@ export type AppraisalRoundUncheckedUpdateWithoutTemplateInput = {
   completeByDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAppraisalRoundStatusFieldUpdateOperationsInput | $Enums.AppraisalRoundStatus
   audience?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -984,6 +1022,7 @@ export type AppraisalRoundUncheckedUpdateManyWithoutTemplateInput = {
   completeByDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumAppraisalRoundStatusFieldUpdateOperationsInput | $Enums.AppraisalRoundStatus
   audience?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1032,6 +1071,7 @@ export type AppraisalRoundSelect<ExtArgs extends runtime.Types.Extensions.Intern
   completeByDate?: boolean
   status?: boolean
   audience?: boolean
+  kind?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1053,6 +1093,7 @@ export type AppraisalRoundSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   completeByDate?: boolean
   status?: boolean
   audience?: boolean
+  kind?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1072,6 +1113,7 @@ export type AppraisalRoundSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   completeByDate?: boolean
   status?: boolean
   audience?: boolean
+  kind?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1091,12 +1133,13 @@ export type AppraisalRoundSelectScalar = {
   completeByDate?: boolean
   status?: boolean
   audience?: boolean
+  kind?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type AppraisalRoundOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "title" | "periodStart" | "periodEnd" | "templateId" | "selfDueDate" | "supervisorDueDate" | "completeByDate" | "status" | "audience" | "createdByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["appraisalRound"]>
+export type AppraisalRoundOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "title" | "periodStart" | "periodEnd" | "templateId" | "selfDueDate" | "supervisorDueDate" | "completeByDate" | "status" | "audience" | "kind" | "createdByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["appraisalRound"]>
 export type AppraisalRoundInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   template?: boolean | Prisma.AppraisalTemplateDefaultArgs<ExtArgs>
@@ -1137,6 +1180,10 @@ export type $AppraisalRoundPayload<ExtArgs extends runtime.Types.Extensions.Inte
      * Who it went to, in words ("All staff", "Finance department", "4 people").
      */
     audience: string
+    /**
+     * ANNUAL, PROBATION, CONTRACT or FOLLOW_UP. Decides which workflow it uses.
+     */
+    kind: string | null
     createdByUserId: string | null
     createdAt: Date
     updatedAt: Date
@@ -1577,6 +1624,7 @@ export interface AppraisalRoundFieldRefs {
   readonly completeByDate: Prisma.FieldRef<"AppraisalRound", 'DateTime'>
   readonly status: Prisma.FieldRef<"AppraisalRound", 'AppraisalRoundStatus'>
   readonly audience: Prisma.FieldRef<"AppraisalRound", 'String'>
+  readonly kind: Prisma.FieldRef<"AppraisalRound", 'String'>
   readonly createdByUserId: Prisma.FieldRef<"AppraisalRound", 'String'>
   readonly createdAt: Prisma.FieldRef<"AppraisalRound", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"AppraisalRound", 'DateTime'>

@@ -247,6 +247,10 @@ export const ModelName = {
   EmployeeCaseEntry: 'EmployeeCaseEntry',
   ApprovalPolicyVersion: 'ApprovalPolicyVersion',
   AppraisalTemplate: 'AppraisalTemplate',
+  AppraisalReview: 'AppraisalReview',
+  AppraisalRevision: 'AppraisalRevision',
+  AppraisalAppeal: 'AppraisalAppeal',
+  AppraisalFollowUp: 'AppraisalFollowUp',
   AppraisalTemplateSection: 'AppraisalTemplateSection',
   AppraisalTemplateQuestion: 'AppraisalTemplateQuestion',
   AppraisalRound: 'AppraisalRound',
@@ -1643,7 +1647,10 @@ export const PerformanceAppraisalScalarFieldEnum = {
   lockedAt: 'lockedAt',
   cancelledAt: 'cancelledAt',
   cancelReason: 'cancelReason',
-  lastReminderKey: 'lastReminderKey'
+  lastReminderKey: 'lastReminderKey',
+  governed: 'governed',
+  kind: 'kind',
+  appealUntil: 'appealUntil'
 } as const
 
 export type PerformanceAppraisalScalarFieldEnum = (typeof PerformanceAppraisalScalarFieldEnum)[keyof typeof PerformanceAppraisalScalarFieldEnum]
@@ -4654,12 +4661,82 @@ export const AppraisalTemplateScalarFieldEnum = {
   status: 'status',
   ratingLabels: 'ratingLabels',
   requireCommentAtExtremes: 'requireCommentAtExtremes',
+  appealDays: 'appealDays',
   createdByUserId: 'createdByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type AppraisalTemplateScalarFieldEnum = (typeof AppraisalTemplateScalarFieldEnum)[keyof typeof AppraisalTemplateScalarFieldEnum]
+
+
+export const AppraisalReviewScalarFieldEnum = {
+  id: 'id',
+  appraisalId: 'appraisalId',
+  stageKey: 'stageKey',
+  stageName: 'stageName',
+  reviewerUserId: 'reviewerUserId',
+  ratings: 'ratings',
+  comment: 'comment',
+  submittedAt: 'submittedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AppraisalReviewScalarFieldEnum = (typeof AppraisalReviewScalarFieldEnum)[keyof typeof AppraisalReviewScalarFieldEnum]
+
+
+export const AppraisalRevisionScalarFieldEnum = {
+  id: 'id',
+  appraisalId: 'appraisalId',
+  revision: 'revision',
+  reason: 'reason',
+  note: 'note',
+  overallScore: 'overallScore',
+  overallBand: 'overallBand',
+  snapshot: 'snapshot',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type AppraisalRevisionScalarFieldEnum = (typeof AppraisalRevisionScalarFieldEnum)[keyof typeof AppraisalRevisionScalarFieldEnum]
+
+
+export const AppraisalAppealScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  appraisalId: 'appraisalId',
+  employeeId: 'employeeId',
+  reason: 'reason',
+  status: 'status',
+  proposedRatings: 'proposedRatings',
+  proposedByUserId: 'proposedByUserId',
+  outcomeComment: 'outcomeComment',
+  decidedAt: 'decidedAt',
+  decidedByUserId: 'decidedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AppraisalAppealScalarFieldEnum = (typeof AppraisalAppealScalarFieldEnum)[keyof typeof AppraisalAppealScalarFieldEnum]
+
+
+export const AppraisalFollowUpScalarFieldEnum = {
+  id: 'id',
+  appraisalId: 'appraisalId',
+  title: 'title',
+  dueOn: 'dueOn',
+  ownerUserId: 'ownerUserId',
+  createdByUserId: 'createdByUserId',
+  doneAt: 'doneAt',
+  doneByUserId: 'doneByUserId',
+  doneNote: 'doneNote',
+  remindedAt: 'remindedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AppraisalFollowUpScalarFieldEnum = (typeof AppraisalFollowUpScalarFieldEnum)[keyof typeof AppraisalFollowUpScalarFieldEnum]
 
 
 export const AppraisalTemplateSectionScalarFieldEnum = {
@@ -4703,6 +4780,7 @@ export const AppraisalRoundScalarFieldEnum = {
   completeByDate: 'completeByDate',
   status: 'status',
   audience: 'audience',
+  kind: 'kind',
   createdByUserId: 'createdByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

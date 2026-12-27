@@ -84,10 +84,12 @@ export function DecisionForm({
 /** A leave manager names the officer for one waiting or held stage. */
 export function AssignByHandForm({ taskId, stageName, people }: { taskId: string; stageName: string; people: { id: string; name: string }[] }) {
   const [open, setOpen] = useState(false);
-  const [state, run, pending] = useKeepValuesFormAction(assignGovernedTask, idle, { resetOnSuccess: true });
-  useEffect(() => {
-    if (state.status === "success") toast.success(state.message);
-  }, [state]);
+  const [state, run, pending] = useKeepValuesFormAction(async (previous: typeof idle, form: FormData) => {
+    const result = await assignGovernedTask(previous, form);
+    // The row leaves the queue with the refreshed page, so the message is shown here.
+    if (result.status === "success") toast.success(result.message);
+    return result;
+  }, idle, { resetOnSuccess: true });
   const id = `assign-${taskId}`;
   return (
     <Drawer
