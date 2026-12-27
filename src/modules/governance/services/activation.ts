@@ -16,10 +16,11 @@ import { judge, POOL, stagesFromSteps, withTopOfLine, type Verdict, type Who } f
 import { dayFrom, dayNumber, type OrgSnapshot, type WorkflowGraph } from "@/src/modules/governance/lib/model";
 import { simulate, type Simulation } from "@/src/modules/governance/lib/plan";
 import { setRules, type RuleInput } from "@/src/modules/governance/services/authority-setup";
-import { audit, changing, refuse, type Actor, type Result } from "@/src/modules/governance/services/shared";
+import { audit, changing, refuse, type Actor, type Result, type Tx } from "@/src/modules/governance/services/shared";
+import { loadForRoutes } from "@/src/modules/governance/services/impact";
 import { chooseWorkflow, createTemplate, loadPublished, publishDraft } from "@/src/modules/governance/services/templates";
 import { LEAVE_CATEGORY_PIPELINE_KEYS, type LeaveCategoryPipelineKey } from "@/src/modules/hr/lib/leave-category-pipeline";
-import { parseWorkflowEngineSettings, WORKFLOW_ENGINE_SETTING_CODE } from "@/src/modules/workflow/lib/workflow-engine-settings";
+import { parseWorkflowEngineSettings, WORKFLOW_ENGINE_SETTING_CODE, type WorkflowEngineSettings } from "@/src/modules/workflow/lib/workflow-engine-settings";
 import { resolveLeaveEngineRoute } from "@/src/modules/workflow/services/leave-workflow-engine";
 
 const LABEL: Record<LeaveCategoryPipelineKey, string> = { SICK: "Sick leave", VACATION: "Vacation leave", PERSONAL: "Personal leave", OTHER: "Other leave" };
@@ -85,7 +86,7 @@ export async function prepareFromToday(actor: Actor): Promise<Result<{ workflows
     }
     const made = await createTemplate(actor, { name: t.name, description: "Made from the leave route in use before the switch.", family: "leave", graph: t.graph });
     if (!made.ok) return made;
-    const live = await publishDraft(actor, { templateId: made.templateId, org });
+    const live = await publishDraft(actor, { templateId: made.templateId, org, carryOver: true });
     if (!live.ok) return refuse(`"${t.name}": ${live.message}`);
     ids.set(key, made.templateId);
   }
@@ -101,7 +102,7 @@ export type ComparedRoute = { employeeId: string; employee: string; number: stri
 export type Comparison = { routes: number; counts: Record<Verdict, number>; rows: ComparedRoute[] };
 
 export async function compareWithToday(organizationId: string): Promise<Comparison> {
-  const [org, published] = await Promise.all([loadOrgSnapshot(organizationId), loadPublished(organizationId)]);
+  const { org, published } = await loadForRoutes(organizationId);
   const at = dayFrom(dayNumber(new Date()));
   const rows: ComparedRoute[] = [];
   for (const category of LEAVE_CATEGORY_PIPELINE_KEYS) {
@@ -139,6 +140,15 @@ export async function openRequests(organizationId: string): Promise<{ earlier: n
   return { earlier: Math.max(0, earlier - governed), governed };
 }
 
+export async function readEngineSetting(tx: Tx, organizationId: string) {
+  const row = await tx.domainSetting.findUnique({ where: { organizationId_settingCode: { organizationId, settingCode: WORKFLOW_ENGINE_SETTING_CODE } } });
+  return parseWorkflowEngineSettings(row?.value ?? {});
+}
+export async function saveEngineSetting(tx: Tx, organizationId: string, settings: WorkflowEngineSettings) {
+  const value = settings as unknown as Prisma.InputJsonValue;
+  await tx.domainSetting.upsert({ where: { organizationId_settingCode: { organizationId, settingCode: WORKFLOW_ENGINE_SETTING_CODE } }, update: { value, version: { increment: 1 } }, create: { organizationId, settingCode: WORKFLOW_ENGINE_SETTING_CODE, moduleKey: "hr", name: "Workflow engine", dataType: "JSON", value } });
+}
+
 export async function switchEngine(actor: Actor, input: { to: "GOVERNANCE" | "AUTHORITATIVE"; acceptDifferences: boolean; reason: string }): Promise<Result> {
   const reason = input.reason.trim().slice(0, 500);
   if (reason.length < 5) return refuse("Give a short reason. It goes on the record.");
@@ -151,13 +161,11 @@ export async function switchEngine(actor: Actor, input: { to: "GOVERNANCE" | "AU
     if (DIFFERENT && !input.acceptDifferences) return refuse(`Not switched. ${DIFFERENT} ${DIFFERENT === 1 ? "route goes" : "routes go"} to different officers. Read the list, then confirm it is what you want.`);
   }
   return changing(actor.organizationId, async (tx) => {
-    const where = { organizationId_settingCode: { organizationId: actor.organizationId, settingCode: WORKFLOW_ENGINE_SETTING_CODE } };
-    const row = await tx.domainSetting.findUnique({ where });
-    const before = parseWorkflowEngineSettings(row?.value ?? {});
+    const before = await readEngineSetting(tx, actor.organizationId);
     if (before.leaveMode === input.to) return refuse("It is already set that way.");
     if (input.to === "AUTHORITATIVE" && before.leaveMode !== "GOVERNANCE") return refuse("The earlier process is already in use.");
-    const value = { ...before, leaveMode: input.to } as unknown as Prisma.InputJsonValue;
-    await tx.domainSetting.upsert({ where, update: { value, version: { increment: 1 } }, create: { organizationId: actor.organizationId, settingCode: WORKFLOW_ENGINE_SETTING_CODE, moduleKey: "hr", name: "Workflow engine", dataType: "JSON", value } });
+    const after = { ...before, leaveMode: input.to };
+    await saveEngineSetting(tx, actor.organizationId, after);
     await audit(tx, actor, { action: "UPDATE", entityType: "DomainSetting", entityId: WORKFLOW_ENGINE_SETTING_CODE, description: `New leave requests switched from ${before.leaveMode} to ${input.to}. Reason: ${reason}`, before, after: { ...before, leaveMode: input.to, comparison: comparison?.counts ?? null } });
     return { ok: true, message: input.to === "GOVERNANCE" ? "Switched. New leave requests use these workflows. Requests already open finish as they started." : "Switched back. New leave requests use the earlier process. Requests already open here finish here." };
   });

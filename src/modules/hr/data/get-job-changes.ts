@@ -85,7 +85,7 @@ export async function getJobChange(organizationId: string, employeeId: string, i
   const own = viewer.employeeId === employeeId;
   const [from, to] = [iso(r.effectiveFrom)!, iso(r.effectiveTo)];
   const open = r.status === "PROPOSED";
-  const impact = open ? await assessSeatChange(organizationId, employeeId, { placement: r.placement as Placement, departmentId: r.toDepartmentId, positionId: r.toPositionId, reportsToPositionId: r.reportsToPositionId, from, to }) : parseImpact(r.impact);
+  const impact = open ? await assessSeatChange(organizationId, employeeId, { placement: r.placement as Placement, departmentId: r.toDepartmentId, positionId: r.toPositionId, reportsToPositionId: r.reportsToPositionId, from, to, actingId: r.kind === "ACTING_APPOINTMENT" ? r.id : null }) : parseImpact(r.impact);
   return {
     id, employeeId, name: `${r.employee.preferredName?.trim() || r.employee.firstName} ${r.employee.lastName}`, number: r.employee.employeeNumber, kind: kindLabel(r.kind), placement: r.placement as Placement, from, to,
     was: place(r.fromPositionId, r.fromDepartmentId), place: place(r.toPositionId, r.toDepartmentId), line: r.reportsToPositionId ? (title.get(r.reportsToPositionId) ?? null) : null,

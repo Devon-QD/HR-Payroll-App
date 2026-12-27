@@ -18,10 +18,13 @@ Officers without any of these can still open **Authority**. They see only their 
 
 ## The pages
 
-The structure has one page, **People → Organisation**, with three tabs:
+The structure has one page, **People → Organisation**, with six tabs:
 
-- **Chart**: people, positions or departments. With governance access it also shows each kind of relationship, who can sign now and earlier dates. Click a person for their details and approval path, or a position to open it. Choosing a new manager opens a review of every approval route that would change. Nothing saves before that review, and a circle is refused. A large chart opens on the person most people sit under; **Fit** shows all of it. Print and download are behind the arrow.
+- **Chart**: people, positions or departments. With governance access it also shows each kind of relationship, who can sign now. **As on** shows another day: reporting lines as they were, or as agreed changes will make them. Click a person for their details and approval path, or a position to open it. Choosing a new manager opens a review of every approval route that would change. Nothing saves before that review, and a circle is refused. A large chart opens on the person most people sit under; **Fit** shows all of it. Print and download are behind the arrow.
 - **Departments and positions**: add and edit both, and job classifications. Open a position to assign people and to set its manager, job description, classification, location and extra holders. Several positions may share a title; each needs its own code (AO-001, AO-002). A position that a rule, authority, group, workflow or signature uses cannot be deleted. Deactivate it instead.
+- **Assignments**: every position, who holds it, who they report to and since when, with acting, vacant and planned changes marked. Filter by department, manager or what is missing. People who work here without a position are listed too. With `people.manage`, tick several positions and choose one manager. That goes into a draft, never straight into effect.
+- **Route check** (needs `governance.view`): who would sign a request, and why, for one person, a department or everyone, on any day. See below.
+- **Changes** (needs `people.manage`): prepare changes to several positions together, see the effect and choose the first day. See below.
 - **Needs attention**: missing managers, empty positions, reporting circles, clashing rules and people without a backup approver.
 
 Anyone with the staff directory can open it. They see who reports to whom, and nothing about signing, sign-ins or cover. Board members are not shown. A change here checks waiting requests again at once.
@@ -90,9 +93,42 @@ Cover passes on **signing only**: chosen actions, chosen kinds of request, chose
 
 Cover never exceeds the officer's own authority, cannot be passed on unless you allow it, and ends on its last day. If the leave is extended, the gap is reported; cover is not stretched.
 
+## Checking a route
+
+Choose who asks, what for, and the day it is sent in. The answer lists each stage and who signs it, with:
+
+- the rule that chose the workflow
+- who acts or covers for someone else, and under which authority
+- who was passed over, and the reason, such as being away or having another part in the request
+- who gets it next if nobody answers in time
+- each condition that was checked, this request's own values, and whether it was met
+
+For a department or everyone, people whose request would be held or has no workflow come first. Press a name for the full route. Nothing is created or sent. Only facts that a published workflow asks about are shown as choices.
+
+## Planning reporting changes
+
+1. Start a draft in **People → Organisation → Changes**, choose a new manager on the chart and press **Add to a draft**, or tick several positions in **Assignments**. Only the person who started a draft can change it. Others can copy it.
+2. Set the first day, then press **See the effect**. It lists every leave approval route that would change. Circles, positions not in use and a second plan for the same position are refused.
+3. Schedule it, or send it for approval. Nothing moves before its day. It can be cancelled until then.
+
+To require a second person, turn on **A second person approves them** in **Approval policy**. The person who prepared a change, and anyone whose own position it moves, cannot approve it. If nobody else can, the person who prepared it may, and the record says so. While this is on, positions' reporting lines cannot be changed directly. One person's own line, set from their approval path, still can.
+
+If a change no longer fits on its day, none of it is made. It says why, and appears in **Needs you**.
+
+A position's panel lists who it reported to before. History starts on the day this was installed.
+
+## Acting officers
+
+An acting appointment puts someone in a position beside their own. It does not let them sign for that position.
+
+1. Open **Authority**, then **Signing authorities**. Acting appointments are listed at the top, including approved ones that have not started.
+2. Choose **Give signing authority**. Pick the actions, the kinds of request, who it covers and any limits, and give a reason.
+
+They sign when the position is vacant or its holder is away. They never sign the holder's own requests. What they were given ends with the appointment, or earlier if you revoke it. Until something is given, requests go to the next officer in line. Nobody can give it to themselves.
+
 ## When nobody can sign
 
-The request tries, in the order on the Approval policy page: the officer, their temporary cover, their standing alternate, an equivalent manager, the next superior and so on up. If nobody qualifies it is **on hold** and leave managers are told. It is never skipped. A leave manager can choose an officer by hand, with a reason.
+The request tries, in the order on the Approval policy page: the officer, whoever is acting in the position and may sign for it, their temporary cover, their standing alternate, an equivalent manager, the next superior and so on up. If nobody qualifies it is **on hold** and leave managers are told. It is never skipped. A leave manager can choose an officer by hand, with a reason.
 
 Things to look out for:
 

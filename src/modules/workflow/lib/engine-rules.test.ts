@@ -166,6 +166,8 @@ describe("parseWorkflowEngineSettings", () => {
         escalateAfterHours: 10,
       }),
     ).toEqual({
+      // Appraisals stay on the earlier process until someone switches them.
+      appraisalMode: "EARLIER",
       leaveMode: "AUTHORITATIVE",
       remindersEnabled: true,
       escalationEnabled: false,

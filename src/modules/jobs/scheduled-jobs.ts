@@ -20,6 +20,7 @@ import { notifyCorrespondenceAcknowledgementReminders } from "@/src/modules/hr/s
 import { closeDueLogins } from "@/src/modules/hr/services/exit-access";
 import { tellExitNews } from "@/src/modules/hr/services/exit-news";
 import { reconcileOpenCases } from "@/src/modules/hr/services/lifecycle-tasks";
+import { applyDueChangeSets } from "@/src/modules/governance/services/change-sets";
 import { applyDueJobChanges } from "@/src/modules/hr/services/job-changes";
 import { notifyProbationReviews } from "@/src/modules/hr/services/notify-probation-reviews";
 import { notifyLifecycleTaskReminders } from "@/src/modules/hr/services/notify-lifecycle-task-reminders";
@@ -238,6 +239,12 @@ const jobs: ScheduledJob[] = [
     // Resolved help-desk requests close after the organisation's auto-close days.
     name: "helpdesk-auto-close",
     run: () => autoCloseResolvedTickets(),
+  },
+  {
+    // Agreed reporting-line changes whose day has come. Before job changes,
+    // which look at the lines in force.
+    name: "apply-reporting-changes",
+    run: () => applyDueChangeSets(),
   },
   {
     // Approved transfers, promotions and extra positions whose day has come.

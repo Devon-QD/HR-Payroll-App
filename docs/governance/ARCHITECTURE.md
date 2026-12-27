@@ -43,7 +43,7 @@ All live in `src/modules/governance/`. `lib/` is pure (no Prisma), so the simula
 Strongest first:
 
 1. **Mandatory rules.** Between two mandatory rules the *broadest* scope wins, so a local exception cannot undo an organisation policy.
-2. **The closest request type**: `leave.vacation`, then `leave`, then `administrative`. Changing someone's everyday manager therefore never disturbs a specific sick-leave rule.
+2. **The closest request type**: one leave type (`leave.type.<id>`), then `leave.vacation`, then `leave`, then `administrative`. Changing someone's everyday manager therefore never disturbs a specific sick-leave rule.
 3. **The closest scope**: person, position, job classification, department (nearest first, then its parents), location, organisation.
 
 - Two live rules at the same scope and type are a **conflict**. Nothing is picked: the simulator and matrix show it and a submission is refused with the reason.
@@ -52,9 +52,9 @@ Strongest first:
 
 ### Stage graph
 
-Stages and transitions with stable keys. `start` and `end` are system nodes, and `end` carries the locked employee notification. An edge is *open*, *taken* or *dead*. A stage starts when every incoming edge is settled and at least one is taken, which gives sequence, parallel, branching and joins with one rule. Graphs must be acyclic and every stage must reach the end.
+Stages and transitions with stable keys. `start` and `end` are system nodes, and `end` carries the locked employee notification. An edge is *open*, *taken* or *dead*. A stage starts when every incoming edge is settled and at least one is taken, which gives sequence, parallel, branching and joins with one rule. Graphs must be acyclic and every stage must reach the end. Sending back is not an edge: it reopens a stage and those after it as a new round (`reopen`), and `state.since` says which tasks belong to an earlier round.
 
-Stage actions: approve, recommend, review, acknowledge, verify, certify, consult, process (human) and automatic, notify (system). Only *approve* can yield **approved**. A route whose last human action is an acknowledgement ends as **acknowledged**.
+Stage actions: approve, recommend, review, acknowledge, verify, certify, consult, process, self-assess, evaluate, moderate, respond, plan, record (human) and notify (system). Only *approve* can yield **approved**. A route whose last human action is an acknowledgement ends as **acknowledged**.
 
 ### Officer checks
 
@@ -64,7 +64,7 @@ An officer must pass all three, at routing **and again at the moment of the deci
 - **System access** — active account in the same organisation
 - **Authority** — a signing authority covering action, request type, scope and limits; or the configured route itself when the organisation has not switched on "explicit authority required"
 
-The subject of a request, and Board members, never qualify.
+The subject of a request, and Board members, never qualify as officers. The subject may act only on a stage whose selector is `SUBJECT`, and only to self-assess, respond or acknowledge.
 
 ### Fallback
 
@@ -82,7 +82,7 @@ Default order: primary → temporary authority → standing alternate → equiva
 - `core.signing_authorities`, `core.authority_groups`, `core.authority_group_members`
 - `core.workflow_delegations` + scope columns
 - `core.authority_coverage_requirements`
-- `core.workflow_templates`; versions are `approval_policy_versions` with key `template:<id>`; publishing writes an immutable `workflow_definitions` row with a `graph`
+- `core.workflow_templates`; versions are `approval_policy_versions` with key `template:<id>`; publishing writes an immutable `workflow_definitions` row with a `graph`. A version can wait as `SUBMITTED` for a second person (`services/workflow-review.ts`)
 - `core.workflow_instances`: `engineVersion`, `contextSnapshot`, `outcome`, `revision`
 - `core.workflow_tasks`: `stageKey`, `stageAction`, `capacity`, `explanation`
 - `core.workflow_decisions` — signature record; updates blocked by trigger

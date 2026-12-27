@@ -1268,7 +1268,8 @@ export type $SigningAuthorityPayload<ExtArgs extends runtime.Types.Extensions.In
     reference: string
     name: string
     /**
-     * POSITION | USER | GROUP
+     * POSITION | USER | GROUP | ACTING. ACTING: holderId is the acting
+     * appointment (EmployeeJobChange), and it is live only while that is.
      */
     holderType: string
     holderId: string

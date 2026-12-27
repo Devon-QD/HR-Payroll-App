@@ -32,6 +32,7 @@ const SETTING_OWNERS: Readonly<Record<string, SettingOwner>> = {
   "registry.requisition_workflow": { label: "Approval routes → Requisition", href: "/settings/approvals/registry-requisition" },
   "leave.workflow": APPROVALS,
   "workflow.governance": { label: "Approval policy", href: "/governance/settings" },
+  "workflow.notices": { label: "Approval policy", href: "/governance/settings" },
   "workflow.engine": { label: "Reminders & escalation", href: "/people/leave/workflow/routing" },
   "leave.forfeiture": { label: "Leave rules", href: "/people/leave/rules" },
   "leave.rules": { label: "Leave rules", href: "/people/leave/rules" },

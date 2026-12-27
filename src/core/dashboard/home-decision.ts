@@ -179,6 +179,7 @@ export async function loadHomeDecision(itemId: string, employeeId?: string): Pro
         endDate: request.endDate,
         organizationId,
         excludeRequestId: request.id,
+        forViewer: true,
       }),
     ]);
     return {

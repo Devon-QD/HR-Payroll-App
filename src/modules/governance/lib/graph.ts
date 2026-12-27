@@ -5,13 +5,35 @@
  * incoming transitions are settled and at least one was taken; it is dead if
  * none was. That one rule gives sequence, parallel work, branches and joins.
  */
-import { END, START, isHumanAction, STAGE_ACTIONS, type Condition, type ConditionTest, type Facts, type GraphState, type Stage, type Transition, type WorkflowGraph } from "./model";
+import { END, START, isHumanAction, ONLY_SUBJECT_ACTIONS, STAGE_ACTIONS, SUBJECT_ACTIONS, type Condition, type ConditionTest, type Facts, type GraphState, type Stage, type Transition, type WorkflowGraph } from "./model";
 
 export const edgeId = (t: Pick<Transition, "from" | "to">) => `${t.from}>${t.to}`;
 
+/** A counted fact is kept once for each period asked about. */
+export const factKey = (test: Pick<ConditionTest, "field" | "months">) => (test.months ? `${test.field}:${test.months}` : test.field);
+
+/** Every test in a condition, those in brackets too. */
+export const testsIn = (condition: Condition | null | undefined): ConditionTest[] => (condition ? [...condition.tests, ...(condition.groups ?? []).flatMap(testsIn)] : []);
+export const testsOf = (graph: WorkflowGraph): ConditionTest[] => [...graph.stages, ...graph.transitions].flatMap((x) => testsIn(x.condition));
+
+/** Why a test cannot be used yet. Null = it is complete. */
+export function testProblem({ op, value, months }: ConditionTest): string | null {
+  const number = (v: unknown) => typeof v === "number" && Number.isFinite(v);
+  const filled = (v: unknown) => v !== null && v !== undefined && v !== "";
+  if (months !== undefined && !(Number.isInteger(months) && months >= 1 && months <= 120)) return "count over 1 to 120 months";
+  if (op === "between") return Array.isArray(value) && value.length === 2 && value.every(number) ? ((value[0] as number) <= (value[1] as number) ? null : "put the lower number first") : "give both numbers";
+  if (op === "in" || op === "notIn") return Array.isArray(value) && value.length > 0 && value.every(filled) ? null : "choose at least one";
+  if (Array.isArray(value)) return "choose one value";
+  if (op === "eq" || op === "ne") return filled(value) ? null : "give a value";
+  return number(value) ? null : "give a number";
+}
+
 function testPasses(test: ConditionTest, facts: Facts): boolean {
-  const actual = facts[test.field] ?? null;
+  const actual = facts[factKey(test)] ?? null;
   const { op, value } = test;
+  if (op === "between") return typeof actual === "number" && Array.isArray(value) && typeof value[0] === "number" && typeof value[1] === "number" && actual >= value[0] && actual <= value[1];
+  // Like "is not": something unknown is not one of them.
+  if (op === "notIn") return Array.isArray(value) && !value.includes(actual);
   if (op === "in") return Array.isArray(value) && value.includes(actual);
   if (Array.isArray(value)) return false;
   if (op === "eq") return actual === value;
@@ -22,8 +44,10 @@ function testPasses(test: ConditionTest, facts: Facts): boolean {
 }
 
 export function conditionPasses(condition: Condition | null, facts: Facts): boolean {
-  if (!condition || condition.tests.length === 0) return true;
-  return condition.match === "ALL" ? condition.tests.every((t) => testPasses(t, facts)) : condition.tests.some((t) => testPasses(t, facts));
+  // Brackets with nothing in them say nothing, so they never decide.
+  if (!condition || testsIn(condition).length === 0) return true;
+  const answers = [...condition.tests.map((t) => testPasses(t, facts)), ...(condition.groups ?? []).filter((g) => testsIn(g).length).map((g) => conditionPasses(g, facts))];
+  return condition.match === "ALL" ? answers.every(Boolean) : answers.some(Boolean);
 }
 
 /** A straight line: start, each stage in order, end. */
@@ -68,9 +92,15 @@ export function validateGraph(graph: WorkflowGraph): GraphIssue[] {
         (s.kind === "POSITION" && !s.positionId) || (s.kind === "EMPLOYEE" && !s.employeeId) || (s.kind === "USER" && !s.userId) ||
         (s.kind === "GROUP" && !s.groupId) || (s.kind === "CAPABILITY" && !s.capabilityCode) || (s.kind === "CHAIN" && s.positionIds.length === 0);
       if (missing) error(`${stage.name}: choose who acts.`, stage.key);
+      if (s.kind === "SUBJECT" && !SUBJECT_ACTIONS.has(stage.action)) error(`${stage.name}: the employee can assess themselves, respond or acknowledge. They can never approve or decide their own request.`, stage.key);
+      if (s.kind !== "SUBJECT" && ONLY_SUBJECT_ACTIONS.has(stage.action)) error(`${stage.name}: only the employee can do this. Choose the employee, or another action.`, stage.key);
       if (stage.fallback && !stage.fallback.includes("PRIMARY")) error(`${stage.name}: the usual officer must stay in the fallback order.`, stage.key);
     }
   }
+  const check = (about: string, condition: Condition | null, stageKey: string | null) => {
+    for (const problem of new Set(testsIn(condition).flatMap((t) => testProblem(t) ?? []))) error(`${about}: a condition is not finished (${problem}).`, stageKey);
+  };
+  for (const stage of graph.stages) check(stage.name, stage.condition, stage.key);
   const nodes = new Set([START, END, ...keys]);
   const seen = new Set<string>();
   for (const t of graph.transitions) {
@@ -82,6 +112,7 @@ export function validateGraph(graph: WorkflowGraph): GraphIssue[] {
   if (issues.length) return issues;
 
   const name = (key: string) => graph.stages.find((s) => s.key === key)?.name ?? (key === START ? "Start" : "End");
+  for (const t of graph.transitions) check(`${name(t.from)} to ${name(t.to)}`, t.condition, t.from === START ? null : t.from);
   for (const from of nodes) {
     const out = graph.transitions.filter((t) => t.from === from);
     if (from !== END && out.length === 0) error(`${name(from)} leads nowhere.`, from);
@@ -107,9 +138,37 @@ export function validateGraph(graph: WorkflowGraph): GraphIssue[] {
     if (!toEnd.has(key)) error(`${name(key)} never reaches the end.`, key);
   }
   if (topologicalOrder(graph) == null) error("The route goes round in a circle.");
+  for (const stage of graph.stages) for (const back of stage.sendBackTo ?? []) {
+    const target = graph.stages.find((s) => s.key === back);
+    if (!target) error(`${stage.name}: it can be sent back to a stage that no longer exists.`, stage.key);
+    else if (!isHumanAction(target.action) || !stagesAfter(graph, back).has(stage.key)) error(`${stage.name}: it can only be sent back to an earlier stage that somebody acts on. "${target.name}" is not one.`, stage.key);
+  }
   if (!graph.stages.some((s) => isHumanAction(s.action))) issues.push({ level: "warning", stageKey: null, message: "Nobody acts on these requests. The employee is only notified." });
   else if (!graph.stages.some((s) => s.action === "APPROVE")) issues.push({ level: "warning", stageKey: null, message: "No stage approves, so requests end as acknowledged, not approved." });
   return issues;
+}
+
+/** Every stage a request can reach from this one. */
+export function stagesAfter(graph: WorkflowGraph, key: string): Set<string> {
+  const found = new Set<string>(), queue = [key];
+  while (queue.length) {
+    const at = queue.pop()!;
+    for (const t of graph.transitions) if (t.from === at && t.to !== END && !found.has(t.to)) { found.add(t.to); queue.push(t.to); }
+  }
+  return found;
+}
+
+/**
+ * Open an earlier stage again. It and everything after it start a new round;
+ * stages beside it keep what they have. Nothing already decided is removed.
+ */
+export function reopen(graph: WorkflowGraph, before: GraphState, key: string, rounds: Record<string, number>): { state: GraphState; reopened: string[] } {
+  const after = stagesAfter(graph, key), reopened = [key, ...after];
+  const state: GraphState = { stages: { ...before.stages, [key]: "ACTIVE" }, edges: { ...before.edges }, ended: false, since: { ...before.since } };
+  for (const k of after) state.stages[k] = "WAITING";
+  for (const t of graph.transitions) if (reopened.includes(t.from)) state.edges[edgeId(t)] = "OPEN";
+  for (const k of reopened) state.since![k] = rounds[k] ?? 0;
+  return { state, reopened };
 }
 
 /** Stage keys in running order, or null when there is a circle. */
@@ -166,7 +225,7 @@ export function advance(
   finished: { key: string; status: "DONE" | "SKIPPED" }[] | null,
   facts: Facts,
 ): { state: GraphState; started: Stage[] } {
-  const state: GraphState = { stages: { ...before.stages }, edges: { ...before.edges }, ended: before.ended };
+  const state: GraphState = { ...before, stages: { ...before.stages }, edges: { ...before.edges } };
   if (finished == null) leave(graph, state, START, facts, false);
   for (const f of finished ?? []) {
     if (state.stages[f.key] !== "ACTIVE") throw new Error(`Stage ${f.key} is not active.`);

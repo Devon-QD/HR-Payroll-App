@@ -247,6 +247,10 @@ export const ModelName = {
   EmployeeCaseEntry: 'EmployeeCaseEntry',
   ApprovalPolicyVersion: 'ApprovalPolicyVersion',
   AppraisalTemplate: 'AppraisalTemplate',
+  AppraisalReview: 'AppraisalReview',
+  AppraisalRevision: 'AppraisalRevision',
+  AppraisalAppeal: 'AppraisalAppeal',
+  AppraisalFollowUp: 'AppraisalFollowUp',
   AppraisalTemplateSection: 'AppraisalTemplateSection',
   AppraisalTemplateQuestion: 'AppraisalTemplateQuestion',
   AppraisalRound: 'AppraisalRound',
@@ -296,6 +300,9 @@ export const ModelName = {
   AuthorityCoverageRequirement: 'AuthorityCoverageRequirement',
   WorkflowTemplate: 'WorkflowTemplate',
   WorkflowDecision: 'WorkflowDecision',
+  ReportingLineHistory: 'ReportingLineHistory',
+  OrgChangeSet: 'OrgChangeSet',
+  OrgChangeItem: 'OrgChangeItem',
   GovernanceOutbox: 'GovernanceOutbox',
   InventoryCategory: 'InventoryCategory',
   InventoryFieldDefinition: 'InventoryFieldDefinition',
@@ -1650,7 +1657,10 @@ export const PerformanceAppraisalScalarFieldEnum = {
   lockedAt: 'lockedAt',
   cancelledAt: 'cancelledAt',
   cancelReason: 'cancelReason',
-  lastReminderKey: 'lastReminderKey'
+  lastReminderKey: 'lastReminderKey',
+  governed: 'governed',
+  kind: 'kind',
+  appealUntil: 'appealUntil'
 } as const
 
 export type PerformanceAppraisalScalarFieldEnum = (typeof PerformanceAppraisalScalarFieldEnum)[keyof typeof PerformanceAppraisalScalarFieldEnum]
@@ -4640,7 +4650,14 @@ export const ApprovalPolicyVersionScalarFieldEnum = {
   activatedByUserId: 'activatedByUserId',
   activatedAt: 'activatedAt',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  editedByUserId: 'editedByUserId',
+  submittedByUserId: 'submittedByUserId',
+  submittedAt: 'submittedAt',
+  reviewedByUserId: 'reviewedByUserId',
+  reviewedAt: 'reviewedAt',
+  reviewNote: 'reviewNote',
+  impact: 'impact'
 } as const
 
 export type ApprovalPolicyVersionScalarFieldEnum = (typeof ApprovalPolicyVersionScalarFieldEnum)[keyof typeof ApprovalPolicyVersionScalarFieldEnum]
@@ -4654,12 +4671,82 @@ export const AppraisalTemplateScalarFieldEnum = {
   status: 'status',
   ratingLabels: 'ratingLabels',
   requireCommentAtExtremes: 'requireCommentAtExtremes',
+  appealDays: 'appealDays',
   createdByUserId: 'createdByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type AppraisalTemplateScalarFieldEnum = (typeof AppraisalTemplateScalarFieldEnum)[keyof typeof AppraisalTemplateScalarFieldEnum]
+
+
+export const AppraisalReviewScalarFieldEnum = {
+  id: 'id',
+  appraisalId: 'appraisalId',
+  stageKey: 'stageKey',
+  stageName: 'stageName',
+  reviewerUserId: 'reviewerUserId',
+  ratings: 'ratings',
+  comment: 'comment',
+  submittedAt: 'submittedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AppraisalReviewScalarFieldEnum = (typeof AppraisalReviewScalarFieldEnum)[keyof typeof AppraisalReviewScalarFieldEnum]
+
+
+export const AppraisalRevisionScalarFieldEnum = {
+  id: 'id',
+  appraisalId: 'appraisalId',
+  revision: 'revision',
+  reason: 'reason',
+  note: 'note',
+  overallScore: 'overallScore',
+  overallBand: 'overallBand',
+  snapshot: 'snapshot',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type AppraisalRevisionScalarFieldEnum = (typeof AppraisalRevisionScalarFieldEnum)[keyof typeof AppraisalRevisionScalarFieldEnum]
+
+
+export const AppraisalAppealScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  appraisalId: 'appraisalId',
+  employeeId: 'employeeId',
+  reason: 'reason',
+  status: 'status',
+  proposedRatings: 'proposedRatings',
+  proposedByUserId: 'proposedByUserId',
+  outcomeComment: 'outcomeComment',
+  decidedAt: 'decidedAt',
+  decidedByUserId: 'decidedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AppraisalAppealScalarFieldEnum = (typeof AppraisalAppealScalarFieldEnum)[keyof typeof AppraisalAppealScalarFieldEnum]
+
+
+export const AppraisalFollowUpScalarFieldEnum = {
+  id: 'id',
+  appraisalId: 'appraisalId',
+  title: 'title',
+  dueOn: 'dueOn',
+  ownerUserId: 'ownerUserId',
+  createdByUserId: 'createdByUserId',
+  doneAt: 'doneAt',
+  doneByUserId: 'doneByUserId',
+  doneNote: 'doneNote',
+  remindedAt: 'remindedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AppraisalFollowUpScalarFieldEnum = (typeof AppraisalFollowUpScalarFieldEnum)[keyof typeof AppraisalFollowUpScalarFieldEnum]
 
 
 export const AppraisalTemplateSectionScalarFieldEnum = {
@@ -4703,6 +4790,7 @@ export const AppraisalRoundScalarFieldEnum = {
   completeByDate: 'completeByDate',
   status: 'status',
   audience: 'audience',
+  kind: 'kind',
   createdByUserId: 'createdByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -5580,6 +5668,8 @@ export const WorkflowTemplateScalarFieldEnum = {
   family: 'family',
   definitionId: 'definitionId',
   isActive: 'isActive',
+  archivedAt: 'archivedAt',
+  archivedByUserId: 'archivedByUserId',
   createdByUserId: 'createdByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -5615,6 +5705,54 @@ export const WorkflowDecisionScalarFieldEnum = {
 } as const
 
 export type WorkflowDecisionScalarFieldEnum = (typeof WorkflowDecisionScalarFieldEnum)[keyof typeof WorkflowDecisionScalarFieldEnum]
+
+
+export const ReportingLineHistoryScalarFieldEnum = {
+  id: 'id',
+  positionId: 'positionId',
+  assignmentId: 'assignmentId',
+  reportsToPositionId: 'reportsToPositionId',
+  replacedAt: 'replacedAt',
+  changeSetId: 'changeSetId'
+} as const
+
+export type ReportingLineHistoryScalarFieldEnum = (typeof ReportingLineHistoryScalarFieldEnum)[keyof typeof ReportingLineHistoryScalarFieldEnum]
+
+
+export const OrgChangeSetScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  title: 'title',
+  reason: 'reason',
+  effectiveOn: 'effectiveOn',
+  status: 'status',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  submittedAt: 'submittedAt',
+  decidedByUserId: 'decidedByUserId',
+  decidedAt: 'decidedAt',
+  decisionNote: 'decisionNote',
+  appliedAt: 'appliedAt',
+  cancelledByUserId: 'cancelledByUserId',
+  cancelledAt: 'cancelledAt',
+  cancelReason: 'cancelReason',
+  problem: 'problem',
+  impact: 'impact'
+} as const
+
+export type OrgChangeSetScalarFieldEnum = (typeof OrgChangeSetScalarFieldEnum)[keyof typeof OrgChangeSetScalarFieldEnum]
+
+
+export const OrgChangeItemScalarFieldEnum = {
+  id: 'id',
+  changeSetId: 'changeSetId',
+  positionId: 'positionId',
+  fromPositionId: 'fromPositionId',
+  toPositionId: 'toPositionId'
+} as const
+
+export type OrgChangeItemScalarFieldEnum = (typeof OrgChangeItemScalarFieldEnum)[keyof typeof OrgChangeItemScalarFieldEnum]
 
 
 export const GovernanceOutboxScalarFieldEnum = {

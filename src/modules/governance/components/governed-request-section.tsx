@@ -51,7 +51,7 @@ export function GovernedRequestSection({ workflow, people, title = "Approval rou
                       {o.onBehalfOfName ? <Badge variant="info">For {o.onBehalfOfName}</Badge> : null}
                       {o.capacity !== "PRIMARY" ? <Badge variant="outline">{CAPACITY_LABEL[o.capacity as Capacity] ?? o.capacity}</Badge> : null}
                       <span className="text-xs text-muted-foreground">Since {formatDisplayDateTime(o.since)}</span>
-                      {workflow.canReassign ? <AssignByHandForm taskId={o.taskId} stageName={s.name} people={people} /> : null}
+                      {workflow.canReassign && o.canReassign ? <AssignByHandForm taskId={o.taskId} stageName={s.name} people={people} /> : null}
                     </div>
                   ))}
                   {s.status === "HELD" ? (

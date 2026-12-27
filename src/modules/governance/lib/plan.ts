@@ -4,7 +4,8 @@
  * simulator both call `runOn`.
  */
 import { resolveStage, type Officer, type StageResolution, type TraceStep } from "./authority";
-import { advance, finalOutcome, initialState, type Outcome } from "./graph";
+import { contextChain } from "./rules";
+import { advance, finalOutcome, initialState, reopen, type Outcome } from "./graph";
 import type { GraphState, OrgSnapshot, RequestContext, Stage, WorkflowGraph } from "./model";
 
 /** Someone who already has a part in this request. */
@@ -28,6 +29,10 @@ export function excludedFor(graph: WorkflowGraph, stage: Stage, parties: Party[]
   return new Set((stage.independent ? others : others.filter((p) => stageOf(graph, p.stageKey)?.independent)).map((p) => p.userId));
 }
 
+/** An appraisal's supervisor rates, sets the finals and signs. Those are parts of one job, not one signature given twice. */
+const APPRAISAL_PARTS: ReadonlySet<string> = new Set(["EVALUATE", "MODERATE", "PLAN", "ACKNOWLEDGE", "RECORD"]);
+const partOfOneJob = (org: OrgSnapshot, stage: Stage, request: RequestContext) => APPRAISAL_PARTS.has(stage.action) && contextChain(org.contexts, request.requestType).includes("appraisal");
+
 export function planStage(org: OrgSnapshot, graph: WorkflowGraph, stage: Stage, request: RequestContext, parties: Party[], alsoExclude: ReadonlySet<string> = new Set()): StagePlan {
   if (stage.action === "NOTIFY") return { kind: "NOTIFY", stage };
   const excluded = new Set([...excludedFor(graph, stage, parties), ...alsoExclude]);
@@ -36,7 +41,10 @@ export function planStage(org: OrgSnapshot, graph: WorkflowGraph, stage: Stage, 
     : { kind: r.status === "HELD" ? "HOLD" : "PASS_OVER", stage, reason: r.reason, trace: r.trace };
 
   const first = resolveStage(org, stage, request, excluded);
+  // The employee's own part is never merged with anyone's signature, nor given to someone else.
+  if (stage.selector.kind === "SUBJECT") return asPlan(first, null);
   if (first.status !== "RESOLVED" || first.officers.length !== 1) return asPlan(first, null);
+  if (partOfOneJob(org, stage, request)) return asPlan(first, null);
   const officer = first.officers[0]!;
   const earlier = parties.find((p) => p.userId === officer.userId && p.stageKey !== stage.key);
   if (!officer.userId || !earlier) return asPlan(first, null);
@@ -77,7 +85,18 @@ export function runOn(
   }
 }
 
-export type SimulatedStage = StagePlan & { round: number };
+/** Send a request back: the earlier stage opens again and is planned as if new. */
+export function reopenOn(org: OrgSnapshot, graph: WorkflowGraph, before: GraphState, key: string, request: RequestContext, parties: Party[], rounds: Record<string, number>): RunResult & { reopened: string[] } {
+  const { state, reopened } = reopen(graph, before, key, rounds);
+  // It is asked again, so a signature given elsewhere does not answer for it.
+  const known = parties.filter((p) => !reopened.includes(p.stageKey) || p.stageKey === key).map((p) => ({ ...p, decided: false }));
+  const plan = planStage(org, graph, stageOf(graph, key)!, request, known);
+  if (plan.kind !== "PASS_OVER") return { state, plans: [plan], outcome: null, reopened };
+  const next = runOn(org, graph, state, [{ key, status: "SKIPPED" }], request, parties);
+  return { ...next, plans: [plan, ...next.plans], reopened };
+}
+
+export type SimulatedStage = StagePlan & { round: number; /** Who gets it when the first officer has not answered in time. */ onward?: StagePlan };
 export type Simulation = { stages: SimulatedStage[]; skippedStageKeys: string[]; outcome: Outcome | null; held: boolean };
 
 /** Walk a whole request, assuming each stage is completed by its officers. */
@@ -87,7 +106,11 @@ export function simulate(org: OrgSnapshot, graph: WorkflowGraph, request: Reques
   let run = runOn(org, graph, null, null, request, parties);
   let round = 1;
   for (; round <= graph.stages.length + 1; round += 1) {
-    stages.push(...run.plans.map((p) => ({ ...p, round })));
+    stages.push(...run.plans.map((p): SimulatedStage => {
+      if (p.kind !== "ASSIGN" || p.stage.escalateAfterHours == null || p.stage.selector.kind === "SUBJECT") return { ...p, round };
+      const asked = new Set(p.officers.flatMap((o) => o.userId ?? []));
+      return { ...p, round, onward: planStage(org, graph, p.stage, request, parties, asked) };
+    }));
     const assigned = run.plans.filter((p) => p.kind === "ASSIGN");
     // A held stage is shown, then treated as settled so the rest can be seen.
     const held = run.plans.filter((p) => p.kind === "HOLD");

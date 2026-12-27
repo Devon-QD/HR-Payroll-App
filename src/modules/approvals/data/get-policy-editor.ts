@@ -75,7 +75,8 @@ export async function getPolicyEditor(processKey: string, capabilities: UserCapa
   const versions: PolicyVersionRow[] = rows.map((r) => ({
     id: r.id,
     version: r.version,
-    status: r.status,
+    // Only Workflow Studio versions are sent to be checked, and they are not read here.
+    status: r.status === "SUBMITTED" ? "DRAFT" : r.status,
     config: parseConfig(process, r.config),
     changeNote: r.changeNote,
     effectiveFrom: r.effectiveFrom?.toISOString() ?? null,

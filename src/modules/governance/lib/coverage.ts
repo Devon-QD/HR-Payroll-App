@@ -28,7 +28,7 @@ export type CoverageAssessment = {
 };
 
 export type RoutedStages = { employeeId: string; requestType: string; stages: Stage[] }[];
-const ARRANGED: ReadonlySet<Capacity> = new Set(["TEMPORARY", "ALTERNATE", "GROUP", "POOL", "PRIMARY"]);
+const ARRANGED: ReadonlySet<Capacity> = new Set(["ACTING", "TEMPORARY", "ALTERNATE", "GROUP", "POOL", "PRIMARY"]);
 const iso = (n: number) => dayFrom(n).toISOString().slice(0, 10);
 
 /** Days on which anything could change, so whole stretches are judged once. */
@@ -40,6 +40,7 @@ function breakpoints(org: OrgSnapshot, coverages: Coverage[], from: number, to: 
   };
   for (const c of coverages) if (!c.revokedAt) add(c.startsOn, c.endsOn);
   for (const a of org.absences) add(a.from, a.to);
+  for (const a of org.acting) add(a.from, a.to);
   for (const r of org.rules) if (!r.endedAt) add(r.effectiveFrom, r.effectiveTo);
   for (const a of org.authorities) if (!a.revokedAt) add(a.effectiveFrom, a.effectiveTo);
   return [...points].sort((a, b) => a - b);
@@ -61,7 +62,7 @@ export function assessCoverage(org: OrgSnapshot, input: { userId: string; from: 
       if (!isHumanAction(stage.action)) continue;
       const usual = resolveStage(present, stage, request(route.employeeId, route.requestType, first));
       // Judge by the usual officer, so a colleague's own absence does not add duties.
-      if (usual.status !== "RESOLVED" || !usual.officers.some((o) => o.userId === input.userId && (o.capacity === "PRIMARY" || o.capacity === "GROUP"))) continue;
+      if (usual.status !== "RESOLVED" || !usual.officers.some((o) => o.userId === input.userId && (o.capacity === "PRIMARY" || o.capacity === "GROUP" || o.capacity === "ACTING"))) continue;
       const key = `${route.requestType}|${stage.key}|${stage.name}|${JSON.stringify(stage.selector)}`;
       const duty = duties.get(key) ?? { requestType: route.requestType, stageName: stage.name, action: stage.action, employeeIds: [], stage };
       duty.employeeIds.push(route.employeeId);

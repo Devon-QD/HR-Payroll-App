@@ -20,8 +20,18 @@ export type AppraisalTemplateModel = runtime.Types.Result.DefaultSelection<Prism
 
 export type AggregateAppraisalTemplate = {
   _count: AppraisalTemplateCountAggregateOutputType | null
+  _avg: AppraisalTemplateAvgAggregateOutputType | null
+  _sum: AppraisalTemplateSumAggregateOutputType | null
   _min: AppraisalTemplateMinAggregateOutputType | null
   _max: AppraisalTemplateMaxAggregateOutputType | null
+}
+
+export type AppraisalTemplateAvgAggregateOutputType = {
+  appealDays: number | null
+}
+
+export type AppraisalTemplateSumAggregateOutputType = {
+  appealDays: number | null
 }
 
 export type AppraisalTemplateMinAggregateOutputType = {
@@ -31,6 +41,7 @@ export type AppraisalTemplateMinAggregateOutputType = {
   description: string | null
   status: $Enums.AppraisalTemplateStatus | null
   requireCommentAtExtremes: boolean | null
+  appealDays: number | null
   createdByUserId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -43,6 +54,7 @@ export type AppraisalTemplateMaxAggregateOutputType = {
   description: string | null
   status: $Enums.AppraisalTemplateStatus | null
   requireCommentAtExtremes: boolean | null
+  appealDays: number | null
   createdByUserId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -56,12 +68,21 @@ export type AppraisalTemplateCountAggregateOutputType = {
   status: number
   ratingLabels: number
   requireCommentAtExtremes: number
+  appealDays: number
   createdByUserId: number
   createdAt: number
   updatedAt: number
   _all: number
 }
 
+
+export type AppraisalTemplateAvgAggregateInputType = {
+  appealDays?: true
+}
+
+export type AppraisalTemplateSumAggregateInputType = {
+  appealDays?: true
+}
 
 export type AppraisalTemplateMinAggregateInputType = {
   id?: true
@@ -70,6 +91,7 @@ export type AppraisalTemplateMinAggregateInputType = {
   description?: true
   status?: true
   requireCommentAtExtremes?: true
+  appealDays?: true
   createdByUserId?: true
   createdAt?: true
   updatedAt?: true
@@ -82,6 +104,7 @@ export type AppraisalTemplateMaxAggregateInputType = {
   description?: true
   status?: true
   requireCommentAtExtremes?: true
+  appealDays?: true
   createdByUserId?: true
   createdAt?: true
   updatedAt?: true
@@ -95,6 +118,7 @@ export type AppraisalTemplateCountAggregateInputType = {
   status?: true
   ratingLabels?: true
   requireCommentAtExtremes?: true
+  appealDays?: true
   createdByUserId?: true
   createdAt?: true
   updatedAt?: true
@@ -139,6 +163,18 @@ export type AppraisalTemplateAggregateArgs<ExtArgs extends runtime.Types.Extensi
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: AppraisalTemplateAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: AppraisalTemplateSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: AppraisalTemplateMinAggregateInputType
@@ -169,6 +205,8 @@ export type AppraisalTemplateGroupByArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   _count?: AppraisalTemplateCountAggregateInputType | true
+  _avg?: AppraisalTemplateAvgAggregateInputType
+  _sum?: AppraisalTemplateSumAggregateInputType
   _min?: AppraisalTemplateMinAggregateInputType
   _max?: AppraisalTemplateMaxAggregateInputType
 }
@@ -181,10 +219,13 @@ export type AppraisalTemplateGroupByOutputType = {
   status: $Enums.AppraisalTemplateStatus
   ratingLabels: runtime.JsonValue
   requireCommentAtExtremes: boolean
+  appealDays: number | null
   createdByUserId: string | null
   createdAt: Date
   updatedAt: Date
   _count: AppraisalTemplateCountAggregateOutputType | null
+  _avg: AppraisalTemplateAvgAggregateOutputType | null
+  _sum: AppraisalTemplateSumAggregateOutputType | null
   _min: AppraisalTemplateMinAggregateOutputType | null
   _max: AppraisalTemplateMaxAggregateOutputType | null
 }
@@ -215,6 +256,7 @@ export type AppraisalTemplateWhereInput = {
   status?: Prisma.EnumAppraisalTemplateStatusFilter<"AppraisalTemplate"> | $Enums.AppraisalTemplateStatus
   ratingLabels?: Prisma.JsonFilter<"AppraisalTemplate">
   requireCommentAtExtremes?: Prisma.BoolFilter<"AppraisalTemplate"> | boolean
+  appealDays?: Prisma.IntNullableFilter<"AppraisalTemplate"> | number | null
   createdByUserId?: Prisma.StringNullableFilter<"AppraisalTemplate"> | string | null
   createdAt?: Prisma.DateTimeFilter<"AppraisalTemplate"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AppraisalTemplate"> | Date | string
@@ -232,6 +274,7 @@ export type AppraisalTemplateOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   ratingLabels?: Prisma.SortOrder
   requireCommentAtExtremes?: Prisma.SortOrder
+  appealDays?: Prisma.SortOrderInput | Prisma.SortOrder
   createdByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -253,6 +296,7 @@ export type AppraisalTemplateWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.EnumAppraisalTemplateStatusFilter<"AppraisalTemplate"> | $Enums.AppraisalTemplateStatus
   ratingLabels?: Prisma.JsonFilter<"AppraisalTemplate">
   requireCommentAtExtremes?: Prisma.BoolFilter<"AppraisalTemplate"> | boolean
+  appealDays?: Prisma.IntNullableFilter<"AppraisalTemplate"> | number | null
   createdByUserId?: Prisma.StringNullableFilter<"AppraisalTemplate"> | string | null
   createdAt?: Prisma.DateTimeFilter<"AppraisalTemplate"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AppraisalTemplate"> | Date | string
@@ -270,12 +314,15 @@ export type AppraisalTemplateOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   ratingLabels?: Prisma.SortOrder
   requireCommentAtExtremes?: Prisma.SortOrder
+  appealDays?: Prisma.SortOrderInput | Prisma.SortOrder
   createdByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.AppraisalTemplateCountOrderByAggregateInput
+  _avg?: Prisma.AppraisalTemplateAvgOrderByAggregateInput
   _max?: Prisma.AppraisalTemplateMaxOrderByAggregateInput
   _min?: Prisma.AppraisalTemplateMinOrderByAggregateInput
+  _sum?: Prisma.AppraisalTemplateSumOrderByAggregateInput
 }
 
 export type AppraisalTemplateScalarWhereWithAggregatesInput = {
@@ -289,6 +336,7 @@ export type AppraisalTemplateScalarWhereWithAggregatesInput = {
   status?: Prisma.EnumAppraisalTemplateStatusWithAggregatesFilter<"AppraisalTemplate"> | $Enums.AppraisalTemplateStatus
   ratingLabels?: Prisma.JsonWithAggregatesFilter<"AppraisalTemplate">
   requireCommentAtExtremes?: Prisma.BoolWithAggregatesFilter<"AppraisalTemplate"> | boolean
+  appealDays?: Prisma.IntNullableWithAggregatesFilter<"AppraisalTemplate"> | number | null
   createdByUserId?: Prisma.StringNullableWithAggregatesFilter<"AppraisalTemplate"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AppraisalTemplate"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"AppraisalTemplate"> | Date | string
@@ -301,6 +349,7 @@ export type AppraisalTemplateCreateInput = {
   status?: $Enums.AppraisalTemplateStatus
   ratingLabels: Prisma.JsonNullValueInput | runtime.InputJsonValue
   requireCommentAtExtremes?: boolean
+  appealDays?: number | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -318,6 +367,7 @@ export type AppraisalTemplateUncheckedCreateInput = {
   status?: $Enums.AppraisalTemplateStatus
   ratingLabels: Prisma.JsonNullValueInput | runtime.InputJsonValue
   requireCommentAtExtremes?: boolean
+  appealDays?: number | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -333,6 +383,7 @@ export type AppraisalTemplateUpdateInput = {
   status?: Prisma.EnumAppraisalTemplateStatusFieldUpdateOperationsInput | $Enums.AppraisalTemplateStatus
   ratingLabels?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   requireCommentAtExtremes?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  appealDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -350,6 +401,7 @@ export type AppraisalTemplateUncheckedUpdateInput = {
   status?: Prisma.EnumAppraisalTemplateStatusFieldUpdateOperationsInput | $Enums.AppraisalTemplateStatus
   ratingLabels?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   requireCommentAtExtremes?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  appealDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -366,6 +418,7 @@ export type AppraisalTemplateCreateManyInput = {
   status?: $Enums.AppraisalTemplateStatus
   ratingLabels: Prisma.JsonNullValueInput | runtime.InputJsonValue
   requireCommentAtExtremes?: boolean
+  appealDays?: number | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -378,6 +431,7 @@ export type AppraisalTemplateUpdateManyMutationInput = {
   status?: Prisma.EnumAppraisalTemplateStatusFieldUpdateOperationsInput | $Enums.AppraisalTemplateStatus
   ratingLabels?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   requireCommentAtExtremes?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  appealDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -391,6 +445,7 @@ export type AppraisalTemplateUncheckedUpdateManyInput = {
   status?: Prisma.EnumAppraisalTemplateStatusFieldUpdateOperationsInput | $Enums.AppraisalTemplateStatus
   ratingLabels?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   requireCommentAtExtremes?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  appealDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -424,9 +479,14 @@ export type AppraisalTemplateCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   ratingLabels?: Prisma.SortOrder
   requireCommentAtExtremes?: Prisma.SortOrder
+  appealDays?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type AppraisalTemplateAvgOrderByAggregateInput = {
+  appealDays?: Prisma.SortOrder
 }
 
 export type AppraisalTemplateMaxOrderByAggregateInput = {
@@ -436,6 +496,7 @@ export type AppraisalTemplateMaxOrderByAggregateInput = {
   description?: Prisma.SortOrder
   status?: Prisma.SortOrder
   requireCommentAtExtremes?: Prisma.SortOrder
+  appealDays?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -448,9 +509,14 @@ export type AppraisalTemplateMinOrderByAggregateInput = {
   description?: Prisma.SortOrder
   status?: Prisma.SortOrder
   requireCommentAtExtremes?: Prisma.SortOrder
+  appealDays?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type AppraisalTemplateSumOrderByAggregateInput = {
+  appealDays?: Prisma.SortOrder
 }
 
 export type AppraisalTemplateScalarRelationFilter = {
@@ -555,6 +621,7 @@ export type AppraisalTemplateCreateWithoutOrganizationInput = {
   status?: $Enums.AppraisalTemplateStatus
   ratingLabels: Prisma.JsonNullValueInput | runtime.InputJsonValue
   requireCommentAtExtremes?: boolean
+  appealDays?: number | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -570,6 +637,7 @@ export type AppraisalTemplateUncheckedCreateWithoutOrganizationInput = {
   status?: $Enums.AppraisalTemplateStatus
   ratingLabels: Prisma.JsonNullValueInput | runtime.InputJsonValue
   requireCommentAtExtremes?: boolean
+  appealDays?: number | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -615,6 +683,7 @@ export type AppraisalTemplateScalarWhereInput = {
   status?: Prisma.EnumAppraisalTemplateStatusFilter<"AppraisalTemplate"> | $Enums.AppraisalTemplateStatus
   ratingLabels?: Prisma.JsonFilter<"AppraisalTemplate">
   requireCommentAtExtremes?: Prisma.BoolFilter<"AppraisalTemplate"> | boolean
+  appealDays?: Prisma.IntNullableFilter<"AppraisalTemplate"> | number | null
   createdByUserId?: Prisma.StringNullableFilter<"AppraisalTemplate"> | string | null
   createdAt?: Prisma.DateTimeFilter<"AppraisalTemplate"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AppraisalTemplate"> | Date | string
@@ -627,6 +696,7 @@ export type AppraisalTemplateCreateWithoutAppraisalsInput = {
   status?: $Enums.AppraisalTemplateStatus
   ratingLabels: Prisma.JsonNullValueInput | runtime.InputJsonValue
   requireCommentAtExtremes?: boolean
+  appealDays?: number | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -643,6 +713,7 @@ export type AppraisalTemplateUncheckedCreateWithoutAppraisalsInput = {
   status?: $Enums.AppraisalTemplateStatus
   ratingLabels: Prisma.JsonNullValueInput | runtime.InputJsonValue
   requireCommentAtExtremes?: boolean
+  appealDays?: number | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -673,6 +744,7 @@ export type AppraisalTemplateUpdateWithoutAppraisalsInput = {
   status?: Prisma.EnumAppraisalTemplateStatusFieldUpdateOperationsInput | $Enums.AppraisalTemplateStatus
   ratingLabels?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   requireCommentAtExtremes?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  appealDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -689,6 +761,7 @@ export type AppraisalTemplateUncheckedUpdateWithoutAppraisalsInput = {
   status?: Prisma.EnumAppraisalTemplateStatusFieldUpdateOperationsInput | $Enums.AppraisalTemplateStatus
   ratingLabels?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   requireCommentAtExtremes?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  appealDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -703,6 +776,7 @@ export type AppraisalTemplateCreateWithoutSectionsInput = {
   status?: $Enums.AppraisalTemplateStatus
   ratingLabels: Prisma.JsonNullValueInput | runtime.InputJsonValue
   requireCommentAtExtremes?: boolean
+  appealDays?: number | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -719,6 +793,7 @@ export type AppraisalTemplateUncheckedCreateWithoutSectionsInput = {
   status?: $Enums.AppraisalTemplateStatus
   ratingLabels: Prisma.JsonNullValueInput | runtime.InputJsonValue
   requireCommentAtExtremes?: boolean
+  appealDays?: number | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -749,6 +824,7 @@ export type AppraisalTemplateUpdateWithoutSectionsInput = {
   status?: Prisma.EnumAppraisalTemplateStatusFieldUpdateOperationsInput | $Enums.AppraisalTemplateStatus
   ratingLabels?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   requireCommentAtExtremes?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  appealDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -765,6 +841,7 @@ export type AppraisalTemplateUncheckedUpdateWithoutSectionsInput = {
   status?: Prisma.EnumAppraisalTemplateStatusFieldUpdateOperationsInput | $Enums.AppraisalTemplateStatus
   ratingLabels?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   requireCommentAtExtremes?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  appealDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -779,6 +856,7 @@ export type AppraisalTemplateCreateWithoutRoundsInput = {
   status?: $Enums.AppraisalTemplateStatus
   ratingLabels: Prisma.JsonNullValueInput | runtime.InputJsonValue
   requireCommentAtExtremes?: boolean
+  appealDays?: number | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -795,6 +873,7 @@ export type AppraisalTemplateUncheckedCreateWithoutRoundsInput = {
   status?: $Enums.AppraisalTemplateStatus
   ratingLabels: Prisma.JsonNullValueInput | runtime.InputJsonValue
   requireCommentAtExtremes?: boolean
+  appealDays?: number | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -825,6 +904,7 @@ export type AppraisalTemplateUpdateWithoutRoundsInput = {
   status?: Prisma.EnumAppraisalTemplateStatusFieldUpdateOperationsInput | $Enums.AppraisalTemplateStatus
   ratingLabels?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   requireCommentAtExtremes?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  appealDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -841,6 +921,7 @@ export type AppraisalTemplateUncheckedUpdateWithoutRoundsInput = {
   status?: Prisma.EnumAppraisalTemplateStatusFieldUpdateOperationsInput | $Enums.AppraisalTemplateStatus
   ratingLabels?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   requireCommentAtExtremes?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  appealDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -855,6 +936,7 @@ export type AppraisalTemplateCreateManyOrganizationInput = {
   status?: $Enums.AppraisalTemplateStatus
   ratingLabels: Prisma.JsonNullValueInput | runtime.InputJsonValue
   requireCommentAtExtremes?: boolean
+  appealDays?: number | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -867,6 +949,7 @@ export type AppraisalTemplateUpdateWithoutOrganizationInput = {
   status?: Prisma.EnumAppraisalTemplateStatusFieldUpdateOperationsInput | $Enums.AppraisalTemplateStatus
   ratingLabels?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   requireCommentAtExtremes?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  appealDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -882,6 +965,7 @@ export type AppraisalTemplateUncheckedUpdateWithoutOrganizationInput = {
   status?: Prisma.EnumAppraisalTemplateStatusFieldUpdateOperationsInput | $Enums.AppraisalTemplateStatus
   ratingLabels?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   requireCommentAtExtremes?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  appealDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -897,6 +981,7 @@ export type AppraisalTemplateUncheckedUpdateManyWithoutOrganizationInput = {
   status?: Prisma.EnumAppraisalTemplateStatusFieldUpdateOperationsInput | $Enums.AppraisalTemplateStatus
   ratingLabels?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   requireCommentAtExtremes?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  appealDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -959,6 +1044,7 @@ export type AppraisalTemplateSelect<ExtArgs extends runtime.Types.Extensions.Int
   status?: boolean
   ratingLabels?: boolean
   requireCommentAtExtremes?: boolean
+  appealDays?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -977,6 +1063,7 @@ export type AppraisalTemplateSelectCreateManyAndReturn<ExtArgs extends runtime.T
   status?: boolean
   ratingLabels?: boolean
   requireCommentAtExtremes?: boolean
+  appealDays?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -991,6 +1078,7 @@ export type AppraisalTemplateSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   status?: boolean
   ratingLabels?: boolean
   requireCommentAtExtremes?: boolean
+  appealDays?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1005,12 +1093,13 @@ export type AppraisalTemplateSelectScalar = {
   status?: boolean
   ratingLabels?: boolean
   requireCommentAtExtremes?: boolean
+  appealDays?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type AppraisalTemplateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "name" | "description" | "status" | "ratingLabels" | "requireCommentAtExtremes" | "createdByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["appraisalTemplate"]>
+export type AppraisalTemplateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "name" | "description" | "status" | "ratingLabels" | "requireCommentAtExtremes" | "appealDays" | "createdByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["appraisalTemplate"]>
 export type AppraisalTemplateInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   sections?: boolean | Prisma.AppraisalTemplate$sectionsArgs<ExtArgs>
@@ -1047,6 +1136,10 @@ export type $AppraisalTemplatePayload<ExtArgs extends runtime.Types.Extensions.I
      * A comment is required with a rating of 1 or 5.
      */
     requireCommentAtExtremes: boolean
+    /**
+     * Days the employee has to appeal a finished appraisal. Null = no appeals.
+     */
+    appealDays: number | null
     createdByUserId: string | null
     createdAt: Date
     updatedAt: Date
@@ -1484,6 +1577,7 @@ export interface AppraisalTemplateFieldRefs {
   readonly status: Prisma.FieldRef<"AppraisalTemplate", 'AppraisalTemplateStatus'>
   readonly ratingLabels: Prisma.FieldRef<"AppraisalTemplate", 'Json'>
   readonly requireCommentAtExtremes: Prisma.FieldRef<"AppraisalTemplate", 'Boolean'>
+  readonly appealDays: Prisma.FieldRef<"AppraisalTemplate", 'Int'>
   readonly createdByUserId: Prisma.FieldRef<"AppraisalTemplate", 'String'>
   readonly createdAt: Prisma.FieldRef<"AppraisalTemplate", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"AppraisalTemplate", 'DateTime'>

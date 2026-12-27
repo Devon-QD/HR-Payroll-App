@@ -342,6 +342,8 @@ export function LeaveRequestForm({
       void previewLeaveRequestRoute({
         employeeId: data.employee.id,
         leaveTypeCategory: selectedBalance.leaveTypeCategory,
+        leaveTypeId: selectedBalance.leaveTypeId,
+        days: workingDays,
         mode: data.mode,
         historicalRecord,
       }).then(setRoutePreview);
@@ -349,6 +351,7 @@ export function LeaveRequestForm({
   }, [
     step,
     selectedBalance,
+    workingDays,
     historicalRecord,
     data.employee.id,
     data.mode,

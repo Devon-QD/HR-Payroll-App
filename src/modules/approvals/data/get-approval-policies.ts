@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { permissionHolders } from "@/src/modules/approvals/data/permission-holders";
 import { canApprovePayroll } from "@/src/modules/auth/lib/capability-check";
 import { editableProcess, type AppraisalConfig, type PayrollConfig, type RequisitionConfig, type RouteStep } from "@/src/modules/approvals/lib/editable-policies";
+import { getWorkflowEngineSettings } from "@/src/modules/workflow/services/leave-workflow-engine";
 import { APPRAISAL_WORKFLOW_SETTING_CODE, PAYROLL_APPROVAL_SETTING_CODE, REQUISITION_WORKFLOW_SETTING_CODE, readLiveConfig } from "@/src/modules/approvals/services/policy-versions";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import {
@@ -336,6 +337,7 @@ export async function getApprovalPolicies(): Promise<ApprovalPoliciesPage | null
   const change = waiting(changeWaiting);
   const drafts = waiting(draftWaiting);
   const appraisals = waiting(appraisalWaiting);
+  const onStudio = (await getWorkflowEngineSettings(organizationId)).appraisalMode === "GOVERNANCE";
   policies.push(
     {
       key: "people:change_request",
@@ -388,13 +390,14 @@ export async function getApprovalPolicies(): Promise<ApprovalPoliciesPage | null
       source: appraisalRow ? "CONFIGURED" : "BUILT_IN",
       status: "ACTIVE",
       rules: [
+        ...(onStudio ? ["New rounds follow their workflow in Workflow Studio. The steps here are for appraisals that were already open."] : []),
         "Confidential: only the employee, the supervisor, HR and the final approver see it.",
         "Neither side sees the other's ratings until both have submitted.",
         "Nobody reviews or approves their own appraisal; HR can't review an appraisal they finalised as supervisor.",
         "Locked once approved.",
       ],
-      editHref: null,
-      editLabel: null,
+      editHref: onStudio ? "/governance/studio" : null,
+      editLabel: onStudio ? "Open Workflow Studio" : null,
       pending: appraisals.count,
       oldestPendingAt: iso(appraisals.oldest),
       lastChangedAt: iso(appraisalRow?.updatedAt),

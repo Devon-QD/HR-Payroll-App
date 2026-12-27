@@ -21,6 +21,8 @@ export function parseGovernancePolicy(value: unknown): GovernancePolicy {
     coverageBeforeFinalApproval: flag("coverageBeforeFinalApproval"),
     maxSimultaneousAbsences: v.maxSimultaneousAbsences != null && Number.isInteger(limit) && limit > 0 ? limit : null,
     enforceStaffing: flag("enforceStaffing"),
+    approveReportingChanges: flag("approveReportingChanges"),
+    approveWorkflowChanges: flag("approveWorkflowChanges"),
   };
 }
 

@@ -3,7 +3,8 @@ import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { formatDisplayDate } from "@/src/lib/format";
 import { loadOrgSnapshot } from "@/src/modules/governance/data/load-snapshot";
-import { checkOfficer, seatsOf } from "@/src/modules/governance/lib/authority";
+import { leaveKinds } from "@/src/modules/governance/lib/contexts";
+import { checkOfficer, seatsOf, usersInSeat } from "@/src/modules/governance/lib/authority";
 import { assessCoverage, type CoverageAssessment, type RoutedStages } from "@/src/modules/governance/lib/coverage";
 import { dayFrom, dayNumber, type OrgSnapshot } from "@/src/modules/governance/lib/model";
 import { resolveRelationship } from "@/src/modules/governance/lib/rules";
@@ -16,7 +17,6 @@ import { chooseWorkflow, loadPublished, type PublishedTemplates } from "@/src/mo
 type Db = Tx | typeof prisma;
 const PENDING = ["SUBMITTED", "AWAITING_ACKNOWLEDGEMENT", "PENDING_APPROVAL", "MANAGER_APPROVED"] as const;
 const FINAL = ["APPROVED", "RECEIVED"] as const;
-export const LEAVE_TYPES = ["leave.vacation", "leave.sick", "leave.personal", "leave.other"] as const;
 
 export type Staffing = { headcount: number; minimum: number | null; mostAway: number; worstDay: string | null; belowMinimum: boolean };
 
@@ -48,8 +48,9 @@ export function staffingWarnings(s: Staffing, maxAway: number | null): string[] 
 }
 
 function routesFor(org: OrgSnapshot, published: PublishedTemplates, at: Date): RoutedStages {
+  const kinds = leaveKinds(org);
   return [...org.employees.values()].filter((e) => !e.isBoard && ["ACTIVE", "ON_LEAVE"].includes(e.status)).flatMap((e) =>
-    LEAVE_TYPES.flatMap((requestType) => {
+    kinds.flatMap((requestType) => {
       const chosen = chooseWorkflow(org, published, e.id, requestType, at);
       return chosen.status === "FOUND" ? [{ employeeId: e.id, requestType, stages: chosen.graph.stages }] : [];
     }));
@@ -70,7 +71,7 @@ export function suggestSubstitute(org: OrgSnapshot, officerUserId: string, from:
   if (seat) {
     const peers = [...org.positions.values()].filter((p) => p.id !== seat.id && !p.isGovernance && p.isActive && (seat.managementLevel != null ? p.managementLevel === seat.managementLevel : p.reportsToPositionId != null && p.reportsToPositionId === seat.reportsToPositionId && [...org.positions.values()].some((q) => q.reportsToPositionId === p.id)));
     for (const p of peers.sort((a, b) => Number(b.departmentId === seat.departmentId) - Number(a.departmentId === seat.departmentId) || a.title.localeCompare(b.title))) {
-      for (const h of p.holderIds) { const id = org.employees.get(h)?.userId; if (id) options.push({ id, why: "A manager at the same level, at work for the whole period." }); }
+      for (const id of usersInSeat(org, p.id)) options.push({ id, why: "A manager at the same level, at work for the whole period." });
     }
   }
   const pick = options.find((o) => usable(o.id));
@@ -81,7 +82,7 @@ export function suggestSubstitute(org: OrgSnapshot, officerUserId: string, from:
 function arranger(org: OrgSnapshot, officerUserId: string, at: Date): string | null {
   const found = resolveRelationship(org, { employeeId: org.users.get(officerUserId)?.employeeId ?? null, contextCode: "administrative", at });
   if (found.status !== "FOUND") return null;
-  return found.userId ?? org.positions.get(found.positionId ?? "")?.holderIds.map((h) => org.employees.get(h)?.userId).find((id) => id) ?? null;
+  return found.userId ?? usersInSeat(org, found.positionId)[0] ?? null;
 }
 
 const dates = (from: Date, to: Date) => `${formatDisplayDate(from)} to ${formatDisplayDate(to)}`;

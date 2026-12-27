@@ -3,14 +3,34 @@ import { LeaveRequestStatus } from "@/generated/prisma/client";
 import { leaveRequestTypeName } from "@/src/modules/hr/lib/employment-profile";
 import { formatDisplayDate } from "@/src/lib/format";
 import { leaveRequestType } from "@/src/modules/governance/lib/contexts";
+import { factKey } from "@/src/modules/governance/lib/graph";
 import { dayNumber } from "@/src/modules/governance/lib/model";
 import { leaveGate, staffingFor } from "@/src/modules/governance/services/leave-checks";
-import type { WorkflowSubject } from "@/src/modules/governance/services/subjects";
+import type { Tx, WorkflowSubject } from "@/src/modules/governance/services/subjects";
+import { parseLeaveEvaluation, ruleWindow, type LeaveEvaluation } from "@/src/modules/hr/lib/leave-document-rules";
 import { leaveDocumentHold } from "@/src/modules/hr/services/leave-document-hold";
 import { settleLeaveBalance } from "@/src/modules/hr/services/settle-leave-balance";
 
 const OPEN: LeaveRequestStatus[] = ["SUBMITTED", "AWAITING_ACKNOWLEDGEMENT", "PENDING_APPROVAL", "MANAGER_APPROVED"];
 const AWAY: LeaveRequestStatus[] = ["APPROVED", "RECEIVED"];
+
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+
+/** What the leave rules check found, as facts. Requests from before it existed have none. */
+export function leaveRuleFacts(e: LeaveEvaluation | null, days: number) {
+  return { consecutiveDays: e?.absence.chargeableDays ?? days, availableBalance: e?.ordinary.available ?? null, balanceAfter: e?.ordinary.remainingAfter ?? null, documentNeeded: e?.documents.required ?? null };
+}
+
+/** Days of this leave type starting in the period, waiting and agreed ones, this request included. */
+export async function daysTaken(tx: Tx, r: { employeeId: string; leaveTypeId: string; startDate: Date; endDate: Date; leaveBalance: { cycleStart: Date; cycleEnd: Date } | null; /** The days as they would be, for a change not made yet. */ instead?: { requestId: string; days: number } }, months: number | null): Promise<number> {
+  // The same period the leave rules count over.
+  const window = ruleWindow({ period: months ? "LAST_MONTHS" : "LEAVE_YEAR", periodMonths: months }, { startDate: iso(r.startDate), endDate: iso(r.endDate) }, r.leaveBalance && { start: iso(r.leaveBalance.cycleStart), end: iso(r.leaveBalance.cycleEnd) });
+  const sum = await tx.leaveRequest.aggregate({
+    where: { employeeId: r.employeeId, leaveTypeId: r.leaveTypeId, status: { in: [...OPEN, ...AWAY] }, startDate: { gte: new Date(`${window.start}T00:00:00.000Z`), lte: new Date(`${window.end}T00:00:00.000Z`) }, ...(r.instead ? { id: { not: r.instead.requestId } } : {}) },
+    _sum: { requestedQuantity: true },
+  });
+  return Math.round((Number(sum._sum.requestedQuantity ?? 0) + (r.instead?.days ?? 0)) * 100) / 100;
+}
 
 export const leaveSubject: WorkflowSubject = {
   subjectType: "LeaveRequest",
@@ -20,7 +40,8 @@ export const leaveSubject: WorkflowSubject = {
     const r = await tx.leaveRequest.findUnique({
       where: { id },
       include: {
-        leaveType: { select: { name: true, category: true, isPaid: true } },
+        // An event in force makes the name of the leave private, as in getPrivateLeaveTypeIds.
+        leaveType: { select: { name: true, category: true, isPaid: true, eventVersions: { where: { status: "ACTIVATED" }, select: { id: true }, take: 1 } } },
         employee: { select: { firstName: true, lastName: true, departmentId: true, user: { select: { id: true } } } },
         _count: { select: { attachments: true } },
       },
@@ -34,16 +55,20 @@ export const leaveSubject: WorkflowSubject = {
         })
       : [];
     const days = Number(r.requestedQuantity);
+    const checked = parseLeaveEvaluation(r.evaluation);
     const staffing = await staffingFor(tx, { departmentId: r.employee.departmentId, employeeId: r.employeeId, from: r.startDate, to: r.endDate });
     return {
       organizationId: r.organizationId,
-      requestType: leaveRequestType(r.leaveType.category),
+      requestType: leaveRequestType(r.leaveType.category, r.leaveTypeId),
       subjectEmployeeId: r.employeeId,
       positionId: null,
       days,
       amount: null,
       facts: {
         leaveCategory: r.leaveType.category,
+        leaveType: r.leaveTypeId,
+        // As worked out by the leave rules when it was sent in.
+        ...leaveRuleFacts(checked, days),
         hasDocument: r._count.attachments > 0 || r.physicalDocumentReceivedAt != null,
         isPaid: r.leaveType.isPaid,
         overlapping: colleagues.length,
@@ -51,6 +76,7 @@ export const leaveSubject: WorkflowSubject = {
         noticeDays: dayNumber(r.startDate) - dayNumber(r.submittedAt ?? r.createdAt),
       },
       label: `${leaveRequestTypeName(r)} ${r.requestNumber ?? "request"}`,
+      ...(r.leaveType.eventVersions.length ? { othersLabel: `Leave ${r.requestNumber ?? "request"}` } : {}),
       detail: `${formatDisplayDate(r.startDate)} to ${formatDisplayDate(r.endDate)} (${days} ${days === 1 ? "day" : "days"})`,
       employeeName: `${r.employee.firstName} ${r.employee.lastName}`,
       employeeUserId: r.employee.user?.id ?? null,
@@ -58,6 +84,15 @@ export const leaveSubject: WorkflowSubject = {
       moduleKey: "hr",
       open: OPEN.includes(r.status),
     };
+  },
+
+  async measure(tx, id, tests) {
+    const wanted = tests.filter((t) => t.field === "takenDays");
+    if (!wanted.length) return {};
+    const r = await tx.leaveRequest.findUniqueOrThrow({ where: { id }, select: { employeeId: true, leaveTypeId: true, startDate: true, endDate: true, leaveBalance: { select: { cycleStart: true, cycleEnd: true } } } });
+    const out: Record<string, number> = {};
+    for (const test of new Map(wanted.map((t) => [factKey(t), t])).values()) out[factKey(test)] = await daysTaken(tx, r, test.months ?? null);
+    return out;
   },
 
   // The leave checks, then a needed document that is still missing (leave rules: BEFORE_FINAL).

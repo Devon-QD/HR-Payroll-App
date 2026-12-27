@@ -4,8 +4,9 @@
  */
 import { prisma } from "@/lib/prisma";
 import { loadOrgSnapshot } from "@/src/modules/governance/data/load-snapshot";
+import { lineHistorySince, scheduledChanges, withLinesOn } from "@/src/modules/governance/data/lines-on";
 import { isAway } from "@/src/modules/governance/lib/authority";
-import { dayFrom, dayNumber, inDates, type OrgSnapshot } from "@/src/modules/governance/lib/model";
+import { dayFrom, dayNumber, inDates, type ContextType, type OrgSnapshot } from "@/src/modules/governance/lib/model";
 import { describeScope, findRuleConflicts, resolveRelationship } from "@/src/modules/governance/lib/rules";
 
 export const isoDay = (d: Date | null | undefined) => (d ? d.toISOString().slice(0, 10) : null);
@@ -24,7 +25,7 @@ export type MatrixCell = {
   source: "RULE" | "PERSON_SETTING" | "PERSON_LINE" | "POSITION_LINE" | null;
   inherited: boolean; mandatory: boolean; ruleId: string | null; why: string; from: string | null; to: string | null;
 };
-export type WorkspaceContext = { code: string; name: string; parentCode: string | null };
+export type WorkspaceContext = ContextType;
 export type Workspace = {
   asOf: string;
   people: WorkspacePerson[];
@@ -34,6 +35,8 @@ export type Workspace = {
   /** Switched-off ones too (isActive false): pickers offer only the ones on. */
   classifications: { id: string; code: string; name: string; grade: string | null; managementLevel: number | null; isActive: boolean }[];
   contexts: WorkspaceContext[];
+  /** Leave types without officers of their own. They follow their category until one is set. */
+  moreContexts: WorkspaceContext[];
   /** Types added in this organisation (not built in): these can be renamed or deleted. */
   customTypes: { code: string; name: string; description: string | null; parentCode: string | null }[];
   /** matrix[employeeId][contextCode] */
@@ -41,6 +44,14 @@ export type Workspace = {
   coverages: { id: string; kind: string; reference: string | null; fromUserId: string; toUserId: string; from: string; to: string | null; live: boolean }[];
   groups: { id: string; name: string; isActive: boolean; members: { positionId: string | null; userId: string | null }[] }[];
   users: { id: string; name: string; employeeId: string | null }[];
+  /** Agreed changes to come: which positions they move, and when. */
+  planned: { id: string; title: string; on: string; positionIds: string[] }[];
+  /** Acting appointments in force on this day. */
+  acting: { employeeId: string; positionId: string; to: string | null }[];
+  /** On an earlier date: the first day reporting history was kept. */
+  linesSince: string | null;
+  /** A second person approves reporting-line changes. */
+  approveReportingChanges: boolean;
   problems: { kind: "CIRCLE" | "NOT_IN_USE" | "NO_LINE" | "RULES" | "NO_POSITION"; text: string; href: string | null }[];
 };
 
@@ -80,13 +91,16 @@ export function findProblems(org: OrgSnapshot, at: Date): Workspace["problems"] 
 
 export async function loadWorkspace(organizationId: string, asOf?: Date): Promise<Workspace> {
   const at = dayFrom(dayNumber(asOf ?? new Date()));
-  const [org, classifications, minimums, stamps, customTypes] = await Promise.all([
+  const [loaded, classifications, minimums, stamps, customTypes, planned, linesSince] = await Promise.all([
     loadOrgSnapshot(organizationId, { asOf: at, history: asOf != null }),
     prisma.jobClassification.findMany({ where: { organizationId }, orderBy: [{ isActive: "desc" }, { managementLevel: "asc" }, { name: "asc" }] }),
     prisma.department.findMany({ where: { organizationId }, select: { id: true, minimumOnDuty: true } }),
     prisma.position.findMany({ where: { department: { organizationId } }, select: { id: true, updatedAt: true } }),
     prisma.relationshipType.findMany({ where: { organizationId, isSystem: false, isActive: true }, orderBy: { name: "asc" }, select: { code: true, name: true, description: true, parentCode: true } }),
+    scheduledChanges(organizationId),
+    asOf ? lineHistorySince() : null,
   ]);
+  const org = asOf ? await withLinesOn(loaded, isoDay(at)!) : loaded;
   // Looking back: a rule ended later was still in force on that day.
   if (asOf) {
     org.rules = org.rules.filter((r) => !r.endedAt || dayNumber(r.endedAt) > dayNumber(at)).map((r) => ({ ...r, endedAt: null }));
@@ -95,7 +109,9 @@ export async function loadWorkspace(organizationId: string, asOf?: Date): Promis
   const people = [...org.employees.values()].filter((e) => ["ACTIVE", "ON_LEAVE"].includes(e.status)).sort((a, b) => a.name.localeCompare(b.name));
   const heads = new Set([...org.departments.values()].flatMap((d) => d.managerPositionId ?? []));
   const matrix: Workspace["matrix"] = {};
-  for (const e of people) if (!e.isBoard) matrix[e.id] = Object.fromEntries([...org.contexts.keys()].map((c) => [c, matrixCell(org, e.id, c, at)]));
+  const named = new Set(org.rules.filter((r) => r.kind === "RELATIONSHIP" && !r.endedAt).map((r) => r.contextCode));
+  const contexts = [...org.contexts.values()].filter((c) => !c.leaveType || named.has(c.code));
+  for (const e of people) if (!e.isBoard) matrix[e.id] = Object.fromEntries(contexts.map((c) => [c.code, matrixCell(org, e.id, c.code, at)]));
   return {
     asOf: isoDay(at)!,
     people: people.map((e) => ({ id: e.id, name: e.name, number: e.number, userId: e.userId, canSignIn: e.userId != null && (org.users.get(e.userId)?.isActive ?? false), positionId: e.positionId, departmentId: e.departmentId, isActing: e.isActing, isBoard: e.isBoard, status: e.status, away: isAway(org, e.id, at), secondaryPositionIds: e.secondaryPositionIds, ownLine: e.reportsToPositionId != null })),
@@ -103,12 +119,17 @@ export async function loadWorkspace(organizationId: string, asOf?: Date): Promis
     departments: [...org.departments.values()].sort((a, b) => a.name.localeCompare(b.name)).map((d) => ({ id: d.id, name: d.name, parentId: d.parentId, managerPositionId: d.managerPositionId ?? null, minimumOnDuty: minimums.find((m) => m.id === d.id)?.minimumOnDuty ?? null })),
     locations: [...org.locations.values()].map((l) => ({ id: l.id, name: l.name })),
     classifications: classifications.map((c) => ({ id: c.id, code: c.code, name: c.name, grade: c.grade, managementLevel: c.managementLevel, isActive: c.isActive })),
-    contexts: [...org.contexts.values()],
+    contexts,
+    moreContexts: [...org.contexts.values()].filter((c) => c.leaveType?.isActive && !named.has(c.code)),
     customTypes,
     matrix,
     coverages: org.coverages.map((c) => ({ id: c.id, kind: c.kind, reference: c.reference, fromUserId: c.fromUserId, toUserId: c.toUserId, from: isoDay(c.startsOn)!, to: isoDay(c.endsOn), live: !c.revokedAt && inDates(at, c.startsOn, c.endsOn) })),
     groups: [...org.groups.values()].map((g) => ({ id: g.id, name: g.name, isActive: g.isActive, members: g.members.filter((m) => !m.endedAt && inDates(at, m.from, m.to)).map((m) => ({ positionId: m.positionId, userId: m.userId })) })),
     users: [...org.users.values()].filter((u) => u.isActive).map((u) => ({ id: u.id, name: u.name, employeeId: u.employeeId })).sort((a, b) => a.name.localeCompare(b.name)),
+    planned: planned.map((p) => ({ id: p.id, title: p.title, on: p.effectiveOn, positionIds: p.lines.map((l) => l.positionId) })),
+    acting: org.acting.filter((a) => inDates(at, a.from, a.to)).map((a) => ({ employeeId: a.employeeId, positionId: a.positionId, to: isoDay(a.to) })),
+    linesSince,
+    approveReportingChanges: org.policy.approveReportingChanges,
     problems: findProblems(org, at),
   };
 }

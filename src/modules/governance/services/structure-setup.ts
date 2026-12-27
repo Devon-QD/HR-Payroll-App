@@ -34,13 +34,15 @@ export async function setClassificationActive(actor: Actor, input: { id: string;
 
 /** Plain reasons, with counts, why a classification cannot be deleted. */
 async function classificationBlockers(tx: Tx, organizationId: string, id: string): Promise<string[]> {
-  const [positions, rules] = await Promise.all([
+  const [positions, rules, amounts] = await Promise.all([
     tx.position.count({ where: { jobClassificationId: id, department: { organizationId } } }),
     tx.governanceRule.count({ where: { organizationId, scopeType: "CLASSIFICATION", scopeId: id, endedAt: null } }),
+    tx.employmentProfileAmount.count({ where: { jobClassificationId: id } }),
   ]);
   const out: string[] = [];
   if (positions) out.push(`Used by ${plural(positions, "position", "positions")}. Give them another classification first, or switch this one off.`);
   if (rules) out.push(`${plural(rules, "reporting or approval rule names", "reporting or approval rules name")} it. End them first.`);
+  if (amounts) out.push("An employment profile sets days of leave by it, and past versions are kept. Switch it off instead.");
   return out;
 }
 

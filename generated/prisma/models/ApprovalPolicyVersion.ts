@@ -51,6 +51,12 @@ export type ApprovalPolicyVersionMinAggregateOutputType = {
   activatedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
+  editedByUserId: string | null
+  submittedByUserId: string | null
+  submittedAt: Date | null
+  reviewedByUserId: string | null
+  reviewedAt: Date | null
+  reviewNote: string | null
 }
 
 export type ApprovalPolicyVersionMaxAggregateOutputType = {
@@ -66,6 +72,12 @@ export type ApprovalPolicyVersionMaxAggregateOutputType = {
   activatedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
+  editedByUserId: string | null
+  submittedByUserId: string | null
+  submittedAt: Date | null
+  reviewedByUserId: string | null
+  reviewedAt: Date | null
+  reviewNote: string | null
 }
 
 export type ApprovalPolicyVersionCountAggregateOutputType = {
@@ -82,6 +94,13 @@ export type ApprovalPolicyVersionCountAggregateOutputType = {
   activatedAt: number
   createdAt: number
   updatedAt: number
+  editedByUserId: number
+  submittedByUserId: number
+  submittedAt: number
+  reviewedByUserId: number
+  reviewedAt: number
+  reviewNote: number
+  impact: number
   _all: number
 }
 
@@ -107,6 +126,12 @@ export type ApprovalPolicyVersionMinAggregateInputType = {
   activatedAt?: true
   createdAt?: true
   updatedAt?: true
+  editedByUserId?: true
+  submittedByUserId?: true
+  submittedAt?: true
+  reviewedByUserId?: true
+  reviewedAt?: true
+  reviewNote?: true
 }
 
 export type ApprovalPolicyVersionMaxAggregateInputType = {
@@ -122,6 +147,12 @@ export type ApprovalPolicyVersionMaxAggregateInputType = {
   activatedAt?: true
   createdAt?: true
   updatedAt?: true
+  editedByUserId?: true
+  submittedByUserId?: true
+  submittedAt?: true
+  reviewedByUserId?: true
+  reviewedAt?: true
+  reviewNote?: true
 }
 
 export type ApprovalPolicyVersionCountAggregateInputType = {
@@ -138,6 +169,13 @@ export type ApprovalPolicyVersionCountAggregateInputType = {
   activatedAt?: true
   createdAt?: true
   updatedAt?: true
+  editedByUserId?: true
+  submittedByUserId?: true
+  submittedAt?: true
+  reviewedByUserId?: true
+  reviewedAt?: true
+  reviewNote?: true
+  impact?: true
   _all?: true
 }
 
@@ -241,6 +279,13 @@ export type ApprovalPolicyVersionGroupByOutputType = {
   activatedAt: Date | null
   createdAt: Date
   updatedAt: Date
+  editedByUserId: string | null
+  submittedByUserId: string | null
+  submittedAt: Date | null
+  reviewedByUserId: string | null
+  reviewedAt: Date | null
+  reviewNote: string | null
+  impact: runtime.JsonValue | null
   _count: ApprovalPolicyVersionCountAggregateOutputType | null
   _avg: ApprovalPolicyVersionAvgAggregateOutputType | null
   _sum: ApprovalPolicyVersionSumAggregateOutputType | null
@@ -280,6 +325,13 @@ export type ApprovalPolicyVersionWhereInput = {
   activatedAt?: Prisma.DateTimeNullableFilter<"ApprovalPolicyVersion"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"ApprovalPolicyVersion"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ApprovalPolicyVersion"> | Date | string
+  editedByUserId?: Prisma.StringNullableFilter<"ApprovalPolicyVersion"> | string | null
+  submittedByUserId?: Prisma.StringNullableFilter<"ApprovalPolicyVersion"> | string | null
+  submittedAt?: Prisma.DateTimeNullableFilter<"ApprovalPolicyVersion"> | Date | string | null
+  reviewedByUserId?: Prisma.StringNullableFilter<"ApprovalPolicyVersion"> | string | null
+  reviewedAt?: Prisma.DateTimeNullableFilter<"ApprovalPolicyVersion"> | Date | string | null
+  reviewNote?: Prisma.StringNullableFilter<"ApprovalPolicyVersion"> | string | null
+  impact?: Prisma.JsonNullableFilter<"ApprovalPolicyVersion">
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
 }
 
@@ -297,6 +349,13 @@ export type ApprovalPolicyVersionOrderByWithRelationInput = {
   activatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  editedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  submittedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  submittedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  reviewedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  reviewedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  reviewNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  impact?: Prisma.SortOrderInput | Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
 }
 
@@ -318,6 +377,13 @@ export type ApprovalPolicyVersionWhereUniqueInput = Prisma.AtLeast<{
   activatedAt?: Prisma.DateTimeNullableFilter<"ApprovalPolicyVersion"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"ApprovalPolicyVersion"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ApprovalPolicyVersion"> | Date | string
+  editedByUserId?: Prisma.StringNullableFilter<"ApprovalPolicyVersion"> | string | null
+  submittedByUserId?: Prisma.StringNullableFilter<"ApprovalPolicyVersion"> | string | null
+  submittedAt?: Prisma.DateTimeNullableFilter<"ApprovalPolicyVersion"> | Date | string | null
+  reviewedByUserId?: Prisma.StringNullableFilter<"ApprovalPolicyVersion"> | string | null
+  reviewedAt?: Prisma.DateTimeNullableFilter<"ApprovalPolicyVersion"> | Date | string | null
+  reviewNote?: Prisma.StringNullableFilter<"ApprovalPolicyVersion"> | string | null
+  impact?: Prisma.JsonNullableFilter<"ApprovalPolicyVersion">
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
 }, "id" | "organizationId_processKey_version">
 
@@ -335,6 +401,13 @@ export type ApprovalPolicyVersionOrderByWithAggregationInput = {
   activatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  editedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  submittedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  submittedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  reviewedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  reviewedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  reviewNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  impact?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ApprovalPolicyVersionCountOrderByAggregateInput
   _avg?: Prisma.ApprovalPolicyVersionAvgOrderByAggregateInput
   _max?: Prisma.ApprovalPolicyVersionMaxOrderByAggregateInput
@@ -359,6 +432,13 @@ export type ApprovalPolicyVersionScalarWhereWithAggregatesInput = {
   activatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ApprovalPolicyVersion"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ApprovalPolicyVersion"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"ApprovalPolicyVersion"> | Date | string
+  editedByUserId?: Prisma.StringNullableWithAggregatesFilter<"ApprovalPolicyVersion"> | string | null
+  submittedByUserId?: Prisma.StringNullableWithAggregatesFilter<"ApprovalPolicyVersion"> | string | null
+  submittedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ApprovalPolicyVersion"> | Date | string | null
+  reviewedByUserId?: Prisma.StringNullableWithAggregatesFilter<"ApprovalPolicyVersion"> | string | null
+  reviewedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ApprovalPolicyVersion"> | Date | string | null
+  reviewNote?: Prisma.StringNullableWithAggregatesFilter<"ApprovalPolicyVersion"> | string | null
+  impact?: Prisma.JsonNullableWithAggregatesFilter<"ApprovalPolicyVersion">
 }
 
 export type ApprovalPolicyVersionCreateInput = {
@@ -374,6 +454,13 @@ export type ApprovalPolicyVersionCreateInput = {
   activatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  editedByUserId?: string | null
+  submittedByUserId?: string | null
+  submittedAt?: Date | string | null
+  reviewedByUserId?: string | null
+  reviewedAt?: Date | string | null
+  reviewNote?: string | null
+  impact?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   organization: Prisma.OrganizationCreateNestedOneWithoutApprovalPolicyVersionsInput
 }
 
@@ -391,6 +478,13 @@ export type ApprovalPolicyVersionUncheckedCreateInput = {
   activatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  editedByUserId?: string | null
+  submittedByUserId?: string | null
+  submittedAt?: Date | string | null
+  reviewedByUserId?: string | null
+  reviewedAt?: Date | string | null
+  reviewNote?: string | null
+  impact?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type ApprovalPolicyVersionUpdateInput = {
@@ -406,6 +500,13 @@ export type ApprovalPolicyVersionUpdateInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  editedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  impact?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutApprovalPolicyVersionsNestedInput
 }
 
@@ -423,6 +524,13 @@ export type ApprovalPolicyVersionUncheckedUpdateInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  editedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  impact?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type ApprovalPolicyVersionCreateManyInput = {
@@ -439,6 +547,13 @@ export type ApprovalPolicyVersionCreateManyInput = {
   activatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  editedByUserId?: string | null
+  submittedByUserId?: string | null
+  submittedAt?: Date | string | null
+  reviewedByUserId?: string | null
+  reviewedAt?: Date | string | null
+  reviewNote?: string | null
+  impact?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type ApprovalPolicyVersionUpdateManyMutationInput = {
@@ -454,6 +569,13 @@ export type ApprovalPolicyVersionUpdateManyMutationInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  editedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  impact?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type ApprovalPolicyVersionUncheckedUpdateManyInput = {
@@ -470,6 +592,13 @@ export type ApprovalPolicyVersionUncheckedUpdateManyInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  editedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  impact?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type ApprovalPolicyVersionListRelationFilter = {
@@ -502,6 +631,13 @@ export type ApprovalPolicyVersionCountOrderByAggregateInput = {
   activatedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  editedByUserId?: Prisma.SortOrder
+  submittedByUserId?: Prisma.SortOrder
+  submittedAt?: Prisma.SortOrder
+  reviewedByUserId?: Prisma.SortOrder
+  reviewedAt?: Prisma.SortOrder
+  reviewNote?: Prisma.SortOrder
+  impact?: Prisma.SortOrder
 }
 
 export type ApprovalPolicyVersionAvgOrderByAggregateInput = {
@@ -521,6 +657,12 @@ export type ApprovalPolicyVersionMaxOrderByAggregateInput = {
   activatedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  editedByUserId?: Prisma.SortOrder
+  submittedByUserId?: Prisma.SortOrder
+  submittedAt?: Prisma.SortOrder
+  reviewedByUserId?: Prisma.SortOrder
+  reviewedAt?: Prisma.SortOrder
+  reviewNote?: Prisma.SortOrder
 }
 
 export type ApprovalPolicyVersionMinOrderByAggregateInput = {
@@ -536,6 +678,12 @@ export type ApprovalPolicyVersionMinOrderByAggregateInput = {
   activatedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  editedByUserId?: Prisma.SortOrder
+  submittedByUserId?: Prisma.SortOrder
+  submittedAt?: Prisma.SortOrder
+  reviewedByUserId?: Prisma.SortOrder
+  reviewedAt?: Prisma.SortOrder
+  reviewNote?: Prisma.SortOrder
 }
 
 export type ApprovalPolicyVersionSumOrderByAggregateInput = {
@@ -601,6 +749,13 @@ export type ApprovalPolicyVersionCreateWithoutOrganizationInput = {
   activatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  editedByUserId?: string | null
+  submittedByUserId?: string | null
+  submittedAt?: Date | string | null
+  reviewedByUserId?: string | null
+  reviewedAt?: Date | string | null
+  reviewNote?: string | null
+  impact?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type ApprovalPolicyVersionUncheckedCreateWithoutOrganizationInput = {
@@ -616,6 +771,13 @@ export type ApprovalPolicyVersionUncheckedCreateWithoutOrganizationInput = {
   activatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  editedByUserId?: string | null
+  submittedByUserId?: string | null
+  submittedAt?: Date | string | null
+  reviewedByUserId?: string | null
+  reviewedAt?: Date | string | null
+  reviewNote?: string | null
+  impact?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type ApprovalPolicyVersionCreateOrConnectWithoutOrganizationInput = {
@@ -661,6 +823,13 @@ export type ApprovalPolicyVersionScalarWhereInput = {
   activatedAt?: Prisma.DateTimeNullableFilter<"ApprovalPolicyVersion"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"ApprovalPolicyVersion"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ApprovalPolicyVersion"> | Date | string
+  editedByUserId?: Prisma.StringNullableFilter<"ApprovalPolicyVersion"> | string | null
+  submittedByUserId?: Prisma.StringNullableFilter<"ApprovalPolicyVersion"> | string | null
+  submittedAt?: Prisma.DateTimeNullableFilter<"ApprovalPolicyVersion"> | Date | string | null
+  reviewedByUserId?: Prisma.StringNullableFilter<"ApprovalPolicyVersion"> | string | null
+  reviewedAt?: Prisma.DateTimeNullableFilter<"ApprovalPolicyVersion"> | Date | string | null
+  reviewNote?: Prisma.StringNullableFilter<"ApprovalPolicyVersion"> | string | null
+  impact?: Prisma.JsonNullableFilter<"ApprovalPolicyVersion">
 }
 
 export type ApprovalPolicyVersionCreateManyOrganizationInput = {
@@ -676,6 +845,13 @@ export type ApprovalPolicyVersionCreateManyOrganizationInput = {
   activatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  editedByUserId?: string | null
+  submittedByUserId?: string | null
+  submittedAt?: Date | string | null
+  reviewedByUserId?: string | null
+  reviewedAt?: Date | string | null
+  reviewNote?: string | null
+  impact?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type ApprovalPolicyVersionUpdateWithoutOrganizationInput = {
@@ -691,6 +867,13 @@ export type ApprovalPolicyVersionUpdateWithoutOrganizationInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  editedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  impact?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type ApprovalPolicyVersionUncheckedUpdateWithoutOrganizationInput = {
@@ -706,6 +889,13 @@ export type ApprovalPolicyVersionUncheckedUpdateWithoutOrganizationInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  editedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  impact?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type ApprovalPolicyVersionUncheckedUpdateManyWithoutOrganizationInput = {
@@ -721,6 +911,13 @@ export type ApprovalPolicyVersionUncheckedUpdateManyWithoutOrganizationInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  editedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  impact?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 
@@ -739,6 +936,13 @@ export type ApprovalPolicyVersionSelect<ExtArgs extends runtime.Types.Extensions
   activatedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  editedByUserId?: boolean
+  submittedByUserId?: boolean
+  submittedAt?: boolean
+  reviewedByUserId?: boolean
+  reviewedAt?: boolean
+  reviewNote?: boolean
+  impact?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["approvalPolicyVersion"]>
 
@@ -756,6 +960,13 @@ export type ApprovalPolicyVersionSelectCreateManyAndReturn<ExtArgs extends runti
   activatedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  editedByUserId?: boolean
+  submittedByUserId?: boolean
+  submittedAt?: boolean
+  reviewedByUserId?: boolean
+  reviewedAt?: boolean
+  reviewNote?: boolean
+  impact?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["approvalPolicyVersion"]>
 
@@ -773,6 +984,13 @@ export type ApprovalPolicyVersionSelectUpdateManyAndReturn<ExtArgs extends runti
   activatedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  editedByUserId?: boolean
+  submittedByUserId?: boolean
+  submittedAt?: boolean
+  reviewedByUserId?: boolean
+  reviewedAt?: boolean
+  reviewNote?: boolean
+  impact?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["approvalPolicyVersion"]>
 
@@ -790,9 +1008,16 @@ export type ApprovalPolicyVersionSelectScalar = {
   activatedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  editedByUserId?: boolean
+  submittedByUserId?: boolean
+  submittedAt?: boolean
+  reviewedByUserId?: boolean
+  reviewedAt?: boolean
+  reviewNote?: boolean
+  impact?: boolean
 }
 
-export type ApprovalPolicyVersionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "processKey" | "version" | "status" | "config" | "changeNote" | "effectiveFrom" | "createdByUserId" | "activatedByUserId" | "activatedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["approvalPolicyVersion"]>
+export type ApprovalPolicyVersionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "processKey" | "version" | "status" | "config" | "changeNote" | "effectiveFrom" | "createdByUserId" | "activatedByUserId" | "activatedAt" | "createdAt" | "updatedAt" | "editedByUserId" | "submittedByUserId" | "submittedAt" | "reviewedByUserId" | "reviewedAt" | "reviewNote" | "impact", ExtArgs["result"]["approvalPolicyVersion"]>
 export type ApprovalPolicyVersionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
@@ -828,6 +1053,22 @@ export type $ApprovalPolicyVersionPayload<ExtArgs extends runtime.Types.Extensio
     activatedAt: Date | null
     createdAt: Date
     updatedAt: Date
+    /**
+     * Who last changed the draft, when that was not its creator.
+     */
+    editedByUserId: string | null
+    submittedByUserId: string | null
+    submittedAt: Date | null
+    /**
+     * Who approved or declined it, and why.
+     */
+    reviewedByUserId: string | null
+    reviewedAt: Date | null
+    reviewNote: string | null
+    /**
+     * Who it would change, as shown when it was sent or published.
+     */
+    impact: runtime.JsonValue | null
   }, ExtArgs["result"]["approvalPolicyVersion"]>
   composites: {}
 }
@@ -1265,6 +1506,13 @@ export interface ApprovalPolicyVersionFieldRefs {
   readonly activatedAt: Prisma.FieldRef<"ApprovalPolicyVersion", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"ApprovalPolicyVersion", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"ApprovalPolicyVersion", 'DateTime'>
+  readonly editedByUserId: Prisma.FieldRef<"ApprovalPolicyVersion", 'String'>
+  readonly submittedByUserId: Prisma.FieldRef<"ApprovalPolicyVersion", 'String'>
+  readonly submittedAt: Prisma.FieldRef<"ApprovalPolicyVersion", 'DateTime'>
+  readonly reviewedByUserId: Prisma.FieldRef<"ApprovalPolicyVersion", 'String'>
+  readonly reviewedAt: Prisma.FieldRef<"ApprovalPolicyVersion", 'DateTime'>
+  readonly reviewNote: Prisma.FieldRef<"ApprovalPolicyVersion", 'String'>
+  readonly impact: Prisma.FieldRef<"ApprovalPolicyVersion", 'Json'>
 }
     
 

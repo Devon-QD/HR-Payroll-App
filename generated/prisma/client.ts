@@ -1152,6 +1152,26 @@ export type ApprovalPolicyVersion = Prisma.ApprovalPolicyVersionModel
  */
 export type AppraisalTemplate = Prisma.AppraisalTemplateModel
 /**
+ * Model AppraisalReview
+ * Ratings by anyone other than the employee and the supervisor.
+ */
+export type AppraisalReview = Prisma.AppraisalReviewModel
+/**
+ * Model AppraisalRevision
+ * The ratings, comments and response as they stood each time they were about to change.
+ */
+export type AppraisalRevision = Prisma.AppraisalRevisionModel
+/**
+ * Model AppraisalAppeal
+ * A formal appeal after the appraisal is finished. One open at a time (partial unique index).
+ */
+export type AppraisalAppeal = Prisma.AppraisalAppealModel
+/**
+ * Model AppraisalFollowUp
+ * Something agreed for after the appraisal, with a day to look at it again.
+ */
+export type AppraisalFollowUp = Prisma.AppraisalFollowUpModel
+/**
  * Model AppraisalTemplateSection
  * 
  */
@@ -1452,6 +1472,24 @@ export type WorkflowTemplate = Prisma.WorkflowTemplateModel
  * A database trigger refuses updates.
  */
 export type WorkflowDecision = Prisma.WorkflowDecisionModel
+/**
+ * Model ReportingLineHistory
+ * A reporting line that has been replaced. Written only by the database
+ * (trigger reporting_line_history), so no writer can miss it. The line in
+ * force now stays on the position or assignment and is never copied here.
+ */
+export type ReportingLineHistory = Prisma.ReportingLineHistoryModel
+/**
+ * Model OrgChangeSet
+ * Reporting-line changes prepared together, checked together and put into
+ * effect together on one day. Nothing here is a current line.
+ */
+export type OrgChangeSet = Prisma.OrgChangeSetModel
+/**
+ * Model OrgChangeItem
+ * 
+ */
+export type OrgChangeItem = Prisma.OrgChangeItemModel
 /**
  * Model GovernanceOutbox
  * Written in the same transaction as the outcome, delivered afterwards.

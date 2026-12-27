@@ -29,6 +29,8 @@ export type TemplateInput = {
   name: string;
   description: string;
   requireCommentAtExtremes: boolean;
+  /** Days to appeal a finished appraisal. Null = no appeals. */
+  appealDays?: number | null;
   ratingLabels: RatingLabel[];
   sections: TemplateSectionInput[];
 };
@@ -100,6 +102,7 @@ export function parseTemplateInput(raw: unknown): TemplateInput | null {
     name: text(v.name, 120),
     description: text(v.description, 2000),
     requireCommentAtExtremes: v.requireCommentAtExtremes !== false,
+    appealDays: v.appealDays === null || v.appealDays === undefined || v.appealDays === "" ? null : Number(v.appealDays),
     ratingLabels: parseRatingLabels(v.ratingLabels).map((l, i) => {
       const given = Array.isArray(v.ratingLabels) ? (v.ratingLabels[i] as Partial<RatingLabel> | undefined) : undefined;
       return { ...l, label: text(given?.label ?? l.label, 40) || l.label, description: text(given?.description ?? l.description, 300) };
@@ -134,6 +137,7 @@ export function validateTemplate(input: TemplateInput): TemplateErrors {
   const errors: string[] = [];
   const fieldErrors: Record<string, string> = {};
   if (input.name.length < 3) fieldErrors.name = "Give the template a name (at least 3 characters).";
+  if (input.appealDays != null && !(Number.isInteger(input.appealDays) && input.appealDays >= 1 && input.appealDays <= 365)) fieldErrors.appealDays = "Give 1 to 365 days, or leave it empty for no appeals.";
   if (input.sections.length === 0) errors.push("Add at least one section.");
   if (input.sections.length > MAX_SECTIONS) errors.push(`Use at most ${MAX_SECTIONS} sections.`);
   input.ratingLabels.forEach((l) => {

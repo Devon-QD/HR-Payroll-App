@@ -78,6 +78,10 @@ function assigneeDisplayName(step: {
 export async function previewLeaveRequestRoute(input: {
   employeeId: string;
   leaveTypeCategory: string;
+  /** The leave type, where a type may have a route of its own. */
+  leaveTypeId?: string;
+  /** Working days asked for, when known. */
+  days?: number | null;
   mode: string;
   historicalRecord?: boolean;
 }): Promise<LeaveRequestRoutePreview> {
@@ -176,7 +180,7 @@ export async function previewLeaveRequestRoute(input: {
   // the one submit will use); otherwise the legacy route, as before.
   const engineSettings = await getWorkflowEngineSettings(employee.organizationId);
   if (engineSettings.leaveMode === "GOVERNANCE") {
-    return previewGovernedLeave({ organizationId: employee.organizationId, employeeId: employee.id, category });
+    return previewGovernedLeave({ organizationId: employee.organizationId, employeeId: employee.id, category, leaveTypeId: typeof input.leaveTypeId === "string" ? input.leaveTypeId : null, days: typeof input.days === "number" && input.days > 0 ? input.days : null });
   }
   const resolved =
     engineSettings.leaveMode === "AUTHORITATIVE"

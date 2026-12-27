@@ -5,6 +5,8 @@ import { payRulesOn } from "@/src/modules/payroll/lib/pay-rules";
 import { getPayRunProblemsById } from "@/src/modules/payroll/data/get-pay-run-problems";
 import { countProblems, problemSummary } from "@/src/modules/payroll/lib/pay-problems";
 import { filingReminder, td4Reminder, type HomeReminder } from "@/src/core/dashboard/home-signals";
+import { TODO_ACTIONS } from "@/src/modules/appraisals/lib/appraisal-flow";
+import { listWorkflowTodos, type WorkflowTodo } from "@/src/modules/governance/data/workflow-todos";
 import { getMyAppraisals } from "@/src/modules/appraisals/data/get-appraisals";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
@@ -36,6 +38,7 @@ export type HomeSignals = {
   missingDocumentCount: number;
   appraisalsWaitingCount: number;
   openCaseCount: number;
+  workflowTodos: WorkflowTodo[];
   forYou: HomeForYouItem[];
 };
 
@@ -51,6 +54,7 @@ const EMPTY: HomeSignals = {
   missingDocumentCount: 0,
   appraisalsWaitingCount: 0,
   openCaseCount: 0,
+  workflowTodos: [],
   forYou: [],
 };
 
@@ -167,9 +171,13 @@ export async function getHomeSignals(): Promise<HomeSignals> {
       });
     })(),
     (async () => {
+      signals.workflowTodos = await listWorkflowTodos(capabilities.userId, organizationId, capabilities.employeeId, capabilities.permissions.join(" "));
+    })(),
+    (async () => {
       const appraisals = await getMyAppraisals();
       if (!appraisals) return;
-      signals.appraisalsWaitingCount = appraisals.toAct.length;
+      // Their own appraisal counts too, while it is waiting for them.
+      signals.appraisalsWaitingCount = appraisals.toAct.length + appraisals.mine.filter((a) => a.myActions.some((x) => TODO_ACTIONS.includes(x))).length;
       const own = appraisals.mine.find(
         (item) => item.stage !== "APPROVED" && item.stage !== "CANCELLED",
       );

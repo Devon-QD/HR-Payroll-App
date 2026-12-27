@@ -15,15 +15,19 @@ import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organizatio
 import { updatePositionReporting } from "@/src/modules/hr/actions/update-position-reporting";
 import { getGovernanceViewer } from "@/src/modules/governance/data/access";
 import { loadOrgSnapshot } from "@/src/modules/governance/data/load-snapshot";
+import { isCategory } from "@/src/modules/governance/lib/library";
 import { DUPLICATE_POLICIES, FALLBACK_STEPS, PENDING_POLICIES, SCOPE_TYPES, type GovernancePolicy, type ScopeType, type WorkflowGraph } from "@/src/modules/governance/lib/model";
 import * as setup from "@/src/modules/governance/services/authority-setup";
+import { parseNoticeSettings, type NoticeSettings } from "@/src/modules/governance/lib/notices";
+import { getNoticeSettings, saveNoticeSettings } from "@/src/modules/governance/services/notices";
 import { recheckOpenWorkflows } from "@/src/modules/governance/services/engine";
-import { previewImpact, simulateRequest, type Impact, type ProposedChange, type RouteView } from "@/src/modules/governance/services/impact";
+import { previewImpact, previewPublish, type PublishImpact, routesFor, simulateRequest, type Impact, type ProposedChange, type RouteSummary, type RouteView } from "@/src/modules/governance/services/impact";
 import { refreshLeaveCover } from "@/src/modules/governance/services/leave-checks";
 import { getGovernancePolicy, parseGovernancePolicy, saveGovernancePolicy } from "@/src/modules/governance/services/policy";
 import { audit, changing, refuse, type Actor, type Result } from "@/src/modules/governance/services/shared";
 import * as structure from "@/src/modules/governance/services/structure-setup";
 import * as templates from "@/src/modules/governance/services/templates";
+import * as review from "@/src/modules/governance/services/workflow-review";
 
 const text = (v: unknown, max = 500) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const list = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").slice(0, 500) : []);
@@ -152,13 +156,23 @@ export async function previewRoute(input: { employeeId: string; requestType: str
   return simulateRequest(viewer.organizationId, { employeeId: text(input.employeeId), requestType: text(input.requestType), days: days != null && Number.isFinite(days) ? days : null, amount: money != null && Number.isFinite(money) ? money : null, asOf: day(input.asOf), facts: input.facts, graph });
 }
 
+/** One kind of request for many people at once, from one reading. Read only. */
+export async function checkRoutes(input: { employeeIds: string[]; requestType: string; days?: number | null; amount?: number | null; asOf?: string | null; facts?: Record<string, string | number | boolean | null> }): Promise<RouteSummary[]> {
+  const viewer = await getGovernanceViewer();
+  if (!viewer.canView) return [];
+  const days = amount(input.days), money = amount(input.amount);
+  // Everyone at once, so no cut-off at the usual list length.
+  const ids = Array.isArray(input.employeeIds) ? [...new Set(input.employeeIds.filter((x) => typeof x === "string"))] : [];
+  return routesFor(viewer.organizationId, ids, { requestType: text(input.requestType), days: days != null && Number.isFinite(days) ? days : null, amount: money != null && Number.isFinite(money) ? money : null, asOf: day(input.asOf), facts: input.facts });
+}
+
 // ---------------------------------------------------------------- signing authority
 
-export async function saveAuthority(input: { name: string; holderType: "POSITION" | "USER" | "GROUP"; holderId: string; actions: string[]; requestTypes: string[]; scopeType: string; scopeId: string | null; maxDays: number | null; maxAmount: number | null; canDelegate: boolean; from: string; to: string | null; reason: string }): Promise<Result> {
+export async function saveAuthority(input: { name: string; holderType: "POSITION" | "USER" | "GROUP" | "ACTING"; holderId: string; actions: string[]; requestTypes: string[]; scopeType: string; scopeId: string | null; maxDays: number | null; maxAmount: number | null; canDelegate: boolean; from: string; to: string | null; reason: string }): Promise<Result> {
   const gate = await actorFor("governance.authority.manage");
   if (!gate.ok) return gate;
   const from = day(input.from);
-  if (!from || !["POSITION", "USER", "GROUP"].includes(input.holderType)) return refuse("Check the dates and the holder.");
+  if (!from || !["POSITION", "USER", "GROUP", "ACTING"].includes(input.holderType)) return refuse("Check the dates and the holder.");
   const result = await setup.grantAuthority(gate.actor, { name: text(input.name, 120), holderType: input.holderType, holderId: text(input.holderId), actions: list(input.actions), requestTypes: list(input.requestTypes), scopeType: text(input.scopeType), scopeId: input.scopeId || null, maxDays: amount(input.maxDays), maxAmount: amount(input.maxAmount), canDelegate: input.canDelegate === true, effectiveFrom: from, effectiveTo: input.to ? day(input.to) : null, reason: text(input.reason) });
   if (result.ok) await settle(gate.actor.organizationId, "Signing authority changed.");
   return result;
@@ -270,6 +284,22 @@ export async function saveGovernanceSettings(input: GovernancePolicy): Promise<R
   return result;
 }
 
+export async function saveWorkflowNotices(input: NoticeSettings): Promise<Result> {
+  const gate = await actorFor("governance.manage");
+  if (!gate.ok) return gate;
+  const { actor } = gate, after = parseNoticeSettings(input);
+  if (after.warnHours !== input?.warnHours) return refuse("Warn between 1 and 240 hours before.");
+  if (after.maxReminders !== (input.maxReminders ?? null)) return refuse("Allow between 1 and 50 reminders, or leave it empty for no limit.");
+  const result = await changing(actor.organizationId, async (tx) => {
+    const before = await getNoticeSettings(actor.organizationId, tx);
+    await saveNoticeSettings(tx, actor.organizationId, after);
+    await audit(tx, actor, { action: "UPDATE", entityType: "WorkflowNotices", entityId: actor.organizationId, description: "Changed which workflow notices are sent.", before, after });
+    return { ok: true as const, message: "Saved." };
+  });
+  revalidatePath("/governance/settings");
+  return result;
+}
+
 // ---------------------------------------------------------------- structure
 
 async function structureChange(run: (actor: Actor) => Promise<Result>): Promise<Result> {
@@ -312,12 +342,14 @@ export async function removeExtraPosition(input: { employeeId: string; positionI
 
 // ---------------------------------------------------------------- Workflow Studio
 
+const category = (v: unknown) => { const id = text(v, 40); return isCategory(id) ? id : undefined; };
+
 export async function createWorkflow(input: { name: string; description: string; family: string; graph: WorkflowGraph }): Promise<Result<{ templateId?: string }>> {
   const gate = await actorFor("governance.manage", "governance.workflow.publish");
   if (!gate.ok) return gate;
   const graph = templates.parseGraph(input.graph);
   if (!graph) return refuse("This approval route couldn't be read. Refresh the page and try again.");
-  const result = await templates.createTemplate(gate.actor, { name: text(input.name, 120), description: text(input.description), family: text(input.family, 40) || "leave", graph });
+  const result = await templates.createTemplate(gate.actor, { name: text(input.name, 120), description: text(input.description), family: category(input.family) ?? "leave", graph });
   if (result.ok) revalidatePath("/governance/studio");
   return result;
 }
@@ -332,10 +364,28 @@ export async function saveWorkflowDraft(input: { templateId: string; graph: Work
   return result;
 }
 
-export async function renameWorkflow(input: { templateId: string; name: string; description: string }): Promise<Result> {
+export async function renameWorkflow(input: { templateId: string; name: string; description: string; family?: string }): Promise<Result> {
   const gate = await actorFor("governance.manage", "governance.workflow.publish");
   if (!gate.ok) return gate;
-  const result = await templates.renameTemplate(gate.actor, { templateId: text(input.templateId), name: text(input.name, 120), description: text(input.description) });
+  const result = await templates.renameTemplate(gate.actor, { templateId: text(input.templateId), name: text(input.name, 120), description: text(input.description), family: category(input.family) });
+  if (result.ok) revalidatePath("/governance", "layout");
+  return result;
+}
+
+export async function copyWorkflow(templateId: string): Promise<Result<{ templateId?: string }>> {
+  const gate = await actorFor("governance.manage", "governance.workflow.publish");
+  if (!gate.ok) return gate;
+  const result = await templates.duplicateTemplate(gate.actor, text(templateId));
+  if (result.ok) revalidatePath("/governance/studio", "layout");
+  return result;
+}
+
+/** Put away, or bring back. */
+export async function archiveWorkflow(input: { templateId: string; archive: boolean }): Promise<Result> {
+  const gate = await actorFor("governance.manage", "governance.workflow.publish");
+  if (!gate.ok) return gate;
+  const templateId = text(input.templateId);
+  const result = input.archive === true ? await templates.archiveTemplate(gate.actor, { templateId, mayPublish: (await getGovernanceViewer()).canPublish }) : await templates.restoreTemplate(gate.actor, templateId);
   if (result.ok) revalidatePath("/governance", "layout");
   return result;
 }
@@ -357,10 +407,53 @@ export async function checkWorkflow(graph: WorkflowGraph): Promise<{ level: "err
   return templates.checkGraph(parsed, await loadOrgSnapshot(viewer.organizationId));
 }
 
-export async function publishWorkflow(input: { templateId: string; from: string | null }): Promise<Result> {
+/** Who the draft would change. Read before publishing, sending or approving it. */
+export async function reviewPublish(input: { templateId: string; graph: WorkflowGraph; on: string | null }): Promise<PublishImpact | { error: string }> {
+  const viewer = await getGovernanceViewer();
+  const graph = templates.parseGraph(input.graph);
+  if (!viewer.canView || !graph) return { error: "What this changes could not be worked out." };
+  return previewPublish(viewer.organizationId, text(input.templateId), graph, input.on ? day(input.on) : null);
+}
+
+/** What is saved as a version, never what the browser says it is. */
+async function savedImpact(organizationId: string, templateId: string, status: "DRAFT" | "SUBMITTED", on: Date | null): Promise<PublishImpact | null> {
+  const row = await prisma.approvalPolicyVersion.findFirst({ where: { organizationId, processKey: templates.templateKey(templateId), status }, select: { config: true, effectiveFrom: true } });
+  return row ? previewPublish(organizationId, templateId, row.config as unknown as WorkflowGraph, on ?? row.effectiveFrom) : null;
+}
+
+export async function submitWorkflow(input: { templateId: string; from: string | null; expectedUpdatedAt: string | null }): Promise<Result> {
+  const gate = await actorFor("governance.manage", "governance.workflow.publish");
+  if (!gate.ok) return gate;
+  const { organizationId } = gate.actor, templateId = text(input.templateId), from = input.from ? day(input.from) : null;
+  const result = await review.submitDraft(gate.actor, { templateId, org: await loadOrgSnapshot(organizationId), effectiveFrom: from, expectedUpdatedAt: input.expectedUpdatedAt, impact: await savedImpact(organizationId, templateId, "DRAFT", from) });
+  if (result.ok) revalidatePath("/governance", "layout");
+  return result;
+}
+
+export async function decideWorkflow(input: { templateId: string; versionId: string; approve: boolean; note: string; seen: string }): Promise<Result> {
   const gate = await actorFor("governance.workflow.publish");
   if (!gate.ok) return gate;
-  const result = await templates.publishDraft(gate.actor, { templateId: text(input.templateId), org: await loadOrgSnapshot(gate.actor.organizationId), effectiveFrom: input.from ? day(input.from) : null });
+  const { organizationId } = gate.actor;
+  const result = await review.decideVersion(gate.actor, { versionId: text(input.versionId), approve: input.approve === true, note: text(input.note, 1000), seen: text(input.seen), org: await loadOrgSnapshot(organizationId), impact: input.approve === true ? await savedImpact(organizationId, text(input.templateId), "SUBMITTED", null) : null });
+  if (!result.ok) return result;
+  if (input.approve === true) await settle(organizationId, "A workflow was published.");
+  else revalidatePath("/governance", "layout");
+  return result;
+}
+
+export async function takeBackWorkflow(versionId: string): Promise<Result> {
+  const gate = await actorFor("governance.manage", "governance.workflow.publish");
+  if (!gate.ok) return gate;
+  const result = await review.takeBack(gate.actor, text(versionId));
+  if (result.ok) revalidatePath("/governance", "layout");
+  return result;
+}
+
+export async function publishWorkflow(input: { templateId: string; from: string | null; expectedUpdatedAt?: string | null }): Promise<Result> {
+  const gate = await actorFor("governance.workflow.publish");
+  if (!gate.ok) return gate;
+  const { organizationId } = gate.actor, templateId = text(input.templateId), from = input.from ? day(input.from) : null;
+  const result = await templates.publishDraft(gate.actor, { templateId, org: await loadOrgSnapshot(organizationId), effectiveFrom: from, expectedUpdatedAt: input.expectedUpdatedAt, impact: await savedImpact(organizationId, templateId, "DRAFT", from) });
   if (result.ok) await settle(gate.actor.organizationId, "A workflow was published.");
   return result;
 }

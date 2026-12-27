@@ -93,4 +93,71 @@ describe.skipIf(!url)("workflows (database)", () => {
     const live = await t.published("Published");
     expect(await t.remove(live, false)).toMatchObject({ ok: false });
   });
+
+  it("archives and brings back, without moving anyone by surprise", async () => {
+    const t = await ready(true);
+    const all = await t.published("For all"), own = await t.published("For vacation");
+    await t.use(all, "leave"); await t.use(own, "leave.vacation");
+    const archive = (templateId: string, mayPublish = true) => templates.archiveTemplate(t.actor, { templateId, mayPublish });
+    expect(await archive(own, false)).toMatchObject({ ok: false });
+    expect(await archive(own)).toMatchObject({ ok: true });
+    expect(await archive(own)).toMatchObject({ ok: false });
+    expect(await t.chosen("ao1")).toMatchObject({ templateId: all });
+    // Everyone needs the last one.
+    expect(await archive(all)).toMatchObject({ ok: false, message: expect.stringContaining("Not archived.") });
+    expect(await prisma.workflowTemplate.findUniqueOrThrow({ where: { id: own } })).toMatchObject({ isActive: true, archivedByUserId: t.actor.userId, name: "For vacation" });
+
+    const graph = linearGraph([stage({ key: "a", action: "APPROVE" })]);
+    const org = await loadOrgSnapshot(t.actor.organizationId);
+    expect(await templates.saveDraft(t.actor, { templateId: own, graph })).toMatchObject({ ok: false });
+    expect(await templates.publishDraft(t.actor, { templateId: own, org })).toMatchObject({ ok: false });
+    expect(await setup.setRules(t.actor, [{ kind: "WORKFLOW", contextCode: "leave.sick", scopeType: "ORGANIZATION", scopeId: null, templateId: own, effectiveFrom: day("2026-01-01"), reason: "Test" }])).toMatchObject({ ok: false });
+
+    expect(await templates.restoreTemplate(t.actor, own)).toMatchObject({ ok: true });
+    expect(await t.chosen("ao1")).toMatchObject({ templateId: all });
+    await t.use(own, "leave.vacation");
+    expect(await t.chosen("ao1")).toMatchObject({ templateId: own });
+    const other = await ready(false);
+    expect(await templates.archiveTemplate(other.actor, { templateId: own, mayPublish: true })).toMatchObject({ ok: false });
+    expect(await templates.restoreTemplate(other.actor, own)).toMatchObject({ ok: false });
+  });
+
+  it("keeps a draft while archived, and does not archive over a version that is waiting", async () => {
+    const t = await ready(false);
+    const id = await t.draft("Unfinished");
+    const versions = () => prisma.approvalPolicyVersion.findMany({ where: { processKey: templates.templateKey(id) }, select: { status: true } });
+    expect(await templates.archiveTemplate(t.actor, { templateId: id, mayPublish: false })).toMatchObject({ ok: true });
+    expect(await versions()).toEqual([{ status: "DRAFT" }]);
+    await templates.restoreTemplate(t.actor, id);
+    expect(await templates.publishDraft(t.actor, { templateId: id, org: await loadOrgSnapshot(t.actor.organizationId), effectiveFrom: new Date(Date.now() + 9 * 86_400_000) })).toMatchObject({ ok: true });
+    expect(await templates.archiveTemplate(t.actor, { templateId: id, mayPublish: true })).toMatchObject({ ok: false, message: expect.stringContaining("scheduled") });
+    expect(await versions()).toEqual([{ status: "SCHEDULED" }]);
+  });
+
+  it("copies the stages into a new draft that nobody uses", async () => {
+    const t = await ready(true);
+    const id = await t.published("Original");
+    await t.use(id, "leave");
+    const first = await templates.duplicateTemplate(t.actor, id), second = await templates.duplicateTemplate(t.actor, id);
+    if (!first.ok || !second.ok) throw new Error("not copied");
+    const rows = await prisma.workflowTemplate.findMany({ where: { id: { in: [first.templateId, second.templateId] } }, orderBy: { name: "asc" }, include: { rules: true } });
+    expect(rows.map((r) => [r.name, r.definitionId, r.rules.length])).toEqual([["Copy of Original", null, 0], ["Copy of Original (2)", null, 0]]);
+    const config = async (templateId: string) => (await prisma.approvalPolicyVersion.findFirstOrThrow({ where: { processKey: templates.templateKey(templateId) } })).config;
+    expect(await config(first.templateId)).toEqual(await config(id));
+    expect(await t.chosen("ao1")).toMatchObject({ templateId: id });
+    const other = await ready(false);
+    expect(await templates.duplicateTemplate(other.actor, id)).toMatchObject({ ok: false });
+  });
+
+  it("files a workflow without changing how its requests are handled", async () => {
+    const t = await ready(false);
+    const id = await t.draft("Filed");
+    expect(await templates.renameTemplate(t.actor, { templateId: id, name: "Filed", description: null, family: "appraisal" })).toMatchObject({ ok: true });
+    await templates.publishDraft(t.actor, { templateId: id, org: await loadOrgSnapshot(t.actor.organizationId) });
+    expect(await prisma.workflowTemplate.findUniqueOrThrow({ where: { id } })).toMatchObject({ family: "appraisal" });
+    expect(await prisma.workflowDefinition.findFirstOrThrow({ where: { sourceKey: id } })).toMatchObject({ workflowKey: "leave" });
+    // Left out: it stays where it is.
+    await templates.renameTemplate(t.actor, { templateId: id, name: "Filed", description: null });
+    expect(await prisma.workflowTemplate.findUniqueOrThrow({ where: { id } })).toMatchObject({ family: "appraisal" });
+  });
 });

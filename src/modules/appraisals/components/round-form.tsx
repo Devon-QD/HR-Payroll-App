@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { FieldError } from "@/src/components/ui/field";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 import { useUnsavedFormWarning } from "@/src/lib/use-unsaved-changes";
+import { APPRAISAL_KINDS } from "@/src/modules/appraisals/lib/appraisal-governed";
 import { closeAppraisalRound, createAppraisalRound, updateAppraisalRound, type AppraisalFormState } from "@/src/modules/appraisals/actions/appraisal-actions";
 
 const idle: AppraisalFormState = { status: "idle", message: "" };
@@ -66,6 +67,14 @@ export function RoundForm({ templates, departments, employees }: { templates: Op
             ))}
           </select>
           {errors.templateId ? <FieldError>{errors.templateId}</FieldError> : null}
+        </label>
+        <label className="block text-sm font-medium sm:col-span-2">
+          Kind of appraisal (optional)
+          <select name="kind" defaultValue="" className="mt-1 block h-9 w-full rounded-lg border border-input bg-card px-3 text-sm" data-testid="round-kind">
+            <option value="">No kind</option>
+            {APPRAISAL_KINDS.map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}
+          </select>
+          <span className="mt-1 block text-xs font-normal text-muted-foreground">Shown on each appraisal. A kind can have its own workflow in Workflow Studio.</span>
         </label>
         <DateField name="periodStart" label="Period from" error={errors.periodStart} />
         <DateField name="periodEnd" label="Period to" error={errors.periodEnd} />

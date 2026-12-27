@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import type { UserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getGovernedRequest, listGovernedTasks, type GovernedRequest } from "@/src/modules/governance/data/my-tasks";
 import { ABSENCE_NOTICE, NOTICE_LABEL, type NoticeKind } from "@/src/modules/governance/services/absence-notice-subject";
+import { getLeaveOverlap } from "@/src/modules/hr/data/get-leave-calendar";
+import type { LeaveOverlap } from "@/src/modules/hr/lib/leave-overlap";
 import { getLeaveOnBehalfScope } from "@/src/modules/hr/data/leave-on-behalf-scope";
 import { isLeaveOnBehalfTargetAllowed } from "@/src/modules/hr/lib/leave-request-mode";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
@@ -40,7 +42,7 @@ export async function listNotices(viewer: UserCapabilities, organizationId: stri
   return (await prisma.absenceNotice.findMany({ where: { organizationId, ...(ids ? { OR: [{ id: { in: ids } }, { reportedByUserId: viewer.userId }] } : {}) }, orderBy: [{ startDate: "desc" }, { createdAt: "desc" }], take: 200, include: { employee: WHO } })).map(row);
 }
 
-export type NoticeView = NoticeRow & { reportedBy: string | null; own: boolean; mayWithdraw: boolean; workflow: GovernedRequest | null; people: { id: string; name: string }[]; applyHref: string | null };
+export type NoticeView = NoticeRow & { reportedBy: string | null; own: boolean; mayWithdraw: boolean; workflow: GovernedRequest | null; people: { id: string; name: string }[]; applyHref: string | null; /** Who else is away, for the officers told about it. */ overlap: LeaveOverlap | null };
 
 export async function getNotice(viewer: UserCapabilities, organizationId: string, id: string): Promise<NoticeView | null> {
   const n = await prisma.absenceNotice.findFirst({ where: { id, organizationId }, include: { employee: WHO } });
@@ -56,10 +58,11 @@ export async function getNotice(viewer: UserCapabilities, organizationId: string
   ]);
   const people = workflow?.canReassign ? await prisma.user.findMany({ where: { organizationId, isActive: true }, orderBy: [{ firstName: "asc" }, { lastName: "asc" }], select: { id: true, firstName: true, lastName: true } }) : [];
   const shown = row(n);
+  const overlap = !own && n.status === "PENDING" && (manages || workflow?.act) ? await getLeaveOverlap({ organizationId, employeeId: n.employeeId, from: shown.from, to: shown.to ?? shown.from }) : null;
   const dates = `from=${shown.from}${shown.to ? `&to=${shown.to}` : ""}`;
   const needsLeave = leave === 0 && (n.status === "PENDING" || n.status === "RECEIVED");
   return {
-    ...shown, own, reportedBy: reporter ? `${reporter.firstName} ${reporter.lastName}` : null, mayWithdraw: n.status === "PENDING" && (own || sent || manages), workflow, people: people.map((p) => ({ id: p.id, name: `${p.firstName} ${p.lastName}` })),
+    ...shown, own, overlap, reportedBy: reporter ? `${reporter.firstName} ${reporter.lastName}` : null, mayWithdraw: n.status === "PENDING" && (own || sent || manages), workflow, people: people.map((p) => ({ id: p.id, name: `${p.firstName} ${p.lastName}` })),
     applyHref: !needsLeave ? null : own ? (viewer.can("leave.request") ? `/me/leave/new?${dates}` : null) : isLeaveOnBehalfTargetAllowed(scope, n.employeeId) ? `/people/leave/new?employeeId=${n.employeeId}&${dates}` : null,
   };
 }

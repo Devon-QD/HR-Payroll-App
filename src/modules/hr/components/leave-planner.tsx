@@ -153,7 +153,7 @@ export function LeavePlanner({
   const balance = forecast?.selectedBalance;
 
   // Who approves it, for this person and this kind of leave.
-  const routeKey = data && balance ? `${data.employee.id}:${balance.leaveTypeCategory}` : null;
+  const routeKey = data && balance ? `${data.employee.id}:${balance.leaveTypeId}` : null;
   const route = routeFor && routeFor.key === routeKey ? routeFor.preview : null;
   useEffect(() => {
     if (!data || !balance || !routeKey) return;
@@ -161,6 +161,7 @@ export function LeavePlanner({
     void previewLeaveRequestRoute({
       employeeId: data.employee.id,
       leaveTypeCategory: balance.leaveTypeCategory,
+      leaveTypeId: balance.leaveTypeId,
       mode: data.mode,
       historicalRecord: false,
     }).then((preview) => {

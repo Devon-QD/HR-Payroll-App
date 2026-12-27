@@ -16,7 +16,7 @@ export function PolicyForm({ policy, canEdit }: { policy: GovernancePolicy; canE
   const [p, set] = useState(policy);
   const change = useChange();
   const move = (i: number, by: number) => { const next = [...p.fallback]; [next[i], next[i + by]] = [next[i + by]!, next[i]!]; set({ ...p, fallback: next }); };
-  const check = (key: "requireExplicitAuthority" | "superiorsHoldAuthority" | "returnToPrimary" | "coverageBeforeFinalApproval", label: string, hint: string) => (
+  const check = (key: "requireExplicitAuthority" | "superiorsHoldAuthority" | "returnToPrimary" | "coverageBeforeFinalApproval" | "approveReportingChanges" | "approveWorkflowChanges", label: string, hint: string) => (
     <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-0.5" checked={p[key]} onChange={(e) => set({ ...p, [key]: e.target.checked })} /><span><span className="font-medium">{label}</span><span className="block text-xs text-muted-foreground">{hint}</span></span></label>
   );
   return (
@@ -34,6 +34,12 @@ export function PolicyForm({ policy, canEdit }: { policy: GovernancePolicy; canE
       <CalmCard title="Repeats and changes"><div className="space-y-4 text-sm">
         <div><label htmlFor="dup" className="block font-medium">When one person has two stages</label><select id="dup" className="mt-1.5 w-full" value={p.duplicateOfficer} onChange={(e) => set({ ...p, duplicateOfficer: e.target.value as GovernancePolicy["duplicateOfficer"] })}><option value="CONSOLIDATE">Use their first signature for both</option><option value="SEPARATE">Ask them to sign each stage</option><option value="DIFFERENT_OFFICER">Find a different officer for the second</option><option value="HOLD">Hold it for someone to decide</option></select></div>
         <div><label htmlFor="open" className="block font-medium">Open requests when the structure changes</label><select id="open" className="mt-1.5 w-full" value={p.pendingOnChange} onChange={(e) => set({ ...p, pendingOnChange: e.target.value as GovernancePolicy["pendingOnChange"] })}><option value="RECALCULATE">Move to the new officer</option><option value="RETAIN">Stay with the old officer while they can sign</option><option value="MANUAL">Flag them for someone to review</option></select></div>
+      </div></CalmCard>
+      <CalmCard title="Changes to reporting lines"><div className="space-y-4">
+        {check("approveReportingChanges", "A second person approves them", "Who a position reports to then changes only through People → Organisation → Changes, once someone else has approved it. If nobody else can approve, the person who prepared it may, and the record says so.")}
+      </div></CalmCard>
+      <CalmCard title="Changes to workflows"><div className="space-y-4">
+        {check("approveWorkflowChanges", "A second person checks them before they are published", "Someone else who may publish workflows sees who it changes, then approves or declines it. If nobody else can, the person who prepared it may, and the record says so.")}
       </div></CalmCard>
       <CalmCard title="Leave"><div className="space-y-4">
         {check("coverageBeforeFinalApproval", "Arrange signing cover before an officer's leave is approved", "The last approval waits until someone can sign for them.")}

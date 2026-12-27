@@ -1,4 +1,4 @@
-import { expect, type Page } from "playwright/test";
+import { expect, type Browser, type Page } from "playwright/test";
 
 /** A Monday to Friday about two months ahead, inside one leave year. */
 export function week(offsetWeeks = 8) {
@@ -29,4 +29,18 @@ export async function applyForLeave(page: Page, offsetWeeks?: number, shot: (nam
   }
   await page.waitForURL(/\/leave\/(?!new)[a-z0-9]{10,}/, { timeout: 60_000 });
   return new URL(page.url()).pathname.split("/").pop()!;
+}
+
+/** Sign in as one of the demo people. Page errors are added to `problems`. */
+export async function signIn(browser: Browser, who: string, password: string, problems: string[]): Promise<Page> {
+  const page = await (await browser.newContext()).newPage();
+  page.setDefaultTimeout(process.env.CI ? 60_000 : 30_000);
+  page.on("pageerror", (e) => problems.push(`${who} ${page.url()}: ${e.message}`));
+  page.on("console", (m) => { if (m.type() === "error") problems.push(`${who} ${page.url()}: ${m.text().slice(0, 3000)}`); });
+  await page.goto("/login");
+  await page.locator('input[name="email"]').first().fill(`${who}@example.test`);
+  await page.locator('input[type="password"]').first().fill(password);
+  await page.locator('button[type="submit"]').first().click();
+  await page.waitForURL((u) => !u.pathname.startsWith("/login"));
+  return page;
 }

@@ -8,6 +8,8 @@ import { ancestry, contextChain, describeScope, resolveRelationship } from "./ru
 import {
   CONFLICT_OF_INTEREST,
   inDates,
+  SUBJECT_ACTIONS,
+  type ActingAppointment,
   type Authority,
   type Coverage,
   type FallbackStep,
@@ -15,14 +17,16 @@ import {
   type OrgSnapshot,
   type RequestContext,
   type Stage,
+  type StageSelector,
 } from "./model";
 
 const MAX_HOPS = 50;
 
-export type Capacity = "PRIMARY" | "TEMPORARY" | "ALTERNATE" | "EQUIVALENT" | "SUPERIOR" | "GROUP" | "POOL" | "MANUAL";
+export type Capacity = "PRIMARY" | "ACTING" | "TEMPORARY" | "ALTERNATE" | "EQUIVALENT" | "SUPERIOR" | "GROUP" | "POOL" | "MANUAL" | "EMPLOYEE";
 
 export const CAPACITY_LABEL: Record<Capacity, string> = {
   PRIMARY: "Own authority",
+  ACTING: "Acting in the position",
   TEMPORARY: "Temporary signing authority",
   ALTERNATE: "Standing alternate",
   EQUIVALENT: "Equivalent manager",
@@ -30,6 +34,7 @@ export const CAPACITY_LABEL: Record<Capacity, string> = {
   GROUP: "Group member",
   POOL: "Anyone with the permission",
   MANUAL: "Assigned by an administrator",
+  EMPLOYEE: "The employee themselves",
 };
 
 export type Officer = {
@@ -92,17 +97,25 @@ export function authorityCovers(org: OrgSnapshot, a: Authority, need: Need): boo
   );
 }
 
-export function seatsOf(org: OrgSnapshot, userId: string): string[] {
+/** Every seat a person is in, acting ones too. */
+function allSeatsOf(org: OrgSnapshot, userId: string): string[] {
   const employee = org.employees.get(org.users.get(userId)?.employeeId ?? "");
   return employee ? [...(employee.positionId ? [employee.positionId] : []), ...employee.secondaryPositionIds] : [];
 }
 
-/** Signing authorities a person holds in their own right. Never through cover. */
+/** The seats whose standing powers are theirs. Acting in a seat lends none of them. */
+export function seatsOf(org: OrgSnapshot, userId: string): string[] {
+  const employee = org.employees.get(org.users.get(userId)?.employeeId ?? "");
+  return allSeatsOf(org, userId).filter((id) => id === employee?.positionId || !employee?.actingPositionIds.includes(id));
+}
+
+/** Signing authorities a person holds in their own right. Never through cover or an acting appointment. */
 export function authoritiesOf(org: OrgSnapshot, userId: string, at: Date): Authority[] {
   const seats = seatsOf(org, userId);
   return org.authorities.filter((a) => {
     if (a.holderType === "USER") return a.holderId === userId;
     if (a.holderType === "POSITION") return seats.includes(a.holderId);
+    if (a.holderType === "ACTING") return false;
     return groupMembers(org, a.holderId, at).includes(userId);
   });
 }
@@ -111,22 +124,38 @@ export function findAuthority(org: OrgSnapshot, userId: string, need: Need): Aut
   return authoritiesOf(org, userId, need.request.asOf).find((a) => authorityCovers(org, a, need)) ?? null;
 }
 
-export function groupMembers(org: OrgSnapshot, groupId: string, at: Date): string[] {
+/** What an acting appointment lets its holder sign, for this. Null = nothing. */
+export function actingAuthority(org: OrgSnapshot, appointment: ActingAppointment, need: Need): Authority | null {
+  if (!inDates(need.request.asOf, appointment.from, appointment.to)) return null;
+  return org.authorities.find((a) => a.holderType === "ACTING" && a.holderId === appointment.id && authorityCovers(org, a, need)) ?? null;
+}
+
+/** Live members; `userId` is null for a vacant seat. */
+function groupSeats(org: OrgSnapshot, groupId: string, at: Date): { userId: string | null; positionId: string | null }[] {
   const group = org.groups.get(groupId);
   if (!group?.isActive) return [];
-  const out: string[] = [];
+  const out: { userId: string | null; positionId: string | null }[] = [];
   for (const m of group.members) {
     if (m.endedAt || !inDates(at, m.from, m.to)) continue;
     const userId = m.userId ?? usersInSeat(org, m.positionId)[0] ?? null;
-    if (userId && !out.includes(userId)) out.push(userId);
+    if (!userId || !out.some((o) => o.userId === userId)) out.push({ userId, positionId: m.userId ? null : m.positionId });
   }
   return out;
 }
 
-function usersInSeat(org: OrgSnapshot, positionId: string | null): string[] {
+export function groupMembers(org: OrgSnapshot, groupId: string, at: Date): string[] {
+  return groupSeats(org, groupId, at).flatMap((m) => m.userId ?? []);
+}
+
+/** Accounts of the people who hold a seat, not of anyone only acting in it. */
+export function usersInSeat(org: OrgSnapshot, positionId: string | null): string[] {
   const seat = positionId ? org.positions.get(positionId) : undefined;
   if (!seat || !seat.isActive) return [];
-  return seat.holderIds.map((id) => org.employees.get(id)?.userId).filter((id): id is string => Boolean(id));
+  return seat.holderIds
+    .map((id) => org.employees.get(id))
+    .filter((e) => e && (e.positionId === seat.id || !e.actingPositionIds.includes(seat.id)))
+    .map((e) => e!.userId)
+    .filter((id): id is string => Boolean(id));
 }
 
 // ---------------------------------------------------------------- one officer
@@ -136,6 +165,9 @@ export type Check = { ok: boolean; kind: "OK" | "ACCESS" | "AVAILABILITY" | "CON
 export function isAway(org: OrgSnapshot, employeeId: string | null, at: Date): boolean {
   return employeeId != null && org.absences.some((a) => a.employeeId === employeeId && inDates(at, a.from, a.to));
 }
+
+/** The request as one stage judges it. */
+export const atStage = (request: RequestContext, stage: Stage): RequestContext => (stage.waitForOfficer ? { ...request, ignoreAway: true } : request);
 
 /** System access, availability and conflict of interest. Authority is separate. */
 export function checkOfficer(org: OrgSnapshot, userId: string, request: RequestContext, excluded?: ReadonlySet<string>): Check {
@@ -153,11 +185,12 @@ export function checkOfficer(org: OrgSnapshot, userId: string, request: RequestC
   const barred = org.rules.some((r) => {
     if (r.kind !== "RELATIONSHIP" || r.contextCode !== CONFLICT_OF_INTEREST || r.endedAt || !inDates(request.asOf, r.effectiveFrom, r.effectiveTo)) return false;
     const concerned = r.scopeType === "EMPLOYEE" ? r.scopeId === request.subjectEmployeeId : scopeIncludes(org, r.scopeType, r.scopeId, request);
-    return concerned && (r.targetUserId === userId || (r.targetPositionId != null && seatsOf(org, userId).includes(r.targetPositionId)));
+    return concerned && (r.targetUserId === userId || (r.targetPositionId != null && allSeatsOf(org, userId).includes(r.targetPositionId)));
   });
   if (barred) return { ok: false, kind: "CONFLICT", note: "has a recorded conflict of interest" };
+  if (request.excludedUserIds?.includes(userId)) return { ok: false, kind: "CONFLICT", note: "already took part in what this is about" };
   if (excluded?.has(userId)) return { ok: false, kind: "CONFLICT", note: "already has another part in this request" };
-  if (employee && (employee.status === "ON_LEAVE" || isAway(org, employee.id, request.asOf))) return { ok: false, kind: "AVAILABILITY", note: "is away" };
+  if (employee && !request.ignoreAway && (employee.status === "ON_LEAVE" || isAway(org, employee.id, request.asOf))) return { ok: false, kind: "AVAILABILITY", note: "is away" };
   return { ok: true, kind: "OK", note: "available" };
 }
 
@@ -271,6 +304,14 @@ function skipGovernance(org: OrgSnapshot, start: Primary | null, at: Date, trace
   return null;
 }
 
+function headOf(org: OrgSnapshot, request: RequestContext) {
+  const subject = org.employees.get(request.subjectEmployeeId);
+  const seat = org.positions.get(request.positionId ?? subject?.positionId ?? "");
+  const departmentId = request.positionId ? seat?.departmentId : (subject?.departmentId ?? seat?.departmentId);
+  const department = ancestry(org.departments, departmentId).map((id) => org.departments.get(id)).find((d) => d?.managerPositionId);
+  return { headId: seat?.headPositionId ?? department?.managerPositionId ?? null, department, departmentId };
+}
+
 type Attempt = { officer: Officer } | null;
 
 function label(org: OrgSnapshot, p: Primary): string {
@@ -299,6 +340,34 @@ function tryPrimary(org: OrgSnapshot, p: Primary, need: Need, excluded: Readonly
   const officer = toOfficer(org, p.userId, step, p.positionId);
   officer.authorityReference = authority?.reference ?? null;
   return { officer };
+}
+
+/**
+ * Whoever is acting in the seat, when it is vacant or its holder is away. The
+ * appointment alone gives nothing: they sign only what they were given for it.
+ */
+function tryActing(org: OrgSnapshot, p: Primary, need: Need, excluded: ReadonlySet<string>, trace: TraceStep[]): Attempt {
+  const seat = org.positions.get(p.positionId ?? "");
+  if (!seat?.isActive) return null;
+  // The holder's own request goes up the line, never to whoever stands in for them.
+  if (seat.holderIds.includes(need.request.subjectEmployeeId)) return null;
+  if (p.userId) {
+    const holder = checkOfficer(org, p.userId, need.request, excluded);
+    if (holder.ok || holder.kind === "CONFLICT") return null;
+  }
+  const live = org.acting.filter((a) => a.positionId === seat.id && inDates(need.request.asOf, a.from, a.to)).sort((a, b) => b.from.getTime() - a.from.getTime() || a.id.localeCompare(b.id));
+  for (const appointment of live) {
+    const person = org.employees.get(appointment.employeeId);
+    const say = (ok: boolean, note: string) => trace.push({ step: "ACTING", officer: `${person?.name ?? "Someone"}, acting ${seat.title}`, ok, note });
+    if (!person?.userId) { say(false, "Has no account to sign with."); continue; }
+    const authority = actingAuthority(org, appointment, need);
+    if (!authority) { say(false, "Acts in the position, but was not given signing authority for this."); continue; }
+    const check = checkOfficer(org, person.userId, need.request, excluded);
+    if (!check.ok) { say(false, `${person.name} ${check.note}.`); continue; }
+    say(true, `Acts in the position. Signs under ${authority.reference}.`);
+    return { officer: { ...toOfficer(org, person.userId, "ACTING", seat.id), onBehalfOf: behalf(org, p), authorityReference: authority.reference } };
+  }
+  return null;
 }
 
 function behalf(org: OrgSnapshot, p: Primary): Officer["onBehalfOf"] {
@@ -365,6 +434,8 @@ function trySuperiors(org: OrgSnapshot, start: Primary, need: Need, excluded: Re
     seen.add(key);
     const direct = tryPrimary(org, p, need, excluded, trace, "SUPERIOR");
     if (direct) return { officer: { ...direct.officer, onBehalfOf: behalf(org, start) } };
+    const acting = tryActing(org, p, need, excluded, trace);
+    if (acting) return acting;
     // A superior who is away may have left cover too.
     if (order.includes("TEMPORARY")) {
       const covered = tryCover(org, p, "DELEGATION", need, excluded, trace, false);
@@ -379,7 +450,8 @@ function withFallback(org: OrgSnapshot, primary: Primary, stage: Stage, need: Ne
   const order = stage.fallback ?? org.policy.fallback;
   for (const step of order) {
     const attempt =
-      step === "PRIMARY" ? tryPrimary(org, primary, need, excluded, trace, "PRIMARY")
+      // Whoever acts in the seat stands where its holder would, so the saved order needs no new step.
+      step === "PRIMARY" ? (tryPrimary(org, primary, need, excluded, trace, "PRIMARY") ?? tryActing(org, primary, need, excluded, trace))
       : step === "TEMPORARY" ? tryCover(org, primary, "DELEGATION", need, excluded, trace, false)
       : step === "ALTERNATE" ? tryCover(org, primary, "ALTERNATE", need, excluded, trace, usesBackup)
       : step === "EQUIVALENT" ? tryEquivalent(org, primary, need, excluded, trace)
@@ -397,12 +469,20 @@ function none(stage: Stage, trace: TraceStep[], reason: string): StageResolution
  * Who acts on a stage now. `excluded` are people who may not (independent
  * review, or a "different officer" policy).
  */
-export function resolveStage(org: OrgSnapshot, stage: Stage, request: RequestContext, excluded: ReadonlySet<string> = new Set()): StageResolution {
+export function resolveStage(org: OrgSnapshot, stage: Stage, given: RequestContext, excluded: ReadonlySet<string> = new Set()): StageResolution {
+  const request = atStage(given, stage);
   const trace: TraceStep[] = [];
   const need: Need = { action: stage.action as HumanAction, request };
   const at = request.asOf;
   const selector = stage.selector;
   const subject = org.employees.get(request.subjectEmployeeId);
+  if (selector.kind === "SUBJECT") {
+    // Their own part, so no cover, no superior and no signing authority: only the employee can give it, away or not.
+    const usable = SUBJECT_ACTIONS.has(stage.action) && subject?.userId != null && org.users.get(subject.userId)?.isActive === true;
+    const reason = !SUBJECT_ACTIONS.has(stage.action) ? "An employee cannot decide their own request." : `${subject?.name ?? "The employee"} has no active sign-in.`;
+    trace.push({ step: "PRIMARY", officer: subject?.name ?? null, ok: usable, note: usable ? "The employee the request is about." : reason });
+    return usable ? { status: "RESOLVED", officers: [toOfficer(org, subject!.userId!, "EMPLOYEE", request.positionId)], required: 1, trace } : none(stage, trace, reason);
+  }
   const barred = new Set(excluded);
   if (stage.independent && request.initiatorUserId) barred.add(request.initiatorUserId);
   const single = (attempt: Attempt): StageResolution =>
@@ -422,16 +502,18 @@ export function resolveStage(org: OrgSnapshot, stage: Stage, request: RequestCon
 
   if (selector.kind === "GROUP") {
     const group = org.groups.get(selector.groupId);
-    const members = groupMembers(org, selector.groupId, at);
+    let members = 0;
     const officers: Officer[] = [];
-    for (const userId of members) {
+    for (const { userId, positionId } of groupSeats(org, selector.groupId, at)) {
       const taken = new Set([...barred, ...officers.map((o) => o.userId!)]);
       const p: Primary = { userId, positionId: null, contextCode: request.requestType, why: `Member of ${group?.name ?? "the group"}.` };
       // A member may be covered, but a committee seat never escalates upwards.
-      const attempt = tryPrimary(org, p, need, taken, trace, "PRIMARY") ?? tryCover(org, p, "DELEGATION", need, taken, trace, false) ?? tryCover(org, p, "ALTERNATE", need, taken, trace, false);
+      const attempt = (userId ? tryPrimary(org, p, need, taken, trace, "PRIMARY") : null) ?? tryActing(org, { ...p, positionId }, need, taken, trace) ?? tryCover(org, p, "DELEGATION", need, taken, trace, false) ?? tryCover(org, p, "ALTERNATE", need, taken, trace, false);
+      // A vacant seat counts only while someone may act in it.
+      if (userId || attempt) members += 1;
       if (attempt) officers.push({ ...attempt.officer, capacity: attempt.officer.capacity === "PRIMARY" ? "GROUP" : attempt.officer.capacity });
     }
-    const required = stage.decision.mode === "ANY" ? 1 : stage.decision.mode === "ALL" ? Math.max(1, members.length) : (stage.decision.count ?? 1);
+    const required = stage.decision.mode === "ANY" ? 1 : stage.decision.mode === "ALL" ? Math.max(1, members) : (stage.decision.count ?? 1);
     if (officers.length < required) return none(stage, trace, `${group?.name ?? "The group"} needs ${required} to act and ${officers.length} can.`);
     return { status: "RESOLVED", officers, required, trace };
   }
@@ -439,7 +521,7 @@ export function resolveStage(org: OrgSnapshot, stage: Stage, request: RequestCon
   if (selector.kind === "CHAIN") {
     for (const positionId of selector.positionIds) {
       const p: Primary = { userId: usersInSeat(org, positionId)[0] ?? null, positionId, contextCode: request.requestType, why: "Next in this stage's own list." };
-      const attempt = tryPrimary(org, p, need, barred, trace, "PRIMARY") ?? tryCover(org, p, "DELEGATION", need, barred, trace, false);
+      const attempt = tryPrimary(org, p, need, barred, trace, "PRIMARY") ?? tryActing(org, p, need, barred, trace) ?? tryCover(org, p, "DELEGATION", need, barred, trace, false);
       if (attempt) return single(attempt);
     }
     return single(null);
@@ -449,7 +531,10 @@ export function resolveStage(org: OrgSnapshot, stage: Stage, request: RequestCon
   let usesBackup = false;
   if (selector.kind === "RELATIONSHIP" || selector.kind === "AUTHORITY") {
     const contextCode = selector.contextCode ?? request.requestType;
-    const found = officerOf(org, request.subjectEmployeeId, request.positionId ?? null, contextCode, at);
+    const named = selector.kind === "RELATIONSHIP" && selector.level === 1 && !selector.contextCode ? request.namedOfficerUserId : null;
+    const found = named
+      ? { status: "FOUND" as const, primary: { userId: named, positionId: seatsOf(org, named)[0] ?? null, contextCode, why: "Already the supervisor for this one." } }
+      : officerOf(org, request.subjectEmployeeId, request.positionId ?? null, contextCode, at);
     if (found.status === "CONFLICT") {
       trace.push({ step: "PRIMARY", officer: null, ok: false, note: found.why });
       // Never guess between two rules, even on an optional stage.
@@ -466,21 +551,19 @@ export function resolveStage(org: OrgSnapshot, stage: Stage, request: RequestCon
       }
     } else {
       primary = skipGovernance(org, primary, at, trace);
+      const signs = (p: Primary) => (p.userId != null && findAuthority(org, p.userId, need) != null) || tryActing(org, p, need, barred, []) != null;
       const seen = new Set<string>();
       while (primary && !seen.has(primary.userId ?? primary.positionId ?? "")) {
         seen.add(primary.userId ?? primary.positionId ?? "");
-        if (primary.userId && findAuthority(org, primary.userId, need)) break;
+        if (signs(primary)) break;
         trace.push({ step: "PRIMARY", officer: label(org, primary), ok: false, note: "Holds no signing authority for this, so the next officer up was checked." });
         primary = skipGovernance(org, superiorOf(org, primary, at), at, trace);
       }
-      if (primary && !(primary.userId && findAuthority(org, primary.userId, need))) primary = null;
+      if (primary && !signs(primary)) primary = null;
     }
     primary = skipGovernance(org, primary, at, trace);
   } else if (selector.kind === "DEPARTMENT_HEAD") {
-    const seat = org.positions.get(request.positionId ?? subject?.positionId ?? "");
-    const departmentId = request.positionId ? seat?.departmentId : (subject?.departmentId ?? seat?.departmentId);
-    const department = ancestry(org.departments, departmentId).map((id) => org.departments.get(id)).find((d) => d?.managerPositionId);
-    const headId = seat?.headPositionId ?? department?.managerPositionId ?? null;
+    const { headId, department, departmentId } = headOf(org, request);
     if (headId) primary = { userId: usersInSeat(org, headId)[0] ?? null, positionId: headId, contextCode: request.requestType, why: `Heads ${describeScope(org, "DEPARTMENT", department?.id ?? departmentId ?? null)}.` };
     else trace.push({ step: "PRIMARY", officer: null, ok: false, note: "The department has no head." });
   } else if (selector.kind === "POSITION") {
@@ -492,6 +575,37 @@ export function resolveStage(org: OrgSnapshot, stage: Stage, request: RequestCon
     primary = { userId, positionId: null, contextCode: request.requestType, why: "Named for this stage." };
   }
   return single(primary ? withFallback(org, primary, stage, need, barred, trace, usesBackup) : null);
+}
+
+/** Accounts to tell about a stage. Being told gives no part in the request, so being away or without authority does not matter. */
+export function toTell(org: OrgSnapshot, selectors: readonly StageSelector[], request: RequestContext): { userIds: string[]; capabilityCodes: string[] } {
+  const userIds = new Set<string>(), capabilityCodes = new Set<string>();
+  const subject = org.employees.get(request.subjectEmployeeId);
+  for (const s of selectors) {
+    if (s.kind === "CAPABILITY") capabilityCodes.add(s.capabilityCode);
+    if (s.kind === "USER") userIds.add(s.userId);
+    if (s.kind === "EMPLOYEE") userIds.add(org.employees.get(s.employeeId)?.userId ?? "");
+    if (s.kind === "GROUP") for (const id of groupMembers(org, s.groupId, request.asOf)) userIds.add(id);
+    if (s.kind === "POSITION") for (const id of usersInSeat(org, s.positionId)) userIds.add(id);
+    if (s.kind === "DEPARTMENT_HEAD") {
+      const { headId } = headOf(org, request);
+      for (const id of usersInSeat(org, headId)) userIds.add(id);
+    }
+    if (s.kind === "RELATIONSHIP") {
+      const found = officerOf(org, subject?.id ?? null, request.positionId ?? null, s.contextCode ?? request.requestType, request.asOf);
+      let p: Primary | null = found.status === "FOUND" ? found.primary : null;
+      for (let level = 2; p && level <= s.level; level += 1) p = superiorOf(org, p, request.asOf);
+      if (p?.userId) userIds.add(p.userId);
+    }
+  }
+  const mayKnow = (id: string) => { const check = checkOfficer(org, id, request); return check.ok || check.kind === "AVAILABILITY"; };
+  return { userIds: [...userIds].filter((id) => id && mayKnow(id)), capabilityCodes: [...capabilityCodes] };
+}
+
+/** Whether the officer who normally answers for this request can act on its day. */
+export function usualOfficerAvailable(org: OrgSnapshot, request: RequestContext): boolean {
+  const found = officerOf(org, request.subjectEmployeeId, request.positionId ?? null, request.requestType, request.asOf);
+  return found.status === "FOUND" && found.primary.userId != null && checkOfficer(org, found.primary.userId, request).ok;
 }
 
 // ---------------------------------------------------------------- at the moment of decision
@@ -508,6 +622,12 @@ export type ActorCheck =
  * the request has moved, or is about to move, to whoever covers them.
  */
 export function checkActor(org: OrgSnapshot, actorUserId: string, permissions: readonly string[], task: ActorTask, need: Need, excluded: ReadonlySet<string> = new Set()): ActorCheck {
+  if (task.capacity === "EMPLOYEE") {
+    const own = org.employees.get(need.request.subjectEmployeeId)?.userId === actorUserId && task.assigneeUserId === actorUserId;
+    if (!own || !SUBJECT_ACTIONS.has(need.action)) return { ok: false, message: "Only the employee can complete this stage." };
+    if (!org.users.get(actorUserId)?.isActive) return { ok: false, message: "Your account cannot act on requests." };
+    return { ok: true, capacity: "EMPLOYEE", coverageId: null, onBehalfOfUserId: null, authorityReference: null };
+  }
   const check = checkOfficer(org, actorUserId, need.request, excluded);
   if (!check.ok) {
     const message =
@@ -523,7 +643,11 @@ export function checkActor(org: OrgSnapshot, actorUserId: string, permissions: r
       : { ok: false, message: "This stage is not waiting for you." };
   }
   if (task.assigneeUserId === actorUserId) {
-    if (task.delegationId) {
+    if (task.capacity === "ACTING") {
+      const employeeId = org.users.get(actorUserId)?.employeeId;
+      const still = org.acting.some((a) => a.employeeId === employeeId && actingAuthority(org, a, need)?.reference === task.authorityReference);
+      if (!still) return { ok: false, message: "Your acting appointment, or what it lets you sign, has ended. The request will go to another officer." };
+    } else if (task.delegationId) {
       const cover = org.coverages.find((c) => c.id === task.delegationId);
       if (!cover || !coverageApplies(org, cover, need) || !coverageIsBacked(org, cover, need)) {
         return { ok: false, message: "The authority this was given to you under has ended. The request will go to another officer." };

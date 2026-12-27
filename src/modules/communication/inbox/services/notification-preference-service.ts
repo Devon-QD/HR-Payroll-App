@@ -37,6 +37,43 @@ function absoluteUrl(path: string): string {
   return `${base}${path.startsWith("/") ? "" : "/"}${path}`;
 }
 
+/** The email alone, for people who switched the notice off in the app. */
+export async function queueEmailOnly(input: {
+  people: { id: string; email: string | null; firstName: string; lastName: string }[];
+  title: string;
+  subject: string;
+  textBody: string;
+  bodyHtml: string;
+  actionLabel: string | null;
+  actionUrl: string;
+  moduleKey: string;
+  relatedType: string;
+  relatedId: string;
+}): Promise<void> {
+  const people = input.people.filter((u) => u.email);
+  if (people.length === 0) return;
+  const chrome = await getApplicationChrome();
+  for (const u of people) {
+    await queueEmail({
+      moduleKey: input.moduleKey,
+      relatedType: input.relatedType,
+      relatedId: input.relatedId,
+      recipientUserId: u.id,
+      recipientEmail: u.email!,
+      recipientName: `${u.firstName} ${u.lastName}`,
+      subject: input.subject,
+      textBody: input.textBody,
+      htmlBody: wrapSystemEmailHtml({
+        heading: input.title,
+        bodyHtml: input.bodyHtml,
+        brandName: chrome.organizationName,
+        actionLabel: input.actionLabel,
+        actionUrl: absoluteUrl(input.actionUrl),
+      }),
+    });
+  }
+}
+
 /**
  * Sends an in-app notification and / or email to each user according to
  * their preferences for `type`. Email is only queued (the outbox job sends
@@ -99,26 +136,7 @@ export async function notifyWithPreferences(input: {
   const inAppIds = new Set(inAppUsers.map((u) => u.id));
   const emailOnly = emailUsers.filter((u) => !inAppIds.has(u.id));
   if (emailOnly.length > 0 && input.email) {
-    const chrome = await getApplicationChrome();
-    for (const u of emailOnly) {
-      await queueEmail({
-        moduleKey: "communication",
-        relatedType: input.relatedType,
-        relatedId: input.relatedId,
-        recipientUserId: u.id,
-        recipientEmail: u.email,
-        recipientName: `${u.firstName} ${u.lastName}`,
-        subject: input.email.subject,
-        textBody: input.email.textBody,
-        htmlBody: wrapSystemEmailHtml({
-          heading: input.title,
-          bodyHtml: input.email.bodyHtml,
-          brandName: chrome.organizationName,
-          actionLabel: input.email.actionLabel,
-          actionUrl: absoluteUrl(input.actionUrl),
-        }),
-      });
-    }
+    await queueEmailOnly({ people: emailOnly, title: input.title, ...input.email, actionUrl: input.actionUrl, moduleKey: "communication", relatedType: input.relatedType, relatedId: input.relatedId });
   }
 
   return { inApp: inAppUsers.length, email: emailUsers.length };

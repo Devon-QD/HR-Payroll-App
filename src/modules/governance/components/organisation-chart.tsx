@@ -11,9 +11,11 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { Drawer } from "@/src/components/app/overlays/drawer";
 import { OverflowMenu } from "@/src/components/overflow-menu";
+import { formatDisplayDate } from "@/src/lib/format";
 import { todayIsoDate } from "@/src/lib/today";
-import { changeReportingLine, previewRoute, saveRelationships } from "@/src/modules/governance/actions/workspace";
+import { previewRoute, saveRelationships } from "@/src/modules/governance/actions/workspace";
 import { ImpactDialog } from "@/src/modules/governance/components/impact-dialog";
+import { LineChangeDialog, type DraftChoice } from "@/src/modules/governance/components/line-change-dialog";
 import { RouteSteps } from "@/src/modules/governance/components/route-steps";
 import { useChange } from "@/src/modules/governance/components/use-change";
 import type { Workspace } from "@/src/modules/governance/data/workspace";
@@ -22,11 +24,11 @@ import type { ProposedChange, RouteView } from "@/src/modules/governance/service
 
 const TAG_TEXT = { away: "Away", acting: "Acting", vacant: "Vacant", head: "Head", board: "Board", noAccount: "No sign-in", exception: "Exception" } as const;
 const cut = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
-type Proposal = { title: string; summary: string; change: ProposedChange; save: () => ReturnType<typeof changeReportingLine> };
+type Proposal = { title: string; summary: string; change: ProposedChange; save: () => ReturnType<typeof saveRelationships> };
 
 export type ChartLinks = { /** Opens the position panel. */ openPosition: (positionId: string) => void; /** Opens one person's approval path. */ openPath: (employeeId: string) => void; viewChanged: (view: string) => void };
 
-export function OrganisationChart({ workspace: w, canEditStructure, canEditRelationships, seesGovernance, initialView, focus, historical, openPosition, openPath, viewChanged }: { workspace: Workspace; canEditStructure: boolean; canEditRelationships: boolean; seesGovernance: boolean; initialView: string; focus: string | null; historical: boolean } & ChartLinks) {
+export function OrganisationChart({ workspace: w, canEditStructure, canEditRelationships, seesGovernance, initialView, focus, day, drafts, openPosition, openPath, viewChanged }: { workspace: Workspace; canEditStructure: boolean; canEditRelationships: boolean; seesGovernance: boolean; initialView: string; focus: string | null; /** The day on show. Only today's chart can be changed. */ day: "past" | "today" | "future"; /** This person's own drafts, which a move can be added to. */ drafts: DraftChoice[] } & ChartLinks) {
   const router = useRouter();
   const views = useMemo(() => chartViews(w.contexts, seesGovernance), [w.contexts, seesGovernance]);
   const [view, setView] = useState(views.some((v) => v.id === initialView) ? initialView : "people");
@@ -37,6 +39,7 @@ export function OrganisationChart({ workspace: w, canEditStructure, canEditRelat
   const [selected, setSelected] = useState<string | null>(null);
   const [menu, setMenu] = useState<{ id: string; x: number; y: number } | null>(null);
   const [proposal, setProposal] = useState<Proposal | null>(null);
+  const [line, setLine] = useState<{ positionId: string; managerId: string | null } | null>(null);
   const [full, setFull] = useState(false);
   const [camera, setCamera] = useState<Camera>({ x: 24, y: 24, k: 1 });
   const [box, setBox] = useState({ w: 900, h: 600, top: 0 });
@@ -118,7 +121,7 @@ export function OrganisationChart({ workspace: w, canEditStructure, canEditRelat
   }, []);
 
   const contextCode = view.startsWith("context:") ? view.slice(8) : null;
-  const canDrag = !historical && (contextCode && contextCode !== "administrative" ? canEditRelationships : ["people", "positions", "context:administrative"].includes(view) && canEditStructure);
+  const canDrag = day === "today" && (contextCode && contextCode !== "administrative" ? canEditRelationships : ["people", "positions", "context:administrative"].includes(view) && canEditStructure);
 
   /** Dropping never saves. It opens the review. */
   const propose = (child: Placed, boss: Placed | null) => {
@@ -133,8 +136,7 @@ export function OrganisationChart({ workspace: w, canEditStructure, canEditRelat
     }
     const seat = w.positions.find((p) => p.id === child.positionId);
     if (!seat) return;
-    const others = seat.holderIds.length > 1 ? ` ${seat.holderIds.length} people hold this position, and all of them move.` : "";
-    setProposal({ title: `Change who ${seat.title}${seat.code ? ` (${seat.code})` : ""} reports to`, summary: `The position will report to ${to}.${others}`, change: { kind: "REPORTING", positionId: seat.id, reportsToPositionId: boss?.positionId ?? null }, save: () => changeReportingLine({ positionId: seat.id, reportsToPositionId: boss?.positionId ?? null, updatedAt: seat.updatedAt }) });
+    setLine({ positionId: seat.id, managerId: boss?.positionId ?? null });
   };
 
   const toChart = (clientX: number, clientY: number) => {
@@ -261,8 +263,8 @@ export function OrganisationChart({ workspace: w, canEditStructure, canEditRelat
           <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input aria-label="Find on the chart" placeholder="Find a person or position" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && hits?.size) { const n = byId.get([...hits][0]!); if (n) { centre(n); pick(n); } } }} className="w-56 pl-8" />
         </div>
-        {seesGovernance ? <label className="flex items-center gap-2 rounded-lg border border-border bg-card px-2 py-1 text-xs text-muted-foreground max-md:hidden">As on
-          <input type="date" aria-label="Show the chart as on this date" value={w.asOf} max={todayIsoDate()} onChange={(e) => { const p = new URLSearchParams(window.location.search); if (e.target.value && e.target.value !== todayIsoDate()) p.set("asOf", e.target.value); else p.delete("asOf"); router.replace(`?${p}`, { scroll: false }); }} />
+        {seesGovernance || canEditStructure ? <label className="flex items-center gap-2 rounded-lg border border-border bg-card px-2 py-1 text-xs text-muted-foreground max-md:hidden">As on
+          <input type="date" aria-label="Show the chart as on this date" value={w.asOf} onChange={(e) => { const p = new URLSearchParams(window.location.search); if (e.target.value && e.target.value !== todayIsoDate()) p.set("asOf", e.target.value); else p.delete("asOf"); router.replace(`?${p}`, { scroll: false }); }} />
         </label> : null}
         <div className="ml-auto flex items-center gap-1.5 max-md:ml-0">
           <Button type="button" size="sm" variant="outline" onClick={() => setHorizontal((v) => !v)}>{horizontal ? "Top down" : "Left to right"}</Button>
@@ -270,8 +272,8 @@ export function OrganisationChart({ workspace: w, canEditStructure, canEditRelat
           <Button type="button" size="icon-sm" variant="outline" aria-label={collapsed.size ? "Expand all" : "Collapse all"} onClick={() => setCollapsed(collapsed.size ? new Set() : new Set(allParents.map((n) => n.id)))}>{collapsed.size ? <ChevronsUpDown /> : <ChevronsDownUp />}</Button>
           <OverflowMenu label="Print or download" trigger={<Download className="size-4" />} items={[{ key: "print", label: "Print", onSelect: printChart }, { key: "png", label: "Download picture (PNG)", onSelect: () => void exportChart("png") }, { key: "svg", label: "Download drawing (SVG)", onSelect: () => void exportChart("svg") }]} />
         </div>
+        {day !== "today" ? <p className="basis-full" data-testid="chart-day-note"><span className="inline-block rounded-lg border border-info/40 bg-info-bg px-3 py-1.5 text-xs">{dayNote(w, day, seesGovernance)}</span></p> : null}
       </div>
-      {historical ? <p className="absolute left-3 top-16 z-10 rounded-lg border border-info/40 bg-info-bg px-3 py-1.5 text-xs">Relationships, authority, cover and absences as on this date. Positions and reporting lines are today&apos;s.</p> : null}
 
       <svg
         ref={svg}
@@ -352,15 +354,27 @@ export function OrganisationChart({ workspace: w, canEditStructure, canEditRelat
         </div>
       ) : null}
 
-      <Drawer open={picked != null && !proposal} onOpenChange={(o) => { if (!o) setSelected(null); }} title={picked?.title} description={picked?.subtitle}>
+      <Drawer open={picked != null && !proposal && !line} onOpenChange={(o) => { if (!o) setSelected(null); }} title={picked?.title} description={picked?.subtitle}>
         {picked ? <CardDetail key={picked.id} w={w} node={picked} canMove={canDrag} candidates={layout.nodes.filter((n) => n.positionId && n.id !== picked.id)} onMove={(b) => propose(picked, b)} onRoute={showRoute} allowTop={!contextCode || contextCode === "administrative"} seesGovernance={seesGovernance} openPosition={(id) => { setSelected(null); openPosition(id); }} openPath={(id) => { setSelected(null); openPath(id); }} /> : null}
       </Drawer>
       <Drawer open={route != null} onOpenChange={(o) => { if (!o) setRoute(null); }} title={`Approval route: ${w.people.find((p) => p.id === route?.employeeId)?.name ?? ""}`} description={w.contexts.find((c) => c.code === route?.type)?.name}>
         {route?.result ? <RouteSteps route={route.result} /> : <p className="text-sm text-muted-foreground">Working out the route…</p>}
       </Drawer>
       {proposal ? <ImpactDialog title={proposal.title} summary={proposal.summary} change={proposal.change} pending={change.pending} error={change.error} onClose={() => { setProposal(null); change.clear(); }} onConfirm={() => change.run(proposal.save, () => { setProposal(null); setSelected(null); })} /> : null}
+      {line ? <LineChangeDialog workspace={w} positionId={line.positionId} managerId={line.managerId} drafts={drafts} onClose={() => setLine(null)} onDone={() => { setLine(null); setSelected(null); }} /> : null}
     </div>
   );
+}
+
+/** What another day's chart does and does not show. */
+function dayNote(w: Pick<Workspace, "asOf" | "planned" | "linesSince">, day: "past" | "future", seesGovernance: boolean): string {
+  const people = "Who holds each position is as it is today.";
+  if (day === "future") {
+    const due = w.planned.filter((p) => p.on <= w.asOf);
+    return `Planned for ${formatDisplayDate(w.asOf)}. ${due.length ? `Includes ${due.map((p) => `"${p.title}"`).join(", ")}.` : "No agreed reporting changes take effect by then."} ${people}`;
+  }
+  if (w.linesSince && w.asOf < w.linesSince) return `Reporting lines are recorded from ${formatDisplayDate(w.linesSince)}. This shows the earliest ones known. ${people}`;
+  return `Reporting lines${seesGovernance ? ", relationships, authority, cover and absences" : ""} as on ${formatDisplayDate(w.asOf)}. ${people}`;
 }
 
 function CardDetail({ w, node, canMove, candidates, onMove, onRoute, allowTop, seesGovernance, openPosition, openPath }: { w: Workspace; node: Placed; canMove: boolean; candidates: Placed[]; onMove: (boss: Placed | null) => void; onRoute: (employeeId: string, type: string) => void; allowTop: boolean; seesGovernance: boolean } & Omit<ChartLinks, "viewChanged">) {

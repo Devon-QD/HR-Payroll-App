@@ -45,9 +45,12 @@ import { AddLeaveDocumentForm, WaiveLeaveDocumentForm } from "@/src/modules/hr/c
 import { LEAVE_MISSING_DOCUMENT_LABELS } from "@/src/modules/hr/lib/leave-document-rules";
 import { LeaveRequestDeleteAction } from "@/src/modules/hr/components/leave-request-delete-action";
 import type { LeaveApproverBalanceContext } from "@/src/modules/hr/data/get-leave-calendar";
+import type { LeaveOverlap } from "@/src/modules/hr/lib/leave-overlap";
 import type { LeaveRequestDetail } from "@/src/modules/hr/data/get-leave-requests";
 import { LeaveReturnAction } from "@/src/modules/workflow/components/leave-return-action";
 import { DecisionForm } from "@/src/modules/governance/components/decision-forms";
+import { RequestProgress } from "@/src/modules/governance/components/request-progress";
+import { progressOf } from "@/src/modules/governance/lib/progress";
 import { GovernedRequestSection } from "@/src/modules/governance/components/governed-request-section";
 import type { GovernedLeaveContext } from "@/src/modules/governance/data/leave-context";
 import type { GovernedRequest } from "@/src/modules/governance/data/my-tasks";
@@ -360,14 +363,8 @@ export function LeaveRequestDetailView({
   balanceContext?: LeaveApproverBalanceContext | null;
   approverContext?: {
     staffingChange?: string | null;
-    overlapHints: {
-      id: string;
-      employeeName: string;
-      leaveTypeName: string;
-      startDate: string;
-      endDate: string;
-      status: string;
-    }[];
+    overlap: LeaveOverlap | null;
+    mayOpenLeave: boolean;
     balance: LeaveApproverBalanceContext | null;
   } | null;
 }) {
@@ -588,7 +585,8 @@ export function LeaveRequestDetailView({
           <LeaveApproverDecisionPanel
             embedded
             request={request}
-            overlapHints={approverContext.overlapHints}
+            overlap={approverContext.overlap}
+            mayOpenLeave={approverContext.mayOpenLeave}
             balance={approverContext.balance}
             staffingChange={approverContext.staffingChange}
           />
@@ -646,6 +644,17 @@ export function LeaveRequestDetailView({
           </div>
         ) : null}
       </CalmCard>
+
+      {governed && request.isOwner ? (
+        <RequestProgress
+          submittedAt={request.submittedAt ?? governed.startedAt}
+          progress={progressOf(governed, {
+            outstanding: request.documentRequired && !request.documentSatisfied && !request.documentWaivedAt
+              ? [`Send your supporting document${request.documents.dueOn ? ` by ${formatDate(request.documents.dueOn)}` : ""}`]
+              : [],
+          })}
+        />
+      ) : null}
 
       <CalmCard icon={ClipboardList} title="Request">
         <DetailList>

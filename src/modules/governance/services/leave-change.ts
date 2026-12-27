@@ -32,7 +32,7 @@ export function ownWorkflow(org: OrgSnapshot, published: PublishedTemplates, emp
  * change of dates always needs agreement: with no workflow of its own it goes
  * through the one for that leave type.
  */
-export async function changeWorkflow(input: { organizationId: string; employeeId: string; category: string | null | undefined; kind: ChangeKind; now?: Date }): Promise<ChangeWorkflow | null> {
+export async function changeWorkflow(input: { organizationId: string; employeeId: string; category: string | null | undefined; leaveTypeId?: string | null; kind: ChangeKind; now?: Date }): Promise<ChangeWorkflow | null> {
   if ((await getWorkflowEngineSettings(input.organizationId)).leaveMode !== "GOVERNANCE") return null;
   const [org, published] = await Promise.all([loadOrgSnapshot(input.organizationId), loadPublished(input.organizationId)]);
   const at = input.now ?? new Date();
@@ -40,7 +40,7 @@ export async function changeWorkflow(input: { organizationId: string; employeeId
   const own = ownWorkflow(org, published, input.employeeId, type, at);
   if (own) return { ...own, requestType: type };
   if (input.kind !== "DATES") return null;
-  const usual = leaveRequestType(input.category);
+  const usual = leaveRequestType(input.category, input.leaveTypeId);
   return { ...chooseWorkflow(org, published, input.employeeId, usual, at), requestType: usual };
 }
 

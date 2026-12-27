@@ -17,6 +17,7 @@ import { RowDeleteMenu } from "@/src/components/app/collection/delete-menu-item"
 import { addRelationshipType, copyRelationships, deleteRelationshipType, previewRoute, renameRelationshipType, resetRelationships, saveRelationships } from "@/src/modules/governance/actions/workspace";
 import { ImpactDialog } from "@/src/modules/governance/components/impact-dialog";
 import { RouteSteps } from "@/src/modules/governance/components/route-steps";
+import { KindOptions } from "@/src/modules/governance/components/kind-options";
 import { useChange } from "@/src/modules/governance/components/use-change";
 import type { MatrixCell, Workspace } from "@/src/modules/governance/data/workspace";
 import { SCOPE_LABEL, type ScopeType } from "@/src/modules/governance/lib/model";
@@ -184,7 +185,7 @@ export function RelationshipMatrix({ workspace: w, rules, canEdit, employee }: {
                 {editing.scopeType !== "ORGANIZATION" ? <div><label htmlFor="rule-which" className="block font-medium">Which one</label><select id="rule-which" className="mt-1.5 w-full" value={editing.scopeIds[0]} onChange={(e) => setEditing({ ...editing, scopeIds: [e.target.value] })}>{choices(editing.scopeType).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div> : null}
               </div>
             ) : null}
-            <div><label htmlFor="rule-context" className="block font-medium">Relationship</label><select id="rule-context" className="mt-1.5 w-full" value={editing.contextCode} onChange={(e) => setEditing({ ...editing, contextCode: e.target.value })}>{w.contexts.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}</select></div>
+            <div><label htmlFor="rule-context" className="block font-medium">Relationship</label><select id="rule-context" className="mt-1.5 w-full" value={editing.contextCode} onChange={(e) => setEditing({ ...editing, contextCode: e.target.value })}><KindOptions kinds={[...w.contexts, ...w.moreContexts]} /></select></div>
             <div><label htmlFor="rule-officer" className="block font-medium">Officer</label>
               <select id="rule-officer" className="mt-1.5 w-full" value={editing.officer} onChange={(e) => setEditing({ ...editing, officer: e.target.value })}>
                 <option value="">Choose</option>

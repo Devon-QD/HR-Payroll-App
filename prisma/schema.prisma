@@ -777,6 +777,7 @@ model Organization {
   authorityGroups           AuthorityGroup[]
   coverageRequirements      AuthorityCoverageRequirement[]
   workflowTemplates         WorkflowTemplate[]
+  orgChangeSets             OrgChangeSet[]
   governanceOutbox          GovernanceOutbox[]
   announcements         Announcement[]
 
@@ -848,6 +849,7 @@ model Organization {
   assetClassifications     AssetClassification[]
   finalPays FinalPay[]
   kindNotes KindNote[]
+  appraisalAppeals AppraisalAppeal[]
 
   @@index([status])
   @@map("organizations")
@@ -1708,6 +1710,7 @@ model Position {
   userRoleGrants           UserRole[]
   defaultLeaveWorkflowProfile LeaveWorkflowProfile? @relation("PositionDefaultLeaveWorkflowProfile", fields: [defaultLeaveWorkflowProfileId], references: [id], onDelete: SetNull)
 
+  lineHistory           ReportingLineHistory[]
   leaveApprovalSteps    LeaveApprovalStep[]
   leaveAcknowledgements LeaveRequestAcknowledgement[]
   employmentContracts   EmploymentContract[]
@@ -1859,6 +1862,7 @@ model Employee {
   inventoryIssuedTo InventoryTransaction[] @relation("InventoryRecipientEmployee")
   inventoryRequests InventoryRequest[]     @relation("InventoryRequestFor")
   finalPays FinalPay[]
+  appraisalAppeals AppraisalAppeal[]
 
   @@unique([organizationId, employeeNumber])
   @@index([organizationId, isArchived, employmentStatus])
@@ -1986,6 +1990,7 @@ model EmployeeAssignment {
   position            Position?               @relation(fields: [positionId], references: [id])
   reportsToPosition   Position?               @relation("AssignmentReportingOverride", fields: [reportsToPositionId], references: [id], onDelete: SetNull)
   jobDescription      PositionJobDescription? @relation(fields: [jobDescriptionId], references: [id])
+  lineHistory         ReportingLineHistory[]
   appraisals          PerformanceAppraisal[]
 
   @@index([departmentId])
@@ -3140,6 +3145,12 @@ model PerformanceAppraisal {
   cancelReason             String?
   /// Last reminder sent, e.g. "self:3" (stage and days before due).
   lastReminderKey          String?
+  /// True: it runs on a Workflow Studio route, and "stage" is only a copy of where that is.
+  governed                 Boolean                    @default(false)
+  /// ANNUAL, PROBATION, CONTRACT or FOLLOW_UP. Null = no kind chosen.
+  kind                     String?
+  /// Last moment the employee may appeal. Null = no appeal.
+  appealUntil              DateTime?
 
   round          AppraisalRound?                 @relation(fields: [roundId], references: [id], onDelete: SetNull)
   template       AppraisalTemplate?              @relation(fields: [templateId], references: [id], onDelete: SetNull)
@@ -3148,6 +3159,10 @@ model PerformanceAppraisal {
   jobDescription PositionJobDescription?         @relation(fields: [jobDescriptionId], references: [id])
   supervisor     User?                           @relation("AppraisalSupervisor", fields: [supervisorUserId], references: [id], onDelete: SetNull)
   criteria       PerformanceAppraisalCriterion[]
+  reviews        AppraisalReview[]
+  revisions      AppraisalRevision[]
+  appeals        AppraisalAppeal[]
+  followUps      AppraisalFollowUp[]
 
   @@unique([employeeId, periodStart, periodEnd])
   @@index([assignmentId])
@@ -7199,6 +7214,13 @@ enum WorkflowStepAction {
   CONSULT
   PROCESS
   NOTIFY
+  /// The employee's own stages, and appraisal work.
+  SELF_ASSESS
+  EVALUATE
+  MODERATE
+  RESPOND
+  PLAN
+  RECORD
 
   @@schema("core")
 }
@@ -8793,6 +8815,8 @@ model EmployeeCaseEntry {
 
 enum ApprovalPolicyStatus {
   DRAFT
+  /// Waiting for a second person to check it before it is published.
+  SUBMITTED
   SCHEDULED
   ACTIVE
   SUPERSEDED
@@ -8822,6 +8846,16 @@ model ApprovalPolicyVersion {
   activatedAt       DateTime?
   createdAt         DateTime             @default(now())
   updatedAt         DateTime             @default(now()) @updatedAt
+  /// Who last changed the draft, when that was not its creator.
+  editedByUserId    String?
+  submittedByUserId String?
+  submittedAt       DateTime?
+  /// Who approved or declined it, and why.
+  reviewedByUserId  String?
+  reviewedAt        DateTime?
+  reviewNote        String?
+  /// Who it would change, as shown when it was sent or published.
+  impact            Json?
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
@@ -8843,6 +8877,8 @@ model AppraisalTemplate {
   ratingLabels             Json
   /// A comment is required with a rating of 1 or 5.
   requireCommentAtExtremes Boolean                 @default(true)
+  /// Days the employee has to appeal a finished appraisal. Null = no appeals.
+  appealDays               Int?
   createdByUserId          String?
   createdAt                DateTime                @default(now())
   updatedAt                DateTime                @updatedAt
@@ -8855,6 +8891,102 @@ model AppraisalTemplate {
   @@unique([organizationId, name])
   @@index([organizationId, status])
   @@map("appraisal_templates")
+  @@schema("hr")
+}
+
+/// Ratings by anyone other than the employee and the supervisor.
+model AppraisalReview {
+  id             String    @id @default(cuid())
+  appraisalId    String
+  stageKey       String
+  stageName      String
+  reviewerUserId String
+  /// { [criterionId]: { rating, comment } }
+  ratings        Json      @default("{}")
+  comment        String?
+  submittedAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  appraisal PerformanceAppraisal @relation(fields: [appraisalId], references: [id], onDelete: Cascade)
+
+  @@unique([appraisalId, stageKey, reviewerUserId])
+  @@index([reviewerUserId])
+  @@map("appraisal_reviews")
+  @@schema("hr")
+}
+
+/// The ratings, comments and response as they stood each time they were about to change.
+model AppraisalRevision {
+  id              String   @id @default(cuid())
+  appraisalId     String
+  revision        Int
+  /// CHANGED, SENT_BACK or APPEAL.
+  reason          String
+  note            String?
+  overallScore    Decimal? @db.Decimal(7, 2)
+  overallBand     String?
+  snapshot        Json
+  createdByUserId String?
+  createdAt       DateTime @default(now())
+
+  appraisal PerformanceAppraisal @relation(fields: [appraisalId], references: [id], onDelete: Cascade)
+
+  @@unique([appraisalId, revision])
+  @@map("appraisal_revisions")
+  @@schema("hr")
+}
+
+/// A formal appeal after the appraisal is finished. One open at a time (partial unique index).
+model AppraisalAppeal {
+  id               String    @id @default(cuid())
+  organizationId   String
+  appraisalId      String
+  employeeId       String
+  reason           String
+  /// PENDING, UPHELD, NOT_UPHELD, RETURNED, WITHDRAWN or NOTED.
+  status           String    @default("PENDING")
+  /// { [criterionId]: rating }: what the ratings become if it is upheld.
+  proposedRatings  Json?
+  proposedByUserId String?
+  outcomeComment   String?
+  decidedAt        DateTime?
+  decidedByUserId  String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  appraisal    PerformanceAppraisal @relation(fields: [appraisalId], references: [id], onDelete: Cascade)
+  employee     Employee             @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([appraisalId])
+  @@index([organizationId, status])
+  @@index([employeeId])
+  @@map("appraisal_appeals")
+  @@schema("hr")
+}
+
+/// Something agreed for after the appraisal, with a day to look at it again.
+model AppraisalFollowUp {
+  id              String    @id @default(cuid())
+  appraisalId     String
+  title           String
+  dueOn           DateTime  @db.Date
+  /// Who is reminded.
+  ownerUserId     String?
+  createdByUserId String?
+  doneAt          DateTime?
+  doneByUserId    String?
+  doneNote        String?
+  remindedAt      DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  appraisal PerformanceAppraisal @relation(fields: [appraisalId], references: [id], onDelete: Cascade)
+
+  @@index([appraisalId])
+  @@index([dueOn])
+  @@map("appraisal_follow_ups")
   @@schema("hr")
 }
 
@@ -8911,6 +9043,8 @@ model AppraisalRound {
   status            AppraisalRoundStatus @default(OPEN)
   /// Who it went to, in words ("All staff", "Finance department", "4 people").
   audience          String
+  /// ANNUAL, PROBATION, CONTRACT or FOLLOW_UP. Decides which workflow it uses.
+  kind              String?
   createdByUserId   String?
   createdAt         DateTime             @default(now())
   updatedAt         DateTime             @updatedAt
@@ -10224,7 +10358,8 @@ model SigningAuthority {
   /// e.g. SA-2026-0007
   reference       String
   name            String
-  /// POSITION | USER | GROUP
+  /// POSITION | USER | GROUP | ACTING. ACTING: holderId is the acting
+  /// appointment (EmployeeJobChange), and it is live only while that is.
   holderType      String
   holderId        String
   actions         String[]
@@ -10332,11 +10467,15 @@ model WorkflowTemplate {
   organizationId  String
   name            String
   description     String?
-  /// Request family it is written for, e.g. leave.
+  /// Where the library files it until a rule says what it is used for.
   family          String
   /// The live published version. Null = never published.
   definitionId    String?
+  /// False once deleted.
   isActive        Boolean  @default(true)
+  /// Put away: kept as it is, used by nobody, and can be brought back.
+  archivedAt       DateTime?
+  archivedByUserId String?
   createdByUserId String?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
@@ -10387,6 +10526,86 @@ model WorkflowDecision {
   @@index([instanceId, decidedAt])
   @@index([actorUserId, decidedAt])
   @@map("workflow_decisions")
+  @@schema("core")
+}
+
+/// A reporting line that has been replaced. Written only by the database
+/// (trigger reporting_line_history), so no writer can miss it. The line in
+/// force now stays on the position or assignment and is never copied here.
+model ReportingLineHistory {
+  id                  String   @id @default(dbgenerated("(gen_random_uuid())::text"))
+  /// Exactly one of positionId (the position's line) and assignmentId (one
+  /// person's own line) is set.
+  positionId          String?
+  assignmentId        String?
+  /// The line as it was. Null = none. No foreign key: the position it names
+  /// may have been deleted since.
+  reportsToPositionId String?
+  /// Microseconds, so two changes made together keep their order.
+  replacedAt          DateTime @default(now()) @db.Timestamp(6)
+  /// The planned change that replaced it, when there was one.
+  changeSetId         String?
+
+  position   Position?           @relation(fields: [positionId], references: [id], onDelete: Cascade)
+  assignment EmployeeAssignment? @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  changeSet  OrgChangeSet?       @relation(fields: [changeSetId], references: [id], onDelete: SetNull)
+
+  @@index([positionId, replacedAt])
+  @@index([assignmentId, replacedAt])
+  @@index([changeSetId])
+  @@map("reporting_line_history")
+  @@schema("hr")
+}
+
+/// Reporting-line changes prepared together, checked together and put into
+/// effect together on one day. Nothing here is a current line.
+model OrgChangeSet {
+  id                String    @id @default(cuid())
+  organizationId    String
+  title             String
+  reason            String?
+  effectiveOn       DateTime  @db.Date
+  /// DRAFT | SUBMITTED | SCHEDULED | APPLIED | DECLINED | CANCELLED
+  status            String    @default("DRAFT")
+  createdByUserId   String
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  submittedAt       DateTime?
+  /// Null on a scheduled change that needed no second person.
+  decidedByUserId   String?
+  decidedAt         DateTime?
+  decisionNote      String?
+  appliedAt         DateTime?
+  cancelledByUserId String?
+  cancelledAt       DateTime?
+  cancelReason      String?
+  /// Why it could not take effect. Tried again until it can, or is cancelled.
+  problem           String?
+  /// The effect as shown to whoever scheduled or approved it.
+  impact            Json?
+
+  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  items        OrgChangeItem[]
+  history      ReportingLineHistory[]
+
+  @@index([organizationId, status, effectiveOn])
+  @@map("org_change_sets")
+  @@schema("core")
+}
+
+model OrgChangeItem {
+  id             String  @id @default(cuid())
+  changeSetId    String
+  positionId     String
+  /// The line it was prepared against. If that has moved on, the set stops.
+  fromPositionId String?
+  toPositionId   String?
+
+  changeSet OrgChangeSet @relation(fields: [changeSetId], references: [id], onDelete: Cascade)
+
+  @@unique([changeSetId, positionId])
+  @@index([positionId])
+  @@map("org_change_items")
   @@schema("core")
 }
 

@@ -12,13 +12,13 @@ export const metadata: Metadata = { title: "Authority" };
 export const dynamic = "force-dynamic";
 
 /** Officers asked to arrange cover, or covering, may open this without the governance permission. */
-export default async function AuthorityPage({ searchParams }: { searchParams: Promise<{ cover?: string }> }) {
+export default async function AuthorityPage({ searchParams }: { searchParams: Promise<{ cover?: string; tab?: string }> }) {
   const [viewer, params] = await Promise.all([getGovernanceViewer(), searchParams]);
   const view = await loadAuthorityView(viewer);
   if (!viewer.canView && view.needs.length === 0 && view.covers.length === 0) notFound();
   return (
     <GovernanceFrame area="authority" limited={!viewer.canView} actions={viewer.canView ? <Button nativeButton={false} size="sm" variant="outline" render={<Link href="/governance/settings" />}>Approval policy</Button> : null} title="Authority" description="Who may sign, for whom, and who signs while they are away.">
-      <AuthorityWorkspace view={view} canManage={viewer.canManageAuthority} canArrange={viewer.canManageAuthority} full={viewer.canView} openNeed={params.cover ?? null} />
+      <AuthorityWorkspace view={view} canManage={viewer.canManageAuthority} canArrange={viewer.canManageAuthority} full={viewer.canView} openNeed={params.cover ?? null} openTab={params.tab === "authorities" || params.tab === "groups" ? params.tab : "cover"} />
     </GovernanceFrame>
   );
 }

@@ -23,6 +23,7 @@ import { getProbationWarningDays } from "@/src/modules/hr/data/probation-warning
 import { listAnnouncementsForReader } from "@/src/modules/communication/announcements/data/get-announcements";
 import { getExpensesPage } from "@/src/modules/expenses/data/get-expenses";
 import { getMyAppraisals } from "@/src/modules/appraisals/data/get-appraisals";
+import { listWorkflowTodos } from "@/src/modules/governance/data/workflow-todos";
 import { ACTION_LABEL, TODO_ACTIONS } from "@/src/modules/appraisals/lib/appraisal-flow";
 import { askLabel } from "@/src/modules/signoff/lib/policy-modes";
 import { getSignOffPage, listPolicyDuties } from "@/src/modules/signoff/data/get-sign-off";
@@ -34,6 +35,9 @@ import {
   type InboxCounts,
   type InboxItem,
 } from "@/src/modules/communication/inbox/lib/inbox-types";
+import { listWaitingChangeSets } from "@/src/modules/governance/data/change-sets";
+import { listWaitingWorkflows, PUBLISH } from "@/src/modules/governance/services/workflow-review";
+import { changeSetHref } from "@/src/modules/governance/lib/change-set";
 import { listWaitingJobChanges } from "@/src/modules/hr/data/get-job-changes";
 import { listDutyTodos } from "@/src/modules/hr/data/get-duty-sign-offs";
 import { DUTY_TITLE, dutyName } from "@/src/modules/hr/lib/duty-sign-off";
@@ -77,8 +81,8 @@ async function leaveToDo(): Promise<InboxItem[]> {
     key: row.governed ? `leave-task:${row.key}` : `leave:${row.leaveRequestId}:${row.sequence}`,
     type: "leave",
     tab: "todo",
-    title: `${row.noticeId ? "Absence" : "Leave"} · ${row.employeeName}`,
-    heading: row.noticeId ? undefined : `${row.employeeName}'s leave`,
+    title: row.governed?.own ? `Your ${row.noticeId ? "absence" : "leave"}` : `${row.noticeId ? "Absence" : "Leave"} · ${row.employeeName}`,
+    heading: row.noticeId ? undefined : row.governed?.own ? "Your leave" : `${row.employeeName}'s leave`,
     personName: row.employeeName,
     subtitle: `${row.leaveTypeName} · ${row.endDate ? dateRange(row.startDate, row.endDate) : `from ${formatDisplayDate(row.startDate)}`} · ${row.stepLabel}`,
     at: row.since,
@@ -654,6 +658,43 @@ async function finalPayItems(organizationId: string, reader: Parameters<typeof l
 }
 
 /** A change of position to approve, or one that could not take effect. */
+async function reportingChangeItems(organizationId: string, user: { id: string }, permissions: readonly string[]): Promise<InboxItem[]> {
+  if (!permissions.includes("people.manage")) return [];
+  return (await listWaitingChangeSets(organizationId, { userId: user.id })).map((c) => ({
+    key: `structure:${c.id}:${c.stopped ? "STOPPED" : "SUBMITTED"}`,
+    type: "structure" as const,
+    tab: c.waitingOnOthers ? ("waiting" as const) : ("todo" as const),
+    title: c.title,
+    subtitle: `${c.count} ${c.count === 1 ? "position" : "positions"} · from ${formatDisplayDate(c.on)}`,
+    at: c.at.toISOString(),
+    href: changeSetHref(c.id),
+    urgency: c.stopped || c.on <= todayIsoDate() ? ("high" as const) : ("medium" as const),
+    badge: c.stopped ? { label: "Could not take effect", tone: "destructive" as const } : c.waitingOnOthers ? { label: "With HR", tone: "secondary" as const } : { label: "Approve", tone: "warning" as const },
+    unread: true,
+    canMarkDone: false,
+    ref: { changeSetId: c.id },
+  }));
+}
+
+/** Workflow versions waiting for a second person, for those who may publish. */
+async function workflowItems(organizationId: string, user: { id: string }, permissions: readonly string[]): Promise<InboxItem[]> {
+  if (!permissions.includes(PUBLISH)) return [];
+  return (await listWaitingWorkflows(organizationId, user.id)).map((w) => ({
+    key: `workflow:${w.id}`,
+    type: "workflow" as const,
+    tab: w.waitingOnOthers ? ("waiting" as const) : ("todo" as const),
+    title: w.name,
+    subtitle: [`Version ${w.version}`, w.people == null ? null : w.people === 0 ? "no route changes" : `changes routes for ${w.people} ${w.people === 1 ? "person" : "people"}`, w.from ? `from ${formatDisplayDate(w.from)}` : null].filter(Boolean).join(" · "),
+    at: w.at.toISOString(),
+    href: w.href,
+    urgency: "medium" as const,
+    badge: w.waitingOnOthers ? { label: "Being checked", tone: "secondary" as const } : { label: "Approve", tone: "warning" as const },
+    unread: true,
+    canMarkDone: false,
+    ref: { workflowVersionId: w.id },
+  }));
+}
+
 async function jobChangeItems(organizationId: string, user: { id: string; employeeId: string | null }, permissions: readonly string[]): Promise<InboxItem[]> {
   if (!permissions.includes("people.manage")) return [];
   return (await listWaitingJobChanges(organizationId, { userId: user.id, employeeId: user.employeeId })).map((c) => ({
@@ -724,7 +765,7 @@ async function appraisalItems(): Promise<InboxItem[]> {
     if (!action) continue;
     const overdue = Boolean(a.dueDate && a.dueDate < today);
     items.push({
-      key: `appraisal:${a.id}:${a.stage}`,
+      key: `appraisal:${a.id}:${a.taskId ?? a.stage}`,
       type: "appraisal" as const,
       tab: "todo" as const,
       title: a.roles.includes("employee") ? `Appraisal · ${ACTION_LABEL[action]}` : `Appraisal · ${a.employeeName} · ${ACTION_LABEL[action]}`,
@@ -739,6 +780,31 @@ async function appraisalItems(): Promise<InboxItem[]> {
     });
   }
   return items;
+}
+
+const WORKFLOW_TODO = { RETURNED: { type: "leave", badge: "Returned" }, HELD: { type: "workflow", badge: "On hold" }, FOLLOW_UP: { type: "appraisal", badge: "Follow-up" } } as const;
+
+/** Returned leave to correct, requests nobody can sign, and appraisal follow-ups. */
+async function workflowTodoItems(user: { id: string; employeeId: string | null; organizationId: string }, permissions: readonly string[]): Promise<InboxItem[]> {
+  const today = todayIsoDate();
+  return (await listWorkflowTodos(user.id, user.organizationId, user.employeeId, permissions.join(" "))).map((t) => {
+    const late = t.kind === "HELD" || (t.dueOn != null && t.dueOn < today);
+    return {
+      key: `workflow-todo:${t.key}`,
+      type: WORKFLOW_TODO[t.kind].type,
+      tab: "todo" as const,
+      title: t.title,
+      subtitle: `${t.detail}${t.kind === "FOLLOW_UP" && t.dueOn ? ` · due ${formatDisplayDate(t.dueOn)}` : ""}`,
+      at: t.at,
+      href: t.href,
+      urgency: late ? ("high" as const) : ("medium" as const),
+      badge: { label: WORKFLOW_TODO[t.kind].badge, tone: "warning" as const },
+      unread: true,
+      // They may decide not to ask for the leave again.
+      canMarkDone: t.kind === "RETURNED",
+      ref: {},
+    };
+  });
 }
 
 /** Registry requisitions waiting for the viewer's approval (named, or through a permission). */
@@ -839,7 +905,10 @@ async function loadInbox({ todoOnly = false } = {}): Promise<InboxData> {
     salaryItems(organizationId, permissions),
     capabilities ? finalPayItems(organizationId, capabilities) : [],
     jobChangeItems(organizationId, user, permissions),
+    reportingChangeItems(organizationId, user, permissions),
+    workflowItems(organizationId, user, permissions),
     probationReviewItems(organizationId, user.id),
+    workflowTodoItems(user, permissions),
     capabilities ? dutyItems(organizationId, capabilities) : [],
   ]);
   const raw: InboxItem[] = [];

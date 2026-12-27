@@ -20,6 +20,8 @@ import {
   Package,
   IdCard,
   HandCoins,
+  Network,
+  Workflow,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -44,6 +46,8 @@ export const INBOX_TYPE_ICON: Record<InboxItemType, typeof CalendarCheck> = {
   lifecycle: UserPlus,
   salary: Banknote,
   jobchange: ArrowRightLeft,
+  structure: Network,
+  workflow: Workflow,
   duty: UserRoundPen,
   change: IdCard,
   stock: Package,

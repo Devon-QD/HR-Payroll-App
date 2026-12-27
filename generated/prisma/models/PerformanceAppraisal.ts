@@ -94,6 +94,9 @@ export type PerformanceAppraisalMinAggregateOutputType = {
   cancelledAt: Date | null
   cancelReason: string | null
   lastReminderKey: string | null
+  governed: boolean | null
+  kind: string | null
+  appealUntil: Date | null
 }
 
 export type PerformanceAppraisalMaxAggregateOutputType = {
@@ -154,6 +157,9 @@ export type PerformanceAppraisalMaxAggregateOutputType = {
   cancelledAt: Date | null
   cancelReason: string | null
   lastReminderKey: string | null
+  governed: boolean | null
+  kind: string | null
+  appealUntil: Date | null
 }
 
 export type PerformanceAppraisalCountAggregateOutputType = {
@@ -216,6 +222,9 @@ export type PerformanceAppraisalCountAggregateOutputType = {
   cancelledAt: number
   cancelReason: number
   lastReminderKey: number
+  governed: number
+  kind: number
+  appealUntil: number
   _all: number
 }
 
@@ -288,6 +297,9 @@ export type PerformanceAppraisalMinAggregateInputType = {
   cancelledAt?: true
   cancelReason?: true
   lastReminderKey?: true
+  governed?: true
+  kind?: true
+  appealUntil?: true
 }
 
 export type PerformanceAppraisalMaxAggregateInputType = {
@@ -348,6 +360,9 @@ export type PerformanceAppraisalMaxAggregateInputType = {
   cancelledAt?: true
   cancelReason?: true
   lastReminderKey?: true
+  governed?: true
+  kind?: true
+  appealUntil?: true
 }
 
 export type PerformanceAppraisalCountAggregateInputType = {
@@ -410,6 +425,9 @@ export type PerformanceAppraisalCountAggregateInputType = {
   cancelledAt?: true
   cancelReason?: true
   lastReminderKey?: true
+  governed?: true
+  kind?: true
+  appealUntil?: true
   _all?: true
 }
 
@@ -559,6 +577,9 @@ export type PerformanceAppraisalGroupByOutputType = {
   cancelledAt: Date | null
   cancelReason: string | null
   lastReminderKey: string | null
+  governed: boolean
+  kind: string | null
+  appealUntil: Date | null
   _count: PerformanceAppraisalCountAggregateOutputType | null
   _avg: PerformanceAppraisalAvgAggregateOutputType | null
   _sum: PerformanceAppraisalSumAggregateOutputType | null
@@ -644,6 +665,9 @@ export type PerformanceAppraisalWhereInput = {
   cancelledAt?: Prisma.DateTimeNullableFilter<"PerformanceAppraisal"> | Date | string | null
   cancelReason?: Prisma.StringNullableFilter<"PerformanceAppraisal"> | string | null
   lastReminderKey?: Prisma.StringNullableFilter<"PerformanceAppraisal"> | string | null
+  governed?: Prisma.BoolFilter<"PerformanceAppraisal"> | boolean
+  kind?: Prisma.StringNullableFilter<"PerformanceAppraisal"> | string | null
+  appealUntil?: Prisma.DateTimeNullableFilter<"PerformanceAppraisal"> | Date | string | null
   round?: Prisma.XOR<Prisma.AppraisalRoundNullableScalarRelationFilter, Prisma.AppraisalRoundWhereInput> | null
   template?: Prisma.XOR<Prisma.AppraisalTemplateNullableScalarRelationFilter, Prisma.AppraisalTemplateWhereInput> | null
   employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>
@@ -651,6 +675,10 @@ export type PerformanceAppraisalWhereInput = {
   jobDescription?: Prisma.XOR<Prisma.PositionJobDescriptionNullableScalarRelationFilter, Prisma.PositionJobDescriptionWhereInput> | null
   supervisor?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   criteria?: Prisma.PerformanceAppraisalCriterionListRelationFilter
+  reviews?: Prisma.AppraisalReviewListRelationFilter
+  revisions?: Prisma.AppraisalRevisionListRelationFilter
+  appeals?: Prisma.AppraisalAppealListRelationFilter
+  followUps?: Prisma.AppraisalFollowUpListRelationFilter
 }
 
 export type PerformanceAppraisalOrderByWithRelationInput = {
@@ -713,6 +741,9 @@ export type PerformanceAppraisalOrderByWithRelationInput = {
   cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelReason?: Prisma.SortOrderInput | Prisma.SortOrder
   lastReminderKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  governed?: Prisma.SortOrder
+  kind?: Prisma.SortOrderInput | Prisma.SortOrder
+  appealUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   round?: Prisma.AppraisalRoundOrderByWithRelationInput
   template?: Prisma.AppraisalTemplateOrderByWithRelationInput
   employee?: Prisma.EmployeeOrderByWithRelationInput
@@ -720,6 +751,10 @@ export type PerformanceAppraisalOrderByWithRelationInput = {
   jobDescription?: Prisma.PositionJobDescriptionOrderByWithRelationInput
   supervisor?: Prisma.UserOrderByWithRelationInput
   criteria?: Prisma.PerformanceAppraisalCriterionOrderByRelationAggregateInput
+  reviews?: Prisma.AppraisalReviewOrderByRelationAggregateInput
+  revisions?: Prisma.AppraisalRevisionOrderByRelationAggregateInput
+  appeals?: Prisma.AppraisalAppealOrderByRelationAggregateInput
+  followUps?: Prisma.AppraisalFollowUpOrderByRelationAggregateInput
 }
 
 export type PerformanceAppraisalWhereUniqueInput = Prisma.AtLeast<{
@@ -786,6 +821,9 @@ export type PerformanceAppraisalWhereUniqueInput = Prisma.AtLeast<{
   cancelledAt?: Prisma.DateTimeNullableFilter<"PerformanceAppraisal"> | Date | string | null
   cancelReason?: Prisma.StringNullableFilter<"PerformanceAppraisal"> | string | null
   lastReminderKey?: Prisma.StringNullableFilter<"PerformanceAppraisal"> | string | null
+  governed?: Prisma.BoolFilter<"PerformanceAppraisal"> | boolean
+  kind?: Prisma.StringNullableFilter<"PerformanceAppraisal"> | string | null
+  appealUntil?: Prisma.DateTimeNullableFilter<"PerformanceAppraisal"> | Date | string | null
   round?: Prisma.XOR<Prisma.AppraisalRoundNullableScalarRelationFilter, Prisma.AppraisalRoundWhereInput> | null
   template?: Prisma.XOR<Prisma.AppraisalTemplateNullableScalarRelationFilter, Prisma.AppraisalTemplateWhereInput> | null
   employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>
@@ -793,6 +831,10 @@ export type PerformanceAppraisalWhereUniqueInput = Prisma.AtLeast<{
   jobDescription?: Prisma.XOR<Prisma.PositionJobDescriptionNullableScalarRelationFilter, Prisma.PositionJobDescriptionWhereInput> | null
   supervisor?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   criteria?: Prisma.PerformanceAppraisalCriterionListRelationFilter
+  reviews?: Prisma.AppraisalReviewListRelationFilter
+  revisions?: Prisma.AppraisalRevisionListRelationFilter
+  appeals?: Prisma.AppraisalAppealListRelationFilter
+  followUps?: Prisma.AppraisalFollowUpListRelationFilter
 }, "id" | "employeeId_periodStart_periodEnd">
 
 export type PerformanceAppraisalOrderByWithAggregationInput = {
@@ -855,6 +897,9 @@ export type PerformanceAppraisalOrderByWithAggregationInput = {
   cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelReason?: Prisma.SortOrderInput | Prisma.SortOrder
   lastReminderKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  governed?: Prisma.SortOrder
+  kind?: Prisma.SortOrderInput | Prisma.SortOrder
+  appealUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.PerformanceAppraisalCountOrderByAggregateInput
   _avg?: Prisma.PerformanceAppraisalAvgOrderByAggregateInput
   _max?: Prisma.PerformanceAppraisalMaxOrderByAggregateInput
@@ -925,6 +970,9 @@ export type PerformanceAppraisalScalarWhereWithAggregatesInput = {
   cancelledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"PerformanceAppraisal"> | Date | string | null
   cancelReason?: Prisma.StringNullableWithAggregatesFilter<"PerformanceAppraisal"> | string | null
   lastReminderKey?: Prisma.StringNullableWithAggregatesFilter<"PerformanceAppraisal"> | string | null
+  governed?: Prisma.BoolWithAggregatesFilter<"PerformanceAppraisal"> | boolean
+  kind?: Prisma.StringNullableWithAggregatesFilter<"PerformanceAppraisal"> | string | null
+  appealUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"PerformanceAppraisal"> | Date | string | null
 }
 
 export type PerformanceAppraisalCreateInput = {
@@ -981,6 +1029,9 @@ export type PerformanceAppraisalCreateInput = {
   cancelledAt?: Date | string | null
   cancelReason?: string | null
   lastReminderKey?: string | null
+  governed?: boolean
+  kind?: string | null
+  appealUntil?: Date | string | null
   round?: Prisma.AppraisalRoundCreateNestedOneWithoutAppraisalsInput
   template?: Prisma.AppraisalTemplateCreateNestedOneWithoutAppraisalsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutAppraisalsInput
@@ -988,6 +1039,10 @@ export type PerformanceAppraisalCreateInput = {
   jobDescription?: Prisma.PositionJobDescriptionCreateNestedOneWithoutAppraisalsInput
   supervisor?: Prisma.UserCreateNestedOneWithoutSupervisedAppraisalsInput
   criteria?: Prisma.PerformanceAppraisalCriterionCreateNestedManyWithoutAppraisalInput
+  reviews?: Prisma.AppraisalReviewCreateNestedManyWithoutAppraisalInput
+  revisions?: Prisma.AppraisalRevisionCreateNestedManyWithoutAppraisalInput
+  appeals?: Prisma.AppraisalAppealCreateNestedManyWithoutAppraisalInput
+  followUps?: Prisma.AppraisalFollowUpCreateNestedManyWithoutAppraisalInput
 }
 
 export type PerformanceAppraisalUncheckedCreateInput = {
@@ -1050,7 +1105,14 @@ export type PerformanceAppraisalUncheckedCreateInput = {
   cancelledAt?: Date | string | null
   cancelReason?: string | null
   lastReminderKey?: string | null
+  governed?: boolean
+  kind?: string | null
+  appealUntil?: Date | string | null
   criteria?: Prisma.PerformanceAppraisalCriterionUncheckedCreateNestedManyWithoutAppraisalInput
+  reviews?: Prisma.AppraisalReviewUncheckedCreateNestedManyWithoutAppraisalInput
+  revisions?: Prisma.AppraisalRevisionUncheckedCreateNestedManyWithoutAppraisalInput
+  appeals?: Prisma.AppraisalAppealUncheckedCreateNestedManyWithoutAppraisalInput
+  followUps?: Prisma.AppraisalFollowUpUncheckedCreateNestedManyWithoutAppraisalInput
 }
 
 export type PerformanceAppraisalUpdateInput = {
@@ -1107,6 +1169,9 @@ export type PerformanceAppraisalUpdateInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReminderKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  governed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appealUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   round?: Prisma.AppraisalRoundUpdateOneWithoutAppraisalsNestedInput
   template?: Prisma.AppraisalTemplateUpdateOneWithoutAppraisalsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutAppraisalsNestedInput
@@ -1114,6 +1179,10 @@ export type PerformanceAppraisalUpdateInput = {
   jobDescription?: Prisma.PositionJobDescriptionUpdateOneWithoutAppraisalsNestedInput
   supervisor?: Prisma.UserUpdateOneWithoutSupervisedAppraisalsNestedInput
   criteria?: Prisma.PerformanceAppraisalCriterionUpdateManyWithoutAppraisalNestedInput
+  reviews?: Prisma.AppraisalReviewUpdateManyWithoutAppraisalNestedInput
+  revisions?: Prisma.AppraisalRevisionUpdateManyWithoutAppraisalNestedInput
+  appeals?: Prisma.AppraisalAppealUpdateManyWithoutAppraisalNestedInput
+  followUps?: Prisma.AppraisalFollowUpUpdateManyWithoutAppraisalNestedInput
 }
 
 export type PerformanceAppraisalUncheckedUpdateInput = {
@@ -1176,7 +1245,14 @@ export type PerformanceAppraisalUncheckedUpdateInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReminderKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  governed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appealUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   criteria?: Prisma.PerformanceAppraisalCriterionUncheckedUpdateManyWithoutAppraisalNestedInput
+  reviews?: Prisma.AppraisalReviewUncheckedUpdateManyWithoutAppraisalNestedInput
+  revisions?: Prisma.AppraisalRevisionUncheckedUpdateManyWithoutAppraisalNestedInput
+  appeals?: Prisma.AppraisalAppealUncheckedUpdateManyWithoutAppraisalNestedInput
+  followUps?: Prisma.AppraisalFollowUpUncheckedUpdateManyWithoutAppraisalNestedInput
 }
 
 export type PerformanceAppraisalCreateManyInput = {
@@ -1239,6 +1315,9 @@ export type PerformanceAppraisalCreateManyInput = {
   cancelledAt?: Date | string | null
   cancelReason?: string | null
   lastReminderKey?: string | null
+  governed?: boolean
+  kind?: string | null
+  appealUntil?: Date | string | null
 }
 
 export type PerformanceAppraisalUpdateManyMutationInput = {
@@ -1295,6 +1374,9 @@ export type PerformanceAppraisalUpdateManyMutationInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReminderKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  governed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appealUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type PerformanceAppraisalUncheckedUpdateManyInput = {
@@ -1357,6 +1439,9 @@ export type PerformanceAppraisalUncheckedUpdateManyInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReminderKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  governed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appealUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type PerformanceAppraisalListRelationFilter = {
@@ -1435,6 +1520,9 @@ export type PerformanceAppraisalCountOrderByAggregateInput = {
   cancelledAt?: Prisma.SortOrder
   cancelReason?: Prisma.SortOrder
   lastReminderKey?: Prisma.SortOrder
+  governed?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  appealUntil?: Prisma.SortOrder
 }
 
 export type PerformanceAppraisalAvgOrderByAggregateInput = {
@@ -1500,6 +1588,9 @@ export type PerformanceAppraisalMaxOrderByAggregateInput = {
   cancelledAt?: Prisma.SortOrder
   cancelReason?: Prisma.SortOrder
   lastReminderKey?: Prisma.SortOrder
+  governed?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  appealUntil?: Prisma.SortOrder
 }
 
 export type PerformanceAppraisalMinOrderByAggregateInput = {
@@ -1560,6 +1651,9 @@ export type PerformanceAppraisalMinOrderByAggregateInput = {
   cancelledAt?: Prisma.SortOrder
   cancelReason?: Prisma.SortOrder
   lastReminderKey?: Prisma.SortOrder
+  governed?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  appealUntil?: Prisma.SortOrder
 }
 
 export type PerformanceAppraisalSumOrderByAggregateInput = {
@@ -1808,6 +1902,62 @@ export type PerformanceAppraisalUncheckedUpdateManyWithoutTemplateNestedInput = 
   deleteMany?: Prisma.PerformanceAppraisalScalarWhereInput | Prisma.PerformanceAppraisalScalarWhereInput[]
 }
 
+export type PerformanceAppraisalCreateNestedOneWithoutReviewsInput = {
+  create?: Prisma.XOR<Prisma.PerformanceAppraisalCreateWithoutReviewsInput, Prisma.PerformanceAppraisalUncheckedCreateWithoutReviewsInput>
+  connectOrCreate?: Prisma.PerformanceAppraisalCreateOrConnectWithoutReviewsInput
+  connect?: Prisma.PerformanceAppraisalWhereUniqueInput
+}
+
+export type PerformanceAppraisalUpdateOneRequiredWithoutReviewsNestedInput = {
+  create?: Prisma.XOR<Prisma.PerformanceAppraisalCreateWithoutReviewsInput, Prisma.PerformanceAppraisalUncheckedCreateWithoutReviewsInput>
+  connectOrCreate?: Prisma.PerformanceAppraisalCreateOrConnectWithoutReviewsInput
+  upsert?: Prisma.PerformanceAppraisalUpsertWithoutReviewsInput
+  connect?: Prisma.PerformanceAppraisalWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PerformanceAppraisalUpdateToOneWithWhereWithoutReviewsInput, Prisma.PerformanceAppraisalUpdateWithoutReviewsInput>, Prisma.PerformanceAppraisalUncheckedUpdateWithoutReviewsInput>
+}
+
+export type PerformanceAppraisalCreateNestedOneWithoutRevisionsInput = {
+  create?: Prisma.XOR<Prisma.PerformanceAppraisalCreateWithoutRevisionsInput, Prisma.PerformanceAppraisalUncheckedCreateWithoutRevisionsInput>
+  connectOrCreate?: Prisma.PerformanceAppraisalCreateOrConnectWithoutRevisionsInput
+  connect?: Prisma.PerformanceAppraisalWhereUniqueInput
+}
+
+export type PerformanceAppraisalUpdateOneRequiredWithoutRevisionsNestedInput = {
+  create?: Prisma.XOR<Prisma.PerformanceAppraisalCreateWithoutRevisionsInput, Prisma.PerformanceAppraisalUncheckedCreateWithoutRevisionsInput>
+  connectOrCreate?: Prisma.PerformanceAppraisalCreateOrConnectWithoutRevisionsInput
+  upsert?: Prisma.PerformanceAppraisalUpsertWithoutRevisionsInput
+  connect?: Prisma.PerformanceAppraisalWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PerformanceAppraisalUpdateToOneWithWhereWithoutRevisionsInput, Prisma.PerformanceAppraisalUpdateWithoutRevisionsInput>, Prisma.PerformanceAppraisalUncheckedUpdateWithoutRevisionsInput>
+}
+
+export type PerformanceAppraisalCreateNestedOneWithoutAppealsInput = {
+  create?: Prisma.XOR<Prisma.PerformanceAppraisalCreateWithoutAppealsInput, Prisma.PerformanceAppraisalUncheckedCreateWithoutAppealsInput>
+  connectOrCreate?: Prisma.PerformanceAppraisalCreateOrConnectWithoutAppealsInput
+  connect?: Prisma.PerformanceAppraisalWhereUniqueInput
+}
+
+export type PerformanceAppraisalUpdateOneRequiredWithoutAppealsNestedInput = {
+  create?: Prisma.XOR<Prisma.PerformanceAppraisalCreateWithoutAppealsInput, Prisma.PerformanceAppraisalUncheckedCreateWithoutAppealsInput>
+  connectOrCreate?: Prisma.PerformanceAppraisalCreateOrConnectWithoutAppealsInput
+  upsert?: Prisma.PerformanceAppraisalUpsertWithoutAppealsInput
+  connect?: Prisma.PerformanceAppraisalWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PerformanceAppraisalUpdateToOneWithWhereWithoutAppealsInput, Prisma.PerformanceAppraisalUpdateWithoutAppealsInput>, Prisma.PerformanceAppraisalUncheckedUpdateWithoutAppealsInput>
+}
+
+export type PerformanceAppraisalCreateNestedOneWithoutFollowUpsInput = {
+  create?: Prisma.XOR<Prisma.PerformanceAppraisalCreateWithoutFollowUpsInput, Prisma.PerformanceAppraisalUncheckedCreateWithoutFollowUpsInput>
+  connectOrCreate?: Prisma.PerformanceAppraisalCreateOrConnectWithoutFollowUpsInput
+  connect?: Prisma.PerformanceAppraisalWhereUniqueInput
+}
+
+export type PerformanceAppraisalUpdateOneRequiredWithoutFollowUpsNestedInput = {
+  create?: Prisma.XOR<Prisma.PerformanceAppraisalCreateWithoutFollowUpsInput, Prisma.PerformanceAppraisalUncheckedCreateWithoutFollowUpsInput>
+  connectOrCreate?: Prisma.PerformanceAppraisalCreateOrConnectWithoutFollowUpsInput
+  upsert?: Prisma.PerformanceAppraisalUpsertWithoutFollowUpsInput
+  connect?: Prisma.PerformanceAppraisalWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PerformanceAppraisalUpdateToOneWithWhereWithoutFollowUpsInput, Prisma.PerformanceAppraisalUpdateWithoutFollowUpsInput>, Prisma.PerformanceAppraisalUncheckedUpdateWithoutFollowUpsInput>
+}
+
 export type PerformanceAppraisalCreateNestedManyWithoutRoundInput = {
   create?: Prisma.XOR<Prisma.PerformanceAppraisalCreateWithoutRoundInput, Prisma.PerformanceAppraisalUncheckedCreateWithoutRoundInput> | Prisma.PerformanceAppraisalCreateWithoutRoundInput[] | Prisma.PerformanceAppraisalUncheckedCreateWithoutRoundInput[]
   connectOrCreate?: Prisma.PerformanceAppraisalCreateOrConnectWithoutRoundInput | Prisma.PerformanceAppraisalCreateOrConnectWithoutRoundInput[]
@@ -1904,12 +2054,19 @@ export type PerformanceAppraisalCreateWithoutSupervisorInput = {
   cancelledAt?: Date | string | null
   cancelReason?: string | null
   lastReminderKey?: string | null
+  governed?: boolean
+  kind?: string | null
+  appealUntil?: Date | string | null
   round?: Prisma.AppraisalRoundCreateNestedOneWithoutAppraisalsInput
   template?: Prisma.AppraisalTemplateCreateNestedOneWithoutAppraisalsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutAppraisalsInput
   assignment?: Prisma.EmployeeAssignmentCreateNestedOneWithoutAppraisalsInput
   jobDescription?: Prisma.PositionJobDescriptionCreateNestedOneWithoutAppraisalsInput
   criteria?: Prisma.PerformanceAppraisalCriterionCreateNestedManyWithoutAppraisalInput
+  reviews?: Prisma.AppraisalReviewCreateNestedManyWithoutAppraisalInput
+  revisions?: Prisma.AppraisalRevisionCreateNestedManyWithoutAppraisalInput
+  appeals?: Prisma.AppraisalAppealCreateNestedManyWithoutAppraisalInput
+  followUps?: Prisma.AppraisalFollowUpCreateNestedManyWithoutAppraisalInput
 }
 
 export type PerformanceAppraisalUncheckedCreateWithoutSupervisorInput = {
@@ -1971,7 +2128,14 @@ export type PerformanceAppraisalUncheckedCreateWithoutSupervisorInput = {
   cancelledAt?: Date | string | null
   cancelReason?: string | null
   lastReminderKey?: string | null
+  governed?: boolean
+  kind?: string | null
+  appealUntil?: Date | string | null
   criteria?: Prisma.PerformanceAppraisalCriterionUncheckedCreateNestedManyWithoutAppraisalInput
+  reviews?: Prisma.AppraisalReviewUncheckedCreateNestedManyWithoutAppraisalInput
+  revisions?: Prisma.AppraisalRevisionUncheckedCreateNestedManyWithoutAppraisalInput
+  appeals?: Prisma.AppraisalAppealUncheckedCreateNestedManyWithoutAppraisalInput
+  followUps?: Prisma.AppraisalFollowUpUncheckedCreateNestedManyWithoutAppraisalInput
 }
 
 export type PerformanceAppraisalCreateOrConnectWithoutSupervisorInput = {
@@ -2063,6 +2227,9 @@ export type PerformanceAppraisalScalarWhereInput = {
   cancelledAt?: Prisma.DateTimeNullableFilter<"PerformanceAppraisal"> | Date | string | null
   cancelReason?: Prisma.StringNullableFilter<"PerformanceAppraisal"> | string | null
   lastReminderKey?: Prisma.StringNullableFilter<"PerformanceAppraisal"> | string | null
+  governed?: Prisma.BoolFilter<"PerformanceAppraisal"> | boolean
+  kind?: Prisma.StringNullableFilter<"PerformanceAppraisal"> | string | null
+  appealUntil?: Prisma.DateTimeNullableFilter<"PerformanceAppraisal"> | Date | string | null
 }
 
 export type PerformanceAppraisalCreateWithoutEmployeeInput = {
@@ -2119,12 +2286,19 @@ export type PerformanceAppraisalCreateWithoutEmployeeInput = {
   cancelledAt?: Date | string | null
   cancelReason?: string | null
   lastReminderKey?: string | null
+  governed?: boolean
+  kind?: string | null
+  appealUntil?: Date | string | null
   round?: Prisma.AppraisalRoundCreateNestedOneWithoutAppraisalsInput
   template?: Prisma.AppraisalTemplateCreateNestedOneWithoutAppraisalsInput
   assignment?: Prisma.EmployeeAssignmentCreateNestedOneWithoutAppraisalsInput
   jobDescription?: Prisma.PositionJobDescriptionCreateNestedOneWithoutAppraisalsInput
   supervisor?: Prisma.UserCreateNestedOneWithoutSupervisedAppraisalsInput
   criteria?: Prisma.PerformanceAppraisalCriterionCreateNestedManyWithoutAppraisalInput
+  reviews?: Prisma.AppraisalReviewCreateNestedManyWithoutAppraisalInput
+  revisions?: Prisma.AppraisalRevisionCreateNestedManyWithoutAppraisalInput
+  appeals?: Prisma.AppraisalAppealCreateNestedManyWithoutAppraisalInput
+  followUps?: Prisma.AppraisalFollowUpCreateNestedManyWithoutAppraisalInput
 }
 
 export type PerformanceAppraisalUncheckedCreateWithoutEmployeeInput = {
@@ -2186,7 +2360,14 @@ export type PerformanceAppraisalUncheckedCreateWithoutEmployeeInput = {
   cancelledAt?: Date | string | null
   cancelReason?: string | null
   lastReminderKey?: string | null
+  governed?: boolean
+  kind?: string | null
+  appealUntil?: Date | string | null
   criteria?: Prisma.PerformanceAppraisalCriterionUncheckedCreateNestedManyWithoutAppraisalInput
+  reviews?: Prisma.AppraisalReviewUncheckedCreateNestedManyWithoutAppraisalInput
+  revisions?: Prisma.AppraisalRevisionUncheckedCreateNestedManyWithoutAppraisalInput
+  appeals?: Prisma.AppraisalAppealUncheckedCreateNestedManyWithoutAppraisalInput
+  followUps?: Prisma.AppraisalFollowUpUncheckedCreateNestedManyWithoutAppraisalInput
 }
 
 export type PerformanceAppraisalCreateOrConnectWithoutEmployeeInput = {
@@ -2269,12 +2450,19 @@ export type PerformanceAppraisalCreateWithoutJobDescriptionInput = {
   cancelledAt?: Date | string | null
   cancelReason?: string | null
   lastReminderKey?: string | null
+  governed?: boolean
+  kind?: string | null
+  appealUntil?: Date | string | null
   round?: Prisma.AppraisalRoundCreateNestedOneWithoutAppraisalsInput
   template?: Prisma.AppraisalTemplateCreateNestedOneWithoutAppraisalsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutAppraisalsInput
   assignment?: Prisma.EmployeeAssignmentCreateNestedOneWithoutAppraisalsInput
   supervisor?: Prisma.UserCreateNestedOneWithoutSupervisedAppraisalsInput
   criteria?: Prisma.PerformanceAppraisalCriterionCreateNestedManyWithoutAppraisalInput
+  reviews?: Prisma.AppraisalReviewCreateNestedManyWithoutAppraisalInput
+  revisions?: Prisma.AppraisalRevisionCreateNestedManyWithoutAppraisalInput
+  appeals?: Prisma.AppraisalAppealCreateNestedManyWithoutAppraisalInput
+  followUps?: Prisma.AppraisalFollowUpCreateNestedManyWithoutAppraisalInput
 }
 
 export type PerformanceAppraisalUncheckedCreateWithoutJobDescriptionInput = {
@@ -2336,7 +2524,14 @@ export type PerformanceAppraisalUncheckedCreateWithoutJobDescriptionInput = {
   cancelledAt?: Date | string | null
   cancelReason?: string | null
   lastReminderKey?: string | null
+  governed?: boolean
+  kind?: string | null
+  appealUntil?: Date | string | null
   criteria?: Prisma.PerformanceAppraisalCriterionUncheckedCreateNestedManyWithoutAppraisalInput
+  reviews?: Prisma.AppraisalReviewUncheckedCreateNestedManyWithoutAppraisalInput
+  revisions?: Prisma.AppraisalRevisionUncheckedCreateNestedManyWithoutAppraisalInput
+  appeals?: Prisma.AppraisalAppealUncheckedCreateNestedManyWithoutAppraisalInput
+  followUps?: Prisma.AppraisalFollowUpUncheckedCreateNestedManyWithoutAppraisalInput
 }
 
 export type PerformanceAppraisalCreateOrConnectWithoutJobDescriptionInput = {
@@ -2419,12 +2614,19 @@ export type PerformanceAppraisalCreateWithoutAssignmentInput = {
   cancelledAt?: Date | string | null
   cancelReason?: string | null
   lastReminderKey?: string | null
+  governed?: boolean
+  kind?: string | null
+  appealUntil?: Date | string | null
   round?: Prisma.AppraisalRoundCreateNestedOneWithoutAppraisalsInput
   template?: Prisma.AppraisalTemplateCreateNestedOneWithoutAppraisalsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutAppraisalsInput
   jobDescription?: Prisma.PositionJobDescriptionCreateNestedOneWithoutAppraisalsInput
   supervisor?: Prisma.UserCreateNestedOneWithoutSupervisedAppraisalsInput
   criteria?: Prisma.PerformanceAppraisalCriterionCreateNestedManyWithoutAppraisalInput
+  reviews?: Prisma.AppraisalReviewCreateNestedManyWithoutAppraisalInput
+  revisions?: Prisma.AppraisalRevisionCreateNestedManyWithoutAppraisalInput
+  appeals?: Prisma.AppraisalAppealCreateNestedManyWithoutAppraisalInput
+  followUps?: Prisma.AppraisalFollowUpCreateNestedManyWithoutAppraisalInput
 }
 
 export type PerformanceAppraisalUncheckedCreateWithoutAssignmentInput = {
@@ -2486,7 +2688,14 @@ export type PerformanceAppraisalUncheckedCreateWithoutAssignmentInput = {
   cancelledAt?: Date | string | null
   cancelReason?: string | null
   lastReminderKey?: string | null
+  governed?: boolean
+  kind?: string | null
+  appealUntil?: Date | string | null
   criteria?: Prisma.PerformanceAppraisalCriterionUncheckedCreateNestedManyWithoutAppraisalInput
+  reviews?: Prisma.AppraisalReviewUncheckedCreateNestedManyWithoutAppraisalInput
+  revisions?: Prisma.AppraisalRevisionUncheckedCreateNestedManyWithoutAppraisalInput
+  appeals?: Prisma.AppraisalAppealUncheckedCreateNestedManyWithoutAppraisalInput
+  followUps?: Prisma.AppraisalFollowUpUncheckedCreateNestedManyWithoutAppraisalInput
 }
 
 export type PerformanceAppraisalCreateOrConnectWithoutAssignmentInput = {
@@ -2569,12 +2778,19 @@ export type PerformanceAppraisalCreateWithoutCriteriaInput = {
   cancelledAt?: Date | string | null
   cancelReason?: string | null
   lastReminderKey?: string | null
+  governed?: boolean
+  kind?: string | null
+  appealUntil?: Date | string | null
   round?: Prisma.AppraisalRoundCreateNestedOneWithoutAppraisalsInput
   template?: Prisma.AppraisalTemplateCreateNestedOneWithoutAppraisalsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutAppraisalsInput
   assignment?: Prisma.EmployeeAssignmentCreateNestedOneWithoutAppraisalsInput
   jobDescription?: Prisma.PositionJobDescriptionCreateNestedOneWithoutAppraisalsInput
   supervisor?: Prisma.UserCreateNestedOneWithoutSupervisedAppraisalsInput
+  reviews?: Prisma.AppraisalReviewCreateNestedManyWithoutAppraisalInput
+  revisions?: Prisma.AppraisalRevisionCreateNestedManyWithoutAppraisalInput
+  appeals?: Prisma.AppraisalAppealCreateNestedManyWithoutAppraisalInput
+  followUps?: Prisma.AppraisalFollowUpCreateNestedManyWithoutAppraisalInput
 }
 
 export type PerformanceAppraisalUncheckedCreateWithoutCriteriaInput = {
@@ -2637,6 +2853,13 @@ export type PerformanceAppraisalUncheckedCreateWithoutCriteriaInput = {
   cancelledAt?: Date | string | null
   cancelReason?: string | null
   lastReminderKey?: string | null
+  governed?: boolean
+  kind?: string | null
+  appealUntil?: Date | string | null
+  reviews?: Prisma.AppraisalReviewUncheckedCreateNestedManyWithoutAppraisalInput
+  revisions?: Prisma.AppraisalRevisionUncheckedCreateNestedManyWithoutAppraisalInput
+  appeals?: Prisma.AppraisalAppealUncheckedCreateNestedManyWithoutAppraisalInput
+  followUps?: Prisma.AppraisalFollowUpUncheckedCreateNestedManyWithoutAppraisalInput
 }
 
 export type PerformanceAppraisalCreateOrConnectWithoutCriteriaInput = {
@@ -2709,12 +2932,19 @@ export type PerformanceAppraisalUpdateWithoutCriteriaInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReminderKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  governed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appealUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   round?: Prisma.AppraisalRoundUpdateOneWithoutAppraisalsNestedInput
   template?: Prisma.AppraisalTemplateUpdateOneWithoutAppraisalsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutAppraisalsNestedInput
   assignment?: Prisma.EmployeeAssignmentUpdateOneWithoutAppraisalsNestedInput
   jobDescription?: Prisma.PositionJobDescriptionUpdateOneWithoutAppraisalsNestedInput
   supervisor?: Prisma.UserUpdateOneWithoutSupervisedAppraisalsNestedInput
+  reviews?: Prisma.AppraisalReviewUpdateManyWithoutAppraisalNestedInput
+  revisions?: Prisma.AppraisalRevisionUpdateManyWithoutAppraisalNestedInput
+  appeals?: Prisma.AppraisalAppealUpdateManyWithoutAppraisalNestedInput
+  followUps?: Prisma.AppraisalFollowUpUpdateManyWithoutAppraisalNestedInput
 }
 
 export type PerformanceAppraisalUncheckedUpdateWithoutCriteriaInput = {
@@ -2777,6 +3007,13 @@ export type PerformanceAppraisalUncheckedUpdateWithoutCriteriaInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReminderKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  governed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appealUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviews?: Prisma.AppraisalReviewUncheckedUpdateManyWithoutAppraisalNestedInput
+  revisions?: Prisma.AppraisalRevisionUncheckedUpdateManyWithoutAppraisalNestedInput
+  appeals?: Prisma.AppraisalAppealUncheckedUpdateManyWithoutAppraisalNestedInput
+  followUps?: Prisma.AppraisalFollowUpUncheckedUpdateManyWithoutAppraisalNestedInput
 }
 
 export type PerformanceAppraisalCreateWithoutTemplateInput = {
@@ -2833,12 +3070,19 @@ export type PerformanceAppraisalCreateWithoutTemplateInput = {
   cancelledAt?: Date | string | null
   cancelReason?: string | null
   lastReminderKey?: string | null
+  governed?: boolean
+  kind?: string | null
+  appealUntil?: Date | string | null
   round?: Prisma.AppraisalRoundCreateNestedOneWithoutAppraisalsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutAppraisalsInput
   assignment?: Prisma.EmployeeAssignmentCreateNestedOneWithoutAppraisalsInput
   jobDescription?: Prisma.PositionJobDescriptionCreateNestedOneWithoutAppraisalsInput
   supervisor?: Prisma.UserCreateNestedOneWithoutSupervisedAppraisalsInput
   criteria?: Prisma.PerformanceAppraisalCriterionCreateNestedManyWithoutAppraisalInput
+  reviews?: Prisma.AppraisalReviewCreateNestedManyWithoutAppraisalInput
+  revisions?: Prisma.AppraisalRevisionCreateNestedManyWithoutAppraisalInput
+  appeals?: Prisma.AppraisalAppealCreateNestedManyWithoutAppraisalInput
+  followUps?: Prisma.AppraisalFollowUpCreateNestedManyWithoutAppraisalInput
 }
 
 export type PerformanceAppraisalUncheckedCreateWithoutTemplateInput = {
@@ -2900,7 +3144,14 @@ export type PerformanceAppraisalUncheckedCreateWithoutTemplateInput = {
   cancelledAt?: Date | string | null
   cancelReason?: string | null
   lastReminderKey?: string | null
+  governed?: boolean
+  kind?: string | null
+  appealUntil?: Date | string | null
   criteria?: Prisma.PerformanceAppraisalCriterionUncheckedCreateNestedManyWithoutAppraisalInput
+  reviews?: Prisma.AppraisalReviewUncheckedCreateNestedManyWithoutAppraisalInput
+  revisions?: Prisma.AppraisalRevisionUncheckedCreateNestedManyWithoutAppraisalInput
+  appeals?: Prisma.AppraisalAppealUncheckedCreateNestedManyWithoutAppraisalInput
+  followUps?: Prisma.AppraisalFollowUpUncheckedCreateNestedManyWithoutAppraisalInput
 }
 
 export type PerformanceAppraisalCreateOrConnectWithoutTemplateInput = {
@@ -2927,6 +3178,1174 @@ export type PerformanceAppraisalUpdateWithWhereUniqueWithoutTemplateInput = {
 export type PerformanceAppraisalUpdateManyWithWhereWithoutTemplateInput = {
   where: Prisma.PerformanceAppraisalScalarWhereInput
   data: Prisma.XOR<Prisma.PerformanceAppraisalUpdateManyMutationInput, Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutTemplateInput>
+}
+
+export type PerformanceAppraisalCreateWithoutReviewsInput = {
+  id?: string
+  appraisalNumber?: string | null
+  title: string
+  periodStart: Date | string
+  periodEnd: Date | string
+  reviewDueDate?: Date | string | null
+  status?: $Enums.PerformanceAppraisalStatus
+  ratingScale?: $Enums.PerformanceRatingScale
+  overallScore?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maximumScore?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  employeeComments?: string | null
+  supervisorComments?: string | null
+  developmentPlan?: string | null
+  employeeAcknowledgedAt?: Date | string | null
+  supervisorReviewedAt?: Date | string | null
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  stage?: $Enums.AppraisalStage | null
+  ratingLabels?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supervisorSource?: string | null
+  supervisorOverrideReason?: string | null
+  selfDueDate?: Date | string | null
+  supervisorDueDate?: Date | string | null
+  employeeSubmittedAt?: Date | string | null
+  supervisorSubmittedAt?: Date | string | null
+  finalisedAt?: Date | string | null
+  finalisedByUserId?: string | null
+  overallBand?: string | null
+  employeeAcceptedAt?: Date | string | null
+  queryReason?: string | null
+  queryRaisedAt?: Date | string | null
+  queryOutcome?: string | null
+  queryResponse?: string | null
+  queryAnsweredAt?: Date | string | null
+  employeeSignedName?: string | null
+  supervisorSignedName?: string | null
+  supervisorSignedAt?: Date | string | null
+  approvalRoute?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  hrReviewedByUserId?: string | null
+  hrReviewedAt?: Date | string | null
+  hrComment?: string | null
+  gmApproverUserId?: string | null
+  gmApprovedByUserId?: string | null
+  gmApprovedAt?: Date | string | null
+  gmComment?: string | null
+  returnedAt?: Date | string | null
+  returnedReason?: string | null
+  nextPeriodGoals?: string | null
+  lockedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  cancelReason?: string | null
+  lastReminderKey?: string | null
+  governed?: boolean
+  kind?: string | null
+  appealUntil?: Date | string | null
+  round?: Prisma.AppraisalRoundCreateNestedOneWithoutAppraisalsInput
+  template?: Prisma.AppraisalTemplateCreateNestedOneWithoutAppraisalsInput
+  employee: Prisma.EmployeeCreateNestedOneWithoutAppraisalsInput
+  assignment?: Prisma.EmployeeAssignmentCreateNestedOneWithoutAppraisalsInput
+  jobDescription?: Prisma.PositionJobDescriptionCreateNestedOneWithoutAppraisalsInput
+  supervisor?: Prisma.UserCreateNestedOneWithoutSupervisedAppraisalsInput
+  criteria?: Prisma.PerformanceAppraisalCriterionCreateNestedManyWithoutAppraisalInput
+  revisions?: Prisma.AppraisalRevisionCreateNestedManyWithoutAppraisalInput
+  appeals?: Prisma.AppraisalAppealCreateNestedManyWithoutAppraisalInput
+  followUps?: Prisma.AppraisalFollowUpCreateNestedManyWithoutAppraisalInput
+}
+
+export type PerformanceAppraisalUncheckedCreateWithoutReviewsInput = {
+  id?: string
+  employeeId: string
+  assignmentId?: string | null
+  jobDescriptionId?: string | null
+  supervisorUserId?: string | null
+  appraisalNumber?: string | null
+  title: string
+  periodStart: Date | string
+  periodEnd: Date | string
+  reviewDueDate?: Date | string | null
+  status?: $Enums.PerformanceAppraisalStatus
+  ratingScale?: $Enums.PerformanceRatingScale
+  overallScore?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maximumScore?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  employeeComments?: string | null
+  supervisorComments?: string | null
+  developmentPlan?: string | null
+  employeeAcknowledgedAt?: Date | string | null
+  supervisorReviewedAt?: Date | string | null
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roundId?: string | null
+  templateId?: string | null
+  stage?: $Enums.AppraisalStage | null
+  ratingLabels?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supervisorSource?: string | null
+  supervisorOverrideReason?: string | null
+  selfDueDate?: Date | string | null
+  supervisorDueDate?: Date | string | null
+  employeeSubmittedAt?: Date | string | null
+  supervisorSubmittedAt?: Date | string | null
+  finalisedAt?: Date | string | null
+  finalisedByUserId?: string | null
+  overallBand?: string | null
+  employeeAcceptedAt?: Date | string | null
+  queryReason?: string | null
+  queryRaisedAt?: Date | string | null
+  queryOutcome?: string | null
+  queryResponse?: string | null
+  queryAnsweredAt?: Date | string | null
+  employeeSignedName?: string | null
+  supervisorSignedName?: string | null
+  supervisorSignedAt?: Date | string | null
+  approvalRoute?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  hrReviewedByUserId?: string | null
+  hrReviewedAt?: Date | string | null
+  hrComment?: string | null
+  gmApproverUserId?: string | null
+  gmApprovedByUserId?: string | null
+  gmApprovedAt?: Date | string | null
+  gmComment?: string | null
+  returnedAt?: Date | string | null
+  returnedReason?: string | null
+  nextPeriodGoals?: string | null
+  lockedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  cancelReason?: string | null
+  lastReminderKey?: string | null
+  governed?: boolean
+  kind?: string | null
+  appealUntil?: Date | string | null
+  criteria?: Prisma.PerformanceAppraisalCriterionUncheckedCreateNestedManyWithoutAppraisalInput
+  revisions?: Prisma.AppraisalRevisionUncheckedCreateNestedManyWithoutAppraisalInput
+  appeals?: Prisma.AppraisalAppealUncheckedCreateNestedManyWithoutAppraisalInput
+  followUps?: Prisma.AppraisalFollowUpUncheckedCreateNestedManyWithoutAppraisalInput
+}
+
+export type PerformanceAppraisalCreateOrConnectWithoutReviewsInput = {
+  where: Prisma.PerformanceAppraisalWhereUniqueInput
+  create: Prisma.XOR<Prisma.PerformanceAppraisalCreateWithoutReviewsInput, Prisma.PerformanceAppraisalUncheckedCreateWithoutReviewsInput>
+}
+
+export type PerformanceAppraisalUpsertWithoutReviewsInput = {
+  update: Prisma.XOR<Prisma.PerformanceAppraisalUpdateWithoutReviewsInput, Prisma.PerformanceAppraisalUncheckedUpdateWithoutReviewsInput>
+  create: Prisma.XOR<Prisma.PerformanceAppraisalCreateWithoutReviewsInput, Prisma.PerformanceAppraisalUncheckedCreateWithoutReviewsInput>
+  where?: Prisma.PerformanceAppraisalWhereInput
+}
+
+export type PerformanceAppraisalUpdateToOneWithWhereWithoutReviewsInput = {
+  where?: Prisma.PerformanceAppraisalWhereInput
+  data: Prisma.XOR<Prisma.PerformanceAppraisalUpdateWithoutReviewsInput, Prisma.PerformanceAppraisalUncheckedUpdateWithoutReviewsInput>
+}
+
+export type PerformanceAppraisalUpdateWithoutReviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  appraisalNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  periodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  periodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reviewDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumPerformanceAppraisalStatusFieldUpdateOperationsInput | $Enums.PerformanceAppraisalStatus
+  ratingScale?: Prisma.EnumPerformanceRatingScaleFieldUpdateOperationsInput | $Enums.PerformanceRatingScale
+  overallScore?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maximumScore?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  employeeComments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorComments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  developmentPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supervisorReviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stage?: Prisma.NullableEnumAppraisalStageFieldUpdateOperationsInput | $Enums.AppraisalStage | null
+  ratingLabels?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supervisorSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorOverrideReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  selfDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supervisorDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeSubmittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supervisorSubmittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  finalisedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  finalisedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  overallBand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  queryReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryRaisedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  queryOutcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryAnsweredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeSignedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorSignedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvalRoute?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  hrReviewedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hrReviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hrComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmApproverUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmApprovedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmApprovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gmComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nextPeriodGoals?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReminderKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  governed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appealUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  round?: Prisma.AppraisalRoundUpdateOneWithoutAppraisalsNestedInput
+  template?: Prisma.AppraisalTemplateUpdateOneWithoutAppraisalsNestedInput
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutAppraisalsNestedInput
+  assignment?: Prisma.EmployeeAssignmentUpdateOneWithoutAppraisalsNestedInput
+  jobDescription?: Prisma.PositionJobDescriptionUpdateOneWithoutAppraisalsNestedInput
+  supervisor?: Prisma.UserUpdateOneWithoutSupervisedAppraisalsNestedInput
+  criteria?: Prisma.PerformanceAppraisalCriterionUpdateManyWithoutAppraisalNestedInput
+  revisions?: Prisma.AppraisalRevisionUpdateManyWithoutAppraisalNestedInput
+  appeals?: Prisma.AppraisalAppealUpdateManyWithoutAppraisalNestedInput
+  followUps?: Prisma.AppraisalFollowUpUpdateManyWithoutAppraisalNestedInput
+}
+
+export type PerformanceAppraisalUncheckedUpdateWithoutReviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  assignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appraisalNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  periodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  periodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reviewDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumPerformanceAppraisalStatusFieldUpdateOperationsInput | $Enums.PerformanceAppraisalStatus
+  ratingScale?: Prisma.EnumPerformanceRatingScaleFieldUpdateOperationsInput | $Enums.PerformanceRatingScale
+  overallScore?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maximumScore?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  employeeComments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorComments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  developmentPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supervisorReviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stage?: Prisma.NullableEnumAppraisalStageFieldUpdateOperationsInput | $Enums.AppraisalStage | null
+  ratingLabels?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supervisorSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorOverrideReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  selfDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supervisorDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeSubmittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supervisorSubmittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  finalisedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  finalisedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  overallBand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  queryReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryRaisedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  queryOutcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryAnsweredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeSignedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorSignedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvalRoute?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  hrReviewedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hrReviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hrComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmApproverUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmApprovedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmApprovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gmComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nextPeriodGoals?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReminderKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  governed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appealUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  criteria?: Prisma.PerformanceAppraisalCriterionUncheckedUpdateManyWithoutAppraisalNestedInput
+  revisions?: Prisma.AppraisalRevisionUncheckedUpdateManyWithoutAppraisalNestedInput
+  appeals?: Prisma.AppraisalAppealUncheckedUpdateManyWithoutAppraisalNestedInput
+  followUps?: Prisma.AppraisalFollowUpUncheckedUpdateManyWithoutAppraisalNestedInput
+}
+
+export type PerformanceAppraisalCreateWithoutRevisionsInput = {
+  id?: string
+  appraisalNumber?: string | null
+  title: string
+  periodStart: Date | string
+  periodEnd: Date | string
+  reviewDueDate?: Date | string | null
+  status?: $Enums.PerformanceAppraisalStatus
+  ratingScale?: $Enums.PerformanceRatingScale
+  overallScore?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maximumScore?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  employeeComments?: string | null
+  supervisorComments?: string | null
+  developmentPlan?: string | null
+  employeeAcknowledgedAt?: Date | string | null
+  supervisorReviewedAt?: Date | string | null
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  stage?: $Enums.AppraisalStage | null
+  ratingLabels?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supervisorSource?: string | null
+  supervisorOverrideReason?: string | null
+  selfDueDate?: Date | string | null
+  supervisorDueDate?: Date | string | null
+  employeeSubmittedAt?: Date | string | null
+  supervisorSubmittedAt?: Date | string | null
+  finalisedAt?: Date | string | null
+  finalisedByUserId?: string | null
+  overallBand?: string | null
+  employeeAcceptedAt?: Date | string | null
+  queryReason?: string | null
+  queryRaisedAt?: Date | string | null
+  queryOutcome?: string | null
+  queryResponse?: string | null
+  queryAnsweredAt?: Date | string | null
+  employeeSignedName?: string | null
+  supervisorSignedName?: string | null
+  supervisorSignedAt?: Date | string | null
+  approvalRoute?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  hrReviewedByUserId?: string | null
+  hrReviewedAt?: Date | string | null
+  hrComment?: string | null
+  gmApproverUserId?: string | null
+  gmApprovedByUserId?: string | null
+  gmApprovedAt?: Date | string | null
+  gmComment?: string | null
+  returnedAt?: Date | string | null
+  returnedReason?: string | null
+  nextPeriodGoals?: string | null
+  lockedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  cancelReason?: string | null
+  lastReminderKey?: string | null
+  governed?: boolean
+  kind?: string | null
+  appealUntil?: Date | string | null
+  round?: Prisma.AppraisalRoundCreateNestedOneWithoutAppraisalsInput
+  template?: Prisma.AppraisalTemplateCreateNestedOneWithoutAppraisalsInput
+  employee: Prisma.EmployeeCreateNestedOneWithoutAppraisalsInput
+  assignment?: Prisma.EmployeeAssignmentCreateNestedOneWithoutAppraisalsInput
+  jobDescription?: Prisma.PositionJobDescriptionCreateNestedOneWithoutAppraisalsInput
+  supervisor?: Prisma.UserCreateNestedOneWithoutSupervisedAppraisalsInput
+  criteria?: Prisma.PerformanceAppraisalCriterionCreateNestedManyWithoutAppraisalInput
+  reviews?: Prisma.AppraisalReviewCreateNestedManyWithoutAppraisalInput
+  appeals?: Prisma.AppraisalAppealCreateNestedManyWithoutAppraisalInput
+  followUps?: Prisma.AppraisalFollowUpCreateNestedManyWithoutAppraisalInput
+}
+
+export type PerformanceAppraisalUncheckedCreateWithoutRevisionsInput = {
+  id?: string
+  employeeId: string
+  assignmentId?: string | null
+  jobDescriptionId?: string | null
+  supervisorUserId?: string | null
+  appraisalNumber?: string | null
+  title: string
+  periodStart: Date | string
+  periodEnd: Date | string
+  reviewDueDate?: Date | string | null
+  status?: $Enums.PerformanceAppraisalStatus
+  ratingScale?: $Enums.PerformanceRatingScale
+  overallScore?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maximumScore?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  employeeComments?: string | null
+  supervisorComments?: string | null
+  developmentPlan?: string | null
+  employeeAcknowledgedAt?: Date | string | null
+  supervisorReviewedAt?: Date | string | null
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roundId?: string | null
+  templateId?: string | null
+  stage?: $Enums.AppraisalStage | null
+  ratingLabels?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supervisorSource?: string | null
+  supervisorOverrideReason?: string | null
+  selfDueDate?: Date | string | null
+  supervisorDueDate?: Date | string | null
+  employeeSubmittedAt?: Date | string | null
+  supervisorSubmittedAt?: Date | string | null
+  finalisedAt?: Date | string | null
+  finalisedByUserId?: string | null
+  overallBand?: string | null
+  employeeAcceptedAt?: Date | string | null
+  queryReason?: string | null
+  queryRaisedAt?: Date | string | null
+  queryOutcome?: string | null
+  queryResponse?: string | null
+  queryAnsweredAt?: Date | string | null
+  employeeSignedName?: string | null
+  supervisorSignedName?: string | null
+  supervisorSignedAt?: Date | string | null
+  approvalRoute?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  hrReviewedByUserId?: string | null
+  hrReviewedAt?: Date | string | null
+  hrComment?: string | null
+  gmApproverUserId?: string | null
+  gmApprovedByUserId?: string | null
+  gmApprovedAt?: Date | string | null
+  gmComment?: string | null
+  returnedAt?: Date | string | null
+  returnedReason?: string | null
+  nextPeriodGoals?: string | null
+  lockedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  cancelReason?: string | null
+  lastReminderKey?: string | null
+  governed?: boolean
+  kind?: string | null
+  appealUntil?: Date | string | null
+  criteria?: Prisma.PerformanceAppraisalCriterionUncheckedCreateNestedManyWithoutAppraisalInput
+  reviews?: Prisma.AppraisalReviewUncheckedCreateNestedManyWithoutAppraisalInput
+  appeals?: Prisma.AppraisalAppealUncheckedCreateNestedManyWithoutAppraisalInput
+  followUps?: Prisma.AppraisalFollowUpUncheckedCreateNestedManyWithoutAppraisalInput
+}
+
+export type PerformanceAppraisalCreateOrConnectWithoutRevisionsInput = {
+  where: Prisma.PerformanceAppraisalWhereUniqueInput
+  create: Prisma.XOR<Prisma.PerformanceAppraisalCreateWithoutRevisionsInput, Prisma.PerformanceAppraisalUncheckedCreateWithoutRevisionsInput>
+}
+
+export type PerformanceAppraisalUpsertWithoutRevisionsInput = {
+  update: Prisma.XOR<Prisma.PerformanceAppraisalUpdateWithoutRevisionsInput, Prisma.PerformanceAppraisalUncheckedUpdateWithoutRevisionsInput>
+  create: Prisma.XOR<Prisma.PerformanceAppraisalCreateWithoutRevisionsInput, Prisma.PerformanceAppraisalUncheckedCreateWithoutRevisionsInput>
+  where?: Prisma.PerformanceAppraisalWhereInput
+}
+
+export type PerformanceAppraisalUpdateToOneWithWhereWithoutRevisionsInput = {
+  where?: Prisma.PerformanceAppraisalWhereInput
+  data: Prisma.XOR<Prisma.PerformanceAppraisalUpdateWithoutRevisionsInput, Prisma.PerformanceAppraisalUncheckedUpdateWithoutRevisionsInput>
+}
+
+export type PerformanceAppraisalUpdateWithoutRevisionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  appraisalNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  periodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  periodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reviewDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumPerformanceAppraisalStatusFieldUpdateOperationsInput | $Enums.PerformanceAppraisalStatus
+  ratingScale?: Prisma.EnumPerformanceRatingScaleFieldUpdateOperationsInput | $Enums.PerformanceRatingScale
+  overallScore?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maximumScore?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  employeeComments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorComments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  developmentPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supervisorReviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stage?: Prisma.NullableEnumAppraisalStageFieldUpdateOperationsInput | $Enums.AppraisalStage | null
+  ratingLabels?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supervisorSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorOverrideReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  selfDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supervisorDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeSubmittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supervisorSubmittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  finalisedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  finalisedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  overallBand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  queryReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryRaisedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  queryOutcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryAnsweredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeSignedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorSignedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvalRoute?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  hrReviewedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hrReviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hrComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmApproverUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmApprovedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmApprovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gmComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nextPeriodGoals?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReminderKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  governed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appealUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  round?: Prisma.AppraisalRoundUpdateOneWithoutAppraisalsNestedInput
+  template?: Prisma.AppraisalTemplateUpdateOneWithoutAppraisalsNestedInput
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutAppraisalsNestedInput
+  assignment?: Prisma.EmployeeAssignmentUpdateOneWithoutAppraisalsNestedInput
+  jobDescription?: Prisma.PositionJobDescriptionUpdateOneWithoutAppraisalsNestedInput
+  supervisor?: Prisma.UserUpdateOneWithoutSupervisedAppraisalsNestedInput
+  criteria?: Prisma.PerformanceAppraisalCriterionUpdateManyWithoutAppraisalNestedInput
+  reviews?: Prisma.AppraisalReviewUpdateManyWithoutAppraisalNestedInput
+  appeals?: Prisma.AppraisalAppealUpdateManyWithoutAppraisalNestedInput
+  followUps?: Prisma.AppraisalFollowUpUpdateManyWithoutAppraisalNestedInput
+}
+
+export type PerformanceAppraisalUncheckedUpdateWithoutRevisionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  assignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appraisalNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  periodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  periodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reviewDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumPerformanceAppraisalStatusFieldUpdateOperationsInput | $Enums.PerformanceAppraisalStatus
+  ratingScale?: Prisma.EnumPerformanceRatingScaleFieldUpdateOperationsInput | $Enums.PerformanceRatingScale
+  overallScore?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maximumScore?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  employeeComments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorComments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  developmentPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supervisorReviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stage?: Prisma.NullableEnumAppraisalStageFieldUpdateOperationsInput | $Enums.AppraisalStage | null
+  ratingLabels?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supervisorSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorOverrideReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  selfDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supervisorDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeSubmittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supervisorSubmittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  finalisedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  finalisedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  overallBand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  queryReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryRaisedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  queryOutcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryAnsweredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeSignedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorSignedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvalRoute?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  hrReviewedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hrReviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hrComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmApproverUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmApprovedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmApprovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gmComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nextPeriodGoals?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReminderKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  governed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appealUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  criteria?: Prisma.PerformanceAppraisalCriterionUncheckedUpdateManyWithoutAppraisalNestedInput
+  reviews?: Prisma.AppraisalReviewUncheckedUpdateManyWithoutAppraisalNestedInput
+  appeals?: Prisma.AppraisalAppealUncheckedUpdateManyWithoutAppraisalNestedInput
+  followUps?: Prisma.AppraisalFollowUpUncheckedUpdateManyWithoutAppraisalNestedInput
+}
+
+export type PerformanceAppraisalCreateWithoutAppealsInput = {
+  id?: string
+  appraisalNumber?: string | null
+  title: string
+  periodStart: Date | string
+  periodEnd: Date | string
+  reviewDueDate?: Date | string | null
+  status?: $Enums.PerformanceAppraisalStatus
+  ratingScale?: $Enums.PerformanceRatingScale
+  overallScore?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maximumScore?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  employeeComments?: string | null
+  supervisorComments?: string | null
+  developmentPlan?: string | null
+  employeeAcknowledgedAt?: Date | string | null
+  supervisorReviewedAt?: Date | string | null
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  stage?: $Enums.AppraisalStage | null
+  ratingLabels?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supervisorSource?: string | null
+  supervisorOverrideReason?: string | null
+  selfDueDate?: Date | string | null
+  supervisorDueDate?: Date | string | null
+  employeeSubmittedAt?: Date | string | null
+  supervisorSubmittedAt?: Date | string | null
+  finalisedAt?: Date | string | null
+  finalisedByUserId?: string | null
+  overallBand?: string | null
+  employeeAcceptedAt?: Date | string | null
+  queryReason?: string | null
+  queryRaisedAt?: Date | string | null
+  queryOutcome?: string | null
+  queryResponse?: string | null
+  queryAnsweredAt?: Date | string | null
+  employeeSignedName?: string | null
+  supervisorSignedName?: string | null
+  supervisorSignedAt?: Date | string | null
+  approvalRoute?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  hrReviewedByUserId?: string | null
+  hrReviewedAt?: Date | string | null
+  hrComment?: string | null
+  gmApproverUserId?: string | null
+  gmApprovedByUserId?: string | null
+  gmApprovedAt?: Date | string | null
+  gmComment?: string | null
+  returnedAt?: Date | string | null
+  returnedReason?: string | null
+  nextPeriodGoals?: string | null
+  lockedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  cancelReason?: string | null
+  lastReminderKey?: string | null
+  governed?: boolean
+  kind?: string | null
+  appealUntil?: Date | string | null
+  round?: Prisma.AppraisalRoundCreateNestedOneWithoutAppraisalsInput
+  template?: Prisma.AppraisalTemplateCreateNestedOneWithoutAppraisalsInput
+  employee: Prisma.EmployeeCreateNestedOneWithoutAppraisalsInput
+  assignment?: Prisma.EmployeeAssignmentCreateNestedOneWithoutAppraisalsInput
+  jobDescription?: Prisma.PositionJobDescriptionCreateNestedOneWithoutAppraisalsInput
+  supervisor?: Prisma.UserCreateNestedOneWithoutSupervisedAppraisalsInput
+  criteria?: Prisma.PerformanceAppraisalCriterionCreateNestedManyWithoutAppraisalInput
+  reviews?: Prisma.AppraisalReviewCreateNestedManyWithoutAppraisalInput
+  revisions?: Prisma.AppraisalRevisionCreateNestedManyWithoutAppraisalInput
+  followUps?: Prisma.AppraisalFollowUpCreateNestedManyWithoutAppraisalInput
+}
+
+export type PerformanceAppraisalUncheckedCreateWithoutAppealsInput = {
+  id?: string
+  employeeId: string
+  assignmentId?: string | null
+  jobDescriptionId?: string | null
+  supervisorUserId?: string | null
+  appraisalNumber?: string | null
+  title: string
+  periodStart: Date | string
+  periodEnd: Date | string
+  reviewDueDate?: Date | string | null
+  status?: $Enums.PerformanceAppraisalStatus
+  ratingScale?: $Enums.PerformanceRatingScale
+  overallScore?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maximumScore?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  employeeComments?: string | null
+  supervisorComments?: string | null
+  developmentPlan?: string | null
+  employeeAcknowledgedAt?: Date | string | null
+  supervisorReviewedAt?: Date | string | null
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roundId?: string | null
+  templateId?: string | null
+  stage?: $Enums.AppraisalStage | null
+  ratingLabels?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supervisorSource?: string | null
+  supervisorOverrideReason?: string | null
+  selfDueDate?: Date | string | null
+  supervisorDueDate?: Date | string | null
+  employeeSubmittedAt?: Date | string | null
+  supervisorSubmittedAt?: Date | string | null
+  finalisedAt?: Date | string | null
+  finalisedByUserId?: string | null
+  overallBand?: string | null
+  employeeAcceptedAt?: Date | string | null
+  queryReason?: string | null
+  queryRaisedAt?: Date | string | null
+  queryOutcome?: string | null
+  queryResponse?: string | null
+  queryAnsweredAt?: Date | string | null
+  employeeSignedName?: string | null
+  supervisorSignedName?: string | null
+  supervisorSignedAt?: Date | string | null
+  approvalRoute?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  hrReviewedByUserId?: string | null
+  hrReviewedAt?: Date | string | null
+  hrComment?: string | null
+  gmApproverUserId?: string | null
+  gmApprovedByUserId?: string | null
+  gmApprovedAt?: Date | string | null
+  gmComment?: string | null
+  returnedAt?: Date | string | null
+  returnedReason?: string | null
+  nextPeriodGoals?: string | null
+  lockedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  cancelReason?: string | null
+  lastReminderKey?: string | null
+  governed?: boolean
+  kind?: string | null
+  appealUntil?: Date | string | null
+  criteria?: Prisma.PerformanceAppraisalCriterionUncheckedCreateNestedManyWithoutAppraisalInput
+  reviews?: Prisma.AppraisalReviewUncheckedCreateNestedManyWithoutAppraisalInput
+  revisions?: Prisma.AppraisalRevisionUncheckedCreateNestedManyWithoutAppraisalInput
+  followUps?: Prisma.AppraisalFollowUpUncheckedCreateNestedManyWithoutAppraisalInput
+}
+
+export type PerformanceAppraisalCreateOrConnectWithoutAppealsInput = {
+  where: Prisma.PerformanceAppraisalWhereUniqueInput
+  create: Prisma.XOR<Prisma.PerformanceAppraisalCreateWithoutAppealsInput, Prisma.PerformanceAppraisalUncheckedCreateWithoutAppealsInput>
+}
+
+export type PerformanceAppraisalUpsertWithoutAppealsInput = {
+  update: Prisma.XOR<Prisma.PerformanceAppraisalUpdateWithoutAppealsInput, Prisma.PerformanceAppraisalUncheckedUpdateWithoutAppealsInput>
+  create: Prisma.XOR<Prisma.PerformanceAppraisalCreateWithoutAppealsInput, Prisma.PerformanceAppraisalUncheckedCreateWithoutAppealsInput>
+  where?: Prisma.PerformanceAppraisalWhereInput
+}
+
+export type PerformanceAppraisalUpdateToOneWithWhereWithoutAppealsInput = {
+  where?: Prisma.PerformanceAppraisalWhereInput
+  data: Prisma.XOR<Prisma.PerformanceAppraisalUpdateWithoutAppealsInput, Prisma.PerformanceAppraisalUncheckedUpdateWithoutAppealsInput>
+}
+
+export type PerformanceAppraisalUpdateWithoutAppealsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  appraisalNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  periodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  periodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reviewDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumPerformanceAppraisalStatusFieldUpdateOperationsInput | $Enums.PerformanceAppraisalStatus
+  ratingScale?: Prisma.EnumPerformanceRatingScaleFieldUpdateOperationsInput | $Enums.PerformanceRatingScale
+  overallScore?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maximumScore?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  employeeComments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorComments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  developmentPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supervisorReviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stage?: Prisma.NullableEnumAppraisalStageFieldUpdateOperationsInput | $Enums.AppraisalStage | null
+  ratingLabels?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supervisorSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorOverrideReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  selfDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supervisorDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeSubmittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supervisorSubmittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  finalisedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  finalisedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  overallBand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  queryReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryRaisedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  queryOutcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryAnsweredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeSignedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorSignedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvalRoute?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  hrReviewedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hrReviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hrComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmApproverUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmApprovedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmApprovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gmComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nextPeriodGoals?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReminderKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  governed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appealUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  round?: Prisma.AppraisalRoundUpdateOneWithoutAppraisalsNestedInput
+  template?: Prisma.AppraisalTemplateUpdateOneWithoutAppraisalsNestedInput
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutAppraisalsNestedInput
+  assignment?: Prisma.EmployeeAssignmentUpdateOneWithoutAppraisalsNestedInput
+  jobDescription?: Prisma.PositionJobDescriptionUpdateOneWithoutAppraisalsNestedInput
+  supervisor?: Prisma.UserUpdateOneWithoutSupervisedAppraisalsNestedInput
+  criteria?: Prisma.PerformanceAppraisalCriterionUpdateManyWithoutAppraisalNestedInput
+  reviews?: Prisma.AppraisalReviewUpdateManyWithoutAppraisalNestedInput
+  revisions?: Prisma.AppraisalRevisionUpdateManyWithoutAppraisalNestedInput
+  followUps?: Prisma.AppraisalFollowUpUpdateManyWithoutAppraisalNestedInput
+}
+
+export type PerformanceAppraisalUncheckedUpdateWithoutAppealsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  assignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appraisalNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  periodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  periodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reviewDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumPerformanceAppraisalStatusFieldUpdateOperationsInput | $Enums.PerformanceAppraisalStatus
+  ratingScale?: Prisma.EnumPerformanceRatingScaleFieldUpdateOperationsInput | $Enums.PerformanceRatingScale
+  overallScore?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maximumScore?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  employeeComments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorComments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  developmentPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supervisorReviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stage?: Prisma.NullableEnumAppraisalStageFieldUpdateOperationsInput | $Enums.AppraisalStage | null
+  ratingLabels?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supervisorSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorOverrideReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  selfDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supervisorDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeSubmittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supervisorSubmittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  finalisedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  finalisedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  overallBand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  queryReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryRaisedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  queryOutcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryAnsweredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeSignedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorSignedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvalRoute?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  hrReviewedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hrReviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hrComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmApproverUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmApprovedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmApprovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gmComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nextPeriodGoals?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReminderKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  governed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appealUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  criteria?: Prisma.PerformanceAppraisalCriterionUncheckedUpdateManyWithoutAppraisalNestedInput
+  reviews?: Prisma.AppraisalReviewUncheckedUpdateManyWithoutAppraisalNestedInput
+  revisions?: Prisma.AppraisalRevisionUncheckedUpdateManyWithoutAppraisalNestedInput
+  followUps?: Prisma.AppraisalFollowUpUncheckedUpdateManyWithoutAppraisalNestedInput
+}
+
+export type PerformanceAppraisalCreateWithoutFollowUpsInput = {
+  id?: string
+  appraisalNumber?: string | null
+  title: string
+  periodStart: Date | string
+  periodEnd: Date | string
+  reviewDueDate?: Date | string | null
+  status?: $Enums.PerformanceAppraisalStatus
+  ratingScale?: $Enums.PerformanceRatingScale
+  overallScore?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maximumScore?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  employeeComments?: string | null
+  supervisorComments?: string | null
+  developmentPlan?: string | null
+  employeeAcknowledgedAt?: Date | string | null
+  supervisorReviewedAt?: Date | string | null
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  stage?: $Enums.AppraisalStage | null
+  ratingLabels?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supervisorSource?: string | null
+  supervisorOverrideReason?: string | null
+  selfDueDate?: Date | string | null
+  supervisorDueDate?: Date | string | null
+  employeeSubmittedAt?: Date | string | null
+  supervisorSubmittedAt?: Date | string | null
+  finalisedAt?: Date | string | null
+  finalisedByUserId?: string | null
+  overallBand?: string | null
+  employeeAcceptedAt?: Date | string | null
+  queryReason?: string | null
+  queryRaisedAt?: Date | string | null
+  queryOutcome?: string | null
+  queryResponse?: string | null
+  queryAnsweredAt?: Date | string | null
+  employeeSignedName?: string | null
+  supervisorSignedName?: string | null
+  supervisorSignedAt?: Date | string | null
+  approvalRoute?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  hrReviewedByUserId?: string | null
+  hrReviewedAt?: Date | string | null
+  hrComment?: string | null
+  gmApproverUserId?: string | null
+  gmApprovedByUserId?: string | null
+  gmApprovedAt?: Date | string | null
+  gmComment?: string | null
+  returnedAt?: Date | string | null
+  returnedReason?: string | null
+  nextPeriodGoals?: string | null
+  lockedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  cancelReason?: string | null
+  lastReminderKey?: string | null
+  governed?: boolean
+  kind?: string | null
+  appealUntil?: Date | string | null
+  round?: Prisma.AppraisalRoundCreateNestedOneWithoutAppraisalsInput
+  template?: Prisma.AppraisalTemplateCreateNestedOneWithoutAppraisalsInput
+  employee: Prisma.EmployeeCreateNestedOneWithoutAppraisalsInput
+  assignment?: Prisma.EmployeeAssignmentCreateNestedOneWithoutAppraisalsInput
+  jobDescription?: Prisma.PositionJobDescriptionCreateNestedOneWithoutAppraisalsInput
+  supervisor?: Prisma.UserCreateNestedOneWithoutSupervisedAppraisalsInput
+  criteria?: Prisma.PerformanceAppraisalCriterionCreateNestedManyWithoutAppraisalInput
+  reviews?: Prisma.AppraisalReviewCreateNestedManyWithoutAppraisalInput
+  revisions?: Prisma.AppraisalRevisionCreateNestedManyWithoutAppraisalInput
+  appeals?: Prisma.AppraisalAppealCreateNestedManyWithoutAppraisalInput
+}
+
+export type PerformanceAppraisalUncheckedCreateWithoutFollowUpsInput = {
+  id?: string
+  employeeId: string
+  assignmentId?: string | null
+  jobDescriptionId?: string | null
+  supervisorUserId?: string | null
+  appraisalNumber?: string | null
+  title: string
+  periodStart: Date | string
+  periodEnd: Date | string
+  reviewDueDate?: Date | string | null
+  status?: $Enums.PerformanceAppraisalStatus
+  ratingScale?: $Enums.PerformanceRatingScale
+  overallScore?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maximumScore?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  employeeComments?: string | null
+  supervisorComments?: string | null
+  developmentPlan?: string | null
+  employeeAcknowledgedAt?: Date | string | null
+  supervisorReviewedAt?: Date | string | null
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roundId?: string | null
+  templateId?: string | null
+  stage?: $Enums.AppraisalStage | null
+  ratingLabels?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supervisorSource?: string | null
+  supervisorOverrideReason?: string | null
+  selfDueDate?: Date | string | null
+  supervisorDueDate?: Date | string | null
+  employeeSubmittedAt?: Date | string | null
+  supervisorSubmittedAt?: Date | string | null
+  finalisedAt?: Date | string | null
+  finalisedByUserId?: string | null
+  overallBand?: string | null
+  employeeAcceptedAt?: Date | string | null
+  queryReason?: string | null
+  queryRaisedAt?: Date | string | null
+  queryOutcome?: string | null
+  queryResponse?: string | null
+  queryAnsweredAt?: Date | string | null
+  employeeSignedName?: string | null
+  supervisorSignedName?: string | null
+  supervisorSignedAt?: Date | string | null
+  approvalRoute?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  hrReviewedByUserId?: string | null
+  hrReviewedAt?: Date | string | null
+  hrComment?: string | null
+  gmApproverUserId?: string | null
+  gmApprovedByUserId?: string | null
+  gmApprovedAt?: Date | string | null
+  gmComment?: string | null
+  returnedAt?: Date | string | null
+  returnedReason?: string | null
+  nextPeriodGoals?: string | null
+  lockedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  cancelReason?: string | null
+  lastReminderKey?: string | null
+  governed?: boolean
+  kind?: string | null
+  appealUntil?: Date | string | null
+  criteria?: Prisma.PerformanceAppraisalCriterionUncheckedCreateNestedManyWithoutAppraisalInput
+  reviews?: Prisma.AppraisalReviewUncheckedCreateNestedManyWithoutAppraisalInput
+  revisions?: Prisma.AppraisalRevisionUncheckedCreateNestedManyWithoutAppraisalInput
+  appeals?: Prisma.AppraisalAppealUncheckedCreateNestedManyWithoutAppraisalInput
+}
+
+export type PerformanceAppraisalCreateOrConnectWithoutFollowUpsInput = {
+  where: Prisma.PerformanceAppraisalWhereUniqueInput
+  create: Prisma.XOR<Prisma.PerformanceAppraisalCreateWithoutFollowUpsInput, Prisma.PerformanceAppraisalUncheckedCreateWithoutFollowUpsInput>
+}
+
+export type PerformanceAppraisalUpsertWithoutFollowUpsInput = {
+  update: Prisma.XOR<Prisma.PerformanceAppraisalUpdateWithoutFollowUpsInput, Prisma.PerformanceAppraisalUncheckedUpdateWithoutFollowUpsInput>
+  create: Prisma.XOR<Prisma.PerformanceAppraisalCreateWithoutFollowUpsInput, Prisma.PerformanceAppraisalUncheckedCreateWithoutFollowUpsInput>
+  where?: Prisma.PerformanceAppraisalWhereInput
+}
+
+export type PerformanceAppraisalUpdateToOneWithWhereWithoutFollowUpsInput = {
+  where?: Prisma.PerformanceAppraisalWhereInput
+  data: Prisma.XOR<Prisma.PerformanceAppraisalUpdateWithoutFollowUpsInput, Prisma.PerformanceAppraisalUncheckedUpdateWithoutFollowUpsInput>
+}
+
+export type PerformanceAppraisalUpdateWithoutFollowUpsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  appraisalNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  periodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  periodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reviewDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumPerformanceAppraisalStatusFieldUpdateOperationsInput | $Enums.PerformanceAppraisalStatus
+  ratingScale?: Prisma.EnumPerformanceRatingScaleFieldUpdateOperationsInput | $Enums.PerformanceRatingScale
+  overallScore?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maximumScore?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  employeeComments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorComments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  developmentPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supervisorReviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stage?: Prisma.NullableEnumAppraisalStageFieldUpdateOperationsInput | $Enums.AppraisalStage | null
+  ratingLabels?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supervisorSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorOverrideReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  selfDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supervisorDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeSubmittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supervisorSubmittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  finalisedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  finalisedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  overallBand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  queryReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryRaisedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  queryOutcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryAnsweredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeSignedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorSignedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvalRoute?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  hrReviewedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hrReviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hrComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmApproverUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmApprovedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmApprovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gmComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nextPeriodGoals?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReminderKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  governed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appealUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  round?: Prisma.AppraisalRoundUpdateOneWithoutAppraisalsNestedInput
+  template?: Prisma.AppraisalTemplateUpdateOneWithoutAppraisalsNestedInput
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutAppraisalsNestedInput
+  assignment?: Prisma.EmployeeAssignmentUpdateOneWithoutAppraisalsNestedInput
+  jobDescription?: Prisma.PositionJobDescriptionUpdateOneWithoutAppraisalsNestedInput
+  supervisor?: Prisma.UserUpdateOneWithoutSupervisedAppraisalsNestedInput
+  criteria?: Prisma.PerformanceAppraisalCriterionUpdateManyWithoutAppraisalNestedInput
+  reviews?: Prisma.AppraisalReviewUpdateManyWithoutAppraisalNestedInput
+  revisions?: Prisma.AppraisalRevisionUpdateManyWithoutAppraisalNestedInput
+  appeals?: Prisma.AppraisalAppealUpdateManyWithoutAppraisalNestedInput
+}
+
+export type PerformanceAppraisalUncheckedUpdateWithoutFollowUpsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  assignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appraisalNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  periodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  periodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reviewDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumPerformanceAppraisalStatusFieldUpdateOperationsInput | $Enums.PerformanceAppraisalStatus
+  ratingScale?: Prisma.EnumPerformanceRatingScaleFieldUpdateOperationsInput | $Enums.PerformanceRatingScale
+  overallScore?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maximumScore?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  employeeComments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorComments?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  developmentPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supervisorReviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stage?: Prisma.NullableEnumAppraisalStageFieldUpdateOperationsInput | $Enums.AppraisalStage | null
+  ratingLabels?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  supervisorSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorOverrideReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  selfDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supervisorDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeSubmittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supervisorSubmittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  finalisedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  finalisedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  overallBand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeAcceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  queryReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryRaisedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  queryOutcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queryAnsweredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeSignedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorSignedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supervisorSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvalRoute?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  hrReviewedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hrReviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hrComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmApproverUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmApprovedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmApprovedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gmComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nextPeriodGoals?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReminderKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  governed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appealUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  criteria?: Prisma.PerformanceAppraisalCriterionUncheckedUpdateManyWithoutAppraisalNestedInput
+  reviews?: Prisma.AppraisalReviewUncheckedUpdateManyWithoutAppraisalNestedInput
+  revisions?: Prisma.AppraisalRevisionUncheckedUpdateManyWithoutAppraisalNestedInput
+  appeals?: Prisma.AppraisalAppealUncheckedUpdateManyWithoutAppraisalNestedInput
 }
 
 export type PerformanceAppraisalCreateWithoutRoundInput = {
@@ -2983,12 +4402,19 @@ export type PerformanceAppraisalCreateWithoutRoundInput = {
   cancelledAt?: Date | string | null
   cancelReason?: string | null
   lastReminderKey?: string | null
+  governed?: boolean
+  kind?: string | null
+  appealUntil?: Date | string | null
   template?: Prisma.AppraisalTemplateCreateNestedOneWithoutAppraisalsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutAppraisalsInput
   assignment?: Prisma.EmployeeAssignmentCreateNestedOneWithoutAppraisalsInput
   jobDescription?: Prisma.PositionJobDescriptionCreateNestedOneWithoutAppraisalsInput
   supervisor?: Prisma.UserCreateNestedOneWithoutSupervisedAppraisalsInput
   criteria?: Prisma.PerformanceAppraisalCriterionCreateNestedManyWithoutAppraisalInput
+  reviews?: Prisma.AppraisalReviewCreateNestedManyWithoutAppraisalInput
+  revisions?: Prisma.AppraisalRevisionCreateNestedManyWithoutAppraisalInput
+  appeals?: Prisma.AppraisalAppealCreateNestedManyWithoutAppraisalInput
+  followUps?: Prisma.AppraisalFollowUpCreateNestedManyWithoutAppraisalInput
 }
 
 export type PerformanceAppraisalUncheckedCreateWithoutRoundInput = {
@@ -3050,7 +4476,14 @@ export type PerformanceAppraisalUncheckedCreateWithoutRoundInput = {
   cancelledAt?: Date | string | null
   cancelReason?: string | null
   lastReminderKey?: string | null
+  governed?: boolean
+  kind?: string | null
+  appealUntil?: Date | string | null
   criteria?: Prisma.PerformanceAppraisalCriterionUncheckedCreateNestedManyWithoutAppraisalInput
+  reviews?: Prisma.AppraisalReviewUncheckedCreateNestedManyWithoutAppraisalInput
+  revisions?: Prisma.AppraisalRevisionUncheckedCreateNestedManyWithoutAppraisalInput
+  appeals?: Prisma.AppraisalAppealUncheckedCreateNestedManyWithoutAppraisalInput
+  followUps?: Prisma.AppraisalFollowUpUncheckedCreateNestedManyWithoutAppraisalInput
 }
 
 export type PerformanceAppraisalCreateOrConnectWithoutRoundInput = {
@@ -3138,6 +4571,9 @@ export type PerformanceAppraisalCreateManySupervisorInput = {
   cancelledAt?: Date | string | null
   cancelReason?: string | null
   lastReminderKey?: string | null
+  governed?: boolean
+  kind?: string | null
+  appealUntil?: Date | string | null
 }
 
 export type PerformanceAppraisalUpdateWithoutSupervisorInput = {
@@ -3194,12 +4630,19 @@ export type PerformanceAppraisalUpdateWithoutSupervisorInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReminderKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  governed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appealUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   round?: Prisma.AppraisalRoundUpdateOneWithoutAppraisalsNestedInput
   template?: Prisma.AppraisalTemplateUpdateOneWithoutAppraisalsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutAppraisalsNestedInput
   assignment?: Prisma.EmployeeAssignmentUpdateOneWithoutAppraisalsNestedInput
   jobDescription?: Prisma.PositionJobDescriptionUpdateOneWithoutAppraisalsNestedInput
   criteria?: Prisma.PerformanceAppraisalCriterionUpdateManyWithoutAppraisalNestedInput
+  reviews?: Prisma.AppraisalReviewUpdateManyWithoutAppraisalNestedInput
+  revisions?: Prisma.AppraisalRevisionUpdateManyWithoutAppraisalNestedInput
+  appeals?: Prisma.AppraisalAppealUpdateManyWithoutAppraisalNestedInput
+  followUps?: Prisma.AppraisalFollowUpUpdateManyWithoutAppraisalNestedInput
 }
 
 export type PerformanceAppraisalUncheckedUpdateWithoutSupervisorInput = {
@@ -3261,7 +4704,14 @@ export type PerformanceAppraisalUncheckedUpdateWithoutSupervisorInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReminderKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  governed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appealUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   criteria?: Prisma.PerformanceAppraisalCriterionUncheckedUpdateManyWithoutAppraisalNestedInput
+  reviews?: Prisma.AppraisalReviewUncheckedUpdateManyWithoutAppraisalNestedInput
+  revisions?: Prisma.AppraisalRevisionUncheckedUpdateManyWithoutAppraisalNestedInput
+  appeals?: Prisma.AppraisalAppealUncheckedUpdateManyWithoutAppraisalNestedInput
+  followUps?: Prisma.AppraisalFollowUpUncheckedUpdateManyWithoutAppraisalNestedInput
 }
 
 export type PerformanceAppraisalUncheckedUpdateManyWithoutSupervisorInput = {
@@ -3323,6 +4773,9 @@ export type PerformanceAppraisalUncheckedUpdateManyWithoutSupervisorInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReminderKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  governed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appealUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type PerformanceAppraisalCreateManyEmployeeInput = {
@@ -3384,6 +4837,9 @@ export type PerformanceAppraisalCreateManyEmployeeInput = {
   cancelledAt?: Date | string | null
   cancelReason?: string | null
   lastReminderKey?: string | null
+  governed?: boolean
+  kind?: string | null
+  appealUntil?: Date | string | null
 }
 
 export type PerformanceAppraisalUpdateWithoutEmployeeInput = {
@@ -3440,12 +4896,19 @@ export type PerformanceAppraisalUpdateWithoutEmployeeInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReminderKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  governed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appealUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   round?: Prisma.AppraisalRoundUpdateOneWithoutAppraisalsNestedInput
   template?: Prisma.AppraisalTemplateUpdateOneWithoutAppraisalsNestedInput
   assignment?: Prisma.EmployeeAssignmentUpdateOneWithoutAppraisalsNestedInput
   jobDescription?: Prisma.PositionJobDescriptionUpdateOneWithoutAppraisalsNestedInput
   supervisor?: Prisma.UserUpdateOneWithoutSupervisedAppraisalsNestedInput
   criteria?: Prisma.PerformanceAppraisalCriterionUpdateManyWithoutAppraisalNestedInput
+  reviews?: Prisma.AppraisalReviewUpdateManyWithoutAppraisalNestedInput
+  revisions?: Prisma.AppraisalRevisionUpdateManyWithoutAppraisalNestedInput
+  appeals?: Prisma.AppraisalAppealUpdateManyWithoutAppraisalNestedInput
+  followUps?: Prisma.AppraisalFollowUpUpdateManyWithoutAppraisalNestedInput
 }
 
 export type PerformanceAppraisalUncheckedUpdateWithoutEmployeeInput = {
@@ -3507,7 +4970,14 @@ export type PerformanceAppraisalUncheckedUpdateWithoutEmployeeInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReminderKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  governed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appealUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   criteria?: Prisma.PerformanceAppraisalCriterionUncheckedUpdateManyWithoutAppraisalNestedInput
+  reviews?: Prisma.AppraisalReviewUncheckedUpdateManyWithoutAppraisalNestedInput
+  revisions?: Prisma.AppraisalRevisionUncheckedUpdateManyWithoutAppraisalNestedInput
+  appeals?: Prisma.AppraisalAppealUncheckedUpdateManyWithoutAppraisalNestedInput
+  followUps?: Prisma.AppraisalFollowUpUncheckedUpdateManyWithoutAppraisalNestedInput
 }
 
 export type PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeInput = {
@@ -3569,6 +5039,9 @@ export type PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReminderKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  governed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appealUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type PerformanceAppraisalCreateManyJobDescriptionInput = {
@@ -3630,6 +5103,9 @@ export type PerformanceAppraisalCreateManyJobDescriptionInput = {
   cancelledAt?: Date | string | null
   cancelReason?: string | null
   lastReminderKey?: string | null
+  governed?: boolean
+  kind?: string | null
+  appealUntil?: Date | string | null
 }
 
 export type PerformanceAppraisalUpdateWithoutJobDescriptionInput = {
@@ -3686,12 +5162,19 @@ export type PerformanceAppraisalUpdateWithoutJobDescriptionInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReminderKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  governed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appealUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   round?: Prisma.AppraisalRoundUpdateOneWithoutAppraisalsNestedInput
   template?: Prisma.AppraisalTemplateUpdateOneWithoutAppraisalsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutAppraisalsNestedInput
   assignment?: Prisma.EmployeeAssignmentUpdateOneWithoutAppraisalsNestedInput
   supervisor?: Prisma.UserUpdateOneWithoutSupervisedAppraisalsNestedInput
   criteria?: Prisma.PerformanceAppraisalCriterionUpdateManyWithoutAppraisalNestedInput
+  reviews?: Prisma.AppraisalReviewUpdateManyWithoutAppraisalNestedInput
+  revisions?: Prisma.AppraisalRevisionUpdateManyWithoutAppraisalNestedInput
+  appeals?: Prisma.AppraisalAppealUpdateManyWithoutAppraisalNestedInput
+  followUps?: Prisma.AppraisalFollowUpUpdateManyWithoutAppraisalNestedInput
 }
 
 export type PerformanceAppraisalUncheckedUpdateWithoutJobDescriptionInput = {
@@ -3753,7 +5236,14 @@ export type PerformanceAppraisalUncheckedUpdateWithoutJobDescriptionInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReminderKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  governed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appealUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   criteria?: Prisma.PerformanceAppraisalCriterionUncheckedUpdateManyWithoutAppraisalNestedInput
+  reviews?: Prisma.AppraisalReviewUncheckedUpdateManyWithoutAppraisalNestedInput
+  revisions?: Prisma.AppraisalRevisionUncheckedUpdateManyWithoutAppraisalNestedInput
+  appeals?: Prisma.AppraisalAppealUncheckedUpdateManyWithoutAppraisalNestedInput
+  followUps?: Prisma.AppraisalFollowUpUncheckedUpdateManyWithoutAppraisalNestedInput
 }
 
 export type PerformanceAppraisalUncheckedUpdateManyWithoutJobDescriptionInput = {
@@ -3815,6 +5305,9 @@ export type PerformanceAppraisalUncheckedUpdateManyWithoutJobDescriptionInput = 
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReminderKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  governed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appealUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type PerformanceAppraisalCreateManyAssignmentInput = {
@@ -3876,6 +5369,9 @@ export type PerformanceAppraisalCreateManyAssignmentInput = {
   cancelledAt?: Date | string | null
   cancelReason?: string | null
   lastReminderKey?: string | null
+  governed?: boolean
+  kind?: string | null
+  appealUntil?: Date | string | null
 }
 
 export type PerformanceAppraisalUpdateWithoutAssignmentInput = {
@@ -3932,12 +5428,19 @@ export type PerformanceAppraisalUpdateWithoutAssignmentInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReminderKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  governed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appealUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   round?: Prisma.AppraisalRoundUpdateOneWithoutAppraisalsNestedInput
   template?: Prisma.AppraisalTemplateUpdateOneWithoutAppraisalsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutAppraisalsNestedInput
   jobDescription?: Prisma.PositionJobDescriptionUpdateOneWithoutAppraisalsNestedInput
   supervisor?: Prisma.UserUpdateOneWithoutSupervisedAppraisalsNestedInput
   criteria?: Prisma.PerformanceAppraisalCriterionUpdateManyWithoutAppraisalNestedInput
+  reviews?: Prisma.AppraisalReviewUpdateManyWithoutAppraisalNestedInput
+  revisions?: Prisma.AppraisalRevisionUpdateManyWithoutAppraisalNestedInput
+  appeals?: Prisma.AppraisalAppealUpdateManyWithoutAppraisalNestedInput
+  followUps?: Prisma.AppraisalFollowUpUpdateManyWithoutAppraisalNestedInput
 }
 
 export type PerformanceAppraisalUncheckedUpdateWithoutAssignmentInput = {
@@ -3999,7 +5502,14 @@ export type PerformanceAppraisalUncheckedUpdateWithoutAssignmentInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReminderKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  governed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appealUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   criteria?: Prisma.PerformanceAppraisalCriterionUncheckedUpdateManyWithoutAppraisalNestedInput
+  reviews?: Prisma.AppraisalReviewUncheckedUpdateManyWithoutAppraisalNestedInput
+  revisions?: Prisma.AppraisalRevisionUncheckedUpdateManyWithoutAppraisalNestedInput
+  appeals?: Prisma.AppraisalAppealUncheckedUpdateManyWithoutAppraisalNestedInput
+  followUps?: Prisma.AppraisalFollowUpUncheckedUpdateManyWithoutAppraisalNestedInput
 }
 
 export type PerformanceAppraisalUncheckedUpdateManyWithoutAssignmentInput = {
@@ -4061,6 +5571,9 @@ export type PerformanceAppraisalUncheckedUpdateManyWithoutAssignmentInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReminderKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  governed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appealUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type PerformanceAppraisalCreateManyTemplateInput = {
@@ -4122,6 +5635,9 @@ export type PerformanceAppraisalCreateManyTemplateInput = {
   cancelledAt?: Date | string | null
   cancelReason?: string | null
   lastReminderKey?: string | null
+  governed?: boolean
+  kind?: string | null
+  appealUntil?: Date | string | null
 }
 
 export type PerformanceAppraisalUpdateWithoutTemplateInput = {
@@ -4178,12 +5694,19 @@ export type PerformanceAppraisalUpdateWithoutTemplateInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReminderKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  governed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appealUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   round?: Prisma.AppraisalRoundUpdateOneWithoutAppraisalsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutAppraisalsNestedInput
   assignment?: Prisma.EmployeeAssignmentUpdateOneWithoutAppraisalsNestedInput
   jobDescription?: Prisma.PositionJobDescriptionUpdateOneWithoutAppraisalsNestedInput
   supervisor?: Prisma.UserUpdateOneWithoutSupervisedAppraisalsNestedInput
   criteria?: Prisma.PerformanceAppraisalCriterionUpdateManyWithoutAppraisalNestedInput
+  reviews?: Prisma.AppraisalReviewUpdateManyWithoutAppraisalNestedInput
+  revisions?: Prisma.AppraisalRevisionUpdateManyWithoutAppraisalNestedInput
+  appeals?: Prisma.AppraisalAppealUpdateManyWithoutAppraisalNestedInput
+  followUps?: Prisma.AppraisalFollowUpUpdateManyWithoutAppraisalNestedInput
 }
 
 export type PerformanceAppraisalUncheckedUpdateWithoutTemplateInput = {
@@ -4245,7 +5768,14 @@ export type PerformanceAppraisalUncheckedUpdateWithoutTemplateInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReminderKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  governed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appealUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   criteria?: Prisma.PerformanceAppraisalCriterionUncheckedUpdateManyWithoutAppraisalNestedInput
+  reviews?: Prisma.AppraisalReviewUncheckedUpdateManyWithoutAppraisalNestedInput
+  revisions?: Prisma.AppraisalRevisionUncheckedUpdateManyWithoutAppraisalNestedInput
+  appeals?: Prisma.AppraisalAppealUncheckedUpdateManyWithoutAppraisalNestedInput
+  followUps?: Prisma.AppraisalFollowUpUncheckedUpdateManyWithoutAppraisalNestedInput
 }
 
 export type PerformanceAppraisalUncheckedUpdateManyWithoutTemplateInput = {
@@ -4307,6 +5837,9 @@ export type PerformanceAppraisalUncheckedUpdateManyWithoutTemplateInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReminderKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  governed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appealUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type PerformanceAppraisalCreateManyRoundInput = {
@@ -4368,6 +5901,9 @@ export type PerformanceAppraisalCreateManyRoundInput = {
   cancelledAt?: Date | string | null
   cancelReason?: string | null
   lastReminderKey?: string | null
+  governed?: boolean
+  kind?: string | null
+  appealUntil?: Date | string | null
 }
 
 export type PerformanceAppraisalUpdateWithoutRoundInput = {
@@ -4424,12 +5960,19 @@ export type PerformanceAppraisalUpdateWithoutRoundInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReminderKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  governed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appealUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   template?: Prisma.AppraisalTemplateUpdateOneWithoutAppraisalsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutAppraisalsNestedInput
   assignment?: Prisma.EmployeeAssignmentUpdateOneWithoutAppraisalsNestedInput
   jobDescription?: Prisma.PositionJobDescriptionUpdateOneWithoutAppraisalsNestedInput
   supervisor?: Prisma.UserUpdateOneWithoutSupervisedAppraisalsNestedInput
   criteria?: Prisma.PerformanceAppraisalCriterionUpdateManyWithoutAppraisalNestedInput
+  reviews?: Prisma.AppraisalReviewUpdateManyWithoutAppraisalNestedInput
+  revisions?: Prisma.AppraisalRevisionUpdateManyWithoutAppraisalNestedInput
+  appeals?: Prisma.AppraisalAppealUpdateManyWithoutAppraisalNestedInput
+  followUps?: Prisma.AppraisalFollowUpUpdateManyWithoutAppraisalNestedInput
 }
 
 export type PerformanceAppraisalUncheckedUpdateWithoutRoundInput = {
@@ -4491,7 +6034,14 @@ export type PerformanceAppraisalUncheckedUpdateWithoutRoundInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReminderKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  governed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appealUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   criteria?: Prisma.PerformanceAppraisalCriterionUncheckedUpdateManyWithoutAppraisalNestedInput
+  reviews?: Prisma.AppraisalReviewUncheckedUpdateManyWithoutAppraisalNestedInput
+  revisions?: Prisma.AppraisalRevisionUncheckedUpdateManyWithoutAppraisalNestedInput
+  appeals?: Prisma.AppraisalAppealUncheckedUpdateManyWithoutAppraisalNestedInput
+  followUps?: Prisma.AppraisalFollowUpUncheckedUpdateManyWithoutAppraisalNestedInput
 }
 
 export type PerformanceAppraisalUncheckedUpdateManyWithoutRoundInput = {
@@ -4553,6 +6103,9 @@ export type PerformanceAppraisalUncheckedUpdateManyWithoutRoundInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastReminderKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  governed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appealUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
@@ -4562,10 +6115,18 @@ export type PerformanceAppraisalUncheckedUpdateManyWithoutRoundInput = {
 
 export type PerformanceAppraisalCountOutputType = {
   criteria: number
+  reviews: number
+  revisions: number
+  appeals: number
+  followUps: number
 }
 
 export type PerformanceAppraisalCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   criteria?: boolean | PerformanceAppraisalCountOutputTypeCountCriteriaArgs
+  reviews?: boolean | PerformanceAppraisalCountOutputTypeCountReviewsArgs
+  revisions?: boolean | PerformanceAppraisalCountOutputTypeCountRevisionsArgs
+  appeals?: boolean | PerformanceAppraisalCountOutputTypeCountAppealsArgs
+  followUps?: boolean | PerformanceAppraisalCountOutputTypeCountFollowUpsArgs
 }
 
 /**
@@ -4583,6 +6144,34 @@ export type PerformanceAppraisalCountOutputTypeDefaultArgs<ExtArgs extends runti
  */
 export type PerformanceAppraisalCountOutputTypeCountCriteriaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.PerformanceAppraisalCriterionWhereInput
+}
+
+/**
+ * PerformanceAppraisalCountOutputType without action
+ */
+export type PerformanceAppraisalCountOutputTypeCountReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AppraisalReviewWhereInput
+}
+
+/**
+ * PerformanceAppraisalCountOutputType without action
+ */
+export type PerformanceAppraisalCountOutputTypeCountRevisionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AppraisalRevisionWhereInput
+}
+
+/**
+ * PerformanceAppraisalCountOutputType without action
+ */
+export type PerformanceAppraisalCountOutputTypeCountAppealsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AppraisalAppealWhereInput
+}
+
+/**
+ * PerformanceAppraisalCountOutputType without action
+ */
+export type PerformanceAppraisalCountOutputTypeCountFollowUpsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AppraisalFollowUpWhereInput
 }
 
 
@@ -4646,6 +6235,9 @@ export type PerformanceAppraisalSelect<ExtArgs extends runtime.Types.Extensions.
   cancelledAt?: boolean
   cancelReason?: boolean
   lastReminderKey?: boolean
+  governed?: boolean
+  kind?: boolean
+  appealUntil?: boolean
   round?: boolean | Prisma.PerformanceAppraisal$roundArgs<ExtArgs>
   template?: boolean | Prisma.PerformanceAppraisal$templateArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
@@ -4653,6 +6245,10 @@ export type PerformanceAppraisalSelect<ExtArgs extends runtime.Types.Extensions.
   jobDescription?: boolean | Prisma.PerformanceAppraisal$jobDescriptionArgs<ExtArgs>
   supervisor?: boolean | Prisma.PerformanceAppraisal$supervisorArgs<ExtArgs>
   criteria?: boolean | Prisma.PerformanceAppraisal$criteriaArgs<ExtArgs>
+  reviews?: boolean | Prisma.PerformanceAppraisal$reviewsArgs<ExtArgs>
+  revisions?: boolean | Prisma.PerformanceAppraisal$revisionsArgs<ExtArgs>
+  appeals?: boolean | Prisma.PerformanceAppraisal$appealsArgs<ExtArgs>
+  followUps?: boolean | Prisma.PerformanceAppraisal$followUpsArgs<ExtArgs>
   _count?: boolean | Prisma.PerformanceAppraisalCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["performanceAppraisal"]>
 
@@ -4716,6 +6312,9 @@ export type PerformanceAppraisalSelectCreateManyAndReturn<ExtArgs extends runtim
   cancelledAt?: boolean
   cancelReason?: boolean
   lastReminderKey?: boolean
+  governed?: boolean
+  kind?: boolean
+  appealUntil?: boolean
   round?: boolean | Prisma.PerformanceAppraisal$roundArgs<ExtArgs>
   template?: boolean | Prisma.PerformanceAppraisal$templateArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
@@ -4784,6 +6383,9 @@ export type PerformanceAppraisalSelectUpdateManyAndReturn<ExtArgs extends runtim
   cancelledAt?: boolean
   cancelReason?: boolean
   lastReminderKey?: boolean
+  governed?: boolean
+  kind?: boolean
+  appealUntil?: boolean
   round?: boolean | Prisma.PerformanceAppraisal$roundArgs<ExtArgs>
   template?: boolean | Prisma.PerformanceAppraisal$templateArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
@@ -4852,9 +6454,12 @@ export type PerformanceAppraisalSelectScalar = {
   cancelledAt?: boolean
   cancelReason?: boolean
   lastReminderKey?: boolean
+  governed?: boolean
+  kind?: boolean
+  appealUntil?: boolean
 }
 
-export type PerformanceAppraisalOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "employeeId" | "assignmentId" | "jobDescriptionId" | "supervisorUserId" | "appraisalNumber" | "title" | "periodStart" | "periodEnd" | "reviewDueDate" | "status" | "ratingScale" | "overallScore" | "maximumScore" | "employeeComments" | "supervisorComments" | "developmentPlan" | "employeeAcknowledgedAt" | "supervisorReviewedAt" | "completedAt" | "createdAt" | "updatedAt" | "roundId" | "templateId" | "stage" | "ratingLabels" | "supervisorSource" | "supervisorOverrideReason" | "selfDueDate" | "supervisorDueDate" | "employeeSubmittedAt" | "supervisorSubmittedAt" | "finalisedAt" | "finalisedByUserId" | "overallBand" | "employeeAcceptedAt" | "queryReason" | "queryRaisedAt" | "queryOutcome" | "queryResponse" | "queryAnsweredAt" | "employeeSignedName" | "supervisorSignedName" | "supervisorSignedAt" | "approvalRoute" | "hrReviewedByUserId" | "hrReviewedAt" | "hrComment" | "gmApproverUserId" | "gmApprovedByUserId" | "gmApprovedAt" | "gmComment" | "returnedAt" | "returnedReason" | "nextPeriodGoals" | "lockedAt" | "cancelledAt" | "cancelReason" | "lastReminderKey", ExtArgs["result"]["performanceAppraisal"]>
+export type PerformanceAppraisalOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "employeeId" | "assignmentId" | "jobDescriptionId" | "supervisorUserId" | "appraisalNumber" | "title" | "periodStart" | "periodEnd" | "reviewDueDate" | "status" | "ratingScale" | "overallScore" | "maximumScore" | "employeeComments" | "supervisorComments" | "developmentPlan" | "employeeAcknowledgedAt" | "supervisorReviewedAt" | "completedAt" | "createdAt" | "updatedAt" | "roundId" | "templateId" | "stage" | "ratingLabels" | "supervisorSource" | "supervisorOverrideReason" | "selfDueDate" | "supervisorDueDate" | "employeeSubmittedAt" | "supervisorSubmittedAt" | "finalisedAt" | "finalisedByUserId" | "overallBand" | "employeeAcceptedAt" | "queryReason" | "queryRaisedAt" | "queryOutcome" | "queryResponse" | "queryAnsweredAt" | "employeeSignedName" | "supervisorSignedName" | "supervisorSignedAt" | "approvalRoute" | "hrReviewedByUserId" | "hrReviewedAt" | "hrComment" | "gmApproverUserId" | "gmApprovedByUserId" | "gmApprovedAt" | "gmComment" | "returnedAt" | "returnedReason" | "nextPeriodGoals" | "lockedAt" | "cancelledAt" | "cancelReason" | "lastReminderKey" | "governed" | "kind" | "appealUntil", ExtArgs["result"]["performanceAppraisal"]>
 export type PerformanceAppraisalInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   round?: boolean | Prisma.PerformanceAppraisal$roundArgs<ExtArgs>
   template?: boolean | Prisma.PerformanceAppraisal$templateArgs<ExtArgs>
@@ -4863,6 +6468,10 @@ export type PerformanceAppraisalInclude<ExtArgs extends runtime.Types.Extensions
   jobDescription?: boolean | Prisma.PerformanceAppraisal$jobDescriptionArgs<ExtArgs>
   supervisor?: boolean | Prisma.PerformanceAppraisal$supervisorArgs<ExtArgs>
   criteria?: boolean | Prisma.PerformanceAppraisal$criteriaArgs<ExtArgs>
+  reviews?: boolean | Prisma.PerformanceAppraisal$reviewsArgs<ExtArgs>
+  revisions?: boolean | Prisma.PerformanceAppraisal$revisionsArgs<ExtArgs>
+  appeals?: boolean | Prisma.PerformanceAppraisal$appealsArgs<ExtArgs>
+  followUps?: boolean | Prisma.PerformanceAppraisal$followUpsArgs<ExtArgs>
   _count?: boolean | Prisma.PerformanceAppraisalCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PerformanceAppraisalIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4892,6 +6501,10 @@ export type $PerformanceAppraisalPayload<ExtArgs extends runtime.Types.Extension
     jobDescription: Prisma.$PositionJobDescriptionPayload<ExtArgs> | null
     supervisor: Prisma.$UserPayload<ExtArgs> | null
     criteria: Prisma.$PerformanceAppraisalCriterionPayload<ExtArgs>[]
+    reviews: Prisma.$AppraisalReviewPayload<ExtArgs>[]
+    revisions: Prisma.$AppraisalRevisionPayload<ExtArgs>[]
+    appeals: Prisma.$AppraisalAppealPayload<ExtArgs>[]
+    followUps: Prisma.$AppraisalFollowUpPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -4974,6 +6587,18 @@ export type $PerformanceAppraisalPayload<ExtArgs extends runtime.Types.Extension
      * Last reminder sent, e.g. "self:3" (stage and days before due).
      */
     lastReminderKey: string | null
+    /**
+     * True: it runs on a Workflow Studio route, and "stage" is only a copy of where that is.
+     */
+    governed: boolean
+    /**
+     * ANNUAL, PROBATION, CONTRACT or FOLLOW_UP. Null = no kind chosen.
+     */
+    kind: string | null
+    /**
+     * Last moment the employee may appeal. Null = no appeal.
+     */
+    appealUntil: Date | null
   }, ExtArgs["result"]["performanceAppraisal"]>
   composites: {}
 }
@@ -5375,6 +7000,10 @@ export interface Prisma__PerformanceAppraisalClient<T, Null = never, ExtArgs ext
   jobDescription<T extends Prisma.PerformanceAppraisal$jobDescriptionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PerformanceAppraisal$jobDescriptionArgs<ExtArgs>>): Prisma.Prisma__PositionJobDescriptionClient<runtime.Types.Result.GetResult<Prisma.$PositionJobDescriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   supervisor<T extends Prisma.PerformanceAppraisal$supervisorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PerformanceAppraisal$supervisorArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   criteria<T extends Prisma.PerformanceAppraisal$criteriaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PerformanceAppraisal$criteriaArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PerformanceAppraisalCriterionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reviews<T extends Prisma.PerformanceAppraisal$reviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PerformanceAppraisal$reviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AppraisalReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  revisions<T extends Prisma.PerformanceAppraisal$revisionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PerformanceAppraisal$revisionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AppraisalRevisionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  appeals<T extends Prisma.PerformanceAppraisal$appealsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PerformanceAppraisal$appealsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AppraisalAppealPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  followUps<T extends Prisma.PerformanceAppraisal$followUpsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PerformanceAppraisal$followUpsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AppraisalFollowUpPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5463,6 +7092,9 @@ export interface PerformanceAppraisalFieldRefs {
   readonly cancelledAt: Prisma.FieldRef<"PerformanceAppraisal", 'DateTime'>
   readonly cancelReason: Prisma.FieldRef<"PerformanceAppraisal", 'String'>
   readonly lastReminderKey: Prisma.FieldRef<"PerformanceAppraisal", 'String'>
+  readonly governed: Prisma.FieldRef<"PerformanceAppraisal", 'Boolean'>
+  readonly kind: Prisma.FieldRef<"PerformanceAppraisal", 'String'>
+  readonly appealUntil: Prisma.FieldRef<"PerformanceAppraisal", 'DateTime'>
 }
     
 
@@ -5980,6 +7612,102 @@ export type PerformanceAppraisal$criteriaArgs<ExtArgs extends runtime.Types.Exte
   take?: number
   skip?: number
   distinct?: Prisma.PerformanceAppraisalCriterionScalarFieldEnum | Prisma.PerformanceAppraisalCriterionScalarFieldEnum[]
+}
+
+/**
+ * PerformanceAppraisal.reviews
+ */
+export type PerformanceAppraisal$reviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AppraisalReview
+   */
+  select?: Prisma.AppraisalReviewSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AppraisalReview
+   */
+  omit?: Prisma.AppraisalReviewOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AppraisalReviewInclude<ExtArgs> | null
+  where?: Prisma.AppraisalReviewWhereInput
+  orderBy?: Prisma.AppraisalReviewOrderByWithRelationInput | Prisma.AppraisalReviewOrderByWithRelationInput[]
+  cursor?: Prisma.AppraisalReviewWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AppraisalReviewScalarFieldEnum | Prisma.AppraisalReviewScalarFieldEnum[]
+}
+
+/**
+ * PerformanceAppraisal.revisions
+ */
+export type PerformanceAppraisal$revisionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AppraisalRevision
+   */
+  select?: Prisma.AppraisalRevisionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AppraisalRevision
+   */
+  omit?: Prisma.AppraisalRevisionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AppraisalRevisionInclude<ExtArgs> | null
+  where?: Prisma.AppraisalRevisionWhereInput
+  orderBy?: Prisma.AppraisalRevisionOrderByWithRelationInput | Prisma.AppraisalRevisionOrderByWithRelationInput[]
+  cursor?: Prisma.AppraisalRevisionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AppraisalRevisionScalarFieldEnum | Prisma.AppraisalRevisionScalarFieldEnum[]
+}
+
+/**
+ * PerformanceAppraisal.appeals
+ */
+export type PerformanceAppraisal$appealsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AppraisalAppeal
+   */
+  select?: Prisma.AppraisalAppealSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AppraisalAppeal
+   */
+  omit?: Prisma.AppraisalAppealOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AppraisalAppealInclude<ExtArgs> | null
+  where?: Prisma.AppraisalAppealWhereInput
+  orderBy?: Prisma.AppraisalAppealOrderByWithRelationInput | Prisma.AppraisalAppealOrderByWithRelationInput[]
+  cursor?: Prisma.AppraisalAppealWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AppraisalAppealScalarFieldEnum | Prisma.AppraisalAppealScalarFieldEnum[]
+}
+
+/**
+ * PerformanceAppraisal.followUps
+ */
+export type PerformanceAppraisal$followUpsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AppraisalFollowUp
+   */
+  select?: Prisma.AppraisalFollowUpSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AppraisalFollowUp
+   */
+  omit?: Prisma.AppraisalFollowUpOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AppraisalFollowUpInclude<ExtArgs> | null
+  where?: Prisma.AppraisalFollowUpWhereInput
+  orderBy?: Prisma.AppraisalFollowUpOrderByWithRelationInput | Prisma.AppraisalFollowUpOrderByWithRelationInput[]
+  cursor?: Prisma.AppraisalFollowUpWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AppraisalFollowUpScalarFieldEnum | Prisma.AppraisalFollowUpScalarFieldEnum[]
 }
 
 /**

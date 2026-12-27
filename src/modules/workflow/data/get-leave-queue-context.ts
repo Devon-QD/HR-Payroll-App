@@ -52,7 +52,7 @@ export async function getLeaveQueueContext(organizationId: string, leaveRequestI
           // Days added past the balance are not taken from it.
           requestedQuantity: String(Math.max(0, Number(request.requestedQuantity) - Number(request.extendedQuantity ?? 0))),
         }).catch(() => null),
-        getLeaveOverlapHints({ employeeId: request.employeeId, startDate, endDate, organizationId, excludeRequestId: request.id }),
+        getLeaveOverlapHints({ employeeId: request.employeeId, startDate, endDate, organizationId, excludeRequestId: request.id, forViewer: true }),
       ]);
       return [
         request.id,
