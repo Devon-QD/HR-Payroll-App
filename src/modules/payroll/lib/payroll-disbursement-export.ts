@@ -3,11 +3,9 @@ import ExcelJS from "exceljs";
 import { toCsv } from "@/src/modules/payroll/lib/csv";
 import type { PayslipPreview } from "@/src/modules/payroll/lib/payslip-preview";
 import {
-  applyXlsxTableColumnFonts,
-  scaleXlsxColumnWidth,
-  XLSX_LAYOUT,
-  xlsxTableFont,
-} from "@/src/lib/xlsx-typography";
+  corporatePalette,
+  styleCorporatePlainSheet,
+} from "@/src/lib/xlsx-corporate-report";
 import { roundToCents } from "@/src/modules/payroll/lib/money";
 
 /** Stable schema for bank-website / future ISO adapter consumers. */
@@ -272,37 +270,20 @@ export function buildPayrollDisbursementRowsFromPayslips(input: {
   });
 }
 
+/**
+ * The stable schema as a workbook. Headings stay on row 1 under their schema
+ * names, as other programs may read this file; only the look is shared.
+ */
 export async function buildPayrollDisbursementXlsx(
   rows: readonly PayrollDisbursementRow[],
+  options: { primaryColor?: string | null; generatedBy?: string | null } = {},
 ): Promise<Buffer> {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "Q-NXUS";
+  workbook.creator = options.generatedBy || "Q-NXUS";
   workbook.created = new Date();
+  const palette = corporatePalette(options.primaryColor ?? null);
 
-  const sheet = workbook.addWorksheet("Disbursements", {
-    views: [
-      {
-        state: "frozen",
-        ySplit: 1,
-        zoomScale: XLSX_LAYOUT.viewZoom,
-      },
-    ],
-    properties: { defaultRowHeight: XLSX_LAYOUT.defaultRowHeight },
-  });
-
-  sheet.columns = PAYROLL_DISBURSEMENT_COLUMNS.map((header) => ({
-    header,
-    key: header,
-    width: scaleXlsxColumnWidth(
-      header === "employeeName" || header === "bankName" ? 24 : 14,
-      {
-        min: header === "employeeName" || header === "bankName" ? 18 : 12,
-        max: header === "employeeName" || header === "bankName" ? 48 : 28,
-      },
-    ),
-  }));
-
-  const moneyKeys = new Set([
+  const moneyKeys = new Set<string>([
     "grossPay",
     "paye",
     "nisEmployee",
@@ -311,41 +292,40 @@ export async function buildPayrollDisbursementXlsx(
     "allocationAmount",
   ]);
 
+  const sheet = workbook.addWorksheet("Disbursements");
+  sheet.columns = PAYROLL_DISBURSEMENT_COLUMNS.map((header) => ({
+    header,
+    key: header,
+    width:
+      Math.min(
+        40,
+        Math.max(
+          header.length * 1.15,
+          moneyKeys.has(header) ? 11 : 8,
+          ...rows.map((row) => String(row[header] ?? "").length),
+        ),
+      ) + 5,
+  }));
   for (const row of rows) {
     const excelRow = sheet.addRow(row);
-    excelRow.height = XLSX_LAYOUT.dataRowHeight;
     for (const col of PAYROLL_DISBURSEMENT_COLUMNS) {
-      if (!moneyKeys.has(col)) {
-        continue;
-      }
-      const cell = excelRow.getCell(col);
-      cell.numFmt = "#,##0.00";
+      if (moneyKeys.has(col)) excelRow.getCell(col).numFmt = "#,##0.00";
     }
-    const accountCell = excelRow.getCell("accountNumber");
-    accountCell.numFmt = "@";
+    excelRow.getCell("accountNumber").numFmt = "@";
   }
-
-  applyXlsxTableColumnFonts(sheet, PAYROLL_DISBURSEMENT_COLUMNS.length);
-  const headerRow = sheet.getRow(1);
-  headerRow.height = XLSX_LAYOUT.headerRowHeight;
-  headerRow.font = xlsxTableFont({ bold: true });
+  styleCorporatePlainSheet(sheet, {
+    palette,
+    columnCount: PAYROLL_DISBURSEMENT_COLUMNS.length,
+    rowCount: rows.length,
+    frozenColumns: 0,
+    filter: true,
+  });
 
   const summary = summarizePayrollDisbursementRows(rows);
-  const summarySheet = workbook.addWorksheet("Summary", {
-    properties: { defaultRowHeight: XLSX_LAYOUT.defaultRowHeight },
-    views: [{ zoomScale: XLSX_LAYOUT.viewZoom }],
-  });
+  const summarySheet = workbook.addWorksheet("Summary");
   summarySheet.columns = [
-    {
-      header: "metric",
-      key: "metric",
-      width: scaleXlsxColumnWidth(28, { min: 18, max: 48 }),
-    },
-    {
-      header: "value",
-      key: "value",
-      width: scaleXlsxColumnWidth(18, { min: 12, max: 36 }),
-    },
+    { header: "metric", key: "metric", width: 32 },
+    { header: "value", key: "value", width: 26 },
   ];
   summarySheet.addRows([
     { metric: "schemaVersion", value: PAYROLL_DISBURSEMENT_SCHEMA_VERSION },
@@ -358,14 +338,14 @@ export async function buildPayrollDisbursementXlsx(
     { metric: "totalAllocationAmount", value: summary.totalAllocationAmount },
     { metric: "totalNetPay", value: summary.totalNetPay },
   ]);
-  applyXlsxTableColumnFonts(summarySheet, 2);
-  summarySheet.getRow(1).height = XLSX_LAYOUT.headerRowHeight;
-  summarySheet.getRow(1).font = xlsxTableFont({ bold: true });
-  for (let rowIndex = 2; rowIndex <= 10; rowIndex += 1) {
-    summarySheet.getRow(rowIndex).height = XLSX_LAYOUT.dataRowHeight;
-  }
-  summarySheet.getCell("B8").numFmt = "#,##0.00";
   summarySheet.getCell("B9").numFmt = "#,##0.00";
+  summarySheet.getCell("B10").numFmt = "#,##0.00";
+  styleCorporatePlainSheet(summarySheet, {
+    palette,
+    columnCount: 2,
+    rowCount: 9,
+    frozenColumns: 0,
+  });
 
   const buffer = await workbook.xlsx.writeBuffer();
   return Buffer.from(buffer);

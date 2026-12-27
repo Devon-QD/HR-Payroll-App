@@ -47,7 +47,7 @@ export function buildStockConsumptionExportTables(data: StockConsumptionReport):
     columns: [
       { header, key: "label", width: 30 },
       { header: `Given out (${unit})`, key: "units", kind: "number", width: 16 },
-      { header: "Share %", key: "share", kind: "number", width: 10 },
+      { header: "Share %", key: "share", kind: "number", width: 14, bar: true },
       { header: "Issues", key: "issues", kind: "integer", width: 10 },
     ],
     rows: rows.map((r) => ({ label: r.label, units: r.units, share: r.share, issues: r.issues })),

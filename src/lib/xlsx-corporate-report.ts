@@ -1,8 +1,8 @@
 /**
- * Shared look for official Excel reports: organisation header, grouped table
- * headings, totals, number formats and print setup. Each report keeps its own
- * columns; only the visual standard lives here. First used by the payroll
- * register.
+ * Shared look for every Excel download: logo and colour band, summary tiles,
+ * grouped table headings, striped rows, totals, number formats and print
+ * setup. Each report keeps its own columns; only the visual standard lives
+ * here.
  */
 import { hexToRgb, normalizeHex } from "@/src/lib/color/hsv";
 
@@ -25,13 +25,15 @@ export type CorporateReportBranding = {
 };
 
 export type CorporateReportPalette = {
-  /** Group headings and rules. White text is always readable on it. */
+  /** Title band and column headings. White text is always readable on it. */
   strong: string;
-  /** Column headings. Dark text. */
+  /** Quieter wording on the band. */
+  onStrong: string;
+  /** Tiles and group headings. Dark text. */
   soft: string;
   /** Totals row. */
   totals: string;
-  /** Emphasised column. */
+  /** Striped rows and part-totals. */
   faint: string;
   ink: string;
   muted: string;
@@ -43,8 +45,11 @@ export const CORPORATE_FONT = "Calibri";
 export const CORPORATE_TABLE_FONT_SIZE = 11;
 const WARNING_FILL = "FFC2410C";
 
-/** Negative amounts use brackets so they also read in greyscale. */
-export const CORPORATE_MONEY_FORMAT = '#,##0.00_);(#,##0.00);0.00_)';
+/**
+ * Negative amounts use brackets so they also read in greyscale; zero is a
+ * dash, so real amounts stand out.
+ */
+export const CORPORATE_MONEY_FORMAT = '#,##0.00_);(#,##0.00);"–"_)';
 
 const argb = (hex: string) => `FF${hex.slice(1).toUpperCase()}`;
 
@@ -68,15 +73,16 @@ export function whiteTextContrast(hex: string): number {
 export function corporatePalette(primaryColor: string | null): CorporateReportPalette {
   let strong =
     (primaryColor ? normalizeHex(primaryColor) : null) ?? CORPORATE_NEUTRAL_COLOR;
-  // A pale organisation colour is darkened until white headings are readable.
-  for (let step = 0; step < 20 && whiteTextContrast(strong) < 5.5; step += 1) {
+  // Darkened until small white wording on it is easy to read, also in print.
+  for (let step = 0; step < 20 && whiteTextContrast(strong) < 8; step += 1) {
     strong = mix(strong, 0, 0.1);
   }
   return {
     strong: argb(strong),
-    soft: argb(mix(strong, 255, 0.82)),
-    totals: argb(mix(strong, 255, 0.86)),
-    faint: argb(mix(strong, 255, 0.94)),
+    onStrong: argb(mix(strong, 255, 0.76)),
+    soft: argb(mix(strong, 255, 0.85)),
+    totals: argb(mix(strong, 255, 0.85)),
+    faint: argb(mix(strong, 255, 0.95)),
     ink: "FF0F172A",
     muted: "FF526075",
     hairline: "FFD9DFE7",
@@ -119,8 +125,8 @@ export function xlsxColumnLetter(index: number): string {
   return letters;
 }
 
-/** Approximate on-sheet pixels for a column width at the default font. */
-const columnPixels = (width: number) => Math.floor(width * 7 + 5);
+/** On-sheet pixels for a stored column width at the default font. */
+const columnPixels = (width: number) => Math.floor(width * 7);
 
 const pointsToPixels = (points: number) => (points * 4) / 3;
 
@@ -137,6 +143,10 @@ function mergedText(
     align?: "left" | "right" | "center";
     vertical?: "top" | "middle" | "bottom";
     wrap?: boolean;
+    /** Smaller wording rather than cut-off wording. */
+    shrink?: boolean;
+    indent?: number;
+    fill?: string;
   },
 ): Cell {
   if (toCol > fromCol) sheet.mergeCells(row, fromCol, row, toCol);
@@ -147,21 +157,146 @@ function mergedText(
     vertical: style.vertical ?? "middle",
     horizontal: style.align ?? "left",
     wrapText: style.wrap ?? false,
+    shrinkToFit: style.shrink ?? false,
+    indent: style.indent ?? 0,
   };
+  if (style.fill) cell.fill = solid(style.fill);
   return cell;
 }
 
-export type CorporateSummaryFigure = {
+export type CorporateTile = {
   label: string;
-  formula: string;
-  result: number;
-  /** Defaults to money. */
+  /** Text, or the stored result when there is a formula. */
+  value: number | string;
+  /** Live formula, given the first row of the table (its grouped headings). */
+  formula?: (tableStart: number) => string;
   numFmt?: string;
+  /** Left out first when the sheet is too narrow for every tile. */
+  optional?: boolean;
 };
 
+/** Zero is a real answer on a tile, so it is written out. */
+export const CORPORATE_TILE_MONEY_FORMAT = "#,##0.00;(#,##0.00)";
+export const CORPORATE_TILE_NUMBER_FORMAT = "#,##0.##;(#,##0.##)";
+export const CORPORATE_TILE_INTEGER_FORMAT = "#,##0;(#,##0)";
+
+const EMU_PER_PIXEL = 9525;
+/** Heights of the five band rows, in points. */
+const BAND_ROWS = [10, 20, 34, 22, 10];
+const BAND_PIXELS = pointsToPixels(BAND_ROWS.reduce((sum, height) => sum + height, 0));
+const LOGO_MAX = { width: 210, height: BAND_PIXELS - 10 };
+
+const sumOf = (values: number[]) => values.reduce((sum, value) => sum + value, 0);
+
+/** Sheet width (characters at the table size) a tile needs. */
+function tileWidth(tile: CorporateTile): number {
+  const value =
+    typeof tile.value === "string"
+      ? tile.value.length * 1.3
+      : (Number.isInteger(tile.value) && tile.numFmt !== CORPORATE_TILE_MONEY_FORMAT
+          ? tile.value.toLocaleString("en-US")
+          : formatAmount(tile.value)
+        ).length * 1.75;
+  return Math.max(value, tile.label.length) + 3;
+}
+
+/** Tiles as equal as the columns allow, each wide enough for its wording. */
+function splitTiles(widths: number[], needs: number[]): number[] | null {
+  const ideal = sumOf(widths) / needs.length;
+  let best: { ends: number[]; cost: number } | null = null;
+  const place = (from: number, ends: number[], cost: number) => {
+    if (best && cost >= best.cost) return;
+    const index = ends.length;
+    if (index === needs.length) {
+      if (from === widths.length) best = { ends, cost };
+      return;
+    }
+    const last = index === needs.length - 1;
+    let width = 0;
+    for (let end = from; end < widths.length; end += 1) {
+      width += widths[end]!;
+      if ((last && end < widths.length - 1) || width < needs[index]!) continue;
+      place(end + 1, [...ends, end + 1], cost + (width - ideal) ** 2);
+    }
+  };
+  place(0, [], 0);
+  return (best as { ends: number[] } | null)?.ends ?? null;
+}
+
+function fitTiles(widths: number[], wanted: CorporateTile[]) {
+  const tiles = [...wanted];
+  const dropped: CorporateTile[] = [];
+  while (tiles.length > 0) {
+    const ends = tiles.length <= widths.length ? splitTiles(widths, tiles.map(tileWidth)) : null;
+    if (ends) return { tiles, ends, dropped };
+    const optional = tiles.findLastIndex((tile) => tile.optional);
+    dropped.unshift(...tiles.splice(optional >= 0 ? optional : tiles.length - 1, 1));
+  }
+  return { tiles, ends: [] as number[], dropped };
+}
+
+/** Which columns the logo stands on, beside the colour band; null puts it above. */
+function placeLogo(widths: number[], logo: CorporateReportLogo) {
+  const scale = Math.min(LOGO_MAX.height / logo.height, LOGO_MAX.width / logo.width);
+  const size = { width: logo.width * scale, height: logo.height * scale };
+  const most = sumOf(widths) * 0.46;
+  for (const side of ["left", "right"] as const) {
+    const order = side === "left" ? widths : [...widths].reverse();
+    let width = 0;
+    for (let count = 1; count < widths.length; count += 1) {
+      width += order[count - 1]!;
+      if (width > most) break;
+      if (columnPixels(width) >= size.width + 20) return { side, count, size };
+    }
+  }
+  return { side: null, count: 0, size };
+}
+
+/** Centres the logo on a block of cells. */
+function drawLogo(
+  workbook: Workbook,
+  sheet: Worksheet,
+  logo: CorporateReportLogo,
+  size: { width: number; height: number },
+  block: { row: number; rowHeights: number[]; fromCol: number; widths: number[]; align: "left" | "center" },
+) {
+  let x =
+    block.align === "left"
+      ? 8
+      : Math.max(4, (columnPixels(sumOf(block.widths)) - size.width) / 2);
+  let y = Math.max(2, (pointsToPixels(sumOf(block.rowHeights)) - size.height) / 2);
+  let col = 0;
+  while (col < block.widths.length - 1 && x >= columnPixels(block.widths[col]!)) {
+    x -= columnPixels(block.widths[col]!);
+    col += 1;
+  }
+  let row = 0;
+  while (row < block.rowHeights.length - 1 && y >= pointsToPixels(block.rowHeights[row]!)) {
+    y -= pointsToPixels(block.rowHeights[row]!);
+    row += 1;
+  }
+  const imageId = workbook.addImage({
+    // ExcelJS types predate Node's generic Buffer.
+    buffer: logo.bytes as unknown as import("exceljs").Buffer,
+    extension: "png",
+  });
+  sheet.addImage(imageId, {
+    // Exact offsets: ExcelJS misplaces fractions of wide columns.
+    tl: {
+      nativeCol: block.fromCol - 1 + col,
+      nativeColOff: Math.round(x * EMU_PER_PIXEL),
+      nativeRow: block.row - 1 + row,
+      nativeRowOff: Math.round(y * EMU_PER_PIXEL),
+    } as unknown as import("exceljs").Anchor,
+    ext: size,
+    editAs: "oneCell",
+  });
+}
+
 /**
- * Writes the report header and returns the next free row. Column widths must
- * already be set: they decide where the name starts beside the logo.
+ * The report header: the logo beside a colour band with the title, tiles with
+ * the main figures, and a small line of facts. Returns the first row of the
+ * table. Column widths must already be set: everything is placed by them.
  */
 export function writeCorporateHeader(
   workbook: Workbook,
@@ -170,23 +305,23 @@ export function writeCorporateHeader(
     branding: CorporateReportBranding;
     palette: CorporateReportPalette;
     columnCount: number;
-    /** First column of the right-hand block (reference, summary figures). */
-    rightFromCol: number;
     title: string;
     reference: string;
     confidentiality: string | null;
     /** Line under the title. */
     subtitle: string;
-    /** Small line under the subtitle. */
-    details: string;
+    /** Facts for the small line above the table. */
+    details: string[];
     previewLabel: string | null;
-    summary: CorporateSummaryFigure[];
-    /** Points; smaller for long titles on narrow reports. */
-    titleSize?: number;
+    tiles: CorporateTile[];
   },
 ): number {
-  const { palette, columnCount, rightFromCol, branding } = input;
-  const leftTo = rightFromCol - 1;
+  const { palette, columnCount, branding } = input;
+  const widths = Array.from(
+    { length: columnCount },
+    (_, index) => sheet.getColumn(index + 1).width ?? 9,
+  );
+  const between = (from: number, to: number) => sumOf(widths.slice(from - 1, to));
   let row = 1;
 
   if (input.previewLabel) {
@@ -194,144 +329,162 @@ export function writeCorporateHeader(
       size: 12,
       bold: true,
       color: "FFFFFFFF",
+      indent: 1,
     });
     cell.fill = solid(WARNING_FILL);
-    sheet.getRow(row).height = 22;
+    sheet.getRow(row).height = 24;
     row += 1;
   }
 
-  // Organisation band: logo, name, reference, confidentiality.
-  const bandTop = row;
-  let nameCol = 1;
-  let nameIndent = 0;
-  // Taller with a logo, so wording inside it stays readable in print.
-  const [bandFirst, bandSecond] = branding.logo ? [44, 30] : [28, 20];
+  // The logo keeps a white background: most are drawn for one.
+  let bandFrom = 1;
+  let bandTo = columnCount;
   if (branding.logo) {
-    const maxHeight = pointsToPixels(bandFirst + bandSecond) - 8;
-    const maxWidth = 220;
-    const scale = Math.min(
-      maxHeight / branding.logo.height,
-      maxWidth / branding.logo.width,
-    );
-    const width = branding.logo.width * scale;
-    const height = branding.logo.height * scale;
-    const imageId = workbook.addImage({
-      // ExcelJS types predate Node's generic Buffer.
-      buffer: branding.logo.bytes as unknown as import("exceljs").Buffer,
-      extension: "png",
-    });
-    sheet.addImage(imageId, {
-      tl: { col: 0.04, row: bandTop - 1 + 0.08 },
-      ext: { width, height },
-      editAs: "oneCell",
-    });
-    // Start in the column the logo ends in, indented past its edge.
-    let left = 0;
-    const clear = width + 14;
-    for (;;) {
-      const next = left + columnPixels(sheet.getColumn(nameCol).width ?? 9);
-      if (next > clear || nameCol >= leftTo) break;
-      left = next;
-      nameCol += 1;
+    const { side, count, size } = placeLogo(widths, branding.logo);
+    if (side) {
+      if (side === "left") bandFrom = count + 1;
+      else bandTo = columnCount - count;
+      const fromCol = side === "left" ? 1 : bandTo + 1;
+      drawLogo(workbook, sheet, branding.logo, size, {
+        row,
+        rowHeights: BAND_ROWS,
+        fromCol,
+        widths: widths.slice(fromCol - 1, fromCol - 1 + count),
+        align: "center",
+      });
+    } else {
+      const height = (size.height * 3) / 4 + 10;
+      sheet.getRow(row).height = height;
+      drawLogo(workbook, sheet, branding.logo, size, {
+        row,
+        rowHeights: [height],
+        fromCol: 1,
+        widths,
+        align: "left",
+      });
+      row += 1;
     }
-    nameIndent = Math.max(0, Math.ceil((clear - left) / 9));
   }
-  sheet.getRow(row).height = bandFirst;
-  sheet.getRow(row + 1).height = bandSecond;
-  sheet.mergeCells(row, nameCol, row + 1, leftTo);
-  const nameCell = sheet.getRow(row).getCell(nameCol);
-  nameCell.value = branding.organizationName;
-  nameCell.font = font({
-    size: branding.organizationName.length > 60 ? 12 : 15,
-    bold: true,
-    color: palette.ink,
-  });
-  nameCell.alignment = {
-    vertical: "middle",
-    horizontal: "left",
-    wrapText: true,
-    indent: nameIndent,
-  };
 
-  mergedText(sheet, row, rightFromCol, columnCount, input.reference, {
-    size: 13,
-    bold: true,
-    color: palette.ink,
-    align: "right",
-    vertical: "bottom",
+  const [nameRow, titleRow, subtitleRow] = [row + 1, row + 2, row + 3] as const;
+  BAND_ROWS.forEach((height, index) => {
+    sheet.getRow(row + index).height = height;
+    for (let col = bandFrom; col <= bandTo; col += 1) {
+      sheet.getRow(row + index).getCell(col).fill = solid(palette.strong);
+    }
   });
-  if (input.confidentiality) {
-    mergedText(sheet, row + 1, rightFromCol, columnCount, input.confidentiality, {
-      size: 10,
-      color: palette.muted,
+
+  // The reference stands at the right when the title still has room.
+  const referenceWidth = Math.max(16, input.reference.length * 1.4 + 5);
+  const titleWidth = input.title.length * 1.6 + 5;
+  let rightFrom = bandTo;
+  while (rightFrom > bandFrom && between(rightFrom, bandTo) < referenceWidth) rightFrom -= 1;
+  const besideTitle =
+    rightFrom > bandFrom && between(bandFrom, rightFrom - 1) >= titleWidth;
+  const leftTo = besideTitle ? rightFrom - 1 : bandTo;
+  const onBand = { color: "FFFFFFFF", fill: palette.strong, shrink: true, indent: 2 };
+
+  mergedText(sheet, nameRow, bandFrom, leftTo, branding.organizationName, {
+    ...onBand,
+    color: palette.onStrong,
+  });
+  mergedText(sheet, titleRow, bandFrom, leftTo, input.title, {
+    ...onBand,
+    bold: true,
+    size: Math.max(
+      12,
+      Math.min(26, Math.floor(((between(bandFrom, leftTo) - 5) / input.title.length) * 10)),
+    ),
+  });
+  mergedText(
+    sheet,
+    subtitleRow,
+    bandFrom,
+    leftTo,
+    (besideTitle
+      ? [input.subtitle]
+      : [input.subtitle, input.reference, input.confidentiality]
+    )
+      .filter(Boolean)
+      .join("  ·  "),
+    { ...onBand, size: 12 },
+  );
+  if (besideTitle) {
+    mergedText(sheet, titleRow, rightFrom, bandTo, input.reference, {
+      ...onBand,
+      size: 14,
+      bold: true,
       align: "right",
-      vertical: "top",
     });
+    if (input.confidentiality) {
+      mergedText(sheet, subtitleRow, rightFrom, bandTo, input.confidentiality, {
+        ...onBand,
+        size: 10,
+        color: palette.onStrong,
+        align: "right",
+      });
+    }
   }
-  row += 2;
-
-  // Accent rule.
-  sheet.getRow(row).height = 8;
-  for (let col = 1; col <= columnCount; col += 1) {
-    sheet.getRow(row).getCell(col).border = {
-      top: { style: "medium", color: { argb: palette.strong } },
-    };
-  }
+  row += BAND_ROWS.length;
+  sheet.getRow(row).height = 10;
   row += 1;
 
-  // Title on the left, summary figures on the right.
-  sheet.getRow(row).height = 28;
-  sheet.getRow(row + 1).height = 20;
-  sheet.getRow(row + 2).height = 18;
-  mergedText(sheet, row, 1, leftTo, input.title, {
-    size: input.titleSize ?? 20,
-    bold: true,
-    color: palette.strong,
-  });
-  mergedText(sheet, row + 1, 1, leftTo, input.subtitle, {
-    size: 12,
-    color: palette.ink,
-  });
-  mergedText(sheet, row + 2, 1, columnCount, input.details, {
+  const { tiles, ends, dropped } = fitTiles(widths, input.tiles);
+  const tableStart = row + (tiles.length > 0 ? 3 : 0) + 1;
+  if (tiles.length > 0) {
+    sheet.getRow(row).height = 22;
+    sheet.getRow(row + 1).height = 30;
+    const gap = { style: "thick" as const, color: { argb: "FFFFFFFF" } };
+    tiles.forEach((tile, index) => {
+      const from = index === 0 ? 1 : ends[index - 1]! + 1;
+      const to = ends[index]!;
+      mergedText(sheet, row, from, to, tile.label, {
+        size: 10,
+        color: palette.muted,
+        vertical: "bottom",
+        indent: 1,
+        fill: palette.soft,
+      });
+      const cell = mergedText(sheet, row + 1, from, to, "", {
+        size: typeof tile.value === "string" ? 13 : 18,
+        bold: true,
+        color: palette.strong,
+        vertical: typeof tile.value === "string" ? "middle" : "top",
+        indent: 1,
+        fill: palette.soft,
+        shrink: true,
+      });
+      cell.value =
+        tile.formula && typeof tile.value === "number"
+          ? { formula: tile.formula(tableStart), result: tile.value }
+          : tile.value;
+      if (typeof tile.value === "number") {
+        cell.numFmt = tile.numFmt ?? CORPORATE_TILE_MONEY_FORMAT;
+      }
+      for (const line of [row, row + 1]) {
+        if (index > 0) sheet.getRow(line).getCell(from).border = { left: gap };
+      }
+    });
+    row += 2;
+    sheet.getRow(row).height = 6;
+    row += 1;
+  }
+
+  const details = [
+    // What did not fit on a tile is still said; totals are in the table.
+    ...dropped.flatMap((tile) =>
+      typeof tile.value === "string" ? [`${tile.label}: ${tile.value}`] : [],
+    ),
+    ...input.details,
+  ].join("  ·  ");
+  mergedText(sheet, row, 1, columnCount, details, {
     size: 10,
     color: palette.muted,
     wrap: true,
+    indent: 1,
   });
-  let sheetWidth = 0;
-  for (let col = 1; col <= columnCount; col += 1) {
-    sheetWidth += sheet.getColumn(col).width ?? 9;
-  }
-  sheet.getRow(row + 2).height = 18 + (wrappedLineCount(input.details, sheetWidth) - 1) * 14;
-
-  if (input.summary.length > 0) {
-    const span = Math.max(
-      1,
-      Math.floor((columnCount - rightFromCol + 1) / input.summary.length),
-    );
-    // Figures sit flush with the table's right edge.
-    const start = columnCount - span * input.summary.length + 1;
-    input.summary.forEach((figure, index) => {
-      const from = start + index * span;
-      mergedText(sheet, row, from, from + span - 1, figure.label, {
-        size: 10,
-        color: palette.muted,
-        align: "right",
-        vertical: "bottom",
-      });
-      const cell = mergedText(sheet, row + 1, from, from + span - 1, "", {
-        size: 12,
-        bold: true,
-        color: palette.ink,
-        align: "right",
-      });
-      cell.value = { formula: figure.formula, result: figure.result };
-      cell.numFmt = figure.numFmt ?? CORPORATE_MONEY_FORMAT;
-    });
-  }
-  row += 3;
-
-  sheet.getRow(row).height = 8;
-  return row + 1;
+  sheet.getRow(row).height = 20 + (wrappedLineCount(details, sumOf(widths) - 2) - 1) * 14;
+  return tableStart;
 }
 
 export type CorporateColumnKind =
@@ -361,6 +514,10 @@ export type CorporateColumn<Row> = {
   totalIsSum?: boolean;
   /** Counts beside amounts: whole numbers are shown without decimals. */
   plainWhole?: boolean;
+  /** Muted, for reference numbers beside a name. */
+  quiet?: boolean;
+  /** Percentages out of 100, with a small bar behind each. */
+  bar?: boolean;
 };
 
 export type CorporateColumnGroup<Row> = {
@@ -412,15 +569,16 @@ export function applyCorporateColumnWidths<Row>(
     });
     let needed = Math.max(0, ...lengths);
     if (column.total != null) {
-      // Bold totals are a little wider than the rows.
-      needed = Math.max(needed, formatAmount(column.total).length * 1.08);
+      // Totals are larger and bold.
+      needed = Math.max(needed, formatAmount(column.total).length * 1.2);
     }
-    needed = Math.max(needed, longestWord(column.header) * 1.1) + 3;
+    const padding = isNumeric(column.kind) ? 5 : 4;
+    needed = Math.max(needed, longestWord(column.header) * 1.1) + padding;
     const floor = Math.max(column.minWidth, needed);
     sheet.getColumn(index + 1).width =
       // Text wraps at its limit; amounts are never cut.
       column.kind === "text"
-        ? Math.max(Math.min(floor, column.maxWidth), longestWord(column.header) * 1.1 + 3)
+        ? Math.max(Math.min(floor, column.maxWidth), longestWord(column.header) * 1.1 + padding)
         : floor;
   });
 }
@@ -455,7 +613,7 @@ export function writeCorporateTable<Row>(
     /** Hex colour per row / subtotal: coloured first-cell edge and a light wash. */
     accents?: { rows: Array<string | null>; subtotals: Array<string | null> };
     palette: CorporateReportPalette;
-    /** Column for the TOTAL label; null leaves the totals row out. */
+    /** Column for the Total label; null leaves the totals row out. */
     totalLabelCol: number | null;
     emptyMessage: string;
   },
@@ -464,27 +622,33 @@ export function writeCorporateTable<Row>(
   const columns = groups.flatMap((group) => group.columns);
   const groupRow = input.startRow;
   const headerRow = groupRow + 1;
-  const white = { style: "thin" as const, color: { argb: "FFFFFFFF" } };
+  const white = { style: "medium" as const, color: { argb: "FFFFFFFF" } };
 
   sheet.getRow(groupRow).height = 20;
-  // Room under the labels for Excel's filter arrows.
-  const twoLines = columns.some((column) => {
-    const width = sheet.getColumn(columns.indexOf(column) + 1).width ?? 10;
-    return column.header.includes("\n") || wrappedLineCount(column.header, width) > 1;
-  });
-  sheet.getRow(headerRow).height = twoLines ? 42 : 32;
+  const headerLines = Math.max(
+    1,
+    ...columns.map((column, index) => {
+      const width = (sheet.getColumn(index + 1).width ?? 10) - 3;
+      return sumOf(
+        column.header.split("\n").map((line) => wrappedLineCount(line, width / 1.05)),
+      );
+    }),
+  );
+  sheet.getRow(headerRow).height = 15 + headerLines * 15;
   const groupStarts = new Set<number>();
   let col = 1;
   for (const group of groups) {
     const to = col + group.columns.length - 1;
     groupStarts.add(col);
     const cell = mergedText(sheet, groupRow, col, to, group.label, {
+      size: 10,
       bold: true,
-      color: "FFFFFFFF",
-      align: "center",
+      color: palette.strong,
+      align: isNumeric(group.columns[0]!.kind) ? "center" : "left",
+      indent: isNumeric(group.columns[0]!.kind) ? 0 : 1,
+      fill: palette.soft,
     });
-    cell.fill = solid(palette.strong);
-    cell.border = { left: white, right: white };
+    if (col > 1) cell.border = { left: white };
     col = to + 1;
   }
 
@@ -493,29 +657,20 @@ export function writeCorporateTable<Row>(
       ? { left: { style: "thin" as const, color: { argb: palette.hairline } } }
       : {};
 
-  // Keeps text off the divider at the start of a group, and off a number
-  // that ends where the text begins.
-  const textIndent = (column: CorporateColumn<Row>, index: number) =>
-    !isNumeric(column.kind) &&
-    index > 0 &&
-    (groupStarts.has(index + 1) || isNumeric(columns[index - 1]!.kind))
-      ? 1
-      : 0;
+  // Numbers stand further in, so Excel's filter arrow is clear of the heading
+  // and headings still line up with their figures.
+  const indent = (column: CorporateColumn<Row>) => (isNumeric(column.kind) ? 2 : 1);
 
   columns.forEach((column, index) => {
     const cell = sheet.getRow(headerRow).getCell(index + 1);
     cell.value = column.header;
-    cell.font = font({ bold: true, color: palette.ink });
-    cell.fill = solid(palette.soft);
+    cell.font = font({ bold: true, color: "FFFFFFFF" });
+    cell.fill = solid(palette.strong);
     cell.alignment = {
-      vertical: "top",
+      vertical: "middle",
       horizontal: isNumeric(column.kind) ? "right" : "left",
       wrapText: true,
-      indent: textIndent(column, index),
-    };
-    cell.border = {
-      ...leftRule(index + 1),
-      bottom: { style: "thin", color: { argb: palette.strong } },
+      indent: indent(column),
     };
   });
 
@@ -535,21 +690,26 @@ export function writeCorporateTable<Row>(
         column.formula && typeof value === "number"
           ? { formula: column.formula(rowNumber), result: value }
           : value;
-      cell.font = font({ bold: isSubtotal || column.emphasis, color: palette.ink });
+      cell.font = font({
+        bold: isSubtotal || column.emphasis,
+        color: column.quiet && !isSubtotal ? palette.muted : palette.ink,
+      });
       cell.alignment = {
         vertical: "middle",
         horizontal: isNumeric(column.kind) ? "right" : "left",
         wrapText: column.kind === "text",
-        indent: textIndent(column, index),
+        indent: indent(column),
       };
       cell.numFmt =
         column.plainWhole && Number.isInteger(value)
           ? COLUMN_FORMATS.integer
           : COLUMN_FORMATS[column.kind];
-      if (isSubtotal || column.emphasis) cell.fill = solid(palette.faint);
+      if (isSubtotal || (rowNumber - firstRow) % 2 === 1) cell.fill = solid(palette.faint);
       cell.border = {
         ...leftRule(index + 1),
-        bottom: { style: "hair", color: { argb: palette.hairline } },
+        ...(isSubtotal
+          ? { top: { style: "thin" as const, color: { argb: palette.hairline } } }
+          : {}),
       };
       if (accent) {
         cell.fill = solid(tintArgb(accent, isSubtotal ? 0.24 : 0.1));
@@ -562,11 +722,11 @@ export function writeCorporateTable<Row>(
       if (typeof value === "string") {
         lines = Math.max(
           lines,
-          wrappedLineCount(value, sheet.getColumn(index + 1).width ?? 10),
+          wrappedLineCount(value, (sheet.getColumn(index + 1).width ?? 10) - 1),
         );
       }
     });
-    excelRow.height = Math.min(MAX_ROW_HEIGHT, 24 + (lines - 1) * 15);
+    excelRow.height = Math.min(MAX_ROW_HEIGHT, 22 + (lines - 1) * 15);
   };
   rows.forEach((row, offset) => writeRow(row, firstRow + offset, false));
   subtotals.forEach((row, offset) => writeRow(row, firstSubtotal + offset, true));
@@ -575,6 +735,7 @@ export function writeCorporateTable<Row>(
     sheet.getRow(firstRow).height = 24;
     mergedText(sheet, firstRow, 1, columns.length, input.emptyMessage, {
       color: palette.muted,
+      indent: 1,
     });
   }
 
@@ -583,14 +744,15 @@ export function writeCorporateTable<Row>(
   const totalsRow = firstSubtotal + subtotals.length;
   const hasTotals = input.totalLabelCol != null;
   if (hasTotals) {
-    sheet.getRow(totalsRow).height = 28;
+    sheet.getRow(totalsRow).height = 30;
     columns.forEach((column, index) => {
       const cell = sheet.getRow(totalsRow).getCell(index + 1);
       cell.fill = solid(palette.totals);
-      cell.font = font({ bold: true, color: palette.ink });
+      cell.font = font({ size: 12, bold: true, color: palette.strong });
       cell.alignment = {
         vertical: "middle",
         horizontal: isNumeric(column.kind) ? "right" : "left",
+        indent: indent(column),
       };
       cell.border = {
         ...leftRule(index + 1),
@@ -608,10 +770,30 @@ export function writeCorporateTable<Row>(
               }
             : column.total;
       } else if (index + 1 === input.totalLabelCol) {
-        cell.value = "TOTAL";
+        cell.value = "Total";
       }
     });
   }
+
+  columns.forEach((column, index) => {
+    if (!column.bar || rows.length === 0) return;
+    const letter = xlsxColumnLetter(index + 1);
+    sheet.addConditionalFormatting({
+      ref: `${letter}${firstRow}:${letter}${lastRow}`,
+      rules: [
+        {
+          type: "dataBar",
+          priority: 1,
+          gradient: false,
+          color: { argb: palette.onStrong },
+          cfvo: [
+            { type: "num", value: 0 },
+            { type: "num", value: 100 },
+          ],
+        } as unknown as import("exceljs").ConditionalFormattingRule,
+      ],
+    });
+  });
 
   if (rows.length > 0) {
     sheet.autoFilter = {
@@ -693,8 +875,70 @@ export function applyCorporatePageSetup(
       ySplit: input.headerRow,
       topLeftCell: `${xlsxColumnLetter(input.frozenColumns + 1)}${firstDataRow}`,
       activeCell: `${xlsxColumnLetter(input.frozenColumns + 1)}${firstDataRow}`,
-      zoomScale: 110,
+      zoomScale: 100,
       showGridLines: false,
     },
   ];
+}
+
+/**
+ * The same look for files other programs or people fill in and read back:
+ * headings stay on row 1 and nothing is added above them.
+ */
+export function styleCorporatePlainSheet(
+  sheet: Worksheet,
+  input: {
+    palette: CorporateReportPalette;
+    columnCount: number;
+    /** Rows under the headings; 0 for an empty form. */
+    rowCount: number;
+    frozenColumns: number;
+    filter?: boolean;
+  },
+) {
+  const { palette, columnCount, rowCount } = input;
+  sheet.properties.tabColor = { argb: palette.strong };
+  sheet.getRow(1).height = 32;
+  for (let col = 1; col <= columnCount; col += 1) {
+    const cell = sheet.getRow(1).getCell(col);
+    cell.font = font({ bold: true, color: "FFFFFFFF" });
+    cell.fill = solid(palette.strong);
+    cell.alignment = { vertical: "middle", horizontal: "left", indent: 1, wrapText: true };
+  }
+  for (let row = 2; row <= rowCount + 1; row += 1) {
+    sheet.getRow(row).height = 22;
+    for (let col = 1; col <= columnCount; col += 1) {
+      const cell = sheet.getRow(row).getCell(col);
+      const numeric = typeof cell.value === "number" || cell.formula != null;
+      cell.font = font({ color: palette.ink });
+      cell.alignment = {
+        vertical: "middle",
+        horizontal: numeric ? "right" : "left",
+        indent: 1,
+      };
+      if (row % 2 === 1) cell.fill = solid(palette.faint);
+      cell.border = { bottom: { style: "hair", color: { argb: palette.hairline } } };
+    }
+  }
+  if (input.filter && rowCount > 0) {
+    sheet.autoFilter = {
+      from: { row: 1, column: 1 },
+      to: { row: rowCount + 1, column: columnCount },
+    };
+  }
+  sheet.views = [
+    { state: "frozen", xSplit: input.frozenColumns, ySplit: 1, showGridLines: rowCount === 0 },
+  ];
+  sheet.pageSetup = {
+    paperSize: 9,
+    orientation: "landscape",
+    fitToPage: true,
+    fitToWidth: 1,
+    fitToHeight: 0,
+    printTitlesRow: "1:1",
+    margins: { left: 0.35, right: 0.35, top: 0.5, bottom: 0.6, header: 0.3, footer: 0.3 },
+  };
+  sheet.headerFooter = {
+    oddFooter: `&R&"${CORPORATE_FONT},Regular"&8 Page &P of &N`,
+  };
 }

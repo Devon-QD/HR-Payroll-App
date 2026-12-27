@@ -1,5 +1,76 @@
 [
   {
+    "version": "v0.269.0",
+    "title": "One polished look for every Excel download",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "For everyone who downloads from the app"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**A new look for every Excel file.** Your logo stands beside a band in your own theme colour, with the title, period and reference on it.",
+                "children": []
+              },
+              {
+                "text": "**The main figures come first.** Tiles above the table show the totals, or how many records there are and what they cover.",
+                "children": []
+              },
+              {
+                "text": "**Easier to read.** Striped rows, clear dark headings, numbers in line with their headings, and a dash where an amount is zero.",
+                "children": []
+              },
+              {
+                "text": "**Small bars beside shares** in the stock consumption report.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "For payroll"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**The First Citizens worksheet matches.** The bank's fields and columns are in the same order as before, under a clear \"not a bank import file\" bar.",
+                "children": []
+              },
+              {
+                "text": "**The bank disbursement file has the new colours only.** Its headings and cells have not moved.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "For HR and payroll administrators"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Fill-in templates match too.** The hours and people templates keep their headings on the first row, so files you already filled in still upload. Their instruction sheets are easier to follow.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-27",
+    "live": false
+  },
+  {
     "version": "v0.268.0",
     "title": "Roles made simple",
     "sections": [
@@ -54,7 +125,7 @@
       }
     ],
     "deployedOn": "2026-12-27",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.267.0",

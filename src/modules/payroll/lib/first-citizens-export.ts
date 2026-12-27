@@ -3,7 +3,6 @@
  * and NACHA type-6 ACH credit import file (94-char fixed-width).
  */
 
-import ExcelJS from "exceljs";
 import { createHash } from "node:crypto";
 
 import {
@@ -13,12 +12,8 @@ import {
 import { toCsv } from "@/src/modules/payroll/lib/csv";
 import { sumMoney } from "@/src/modules/payroll/lib/money";
 import { maskAccountNumber } from "@/src/modules/payroll/lib/payslip-preview";
-import {
-  applyXlsxTableColumnFonts,
-  scaleXlsxColumnWidth,
-  XLSX_LAYOUT,
-  xlsxTableFont,
-} from "@/src/lib/xlsx-typography";
+import type { CorporateReportBranding } from "@/src/lib/xlsx-corporate-report";
+import { buildStyledReportXlsx } from "@/src/modules/reports/lib/export-xlsx";
 import {
   buildFcbLegacyAchRecord,
   formatAchAmountCents,
@@ -531,142 +526,103 @@ export function buildFirstCitizensManualCsv(
   return toCsv([[...FIRST_CITIZENS_MANUAL_ENTRY_COLUMNS], ...body]);
 }
 
+const FCB_WORKSHEET_WARNING = "NOT A BANK IMPORT FILE — for typing into Business Online";
+
 export async function buildFirstCitizensManualWorkbook(input: {
   entries: readonly FirstCitizensEntryRow[];
   control: FirstCitizensControlSummary;
+  branding?: CorporateReportBranding | null;
 }): Promise<Buffer> {
-  const workbook = new ExcelJS.Workbook();
-  workbook.creator = "Q-NXUS";
-  workbook.created = new Date();
   const c = input.control;
-
-  // Sheet 1 — copy onto Business Online ACH header fields (exact form order).
-  const bankHeaderSheet = workbook.addWorksheet("Bank Header", {
-    properties: { defaultRowHeight: XLSX_LAYOUT.defaultRowHeight },
-    views: [{ zoomScale: XLSX_LAYOUT.viewZoom }],
-  });
-  const bankHeaderRows: Array<[string, string | number]> = [
-    [
-      "Instructions",
-      "Copy these values onto First Citizens Business Online ACH header fields. NOT a bank import file.",
-    ],
-    ["Effective Date", formatFcbEffectiveDate(c.effectiveDate)],
-    ["Balance Account", c.debitAccountMasked],
-    ["Global Addenda", c.globalAddenda],
-    ["Discretionary Data", c.discretionaryData],
-    ["Entry Description", c.entryDescription],
-    ["Transaction Type", c.transactionType],
-    [
-      "Total",
-      c.currencyCode
-        ? `${c.currencyCode} ${c.batchTotal.toFixed(2)}`
-        : c.batchTotal.toFixed(2),
-    ],
-    ["Total No of Records", c.entryCount],
+  const metadata = [
+    { label: "Period", value: c.payrollPeriod },
+    { label: "Batch", value: c.batchReference },
+    { label: "Effective date", value: c.effectiveDate },
+    { label: "Balance account", value: c.debitAccountMasked },
   ];
-  for (const [label, value] of bankHeaderRows) {
-    const row = bankHeaderSheet.addRow([label, value]);
-    row.height = XLSX_LAYOUT.dataRowHeight;
-  }
-  applyXlsxTableColumnFonts(bankHeaderSheet, 2);
-  bankHeaderSheet.getColumn(1).font = xlsxTableFont({ bold: true });
-  bankHeaderSheet.getColumn(1).width = scaleXlsxColumnWidth(28, {
-    min: 18,
-    max: 48,
+  /** A field and its value per row, in the order of the bank's form. */
+  const fields = (
+    title: string,
+    sheetName: string,
+    rows: Array<[string, string | number]>,
+  ) => ({
+    title,
+    sheetName,
+    metadata,
+    previewLabel: FCB_WORKSHEET_WARNING,
+    columns: [
+      { header: "Field", key: "field", width: 34 },
+      { header: "Value", key: "value", width: 48 },
+    ],
+    countLabel: null,
+    emphasis: "value",
+    rows: rows.map(([field, value]) => ({ field, value: String(value) })),
   });
-  bankHeaderSheet.getColumn(2).width = scaleXlsxColumnWidth(72, {
-    min: 36,
-    max: 96,
-  });
+  const total = `${c.currencyCode ? `${c.currencyCode} ` : ""}${c.batchTotal.toFixed(2)}`;
 
-  // Sheet 2 — row grid matching the ACH table.
-  const entriesSheet = workbook.addWorksheet("Manual Entry", {
-    properties: { defaultRowHeight: XLSX_LAYOUT.defaultRowHeight },
-    views: [
+  return buildStyledReportXlsx({
+    branding: input.branding,
+    generatedBy: c.exportedBy,
+    tables: [
+      // Copied onto the Business Online ACH header, in the form's order.
+      fields("Bank Header", "Bank Header", [
+        ["Effective Date", formatFcbEffectiveDate(c.effectiveDate)],
+        ["Balance Account", c.debitAccountMasked],
+        ["Global Addenda", c.globalAddenda],
+        ["Discretionary Data", c.discretionaryData],
+        ["Entry Description", c.entryDescription],
+        ["Transaction Type", c.transactionType],
+        ["Total", total],
+        ["Total No of Records", c.entryCount],
+      ]),
+      // The bank's ACH table, column for column.
       {
-        state: "frozen",
-        ySplit: 1,
-        zoomScale: XLSX_LAYOUT.viewZoom,
+        title: "Manual Entry",
+        sheetName: "Manual Entry",
+        metadata,
+        previewLabel: FCB_WORKSHEET_WARNING,
+        countLabel: "Entries",
+        groups: { c0: "Entries" },
+        columns: FIRST_CITIZENS_MANUAL_ENTRY_COLUMNS.map((header, index) => ({
+          header,
+          key: `c${index}`,
+          kind: index === 6 ? ("currency" as const) : ("text" as const),
+          currency: c.currencyCode || undefined,
+          width: index === 5 ? 34 : undefined,
+        })),
+        sumColumns: ["c6"],
+        emphasis: "c6",
+        rows: input.entries.map((row) => ({
+          c0: row.individualName,
+          c1: row.individualId,
+          c2: row.abaNumber,
+          c3: row.accountNumber,
+          c4: row.paymentType,
+          c5: row.purposeCode,
+          c6: Number(row.amount.toFixed(2)),
+          c7: row.addenda,
+        })),
       },
+      fields("Control Summary", "Control Summary", [
+        ["Document", c.documentLabel],
+        ["Organization", c.organizationName],
+        ["Payroll period", c.payrollPeriod],
+        ["Effective date (ISO)", c.effectiveDate],
+        ["Balance Account", c.debitAccountMasked],
+        ["Global Addenda", c.globalAddenda],
+        ["Discretionary Data", c.discretionaryData],
+        ["Entry Description", c.entryDescription],
+        ["Transaction Type", c.transactionType],
+        ["Purpose Code (row default)", c.purposeCode],
+        ["Employee count", c.employeeCount],
+        ["Entry count / Total No of Records", c.entryCount],
+        ["Batch total", total],
+        ["Exported by", c.exportedBy],
+        ["Export date/time", c.exportedAt],
+        ["Batch reference", c.batchReference],
+      ]),
     ],
   });
-  entriesSheet.addRow([...FIRST_CITIZENS_MANUAL_ENTRY_COLUMNS]);
-  for (const row of input.entries) {
-    const excelRow = entriesSheet.addRow([
-      row.individualName,
-      row.individualId,
-      row.abaNumber,
-      row.accountNumber,
-      row.paymentType,
-      row.purposeCode,
-      Number(row.amount.toFixed(2)),
-      row.addenda,
-    ]);
-    excelRow.height = XLSX_LAYOUT.dataRowHeight;
-  }
-  applyXlsxTableColumnFonts(
-    entriesSheet,
-    FIRST_CITIZENS_MANUAL_ENTRY_COLUMNS.length,
-  );
-  entriesSheet.getRow(1).height = XLSX_LAYOUT.headerRowHeight;
-  entriesSheet.getRow(1).font = xlsxTableFont({ bold: true });
-  entriesSheet.getColumn(7).numFmt = "#,##0.00";
-  for (let col = 1; col <= FIRST_CITIZENS_MANUAL_ENTRY_COLUMNS.length; col += 1) {
-    const header = FIRST_CITIZENS_MANUAL_ENTRY_COLUMNS[col - 1] ?? "";
-    entriesSheet.getColumn(col).width = scaleXlsxColumnWidth(
-      Math.max(header.length + 2, 12),
-      { min: 12, max: 40 },
-    );
-  }
-
-  // Sheet 3 — internal control / audit.
-  const controlSheet = workbook.addWorksheet("Control Summary", {
-    properties: { defaultRowHeight: XLSX_LAYOUT.defaultRowHeight },
-    views: [{ zoomScale: XLSX_LAYOUT.viewZoom }],
-  });
-  const controlRows: Array<[string, string | number]> = [
-    ["Document", c.documentLabel],
-    [
-      "Warning",
-      "Manual-entry worksheet for First Citizens Business Online — NOT a bank import file.",
-    ],
-    ["Organization", c.organizationName],
-    ["Payroll period", c.payrollPeriod],
-    ["Effective date (ISO)", c.effectiveDate],
-    ["Balance Account", c.debitAccountMasked],
-    ["Global Addenda", c.globalAddenda],
-    ["Discretionary Data", c.discretionaryData],
-    ["Entry Description", c.entryDescription],
-    ["Transaction Type", c.transactionType],
-    ["Purpose Code (row default)", c.purposeCode],
-    ["Employee count", c.employeeCount],
-    ["Entry count / Total No of Records", c.entryCount],
-    ["Batch total", Number(c.batchTotal.toFixed(2))],
-    ["Exported by", c.exportedBy],
-    ["Export date/time", c.exportedAt],
-    ["Batch reference", c.batchReference],
-  ];
-  for (const [label, value] of controlRows) {
-    const row = controlSheet.addRow([label, value]);
-    row.height = XLSX_LAYOUT.dataRowHeight;
-  }
-  applyXlsxTableColumnFonts(controlSheet, 2);
-  controlSheet.getColumn(1).font = xlsxTableFont({ bold: true });
-  controlSheet.getColumn(1).width = scaleXlsxColumnWidth(28, {
-    min: 18,
-    max: 48,
-  });
-  controlSheet.getColumn(2).width = scaleXlsxColumnWidth(72, {
-    min: 36,
-    max: 96,
-  });
-  const batchTotalRow = controlRows.findIndex(([label]) => label === "Batch total");
-  if (batchTotalRow >= 0) {
-    controlSheet.getRow(batchTotalRow + 1).getCell(2).numFmt = "#,##0.00";
-  }
-
-  const buffer = await workbook.xlsx.writeBuffer();
-  return Buffer.from(buffer);
 }
 
 /**
