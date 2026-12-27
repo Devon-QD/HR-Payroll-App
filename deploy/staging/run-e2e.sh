@@ -250,12 +250,19 @@ staging_sql "
   where status = 'AWAITING_EMPLOYEE'" >/dev/null
 
 # Who's Out (v0.92.0): the spec needs someone on approved leave today. Give
-# one staff member approved vacation from two days ago to three days ahead. On a
-# Monday it starts on the Friday, so that a working day of it has been taken.
+# one staff member approved vacation up to three days ahead. It starts two days
+# ago, or earlier when that is a weekend or a holiday, so that a working day of
+# it has been taken (without one, coming back early is left to HR).
 # It is never a sign-in another spec uses, nor the first or last
 # employee-only login by email (leave-year and contract-year use those). Not tied to a
 # balance, so nothing is deducted. Staging only; a refresh removes it.
-away_since=2; [ "$(TZ=America/Port_of_Spain date +%u)" = 1 ] && away_since=3
+away_since="$(staging_sql "
+  select n from generate_series(2, 14) n
+  cross join lateral (select (now() at time zone 'America/Port_of_Spain')::date - n as day) d
+  where extract(isodow from d.day) < 6
+    and not exists (select 1 from hr.organization_holidays h where h.\"holidayDate\"::date = d.day)
+  order by n limit 1")"
+[ -n "$away_since" ] || { echo "no working day found for the test leave"; exit 1; }
 case "${E2E_SPECS:-staging-whos-out}" in *staging-whos-out*|*staging-duty*|*staging-leave-colours*)
   staging_sql "
     insert into hr.leave_requests (id, \"organizationId\", \"employeeId\", \"contractId\", \"leaveTypeId\",
