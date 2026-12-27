@@ -11,7 +11,11 @@ test.skip(!/:3443\b/.test(process.env.PLAYWRIGHT_BASE_URL ?? "") || !ADMIN || !E
 test.use({ ignoreHTTPSErrors: true, actionTimeout: 30_000, viewport: { width: 1440, height: 900 } });
 test.setTimeout(300_000);
 
-const picture = (page: Page, name: string) => page.screenshot({ path: `/out/studio-${name}.png`, fullPage: true });
+const picture = async (page: Page, name: string) => {
+  // The next section may still be loading over the last one.
+  await expect(page.locator("[data-slot=skeleton], .animate-pulse")).toHaveCount(0, { timeout: SETTLE });
+  await page.screenshot({ path: `/out/studio-${name}.png`, fullPage: true });
+};
 
 async function signIn(page: Page, email: string) {
   await page.context().clearCookies();
