@@ -110,7 +110,7 @@ Additive only. No existing row is updated or deleted.
 
 Each migration runs on a throwaway database, then on the anonymised staging copy, before any release. New permissions or default rows must also go into `core.add_organization_defaults`, or new installs miss them.
 
-### Step 2 as built (27 December 2026, in v0.272.0)
+### Step 2 as built (27 December 2026, live in v0.272.0)
 
 - Only the replaced line is stored. The line in force stays on the position or assignment. History starts on the day the migration runs; nothing earlier is made up, and the chart says so.
 - A set of changes is checked as a whole, on its own day, on top of anything already agreed for before then. It takes effect all together or not at all. One that no longer fits stays scheduled, says why, tells the people who agreed it, and is tried again every 15 minutes.
@@ -118,7 +118,7 @@ Each migration runs on a throwaway database, then on the anonymised staging copy
 - Live routing never reads planned or past lines. Only the chart, the route check for another day and the job-change preview do.
 - Not covered: who held each position on another day. The chart shows today's holders and says so.
 
-### Step 3 as built (27 December 2026, in v0.272.0)
+### Step 3 as built (27 December 2026, live in v0.272.0)
 
 - No table, permission or setting was added. The four views of the brief are tabs of the one Organisation page: Chart with Departments and positions, Assignments, Route check, and Changes.
 - Bulk changes have no write path of their own. They become lines in a step 2 draft, so circles, clashes, the first day and the second approval are all checked there. Tried together with what the draft already holds.
@@ -128,7 +128,7 @@ Each migration runs on a throwaway database, then on the anonymised staging copy
 - Two faults in earlier previews were fixed, on the leave form, the reviews of a change and the checks of leave routes. A stage signed by "anyone with a permission" looked as if nobody could sign it, and "the employee signs for others" was always taken as no. Live requests were not affected.
 - Not covered: appraisals, which join the engine in step 6. Leave facts such as colleagues away are entered by hand, not looked up.
 
-### Step 4 as built (27 December 2026, in v0.272.0)
+### Step 4 as built (27 December 2026, live in v0.272.0)
 
 - **Conditions.** Adds "between", "is one of" and "is not one of", and brackets that are judged on their own. New facts: leave type, days away in a row, days of this type taken this leave year or over a number of months, balance before and after, department, position, whether the leave rules ask for a document, and whether the usual officer can sign. Every figure starts empty, and an unfinished condition cannot be published.
 - **Order of evaluation.** Every way whose condition is true is taken. "Otherwise" is taken only when none is, and it is required wherever every way has a condition. Facts are worked out when the request is sent and kept with it, so the same request always takes the same way.
@@ -142,7 +142,7 @@ Each migration runs on a throwaway database, then on the anonymised staging copy
 - **Going back to v0.267.0 or an earlier step.** Older code cannot read the new parts. First publish versions without them, finish the requests using them, and take back any version being checked.
 - Not covered: appraisal facts (type, rating, disagreement), which come with step 6 because nothing supplies them yet. The appraisal actions can be chosen now but only do ordinary signing until then. Who would change is worked out for leave, on a usual five-day request; other kinds of request are named only.
 
-### Step 5 as built (27 December 2026, in v0.272.0)
+### Step 5 as built (27 December 2026, live in v0.272.0)
 
 - **Three panels.** Library, drawing and settings sit side by side where the Studio itself has about 960 pixels. With less room the library opens from its button. The library can be hidden, and stays hidden while moving between workflows.
 - **Library.** Workflows are filed under Leave, Appraisals or Other requests by what they are used for. Until a workflow is used, the category chosen for it counts. The category never decides how a request is handled. It can be searched and shown by published, draft or archived.
@@ -155,7 +155,7 @@ Each migration runs on a throwaway database, then on the anonymised staging copy
 - **Going back.** Bring archived workflows back, then drop the two columns.
 - Not covered: appraisal types as separate kinds, which come with step 6.
 
-### Step 6 as built (27 December 2026, in v0.272.0)
+### Step 6 as built (27 December 2026, live in v0.272.0)
 
 - **Leave overlap.** The officer at every stage of a leave request, a change to leave or an absence notice sees who in the department is away now or on those days, and the staffing it leaves. Names follow the Who's Out visibility setting.
 - **Exception queue** (Organisation → Exceptions). Requests nobody can sign, ones to check after the organisation changed, and late ones with nobody else to ask. Each shows only to people who manage that kind of request, and never to the person it is about. They can name an officer, with a reason, or check again.
@@ -170,7 +170,7 @@ Each migration runs on a throwaway database, then on the anonymised staging copy
 - **Going back.** Switch appraisals to the earlier process and let the open ones finish. Then the new tables and columns can be dropped.
 - Not covered: choosing a template by role, scales other than 1 to 5, attached files as evidence, and follow-ups on the shared calendar (they are reminded three days before).
 
-### Step 7 as built (27 December 2026, in v0.272.0)
+### Step 7 as built (27 December 2026, live in v0.272.0)
 
 - **Which notices are sent.** Approval policy → Notices sets each one for the app and for email. New work, final decisions, "nobody can sign" and "signing cover needed" always show in the app, because work would stop without them.
 - **Personal choices now count.** Workflow notices used to ignore each person's notification preferences. They now follow them. Two were added: Appraisals, and Your own requests.
@@ -181,7 +181,7 @@ Each migration runs on a throwaway database, then on the anonymised staging copy
 - **Going back.** Nothing in the database changes. Older code ignores the new setting.
 - Not covered: notice wording cannot be edited, and permanent signing authorities do not warn before they end.
 
-### Step 8 as checked (27 December 2026, in v0.272.0)
+### Step 8 as checked (27 December 2026, live in v0.272.0)
 
 - **Load.** 1,000 fictional people and 200 open requests: a waiting list 2 ms, starting a request 45 ms, signing 54 ms, the new lists 3 to 4 ms, reminders 21 ms, the 15-minute recheck 7.9 s. Figures are in `docs/governance/ASSESSMENTS.md`.
 - **Migrations.** Run on a copy of the anonymised staging data. Every row of all 288 existing tables is the same before and after. Seven new tables, all empty.
