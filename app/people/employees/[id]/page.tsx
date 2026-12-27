@@ -31,6 +31,7 @@ import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-sc
 import { resolveEmployeeFieldAccess, withFieldTiers } from "@/src/modules/hr/lib/employee-field-access";
 import { getDirectReportsForSupervisor } from "@/src/modules/hr/data/get-team-documents";
 import { EmployeeSectionChrome } from "@/src/modules/hr/components/employee-section-chrome";
+import { celebrationsAllowed } from "@/src/modules/appearance/data/get-celebrations";
 import { listJobChanges } from "@/src/modules/hr/data/get-job-changes";
 import { getEmployeeEntityChrome } from "@/src/modules/hr/data/get-employee-entity-chrome";
 import { getEmployeeProfile } from "@/src/modules/hr/data/get-employee-form-data";
@@ -216,6 +217,14 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
       key: "request-leave",
       label: "Request leave for this person",
       href: `/people/leave/new?employeeId=${employee.id}`,
+    });
+  }
+  // A private note to someone who helped. Not for someone on their way out.
+  if (organizationId && employee.userId && !access.isOwnProfile && !boardMember && leaving === 0 && !hasLeft(employee.employmentStatus) && (await celebrationsAllowed(organizationId))) {
+    overflowItems.push({
+      key: "say-thanks",
+      label: "Say thanks",
+      href: `/me/thanks?to=${employee.userId}`,
     });
   }
   if (!boardMember && canAccessReport(access.capabilities, findReportDefinition("leave-register")!.permissions)) {

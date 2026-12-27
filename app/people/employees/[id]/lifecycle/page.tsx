@@ -24,6 +24,9 @@ import { ExitHandoverCard } from "@/src/modules/hr/components/exit-handover-card
 import { LifecycleDocumentsCard } from "@/src/modules/hr/components/lifecycle-documents-card";
 import { getAssetReach } from "@/src/modules/hr/data/get-asset-reach";
 import { listDocuments } from "@/src/modules/hr/services/lifecycle-documents";
+import { getCelebrations } from "@/src/modules/appearance/data/get-celebrations";
+import { FullySetUpNote } from "@/src/modules/hr/components/fully-set-up-note";
+import { getFullySetUp } from "@/src/modules/hr/data/get-fully-set-up";
 import { getExitView } from "@/src/modules/hr/data/get-exit-view";
 import { EmployeeSectionChrome } from "@/src/modules/hr/components/employee-section-chrome";
 import { getEmployeeEntityChrome } from "@/src/modules/hr/data/get-employee-entity-chrome";
@@ -88,7 +91,7 @@ export default async function EmployeeLifecyclePage({ params }: PageProps) {
     employee.currentContract?.id ??
     null;
 
-  const [cases, toDos, exit, documents, starter, finalPay] = await Promise.all([
+  const [cases, toDos, exit, documents, starter, finalPay, setUp] = await Promise.all([
     getLifecycleCaseViews({
       organizationId,
       employeeId: id,
@@ -109,6 +112,9 @@ export default async function EmployeeLifecyclePage({ params }: PageProps) {
         ]).then(([kept, open, inv]) => (kept.length > 0 || open > 0 ? { kept, canIssueStock: Boolean(inv?.can("inventory.issue")) } : null))
       : Promise.resolve(null),
     readiness?.leaving && viewer.employeeId !== id ? getFinalPayCard(organizationId, id, viewer) : Promise.resolve(null),
+    readiness?.leaving
+      ? Promise.resolve(null)
+      : getCelebrations(organizationId, viewer.userId).then(({ on }) => (on ? getFullySetUp(organizationId, id) : null)),
   ]);
 
   const contractStartIso = employee.currentContract?.startDate ?? null;
@@ -135,6 +141,7 @@ export default async function EmployeeLifecyclePage({ params }: PageProps) {
 
   return (
     <EmployeeSectionChrome chrome={chrome} current="joining">
+      {setUp && !joining && !leaving ? <FullySetUpNote name={employee.preferredName?.trim() || employee.firstName} teams={setUp.teams} /> : null}
       {standing ? (
         <PersonStageCard
           stage={stage}

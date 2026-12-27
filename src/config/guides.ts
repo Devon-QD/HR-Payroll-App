@@ -40,6 +40,17 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
         link: { label: "Getting started", href: "/me?start=1" },
       },
       {
+        id: "say-thanks",
+        title: "Say thanks, or turn small celebrations off",
+        steps: [
+          "On My Profile, choose Say thanks, type the person's name and write a few words.",
+          "Only they see it. They can keep it to themselves, or show it to their department for 30 days.",
+          "Your work anniversary shows only to you, on your own page, until you choose to show it.",
+          "To turn these off for yourself, untick Show small celebrations at the bottom of the Thanks page.",
+        ],
+        link: { label: "Thanks", href: "/me/thanks" },
+      },
+      {
         id: "request-leave",
         title: "Request leave",
         steps: [

@@ -18,6 +18,9 @@ import { getMySetUp } from "@/src/modules/hr/data/get-my-set-up";
 import { asksSomething } from "@/src/modules/hr/lib/lifecycle-task-rules";
 import { localDateLabel, localGreeting } from "@/src/core/dashboard/greeting";
 import { GettingStartedCard } from "@/src/modules/hr/components/getting-started-card";
+import { getCelebrations } from "@/src/modules/appearance/data/get-celebrations";
+import { MyMomentsCard } from "@/src/modules/hr/components/kind-notes";
+import { getMyMoments } from "@/src/modules/hr/data/get-kind-notes";
 import { MyTodayCard } from "@/src/modules/hr/components/my-today-card";
 import { getGettingStarted, getMyTodayFacts, myTodayRows } from "@/src/modules/hr/data/get-my-today";
 import { needsYouLine } from "@/src/modules/hr/lib/my-today";
@@ -64,7 +67,7 @@ export default async function MyProfilePage({ searchParams }: { searchParams: Pr
   const { start } = await searchParams;
   const mayAskForLeave = capabilities.can("leave.request");
 
-  const [employee, extras, pendingCorrespondenceCount, expiringFileCount, myChanges, teamCards, lifecycleTasks, setUp, leaving, duty, comments, todayFacts, welcome] =
+  const [employee, extras, pendingCorrespondenceCount, expiringFileCount, myChanges, teamCards, lifecycleTasks, setUp, leaving, duty, comments, todayFacts, welcome, celebrations, moments] =
     await Promise.all([
       getEmployeeProfile(employeeId),
       getCachedProfileExtras(employeeId),
@@ -89,6 +92,8 @@ export default async function MyProfilePage({ searchParams }: { searchParams: Pr
       ),
       getSessionOrganizationId().then((id) => (id ? getMyTodayFacts(employeeId, id) : null)),
       getGettingStarted({ userId: capabilities.userId, employeeId, canAskForLeave: mayAskForLeave, asked: start === "1" }),
+      getSessionOrganizationId().then((id) => (id ? getCelebrations(id, capabilities.userId) : null)),
+      getMyMoments(capabilities.userId, employeeId),
     ]);
 
   if (!employee) {
@@ -121,7 +126,10 @@ export default async function MyProfilePage({ searchParams }: { searchParams: Pr
         line={`${localDateLabel()} · ${needsYouLine(rows, setUp ? setUp.items.filter((item) => !item.done).length : 0)}`}
         rows={rows}
         canAskForLeave={canAskForLeave}
+        canThank={Boolean(celebrations?.allowed) && employee.workforceCategory !== "BOARD"}
       />
+      {/* Leaving stays plain: nothing is marked while someone is on their way out. */}
+      {celebrations?.on && moments && !leaving ? <MyMomentsCard data={moments} /> : null}
       {setUp ? <MySetUpCard data={setUp} /> : null}
       {leaving ? <MyLeavingCard data={leaving} /> : null}
       {teamCards ? (

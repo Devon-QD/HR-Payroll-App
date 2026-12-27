@@ -13,7 +13,7 @@ const ICON: Record<MyTodayRow["kind"], { icon: LucideIcon; tone: string }> = {
 };
 
 /** First on My Profile: what needs you, what is coming, and the four things people come for. */
-export function MyTodayCard({ title, line, rows, canAskForLeave }: { title: string; line: string; rows: MyTodayRow[]; canAskForLeave: boolean }) {
+export function MyTodayCard({ title, line, rows, canAskForLeave, canThank = false }: { title: string; line: string; rows: MyTodayRow[]; canAskForLeave: boolean; canThank?: boolean }) {
   const shortcuts: { label: string; href: string; icon: LucideIcon }[] = [
     ...(canAskForLeave ? [{ label: "Ask for leave", href: "/me/leave/new", icon: CalendarDays }] : []),
     { label: "My payslips", href: "/me/payslips", icon: Wallet },
@@ -22,7 +22,7 @@ export function MyTodayCard({ title, line, rows, canAskForLeave }: { title: stri
   ];
   const clear = !rows.some((row) => row.kind === "attention");
   return (
-    <CalmCard icon={Sun} title={title} data-testid="my-today">
+    <CalmCard icon={Sun} title={title} action={canThank ? { label: "Say thanks", href: "/me/thanks" } : undefined} data-testid="my-today">
       <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
         {clear ? <CircleCheck className="size-4 shrink-0 text-success" aria-hidden /> : null}
         {line}

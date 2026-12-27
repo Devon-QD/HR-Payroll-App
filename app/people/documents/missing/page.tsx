@@ -12,6 +12,7 @@ import {
   RemindMissingFileButton,
 } from "@/src/modules/hr/components/missing-file-remind-buttons";
 import { getOrgEmployeeFileCompleteness } from "@/src/modules/hr/data/get-org-employee-file-completeness";
+import { filesInOrder } from "@/src/lib/celebrations";
 import { requirePeopleManageAccess } from "@/src/modules/hr/data/require-people-access";
 import {
   EMPLOYEE_FILE_CHECKLIST_ITEM_TYPES,
@@ -62,12 +63,14 @@ export default async function MissingDocumentsPage({
       : null;
   const departmentId = params.departmentId?.trim() || null;
 
-  const [rows, departments] = await Promise.all([
+  const filtered = Boolean(itemType || departmentId);
+  const [allRows, departments] = await Promise.all([
     getOrgEmployeeFileCompleteness({
       organizationId: user.organizationId,
       departmentId,
       itemType,
-      incompleteOnly: true,
+      // Unfiltered, the complete files are counted too.
+      incompleteOnly: filtered,
     }),
     prisma.department.findMany({
       where: { organizationId: user.organizationId, isActive: true },
@@ -75,6 +78,9 @@ export default async function MissingDocumentsPage({
       select: { id: true, name: true },
     }),
   ]);
+
+  const rows = allRows.filter((row) => !row.completeness.isComplete);
+  const inOrder = filtered ? null : filesInOrder(allRows.length - rows.length, allRows.length);
 
   return (
     <PageShell size="lg">
@@ -91,6 +97,8 @@ export default async function MissingDocumentsPage({
           </PageActionsEnd>
         }
       />
+
+      {inOrder ? <p className="text-sm font-medium" data-testid="files-in-order">{inOrder}.</p> : null}
 
       <form className="grid gap-4 md:grid-cols-3">
         <div className="space-y-2">

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { cleanMonths } from "@/src/lib/celebrations";
+import { getCelebrations } from "@/src/modules/appearance/data/get-celebrations";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { PayRunsDirectory, type OpenPayRun } from "@/src/modules/payroll/components/pay-runs-directory";
 import { getPayRunProblemsById } from "@/src/modules/payroll/data/get-pay-run-problems";
@@ -62,11 +64,15 @@ export default async function PayrollRunsPage({ searchParams }: { searchParams: 
     Promise.all(later.map(async (run) => [run.id, problemSummary(countProblems((await problemsOf(run)) ?? []))] as const)),
   ]);
 
+  const months = payRunMonths(past);
+  const celebrate = organizationId ? (await getCelebrations(organizationId, capabilities.userId)).on : false;
+
   return (
     <PayRunsDirectory
       now={open.filter((item) => item !== null)}
       later={later}
-      months={payRunMonths(past)}
+      months={months}
+      cleanMonths={celebrate ? cleanMonths(months) : 0}
       problemSummaries={Object.fromEntries(summaries.filter((entry): entry is [string, string] => entry[1] !== null))}
       canManage={capabilities.can("payroll.manage")}
       deletedRunNumber={deletedRun(params.deleted)}

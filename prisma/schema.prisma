@@ -846,6 +846,7 @@ model Organization {
   assetCategoryDefinitions AssetCategoryDefinition[]
   assetClassifications     AssetClassification[]
   finalPays FinalPay[]
+  kindNotes KindNote[]
 
   @@index([status])
   @@map("organizations")
@@ -999,6 +1000,8 @@ model User {
   probationDecisionsMade   EmploymentProbationDecision[] @relation("ProbationDecidedBy")
   probationDecisionsVoided EmploymentProbationDecision[] @relation("ProbationVoidedBy")
   homeLayout              UserHomeLayout?
+  kindNotesReceived       KindNote[] @relation("KindNoteTo")
+  kindNotesSent           KindNote[] @relation("KindNoteFrom")
   reportMarks             UserReportMark[]
 
   @@index([organizationId, status])
@@ -1016,6 +1019,8 @@ model UserHomeLayout {
   alertRotation Json?
   /// Getting started on My Profile: the steps looked at, and "skip" once put away.
   gettingStarted String[] @default([])
+  /// Small celebrations and thank-you notices, for this person.
+  celebrations Boolean @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -1023,6 +1028,32 @@ model UserHomeLayout {
 
   @@map("user_home_layouts")
   @@schema("core")
+}
+
+/// A private thank-you, or a work anniversary its owner shared or put away.
+/// Only the receiver sees it unless they share it with their department.
+model KindNote {
+  id             String    @id @default(cuid())
+  organizationId String
+  /// THANKS | ANNIVERSARY
+  kind           String
+  toUserId       String
+  fromUserId     String?
+  message        String?
+  years          Int?
+  seenAt         DateTime?
+  sharedAt       DateTime?
+  createdAt      DateTime  @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  to           User         @relation("KindNoteTo", fields: [toUserId], references: [id], onDelete: Cascade)
+  from         User?        @relation("KindNoteFrom", fields: [fromUserId], references: [id], onDelete: SetNull)
+
+  @@index([toUserId, createdAt])
+  @@index([fromUserId, createdAt])
+  @@index([organizationId, sharedAt])
+  @@map("kind_notes")
+  @@schema("hr")
 }
 
 /// A person's own favourite reports and when they last opened one. Only

@@ -10,7 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Drawer } from "@/src/components/app/overlays/drawer";
 import { loadHomeDecision, type HomeDecisionResult } from "@/src/core/dashboard/home-decision";
 import type { NeedsYouAction } from "@/src/core/dashboard/get-needs-you-actions";
-import { PUT_OFF, runItem, runSummary, type DecisionNote, type DecisionRun } from "@/src/core/dashboard/decision-run";
+import { peopleAnswered, PUT_OFF, runItem, runSummary, type DecisionNote, type DecisionRun } from "@/src/core/dashboard/decision-run";
 import { DuePill, ItemMark } from "@/src/core/dashboard/needs-you-item";
 import { notifyInboxChanged } from "@/src/modules/communication/inbox/hooks/use-inbox-badge";
 import { DecisionDetails, useOptionKeys } from "@/src/core/dashboard/decision-details";
@@ -154,6 +154,7 @@ export function HomeDecisionPanel({
             </span>
             <p className="text-lg font-semibold text-heading">{runSummary(run, laterWord)}</p>
             <p className="text-sm text-muted-foreground">
+              {peopleAnswered(run) ? `${peopleAnswered(run)} ` : null}
               {leftOnHome === 0
                 ? "Nothing else needs you."
                 : `${leftOnHome === 1 ? "1 thing" : `${leftOnHome} things`} still on your list.`}

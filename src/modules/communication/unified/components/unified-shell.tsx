@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
-import { Archive, BellOff, Check, CheckSquare, ChevronDown, Lock, MessageSquare, MessagesSquare, MoreHorizontal, Plus, Search, X } from "lucide-react";
+import { Archive, BellOff, Check, CheckSquare, ChevronDown, Heart, Lock, MessageSquare, MessagesSquare, MoreHorizontal, Plus, Search, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -56,6 +56,8 @@ export type UnifiedShellViewer = {
   canRequest: boolean;
   /** Desks whose queue they work; empty = no Desk queue filter. */
   queueDesks: DeskCode[];
+  /** The organisation has thank-you notes on. */
+  canThank: boolean;
 };
 
 const DESK_HINT: Record<DeskCode, string> = {
@@ -285,6 +287,17 @@ export function UnifiedShell({
                       </DropdownMenuItem>
                     ))
                   : null}
+                {viewer.canThank ? (
+                  <DropdownMenuItem className="items-start gap-3 rounded-lg p-2.5" onClick={() => router.push("/me/thanks")} data-testid="new-thanks">
+                    <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-tint text-primary" aria-hidden>
+                      <Heart className="size-4" />
+                    </span>
+                    <span>
+                      <span className="block text-sm font-medium">Say thanks</span>
+                      <span className="block text-xs text-muted-foreground">A short private note to someone who helped</span>
+                    </span>
+                  </DropdownMenuItem>
+                ) : null}
               </DropdownMenuContent>
             </DropdownMenu>
           </div>

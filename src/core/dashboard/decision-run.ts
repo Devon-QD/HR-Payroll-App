@@ -45,6 +45,16 @@ export function advanceRun<T extends { id: string }>(
   return { ...run, index, note, [outcome]: [...run[outcome], current.id] };
 }
 
+/** Only these are an answer someone was waiting for. Probation, contracts and leaving stay plain. */
+const ANSWERS = new Set(["leave", "changes"]);
+
+/** "3 people have their answer.", once each; null when nobody was waiting. */
+export function peopleAnswered(run: DecisionRun<{ id: string; category: string; employeeId?: string }>): string | null {
+  const made = new Set(run.made);
+  const people = new Set(run.items.flatMap((item) => (made.has(item.id) && ANSWERS.has(item.category) && item.employeeId ? [item.employeeId] : [])));
+  return people.size === 0 ? null : `${people.size} ${people.size === 1 ? "person has" : "people have"} their answer.`;
+}
+
 /** What "Later" does on Home. */
 export const PUT_OFF = "put off until tomorrow";
 

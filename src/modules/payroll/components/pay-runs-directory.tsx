@@ -81,6 +81,7 @@ export function PayRunsDirectory({
   now,
   later,
   months,
+  cleanMonths = 0,
   problemSummaries = {},
   canManage,
   deletedRunNumber = null,
@@ -89,6 +90,8 @@ export function PayRunsDirectory({
   /** Other open runs, so a forgotten draft is still seen. */
   later: PayRunListItem[];
   months: PayRunMonth<PayRunListItem>[];
+  /** Finished months in a row with no correction run; 0 to say nothing. */
+  cleanMonths?: number;
   /** "1 to fix, 2 to check" for the runs in `later`. */
   problemSummaries?: Record<string, string>;
   canManage: boolean;
@@ -141,7 +144,7 @@ export function PayRunsDirectory({
         </section>
       ) : null}
 
-      {months.length > 0 ? <PastPayMonths months={months} /> : null}
+      {months.length > 0 ? <PastPayMonths months={months} cleanMonths={cleanMonths} /> : null}
     </>
   );
 }

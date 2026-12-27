@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { CheckCircle2, ClipboardCheck, RefreshCw, ScanBarcode, Send, Undo2, XCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { SetupProgress } from "@/src/modules/admin/components/setup-progress";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useConfirmSubmit } from "@/src/components/app/overlays/confirm-dialog";
@@ -295,9 +296,10 @@ export function CountSheet({ stocktakeId, lines, blind, editable }: { stocktakeI
             <Send data-icon="inline-start" />
             {reveal ? "Save and send for approval" : "Finish counting"}
           </Button>
-          <span className="text-sm text-muted-foreground">
-            {done} of {rows.length} counted
-          </span>
+          <div className="min-w-40 space-y-1" data-testid="count-progress">
+            <span className="text-sm text-muted-foreground">{done === rows.length ? "Everything counted" : `${done} of ${rows.length} counted`}</span>
+            <SetupProgress done={done} total={rows.length} label="Counting" />
+          </div>
           <FieldError state={state} name="lines" />
         </div>
       ) : null}

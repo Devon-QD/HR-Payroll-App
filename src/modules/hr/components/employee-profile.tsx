@@ -30,6 +30,7 @@ import { resolveProbationStatus } from "@/src/modules/hr/lib/contract-probation"
 import {
   contractLengthLabel,
   enumSentence,
+  employeeDetailCount,
   missingEmployeeDetails,
 } from "@/src/modules/hr/lib/employee-overview-facts";
 import {
@@ -275,9 +276,12 @@ export function EmployeeProfile({
         action={editHref ? { label: "Add", href: editHref } : null}
         note={
           isSelfService ? (
-            <Link href="#update-details" className="font-medium text-primary underline-offset-2 hover:underline">
-              Add them below
-            </Link>
+            <>
+              {employeeDetailCount(employee.workforceCategory) - missing.length} of {employeeDetailCount(employee.workforceCategory)} in place.{" "}
+              <Link href="#update-details" className="font-medium text-primary underline-offset-2 hover:underline">
+                Add them below
+              </Link>
+            </>
           ) : null
         }
       />

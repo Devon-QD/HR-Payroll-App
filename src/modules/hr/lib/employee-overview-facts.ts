@@ -44,6 +44,9 @@ export function missingEmployeeDetails(input: MissingDetailsInput): string[] {
   return missing;
 }
 
+/** How many details `missingEmployeeDetails` looks for. */
+export const employeeDetailCount = (workforceCategory: string | null | undefined) => (workforceCategory === "BOARD" ? 8 : 10);
+
 function parseIso(iso: string): { y: number; m: number; d: number } | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
   if (!match) return null;

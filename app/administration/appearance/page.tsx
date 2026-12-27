@@ -9,6 +9,9 @@ import { HomeHeaderImageForm } from "@/src/modules/appearance/components/home-he
 import { getHomeHeaderImage } from "@/src/modules/appearance/data/get-login-backdrop";
 import { getAreaColours } from "@/src/modules/appearance/data/get-area-colours";
 import { getMotionMode } from "@/src/modules/appearance/data/get-motion-mode";
+import { CelebrationsForm } from "@/src/modules/appearance/components/celebrations-form";
+import { celebrationsAllowed } from "@/src/modules/appearance/data/get-celebrations";
+import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { MotionForm } from "@/src/modules/appearance/components/motion-form";
 import { getOrgTheme } from "@/src/modules/appearance/data/get-org-theme";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
@@ -25,12 +28,13 @@ export default async function AppearancePage() {
   const access = await getUserCapabilities();
   if (!access) redirect("/login");
   if (!access.can("administration.view")) notFound();
-  const [theme, areaColours, capabilities, homeImage, motionMode] = await Promise.all([
+  const [theme, areaColours, capabilities, homeImage, motionMode, celebrations] = await Promise.all([
     getOrgTheme(),
     getAreaColours(),
     getUserCapabilities(),
     getHomeHeaderImage(),
     getMotionMode(),
+    requireSessionOrganizationId().then(celebrationsAllowed),
   ]);
 
   const canEdit = Boolean(
@@ -43,7 +47,7 @@ export default async function AppearancePage() {
   return (
     <SettingsSectionChrome
       title="Branding & sign-in page"
-      description="Home header image, colour theme, area colours and animations. The sign-in page uses your colour theme. Everyone sees the same."
+      description="Home header image, colour theme, area colours, animations and small celebrations. The sign-in page uses your colour theme. Everyone sees the same."
       icon={Palette}
     >
       <div className="space-y-8">
@@ -59,6 +63,7 @@ export default async function AppearancePage() {
           brandHex={theme.palette === "custom" && theme.customHex ? theme.customHex : getThemePalette(theme.palette === "custom" ? DEFAULT_THEME_PALETTE : theme.palette).primary}
         />
         <MotionForm mode={motionMode} canEdit={canEdit} />
+        <CelebrationsForm enabled={celebrations} canEdit={canEdit} />
         {/* Rotating alerts moved to Home → Customise Home (each person's own, 18 Dec 2026). */}
         <p className="text-sm text-muted-foreground" data-testid="alert-rotation-moved">
           Rotating alerts on Home are now chosen by each person, in Home → ⋮ → Customise Home.

@@ -1,8 +1,8 @@
-export function SetupProgress({ done, total }: { done: number; total: number }) {
+export function SetupProgress({ done, total, label = "Setup progress" }: { done: number; total: number; label?: string }) {
   return (
     <div
       role="progressbar"
-      aria-label="Setup progress"
+      aria-label={label}
       aria-valuemin={0}
       aria-valuemax={total}
       aria-valuenow={done}

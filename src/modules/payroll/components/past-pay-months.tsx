@@ -2,7 +2,7 @@
 
 import { Fragment, useState } from "react";
 import Link from "next/link";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, CircleCheck } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -19,7 +19,7 @@ function Amount({ value }: { value: number | null | undefined }) {
 }
 
 /** One line per past month, staff and board side by side; a month opens to its runs. */
-export function PastPayMonths({ months }: { months: PayRunMonth<PayRunListItem>[] }) {
+export function PastPayMonths({ months, cleanMonths = 0 }: { months: PayRunMonth<PayRunListItem>[]; cleanMonths?: number }) {
   const years = [...new Set(months.map((month) => month.year))];
   const [year, setYear] = useState(years[0]);
   const [open, setOpen] = useState<string | null>(null);
@@ -33,7 +33,15 @@ export function PastPayMonths({ months }: { months: PayRunMonth<PayRunListItem>[
 
   return (
     <section aria-label="Past months" className="overflow-hidden rounded-xl border border-border bg-card" data-testid="past-pay-months">
-      <h2 className="border-b border-border px-4 py-3.5 text-base font-semibold text-heading sm:px-5">Past months</h2>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-border px-4 py-3.5 sm:px-5">
+        <h2 className="text-base font-semibold text-heading">Past months</h2>
+        {cleanMonths > 1 ? (
+          <p className="flex items-center gap-1.5 text-sm text-muted-foreground" data-testid="clean-months">
+            <CircleCheck className="size-4 shrink-0 text-success" aria-hidden />
+            {cleanMonths} months in a row with no corrections
+          </p>
+        ) : null}
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
         <div role="group" aria-label="Year" className="flex max-w-full gap-1 overflow-x-auto rounded-lg border border-border bg-muted/50 p-1">
           {years.map((item) => (
