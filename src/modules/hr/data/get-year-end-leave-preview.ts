@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { getEmployeeLeaveYearUsage } from "@/src/modules/hr/data/get-employee-leave-year-usage";
 import { computeContractYearLeaveDisplay } from "@/src/modules/hr/lib/contract-year-leave-display";
+import { carriesIntoRenewal, findRenewal } from "@/src/modules/hr/services/contract-renewal";
+import { loadOrganizationLeaveCounting } from "@/src/modules/hr/services/rolling-leave-cycles";
 import { leaveKind, roundDays, type LeaveKind } from "@/src/modules/hr/lib/contract-year-leave";
 import { previewYearEndLoss, utcDay } from "@/src/modules/hr/lib/leave-year";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
@@ -23,6 +25,8 @@ export type ContractYearLeaveFigures = {
   left: number;
   /** Last contract year: anything unused is lost when the contract ends. */
   isLast: boolean;
+  /** Last contract year, and a renewal is agreed that unused days carry into. */
+  intoRenewal: boolean;
   /** Unused days roll into the next contract year (vacation). */
   rollsOver: boolean;
 };
@@ -120,6 +124,8 @@ export async function getYearEndLeavePreview(
           carryForwardAllowed: true,
           carryForwardLimit: true,
           carryForwardExpiryDays: true,
+          carryIntoRenewal: true,
+          organizationId: true,
         },
       },
     },
@@ -162,6 +168,13 @@ export async function getYearEndLeavePreview(
       hasNextCycle = successor != null;
     }
 
+    let intoRenewal = false;
+    if (!hasNextCycle && sameContractOnly && carriesIntoRenewal(balance.leaveType)) {
+      const { serviceBreakDays } = await loadOrganizationLeaveCounting(prisma, balance.leaveType.organizationId);
+      intoRenewal = (await findRenewal(prisma, balance.contractId, serviceBreakDays))?.agreed ?? false;
+      hasNextCycle = intoRenewal;
+    }
+
     let contractYear: ContractYearLeaveFigures | null = null;
     let cycleEnd = balance.cycleEnd;
     let available = num(balance.availableBalance);
@@ -185,6 +198,7 @@ export async function getYearEndLeavePreview(
         used: roundDays(num(balance.taken) + num(balance.reserved)),
         left: available,
         isLast: !hasNextCycle,
+        intoRenewal,
         rollsOver: hasNextCycle && balance.leaveType.carryForwardAllowed,
       };
     } else if (
@@ -238,6 +252,7 @@ export async function getYearEndLeavePreview(
             used: roundDays(display.reservedInYear + display.takenInYear),
             left: available,
             isLast,
+            intoRenewal: false,
             // The owner's rule for contract staff: vacation rolls on.
             rollsOver: !isLast && kind === "VACATION",
           };

@@ -414,8 +414,10 @@ function ContractYearEndText({
       </p>
       {row.kind === "VACATION" && row.carried > 0 ? (
         <p data-testid="leave-year-end-carry">
-          {days(row.carried)} {row.carried === 1 ? "rolls" : "roll"} into
-          next contract year; anything unused by {contractEnd} is lost.
+          {days(row.carried)} {row.carried === 1 ? "rolls" : "roll"} into{" "}
+          {figures.intoRenewal
+            ? `your next contract${row.lost > 0 ? `; ${days(row.lost)} will be lost if not used by ${contractEnd}` : ""}.`
+            : `next contract year; anything unused by ${contractEnd} is lost.`}
         </p>
       ) : null}
       {row.kind === "VACATION" && figures.isLast ? (

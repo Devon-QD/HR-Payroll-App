@@ -12,11 +12,17 @@ import {
   isLeaveYearBasis,
   LEAVE_PART_MONTHS,
   LEAVE_PART_MONTHS_LABELS,
+  isServiceBreak,
+  LEAVE_SERVICE_BREAK_LIMIT,
+  LEAVE_SERVICE_FROM,
+  LEAVE_SERVICE_FROM_LABELS,
   LEAVE_SERVICE_MONTHS,
   LEAVE_SERVICE_MONTHS_LABELS,
   LEAVE_YEAR_BASIS_LABELS,
   LEAVE_YEAR_SETTING_CODE,
   type LeavePartMonths,
+  type LeaveCounting,
+  type LeaveServiceFrom,
   type LeaveServiceMonths,
 } from "@/src/modules/hr/lib/leave-year";
 import {
@@ -127,16 +133,27 @@ export async function saveLeaveCountingSettings(
   if (!(LEAVE_SERVICE_MONTHS as readonly unknown[]).includes(serviceMonths)) {
     return { status: "error", message: "Choose how months of service count." };
   }
-  const next = {
+  const serviceFrom = formData.get("serviceFrom");
+  if (!(LEAVE_SERVICE_FROM as readonly unknown[]).includes(serviceFrom)) {
+    return { status: "error", message: "Choose where service starts." };
+  }
+  const typedBreak = formData.get("serviceBreakDays");
+  const serviceBreakDays = typeof typedBreak === "string" && /^\d+$/.test(typedBreak.trim()) ? Number(typedBreak) : NaN;
+  if (!isServiceBreak(serviceBreakDays)) {
+    return { status: "error", message: `Enter the longest break as whole days, from 0 to ${LEAVE_SERVICE_BREAK_LIMIT}.` };
+  }
+  const next: LeaveCounting = {
     partMonths: partMonths as LeavePartMonths,
     serviceMonths: serviceMonths as LeaveServiceMonths,
+    serviceFrom: serviceFrom as LeaveServiceFrom,
+    serviceBreakDays,
   };
 
   const [basis, before] = await Promise.all([
     loadOrganizationLeaveYearBasis(prisma, organizationId),
     loadOrganizationLeaveCounting(prisma, organizationId),
   ]);
-  if (before.partMonths === next.partMonths && before.serviceMonths === next.serviceMonths) {
+  if (before.partMonths === next.partMonths && before.serviceMonths === next.serviceMonths && before.serviceFrom === next.serviceFrom && before.serviceBreakDays === next.serviceBreakDays) {
     return { status: "success", message: "No change." };
   }
 
@@ -146,6 +163,13 @@ export async function saveLeaveCountingSettings(
   }
   if (before.serviceMonths !== next.serviceMonths) {
     changes.push(`months of service: "${LEAVE_SERVICE_MONTHS_LABELS[before.serviceMonths]}" to "${LEAVE_SERVICE_MONTHS_LABELS[next.serviceMonths]}"`);
+  }
+
+  if (before.serviceFrom !== next.serviceFrom) {
+    changes.push(`service counted: "${LEAVE_SERVICE_FROM_LABELS[before.serviceFrom]}" to "${LEAVE_SERVICE_FROM_LABELS[next.serviceFrom]}"`);
+  }
+  if (before.serviceBreakDays !== next.serviceBreakDays) {
+    changes.push(`longest break for a renewal: ${before.serviceBreakDays} to ${next.serviceBreakDays} days`);
   }
 
   const metadata = await getAuditRequestMetadata(formData);

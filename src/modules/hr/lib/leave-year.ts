@@ -84,24 +84,54 @@ export const LEAVE_SERVICE_MONTHS_HINTS: Record<LeaveServiceMonths, string> = {
   STARTED: "Hired 10 January, the leave year starts 1 January a year later: 12 months.",
 };
 
+/** Where a person's service starts, for leave rules that look at service. */
+export const LEAVE_SERVICE_FROM = ["HIRE_DATE", "UNBROKEN", "CONTRACT"] as const;
+export type LeaveServiceFrom = (typeof LEAVE_SERVICE_FROM)[number];
+
+export const LEAVE_SERVICE_FROM_LABELS: Record<LeaveServiceFrom, string> = {
+  HIRE_DATE: "From the hire date",
+  UNBROKEN: "Across contracts that follow each other",
+  CONTRACT: "From the start of each contract",
+};
+
+export const LEAVE_SERVICE_FROM_HINTS: Record<LeaveServiceFrom, string> = {
+  HIRE_DATE: "Every month since the hire date on the person's record counts, whatever contracts they held.",
+  UNBROKEN: "Service goes back through the contracts on file until a break longer than the one below. After that it starts again.",
+  CONTRACT: "A renewal starts service again. An amendment or an extension is part of the contract it changes.",
+};
+
+/** The longest break HR can choose, in days. */
+export const LEAVE_SERVICE_BREAK_LIMIT = 366;
+
 /** The leave counting choices kept with the leave year. */
 export type LeaveCounting = {
   partMonths: LeavePartMonths;
   serviceMonths: LeaveServiceMonths;
+  serviceFrom: LeaveServiceFrom;
+  /**
+   * Days between two contracts that still make the second a renewal. A longer
+   * break is a new period of employment.
+   */
+  serviceBreakDays: number;
 };
 
 export const DEFAULT_LEAVE_COUNTING: LeaveCounting = {
   partMonths: "WHOLE_MONTH",
   serviceMonths: "COMPLETED",
+  serviceFrom: "HIRE_DATE",
+  serviceBreakDays: 0,
 };
 
 export type LeaveYearSettings = { basis: LeaveYearBasis } & LeaveCounting;
+
+export const isServiceBreak = (value: unknown): value is number =>
+  typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= LEAVE_SERVICE_BREAK_LIMIT;
 
 /** A missing or unreadable setting means today's behaviour (contract period). */
 export function parseLeaveYearSettings(value: unknown): LeaveYearSettings {
   const raw =
     value && typeof value === "object" && !Array.isArray(value)
-      ? (value as { basis?: unknown; partMonths?: unknown; serviceMonths?: unknown })
+      ? (value as { basis?: unknown; partMonths?: unknown; serviceMonths?: unknown; serviceFrom?: unknown; serviceBreakDays?: unknown })
       : {};
   return {
     basis: isLeaveYearBasis(raw.basis) ? raw.basis : DEFAULT_LEAVE_YEAR_BASIS,
@@ -111,6 +141,10 @@ export function parseLeaveYearSettings(value: unknown): LeaveYearSettings {
     serviceMonths: (LEAVE_SERVICE_MONTHS as readonly unknown[]).includes(raw.serviceMonths)
       ? (raw.serviceMonths as LeaveServiceMonths)
       : DEFAULT_LEAVE_COUNTING.serviceMonths,
+    serviceFrom: (LEAVE_SERVICE_FROM as readonly unknown[]).includes(raw.serviceFrom)
+      ? (raw.serviceFrom as LeaveServiceFrom)
+      : DEFAULT_LEAVE_COUNTING.serviceFrom,
+    serviceBreakDays: isServiceBreak(raw.serviceBreakDays) ? raw.serviceBreakDays : DEFAULT_LEAVE_COUNTING.serviceBreakDays,
   };
 }
 
@@ -197,8 +231,9 @@ export function leaveYearContaining(input: {
 }
 
 /**
- * Carry-over never leaves the contract: at the end of the last contract year
- * unused leave is lost (it does not move into a renewal contract).
+ * Carry-over stays in the contract: at the end of the last contract year
+ * unused leave is lost, unless the leave type carries into a renewal
+ * (contract-renewal.ts decides whether the next contract is one).
  */
 export function leaveIsLostAtContractEnd(
   basis: string | null | undefined,

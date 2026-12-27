@@ -13,6 +13,8 @@ import {
   unusedCarriedDays,
 } from "@/src/modules/hr/lib/leave-accrual";
 import { leaveIsLostAtContractEnd } from "@/src/modules/hr/lib/leave-year";
+import { carriesIntoRenewal, findRenewal } from "@/src/modules/hr/services/contract-renewal";
+import { loadOrganizationLeaveCounting } from "@/src/modules/hr/services/rolling-leave-cycles";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 export type LeaveCarryForwardPostResult = {
@@ -95,10 +97,20 @@ export async function postLeaveCarryForwards(input?: {
           name: true,
           carryForwardAllowed: true,
           carryForwardLimit: true,
+          carryIntoRenewal: true,
         },
       },
+      contract: { select: { endDate: true } },
+      employee: { select: { organizationId: true } },
     },
   });
+
+  // Leave year settings, read only when a leave type carries into renewals.
+  const breaks = new Map<string, number>();
+  const breakDaysFor = async (organizationId: string) => {
+    if (!breaks.has(organizationId)) breaks.set(organizationId, (await loadOrganizationLeaveCounting(prisma, organizationId)).serviceBreakDays);
+    return breaks.get(organizationId)!;
+  };
 
   for (const listed of endedBalances) {
     considered += 1;
@@ -175,14 +187,29 @@ export async function postLeaveCarryForwards(input?: {
     });
 
     // Contract years: carry stays inside the contract, so the last contract
-    // year has no successor and everything unused is lost.
+    // year has no successor and everything unused is lost, unless the leave
+    // type carries into a renewal and there is one.
     const contractOnly = leaveIsLostAtContractEnd(balance.leaveYearBasis);
+    let renewalId: string | null = null;
+    const contractEnd = balance.contract.endDate;
+    if (contractOnly && carriesIntoRenewal(balance.leaveType) && contractEnd && balance.cycleEnd >= startOfUtcDay(contractEnd)) {
+      const breakDays = await breakDaysFor(balance.employee.organizationId);
+      const renewal = await findRenewal(prisma, balance.contractId, breakDays);
+      renewalId = renewal?.agreed ? renewal.id : null;
+      const opened = renewalId ? await findSuccessorBalance({ employeeId: balance.employeeId, leaveTypeId: balance.leaveTypeId, contractId: renewalId }) : null;
+      // Not lost while a renewal is being agreed or may still come, or its leave is not open yet.
+      if (!opened && (renewal || asOfDay <= addUtcDays(contractEnd, breakDays + 1))) {
+        skipped += 1;
+        continue;
+      }
+    }
     const successor = await findSuccessorBalance({
       employeeId: balance.employeeId,
       leaveTypeId: balance.leaveTypeId,
-      afterCycleEnd: balance.cycleEnd,
+      // A renewal can start before the old contract's last leave year was due to end.
+      afterCycleEnd: renewalId ? undefined : balance.cycleEnd,
       organizationId: input?.organizationId,
-      contractId: contractOnly ? balance.contractId : undefined,
+      contractId: contractOnly ? (renewalId ?? balance.contractId) : undefined,
     });
 
     await prisma.$transaction(async (tx) => {
@@ -467,18 +494,17 @@ export async function postLeaveCarryForwards(input?: {
 async function findSuccessorBalance(input: {
   employeeId: string;
   leaveTypeId: string;
-  afterCycleEnd: Date;
+  /** Left out: the first cycle of the contract. */
+  afterCycleEnd?: Date;
   organizationId?: string;
   /** Only a cycle of this contract (contract years). */
   contractId?: string;
 }) {
-  const nextDay = addUtcDays(input.afterCycleEnd, 1);
-
   return prisma.employeeLeaveBalance.findFirst({
     where: {
       employeeId: input.employeeId,
       leaveTypeId: input.leaveTypeId,
-      cycleStart: { gte: nextDay },
+      ...(input.afterCycleEnd ? { cycleStart: { gte: addUtcDays(input.afterCycleEnd, 1) } } : {}),
       supersededAt: null,
       ...(input.contractId ? { contractId: input.contractId } : {}),
       ...(input.organizationId

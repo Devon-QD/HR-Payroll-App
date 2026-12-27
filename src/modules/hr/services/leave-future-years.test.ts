@@ -142,6 +142,7 @@ vi.mock("@/lib/prisma", () => {
     employeeProfileAssignment: { findMany: async () => [] },
     employmentContract: delegate("employmentContract"),
     domainSetting: delegate("domainSetting"),
+    employeeRecognisedService: delegate("employeeRecognisedService"),
     leaveType: delegate("leaveType"),
     leaveEntitlementRule: delegate("leaveEntitlementRule"),
     employeeLeaveBalance: delegate("employeeLeaveBalance"),
@@ -253,6 +254,7 @@ function balanceRow(input: {
     taken: dec(0),
     expired: dec(0),
     leaveYearBasis: input.basis,
+    contract: { endDate: null },
     supersededAt: null,
   };
 }

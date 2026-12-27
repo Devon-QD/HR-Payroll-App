@@ -47,6 +47,8 @@ import {
   type CarriedOverExpiryWarning,
 } from "@/src/modules/hr/data/get-vacation-forfeiture-warning";
 import { getLeaveOverridePanelData, type LeaveOverridePanelData } from "@/src/modules/hr/data/get-leave-overrides";
+import { RecognisedServicePanel } from "@/src/modules/hr/components/recognised-service-panel";
+import { getRecognisedServicePanelData, type RecognisedServicePanelData } from "@/src/modules/hr/data/get-recognised-service";
 import { LeaveOverridePanel } from "@/src/modules/hr/components/leave-override-panel";
 import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { getLeaveBalanceViewerScope } from "@/src/modules/hr/data/leave-balance-viewer-scope";
@@ -373,6 +375,7 @@ function LeaveBalancesDetail({
   focusForfeiture,
   carriedOverWarnings,
   overrides,
+  service,
 }: {
   employee: LeaveBalanceEmployeeMatch;
   balances: ContractLeaveBalanceRecord[];
@@ -386,6 +389,7 @@ function LeaveBalancesDetail({
   focusForfeiture: boolean;
   carriedOverWarnings: CarriedOverExpiryWarning[];
   overrides: LeaveOverridePanelData | null;
+  service: RecognisedServicePanelData | null;
 }) {
   const displayBalances = toDisplayBalances(
     balances,
@@ -737,6 +741,8 @@ function LeaveBalancesDetail({
         <CurrentContractLeaveEntitlementForm contract={entitlementEditor} />
       ) : null}
 
+      {canEditOpeningBalances && service ? <RecognisedServicePanel key={`${employee.id}-${service.rows[0]?.id ?? "none"}`} employeeId={employee.id} data={service} /> : null}
+
       {canEditOpeningBalances && overrides ? (
         <LeaveOverridePanel employeeId={employee.id} data={overrides} />
       ) : null}
@@ -775,6 +781,7 @@ export default async function LeaveBalancesPage({
   > = null;
   let carriedOverWarnings: CarriedOverExpiryWarning[] = [];
   let overrides: LeaveOverridePanelData | null = null;
+  let service: RecognisedServicePanelData | null = null;
 
   // Approvers see their own people only; HR sees everyone (null scope).
   const viewerScope = await getLeaveBalanceViewerScope({
@@ -791,7 +798,7 @@ export default async function LeaveBalancesPage({
           });
 
     if (selectedEmployee) {
-      const [balanceRows, warning, editor, carried, overrideData] = await Promise.all([
+      const [balanceRows, warning, editor, carried, overrideData, serviceData] = await Promise.all([
         getContractLeaveBalances({
           employeeId: selectedEmployee.id,
         }),
@@ -803,9 +810,11 @@ export default async function LeaveBalancesPage({
         canEditOpeningBalances
           ? getLeaveOverridePanelData(selectedEmployee.id)
           : Promise.resolve(null),
+        canEditOpeningBalances ? getRecognisedServicePanelData(selectedEmployee.id) : Promise.resolve(null),
       ]);
       carriedOverWarnings = carried;
       overrides = overrideData;
+      service = serviceData;
 
       balances = balanceRows;
       forfeitureWarning = warning;
@@ -884,6 +893,7 @@ export default async function LeaveBalancesPage({
           focusForfeiture={focusForfeiture}
           carriedOverWarnings={carriedOverWarnings}
           overrides={overrides}
+          service={service}
         />
       ) : null}
     </PageShell>

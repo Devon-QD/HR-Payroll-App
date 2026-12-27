@@ -31,6 +31,7 @@ export type LeaveTypeListRecord = {
   carryForwardExpiryDays: number | null;
   /** Unused leave is paid on the last payslip instead of being lost. */
   payOutAtContractEnd: boolean;
+  carryIntoRenewal: boolean;
   offsetsNisBenefit: boolean;
   /** Charge a weekend between two leave days. Null: only for sick leave. */
   chargesWeekendBetween: boolean | null;
@@ -115,6 +116,7 @@ export async function getLeaveTypes(): Promise<LeaveTypeListRecord[]> {
       carryForwardLimit: true,
       carryForwardExpiryDays: true,
       payOutAtContractEnd: true,
+      carryIntoRenewal: true,
       offsetsNisBenefit: true,
       chargesWeekendBetween: true,
       countsCalendarDays: true,
@@ -159,6 +161,7 @@ export async function getLeaveTypes(): Promise<LeaveTypeListRecord[]> {
     carryForwardLimit: leaveType.carryForwardLimit?.toString() ?? null,
     carryForwardExpiryDays: leaveType.carryForwardExpiryDays,
     payOutAtContractEnd: leaveType.payOutAtContractEnd,
+    carryIntoRenewal: leaveType.carryIntoRenewal,
     offsetsNisBenefit: leaveType.offsetsNisBenefit,
     chargesWeekendBetween: leaveType.chargesWeekendBetween,
     countsCalendarDays: leaveType.countsCalendarDays,
@@ -247,6 +250,7 @@ export async function getLeaveTypeDetail(
     carryForwardLimit: leaveType.carryForwardLimit?.toString() ?? null,
     carryForwardExpiryDays: leaveType.carryForwardExpiryDays,
     payOutAtContractEnd: leaveType.payOutAtContractEnd,
+    carryIntoRenewal: leaveType.carryIntoRenewal,
     offsetsNisBenefit: leaveType.offsetsNisBenefit,
     chargesWeekendBetween: leaveType.chargesWeekendBetween,
     countsCalendarDays: leaveType.countsCalendarDays,

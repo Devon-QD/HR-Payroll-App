@@ -15,6 +15,8 @@ import {
   type AutomatedAccrualMethod,
 } from "@/src/modules/hr/lib/leave-accrual";
 import { selectGrantRules, serviceMonthsFor } from "@/src/modules/hr/lib/contract-leave-entitlement";
+import { serviceDate, serviceStartOn, type ServiceFacts } from "@/src/modules/hr/lib/leave-service";
+import { loadServiceFacts } from "@/src/modules/hr/services/leave-service";
 import { loadOrganizationLeaveCounting } from "@/src/modules/hr/services/rolling-leave-cycles";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
@@ -120,14 +122,19 @@ export async function postLeaveAccruals(input?: {
 
   // How months of service count, per organisation (Leave year settings).
   const countingByOrganization = new Map<string, Awaited<ReturnType<typeof loadOrganizationLeaveCounting>>>();
+  const serviceByPerson = new Map<string, ServiceFacts>();
   for (const organizationId of new Set(balances.map((balance) => balance.employee.organizationId))) {
-    countingByOrganization.set(organizationId, await loadOrganizationLeaveCounting(prisma, organizationId));
+    const counting = await loadOrganizationLeaveCounting(prisma, organizationId);
+    countingByOrganization.set(organizationId, counting);
+    const people = new Map(balances.filter((balance) => balance.employee.organizationId === organizationId).map((balance) => [balance.employeeId, { id: balance.employeeId, hireDate: balance.employee.hireDate }]));
+    for (const [id, facts] of await loadServiceFacts(prisma, [...people.values()], counting)) serviceByPerson.set(id, facts);
   }
 
   for (const balance of balances) {
-    const { hireDate, organizationId } = balance.employee;
-    const serviceMonths = hireDate
-      ? serviceMonthsFor(hireDate, asOf, countingByOrganization.get(organizationId)?.serviceMonths)
+    const { organizationId } = balance.employee;
+    const serviceFrom = serviceDate(serviceStartOn(serviceByPerson.get(balance.employeeId)!, asOf.toISOString().slice(0, 10)));
+    const serviceMonths = serviceFrom
+      ? serviceMonthsFor(serviceFrom, asOf, countingByOrganization.get(organizationId)?.serviceMonths)
       : null;
     const open = balance.leaveType.entitlementRules.filter((candidate) => {
       if (!isAutomatedAccrualMethod(candidate.accrualMethod)) {

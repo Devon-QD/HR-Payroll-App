@@ -16,6 +16,7 @@ import {
   formatCarriedOverExpiryMessage,
   type CarriedOverExpiryAlert,
 } from "@/src/modules/hr/lib/leave-rules";
+import { daysLostAtContractEnd } from "@/src/modules/hr/services/contract-renewal";
 import { liveEmploymentContractWhere } from "@/src/modules/hr/services/expire-ended-employment-contracts";
 
 export type VacationForfeitureWarning = VacationForfeitureAlert & {
@@ -49,7 +50,7 @@ async function loadVacationForfeitureWarningForEmployee(
       },
       // The leave year in progress (leave and contract years have one row each).
       orderBy: { cycleStart: "desc" },
-      select: { id: true, availableBalance: true },
+      select: { id: true, availableBalance: true, contractId: true, leaveYearBasis: true, leaveType: { select: { organizationId: true, carryForwardAllowed: true, carryIntoRenewal: true, carryForwardLimit: true } } },
     }),
     prisma.employmentContract.findFirst({
       where: {
@@ -67,7 +68,9 @@ async function loadVacationForfeitureWarningForEmployee(
 
   const kept = vacationBalance ? await getKeptDaysByBalance([vacationBalance.id]) : new Map<string, number>();
   const alert = evaluateVacationForfeitureAlert({
-    availableVacation: vacationBalance ? lessKept(vacationBalance.availableBalance, kept.get(vacationBalance.id)) : "0",
+    availableVacation: vacationBalance
+      ? await daysLostAtContractEnd(prisma, { ...vacationBalance, organizationId: vacationBalance.leaveType.organizationId, available: Number(lessKept(vacationBalance.availableBalance, kept.get(vacationBalance.id))) })
+      : 0,
     contractEndDate: currentContract?.endDate ?? null,
     asOf,
     noticeDays,

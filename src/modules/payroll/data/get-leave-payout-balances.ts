@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/prisma";
+import { carriesIntoRenewal, findRenewal } from "@/src/modules/hr/services/contract-renewal";
+import { loadOrganizationLeaveCounting } from "@/src/modules/hr/services/rolling-leave-cycles";
 import { LEAVE_CYCLE_CLOSE_REFERENCE_TYPE } from "@/src/modules/hr/lib/leave-accrual";
 import { LEAVE_PAYOUT_REFERENCE_TYPE, type PayoutBalance } from "@/src/modules/payroll/lib/leave-payout";
 
@@ -7,6 +9,8 @@ export type LeavePayoutCandidate = PayoutBalance & {
   leaveTypeName: string;
   unit: "DAYS" | "HOURS";
   leaveYearBasis: string | null;
+  /** These days go into the renewal instead, so they are not paid. */
+  goesIntoRenewal: boolean;
 };
 
 export type ContractLeavePayout = {
@@ -49,7 +53,7 @@ export async function loadLeavePayoutBalances(input: {
       entitlement: true,
       availableBalance: true,
       leaveYearBasis: true,
-      leaveType: { select: { name: true, unit: true } },
+      leaveType: { select: { name: true, unit: true, organizationId: true, carryForwardAllowed: true, carryIntoRenewal: true } },
     },
   });
   if (balances.length === 0) return result;
@@ -75,8 +79,10 @@ export async function loadLeavePayoutBalances(input: {
     const followedByAnother = later.some(
       (other) => other.employeeId === contract.employeeId && other.id !== contract.id && other.startDate > contract.startDate,
     );
-    const candidates: LeavePayoutCandidate[] = balances
-      .filter((balance) => balance.contractId === contract.id)
+    const mine = balances.filter((balance) => balance.contractId === contract.id);
+    const carrying = mine.find((balance) => carriesIntoRenewal(balance.leaveType));
+    const renewed = carrying ? await findRenewal(prisma, contract.id, (await loadOrganizationLeaveCounting(prisma, carrying.leaveType.organizationId)).serviceBreakDays) : null;
+    const candidates: LeavePayoutCandidate[] = mine
       .map((balance) => {
         const own = transactions.filter((row) => row.leaveBalanceId === balance.id);
         return {
@@ -84,6 +90,7 @@ export async function loadLeavePayoutBalances(input: {
           leaveTypeName: balance.leaveType.name,
           unit: balance.leaveType.unit,
           leaveYearBasis: balance.leaveYearBasis,
+          goesIntoRenewal: renewed != null && carriesIntoRenewal(balance.leaveType),
           cycleStart: iso10(balance.cycleStart),
           cycleEnd: iso10(balance.cycleEnd),
           entitlement: Number(balance.entitlement.toString()),

@@ -3,6 +3,7 @@
  * Pure and client-safe. Every number comes from a version HR activated.
  */
 import { serviceMonthsFor } from "@/src/modules/hr/lib/contract-leave-entitlement";
+import { serviceStartOn, type ServiceFacts } from "@/src/modules/hr/lib/leave-service";
 import { leaveTermsOn, type ProfileAssignmentInUse } from "@/src/modules/hr/lib/employment-profile";
 
 export type ProfileAmount = {
@@ -100,7 +101,8 @@ export type ContractProfileAmounts = {
   assignments: ProfileAssignmentInUse[];
   /** Leave type by kind shown on the form. */
   leaveTypeIds: { VAC: string | null; SICK: string | null; PERSONAL: string | null };
-  hireDate: string | null;
+  /** What decides where service starts, without the contract being typed. */
+  service: ServiceFacts;
   serviceMonths: "COMPLETED" | "STARTED";
   jobClassByPosition: Record<string, string>;
 };
@@ -109,15 +111,17 @@ export type ContractProfileAmounts = {
 export function profileAmountForContract(
   source: ContractProfileAmounts | null | undefined,
   kind: keyof ContractProfileAmounts["leaveTypeIds"],
-  contract: { startDate: string; salary: string; salaried: boolean; positionId: string },
+  contract: { startDate: string; salary: string; salaried: boolean; positionId: string; changeType?: string },
 ): { profileName: string; amount: ProfileAmount } | null {
   const leaveTypeId = source?.leaveTypeIds[kind];
   if (!source || !leaveTypeId || !/^\d{4}-\d{2}-\d{2}$/.test(contract.startDate)) return null;
   const terms = leaveTermsOn(source.assignments, contract.startDate);
   if (!terms || !terms.offered.has(leaveTypeId)) return null;
   const salary = contract.salary.trim() === "" ? NaN : Number(contract.salary);
+  const service = { ...source.service, periods: [...source.service.periods, { start: contract.startDate, end: null, changeType: contract.changeType }] };
+  const from = serviceStartOn(service, contract.startDate);
   const amount = matchProfileAmount(terms.amounts, leaveTypeId, {
-    serviceMonths: source.hireDate ? serviceMonthsFor(new Date(`${source.hireDate}T00:00:00.000Z`), new Date(`${contract.startDate}T00:00:00.000Z`), source.serviceMonths) : null,
+    serviceMonths: from ? serviceMonthsFor(new Date(`${from}T00:00:00.000Z`), new Date(`${contract.startDate}T00:00:00.000Z`), source.serviceMonths) : null,
     salary: contract.salaried && Number.isFinite(salary) ? salary : null,
     jobClassificationId: source.jobClassByPosition[contract.positionId] ?? null,
   });

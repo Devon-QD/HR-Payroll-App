@@ -72,8 +72,8 @@ export async function loadOrganizationLeaveCounting(
     },
     select: { value: true, status: true },
   });
-  const settings = parseLeaveYearSettings(row && row.status === "ACTIVE" ? row.value : null);
-  return { partMonths: settings.partMonths, serviceMonths: settings.serviceMonths };
+  const { partMonths, serviceMonths, serviceFrom, serviceBreakDays } = parseLeaveYearSettings(row && row.status === "ACTIVE" ? row.value : null);
+  return { partMonths, serviceMonths, serviceFrom, serviceBreakDays };
 }
 
 export async function loadOrganizationLeaveYearBasis(

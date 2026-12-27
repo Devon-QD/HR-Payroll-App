@@ -1862,6 +1862,7 @@ model Employee {
   offboardingCases EmployeeOffboardingCase[]
   registration     EmployeeRegistration?
   previousPeriods  EmployeePreviousPeriod[]
+  recognisedService EmployeeRecognisedService[]
 
   assignedAssets Asset[] @relation("AssetCurrentAssignee")
   setAsideAssets Asset[] @relation("AssetSetAsideFor")
@@ -2046,6 +2047,9 @@ model LeaveType {
   /// Pay unused leave on the last payslip when it would otherwise be lost
   /// at contract end (the person leaves, or leave years follow the contract).
   payOutAtContractEnd    Boolean           @default(false)
+  /// Contract years: unused leave carries into the next contract when that
+  /// contract is a renewal (Leave year settings say how long a break can be).
+  carryIntoRenewal       Boolean           @default(false)
   /// Pay while on this leave in steps (Pay engine); null pays in full.
   paySteps               Json?
   /// Take the NIS benefit (sickness, maternity) paid for this leave off pay.
@@ -3990,6 +3994,33 @@ model EmployeePreviousPeriod {
   @@unique([employeeId, startDate])
   @@index([organizationId])
   @@map("employee_previous_periods")
+  @@schema("hr")
+}
+
+/// Earlier service HR counts for one person's leave, before their hire date.
+/// At most one is in force (partial unique index
+/// `employee_recognised_service_one_in_force`, see the migration).
+model EmployeeRecognisedService {
+  id               String    @id @default(cuid())
+  organizationId   String
+  employeeId       String
+  serviceFrom      DateTime  @db.Date
+  /// Their hire date when this was recorded. It stops counting when they
+  /// leave and come back with a new one.
+  hireDate         DateTime  @db.Date
+  reason           String
+  /// Who or what allowed it (for example a board minute or a letter reference).
+  authority        String
+  recordedByUserId String?
+  createdAt        DateTime  @default(now())
+  endedAt          DateTime?
+  endedByUserId    String?
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([employeeId, createdAt])
+  @@map("employee_recognised_service")
   @@schema("hr")
 }
 

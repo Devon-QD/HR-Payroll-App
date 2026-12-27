@@ -1,5 +1,58 @@
 [
   {
+    "version": "v0.275.0",
+    "title": "Contracts that follow each other",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "For HR and leave administrators"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Where service starts.** Settings → Leave year: count service from the hire date, across contracts that follow each other, or from each contract.",
+                "children": []
+              },
+              {
+                "text": "**Renewal or new employment.** HR sets the longest break between two contracts that is still a renewal. After a longer one it is a new period of employment.",
+                "children": []
+              },
+              {
+                "text": "**Unused leave into a renewal.** A leave type can carry unused days into a renewed contract, within its carry-over limit.",
+                "children": []
+              },
+              {
+                "text": "**Earlier service for one person.** On Leave balances, HR can count service from before the hire date, with the reason and who allowed it.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "For staff"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Clear year-end figures.** When a renewal is agreed and the leave carries into it, My leave says how many days go into the next contract.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-27",
+    "live": false
+  },
+  {
     "version": "v0.274.0",
     "title": "Leave that takes days from another leave",
     "sections": [

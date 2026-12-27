@@ -477,6 +477,13 @@ export type EmployeeRegistration = Prisma.EmployeeRegistrationModel
  */
 export type EmployeePreviousPeriod = Prisma.EmployeePreviousPeriodModel
 /**
+ * Model EmployeeRecognisedService
+ * Earlier service HR counts for one person's leave, before their hire date.
+ * At most one is in force (partial unique index
+ * `employee_recognised_service_one_in_force`, see the migration).
+ */
+export type EmployeeRecognisedService = Prisma.EmployeeRecognisedServiceModel
+/**
  * Model EmployeeOnboardingCase
  * 
  */

@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { getProfileAssignments } from "@/src/modules/hr/data/get-leave-terms";
 import type { ContractProfileAmounts } from "@/src/modules/hr/lib/profile-amount";
 import { loadLeaveGrantRules } from "@/src/modules/hr/services/leave-grant-rules";
+import { loadServiceFacts } from "@/src/modules/hr/services/leave-service";
 import { loadOrganizationLeaveCounting } from "@/src/modules/hr/services/rolling-leave-cycles";
 
 /** Leave type codes shown on the employment contract form. */
@@ -71,7 +72,7 @@ export async function getContractLeaveEntitlementDefaults(
 }
 
 /** The person's profiles and their days a year, for the contract form. Null: no profile sets any. */
-export async function getContractProfileAmounts(employeeId: string): Promise<ContractProfileAmounts | null> {
+export async function getContractProfileAmounts(employeeId: string, exceptContractId?: string): Promise<ContractProfileAmounts | null> {
   const assignments = await getProfileAssignments(employeeId);
   if (!assignments.some((row) => row.versions.some((version) => (version.amounts ?? []).length > 0))) return null;
   const employee = await prisma.employee.findUniqueOrThrow({ where: { id: employeeId }, select: { organizationId: true, hireDate: true } });
@@ -91,7 +92,7 @@ export async function getContractProfileAmounts(employeeId: string): Promise<Con
       SICK: leaveTypes.find((type) => type.code === "SICK")?.id ?? null,
       PERSONAL: leaveTypes.find((type) => type.category === "PERSONAL")?.id ?? null,
     },
-    hireDate: employee.hireDate?.toISOString().slice(0, 10) ?? null,
+    service: (await loadServiceFacts(prisma, [{ id: employeeId, hireDate: employee.hireDate }], counting, { exceptContractId })).get(employeeId)!,
     serviceMonths: counting.serviceMonths,
     jobClassByPosition: Object.fromEntries(positions.map((row) => [row.id, row.jobClassificationId!])),
   };

@@ -44,7 +44,8 @@ export default async function LeaveYearPage() {
               Contract year: fixed-term staff get one balance per contract
               year (a 3-year contract has three). Vacation can roll into the
               next contract year, but never past the end of the contract:
-              anything unused when the contract ends is lost.
+              anything unused when the contract ends is lost, unless the leave
+              type carries into a renewed contract.
             </li>
             <li>
               A change applies to leave balances created from now on. Leave
@@ -81,7 +82,7 @@ export default async function LeaveYearPage() {
       </section>
       <section className="mt-6 space-y-4 rounded-xl border border-border bg-card p-5" data-testid="leave-counting">
         <div>
-          <h2 className="text-base font-semibold text-heading">Counting months</h2>
+          <h2 className="text-base font-semibold text-heading">Counting service</h2>
           <p className="text-sm text-muted-foreground">
             Applies to leave balances created from now on. Balances already created stay as they are.
           </p>

@@ -521,6 +521,7 @@ export function EmploymentContractForm({
       salary: String(sourceContract?.baseSalary ?? ""),
       salaried: (sourceContract?.payBasis ?? "SALARIED") === "SALARIED",
       positionId: sourceContract?.positionId ?? history.employee.positionId ?? "",
+      changeType: isRenewal ? "RENEWAL" : isAmendment ? "AMENDMENT" : (sourceContract?.changeType ?? "INITIAL"),
     }) != null;
   const sourceVacationOverride = isRenewal && initialFromProfile("VAC") ? null : sourceContract?.vacationLeaveDaysOverride;
   const sourceSickOverride = isRenewal && initialFromProfile("SICK") ? null : sourceContract?.sickLeaveDaysOverride;
@@ -590,7 +591,7 @@ export function EmploymentContractForm({
       : "",
   );
 
-  const typed = { startDate, salary: baseSalary, salaried: payBasis === "SALARIED", positionId };
+  const typed = { startDate, salary: baseSalary, salaried: payBasis === "SALARIED", positionId, changeType: isRenewal ? "RENEWAL" : isAmendment ? "AMENDMENT" : (sourceContract?.changeType ?? "INITIAL") };
   const vacationProfile = profileAmountForContract(profileAmounts, "VAC", typed);
   const sickProfile = profileAmountForContract(profileAmounts, "SICK", typed);
   const personalProfile = profileAmountForContract(profileAmounts, "PERSONAL", typed);

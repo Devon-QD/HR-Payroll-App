@@ -134,6 +134,7 @@ export const ModelName = {
   EmployeeLifecycleTemplateTask: 'EmployeeLifecycleTemplateTask',
   EmployeeRegistration: 'EmployeeRegistration',
   EmployeePreviousPeriod: 'EmployeePreviousPeriod',
+  EmployeeRecognisedService: 'EmployeeRecognisedService',
   EmployeeOnboardingCase: 'EmployeeOnboardingCase',
   EmployeeOnboardingTask: 'EmployeeOnboardingTask',
   EmployeeOffboardingCase: 'EmployeeOffboardingCase',
@@ -1012,6 +1013,7 @@ export const LeaveTypeScalarFieldEnum = {
   waitBeforeUseMonths: 'waitBeforeUseMonths',
   waitCountsEachYear: 'waitCountsEachYear',
   payOutAtContractEnd: 'payOutAtContractEnd',
+  carryIntoRenewal: 'carryIntoRenewal',
   paySteps: 'paySteps',
   offsetsNisBenefit: 'offsetsNisBenefit',
   chargesWeekendBetween: 'chargesWeekendBetween',
@@ -2141,6 +2143,23 @@ export const EmployeePreviousPeriodScalarFieldEnum = {
 } as const
 
 export type EmployeePreviousPeriodScalarFieldEnum = (typeof EmployeePreviousPeriodScalarFieldEnum)[keyof typeof EmployeePreviousPeriodScalarFieldEnum]
+
+
+export const EmployeeRecognisedServiceScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  serviceFrom: 'serviceFrom',
+  hireDate: 'hireDate',
+  reason: 'reason',
+  authority: 'authority',
+  recordedByUserId: 'recordedByUserId',
+  createdAt: 'createdAt',
+  endedAt: 'endedAt',
+  endedByUserId: 'endedByUserId'
+} as const
+
+export type EmployeeRecognisedServiceScalarFieldEnum = (typeof EmployeeRecognisedServiceScalarFieldEnum)[keyof typeof EmployeeRecognisedServiceScalarFieldEnum]
 
 
 export const EmployeeOnboardingCaseScalarFieldEnum = {

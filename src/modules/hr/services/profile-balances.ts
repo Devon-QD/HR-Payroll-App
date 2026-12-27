@@ -10,6 +10,7 @@ import { matchProfileAmount, type ProfileAmount } from "@/src/modules/hr/lib/pro
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { liveEmploymentContractWhere } from "@/src/modules/hr/services/expire-ended-employment-contracts";
 import { loadAmountFacts } from "@/src/modules/hr/services/leave-grant-rules";
+import { loadServiceStart } from "@/src/modules/hr/services/leave-service";
 import { loadOrganizationLeaveCounting, resolveRollingLeaveTypes } from "@/src/modules/hr/services/rolling-leave-cycles";
 
 type Db = Prisma.TransactionClient | typeof prisma;
@@ -101,7 +102,7 @@ export async function planProfileBalances(
     const contract = person.contracts[0];
     if (!contract) continue;
     const { modeByType } = await resolveRollingLeaveTypes(db, { id: contract.id, employeeId: person.id, startDate: contract.startDate, endDate: contract.endDate, employee: person });
-    const factsOn = await loadAmountFacts(db, { contractId: contract.id, hireDate: person.hireDate, serviceMonths: counting.serviceMonths });
+    const factsOn = await loadAmountFacts(db, { contractId: contract.id, serviceStart: await loadServiceStart(db, person, counting, contract.id), serviceMonths: counting.serviceMonths });
     const balances = await db.employeeLeaveBalance.findMany({
       where: { contractId: contract.id, supersededAt: null, cycleEnd: { gte: today } },
       orderBy: { cycleStart: "asc" },

@@ -478,6 +478,16 @@ export function LeaveTypeForm({
             defaultChecked={leaveType?.carryForwardAllowed ?? false}
           />
           <CheckboxField
+            name="carryIntoRenewal"
+            label="Unused leave also carries into a renewed contract"
+            defaultChecked={leaveType?.carryIntoRenewal ?? false}
+          />
+          <p className="text-xs text-muted-foreground">
+            For leave counted by contract year, when unused leave carries over.
+            The same limit applies. What counts as a renewal is on{" "}
+            <Link href="/people/leave/year" className="underline underline-offset-2">Leave year</Link>.
+          </p>
+          <CheckboxField
             name="payOutAtContractEnd"
             label="Pay out unused leave when the contract ends"
             defaultChecked={leaveType?.payOutAtContractEnd ?? false}
@@ -486,7 +496,8 @@ export function LeaveTypeForm({
             Paid on the last payslip of a contract, for leave that would
             otherwise be lost: when the person leaves, or when leave years
             follow the contract. A day is paid at the hourly rate (Pay rules)
-            × the contract&apos;s hours in a day.
+            × the contract&apos;s hours in a day. Leave that carries into a renewal
+            is not paid out.
           </p>
         </fieldset>
 

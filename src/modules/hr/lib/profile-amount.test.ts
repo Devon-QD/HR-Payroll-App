@@ -57,7 +57,7 @@ describe("checkProfileAmounts", () => {
 describe("profileAmountForContract", () => {
   const source: ContractProfileAmounts = {
     assignments: [{ profileId: "p", profileName: "Officers", startsOn: "2027-01-01", endsOn: null, versions: [{ id: "v", version: 1, effectiveFrom: "2027-01-01", leave: [{ leaveTypeId: "vac", isOffered: true, displayName: null, helpText: null, sortOrder: 0 }], amounts: [amount({ id: "high", minimumSalary: 5000.01, daysPerYear: 20 })] }] }],
-    leaveTypeIds: { VAC: "vac", SICK: "sick", PERSONAL: null }, hireDate: "2026-01-01", serviceMonths: "COMPLETED", jobClassByPosition: {},
+    leaveTypeIds: { VAC: "vac", SICK: "sick", PERSONAL: null }, service: { serviceFrom: "HIRE_DATE", serviceBreakDays: 0, hireDate: "2026-01-01", recognisedFrom: null, periods: [] }, serviceMonths: "COMPLETED", jobClassByPosition: {},
   };
   const typed = { startDate: "2027-02-01", salary: "6000", salaried: true, positionId: "" };
   it("follows what is typed", () => {

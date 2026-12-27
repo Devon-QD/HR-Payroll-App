@@ -280,6 +280,7 @@ function validateLeaveType(formData: FormData) {
           ? carryForwardExpiryDays
           : null,
       payOutAtContractEnd: formData.get("payOutAtContractEnd") === "on",
+      carryIntoRenewal: formData.get("carryIntoRenewal") === "on",
       paySteps,
       offsetsNisBenefit: formData.get("offsetsNisBenefit") === "on",
       chargesWeekendBetween: weekendChoice(formData.get("chargesWeekendBetween")),

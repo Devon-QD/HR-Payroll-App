@@ -46,6 +46,8 @@ function endedBalance() {
     adjustments: { toString: () => "0" },
     reserved: { toString: () => "0" },
     taken: { toString: () => "0" },
+    contract: { endDate: new Date("2026-12-31T00:00:00.000Z") },
+    employee: { organizationId: "org-1" },
     leaveType: {
       name: "Vacation",
       carryForwardAllowed: true,

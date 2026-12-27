@@ -26,6 +26,7 @@ import {
   formatCarriedOverExpiryMessage,
 } from "@/src/modules/hr/lib/leave-rules";
 import { getLeaveYouCanTake } from "@/src/modules/hr/data/get-leave-you-can-take";
+import { daysLostAtContractEnd } from "@/src/modules/hr/services/contract-renewal";
 import { liveEmploymentContractWhere } from "@/src/modules/hr/services/expire-ended-employment-contracts";
 
 function startOfUtcDay(value = new Date()): Date {
@@ -219,6 +220,8 @@ export async function notifyVacationForfeitureReminders(
     select: {
       id: true,
       availableBalance: true,
+      leaveYearBasis: true,
+      leaveType: { select: { carryForwardAllowed: true, carryIntoRenewal: true, carryForwardLimit: true } },
       employeeId: true,
       contractId: true,
       contract: {
@@ -272,7 +275,7 @@ export async function notifyVacationForfeitureReminders(
     const contract = balance.contract;
     const employee = contract.employee;
     const alert = evaluateVacationForfeitureAlert({
-      availableVacation: lessKept(balance.availableBalance, kept.get(balance.id)),
+      availableVacation: await daysLostAtContractEnd(prisma, { contractId: contract.id, organizationId: organization.id, available: Number(lessKept(balance.availableBalance, kept.get(balance.id))), leaveYearBasis: balance.leaveYearBasis, leaveType: balance.leaveType }),
       contractEndDate: contract.endDate,
       asOf: today,
       noticeDays: settings.noticeDays,

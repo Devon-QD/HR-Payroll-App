@@ -164,3 +164,11 @@ Links:
 - Personal leave from vacation stays in Leave rules, and sick leave past its days stays with the sick leave policies: one editor for each fact.
 - A linked leave can't itself be linked, so there are no chains.
 - `LeaveType.countsCalendarDays` changes what a request takes. Pay code does not read it, so pay follows working days.
+
+## 5e. Step 5 as built (v0.275.0)
+
+- `leave.year` setting gains `serviceFrom` (HIRE_DATE, UNBROKEN, CONTRACT) and `serviceBreakDays`; missing means the hire date and 0, as before. One pure rule, `lib/leave-service.ts`, for the server and the contract form.
+- `employee_recognised_service`: earlier service for one person, one in force, history kept. It wins over the setting, and only for the hire date it was recorded against.
+- Used by entitlement rules, profile days, monthly accrual and the minimum service of sick leave policies. Not by severance (Pay rules) or the anniversary leave year.
+- `LeaveType.carryIntoRenewal`, with `services/contract-renewal.ts` deciding by dates whether the next contract is a renewal. The year-end job, the staff preview, the loss warnings and the payout all ask it.
+- With no earlier contract on file, service starts at the first contract, not at an older hire date: nothing is assumed.

@@ -83,7 +83,7 @@ export default async function EditEmploymentContractPage({
       sourceContract={sourceContract}
       allowanceCategories={allowanceCategories}
       leaveEntitlementDefaults={leaveEntitlementDefaults}
-      profileAmounts={await getContractProfileAmounts(id)}
+      profileAmounts={await getContractProfileAmounts(id, contractId)}
       departments={departments}
       mode="edit"
       employment={employmentSetup}

@@ -12,6 +12,8 @@ import {
   splitSickDays,
   type LeaveDayPortion,
 } from "@/src/modules/hr/lib/sick-case";
+import { loadServiceStart } from "@/src/modules/hr/services/leave-service";
+import { loadOrganizationLeaveCounting } from "@/src/modules/hr/services/rolling-leave-cycles";
 import { resolveSickPolicy, type SickPolicyPerson } from "@/src/modules/hr/lib/sick-policy";
 import { isLeaveOverlapBlockingStatus } from "@/src/modules/hr/lib/leave-category-pipeline-runtime";
 
@@ -170,7 +172,12 @@ export async function planExtendedSickLeave(input: {
       stages: { orderBy: { sortOrder: "asc" }, select: { name: true, length: true, unit: true, dayBasis: true, payClassId: true, payClass: { select: { name: true } } } },
     },
   });
-  if (!joinCase && !meetsMinimumService(person.hireDate, extendedFrom, version.minimumServiceMonths)) {
+  const serviceStart = async () => {
+    const counting = await loadOrganizationLeaveCounting(prisma, input.organizationId);
+    const from = (await loadServiceStart(prisma, { id: input.employeeId, hireDate: new Date(`${person.hireDate}T00:00:00.000Z`) }, counting, input.contractId))(new Date(`${extendedFrom}T00:00:00.000Z`));
+    return from ? iso(from) : person.hireDate;
+  };
+  if (!joinCase && version.minimumServiceMonths && !meetsMinimumService(await serviceStart(), extendedFrom, version.minimumServiceMonths)) {
     throw new Error(`${refusedBase}. ${chosen.policyName} needs ${version.minimumServiceMonths} months of service before sick leave can go past the balance.`);
   }
 

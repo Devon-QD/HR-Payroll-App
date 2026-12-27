@@ -20,7 +20,7 @@ const windows = (cycles: { start: Date; end: Date }[]) =>
 
 describe("leave year setting", () => {
   it("defaults to the contract period when missing or unreadable", () => {
-    const counting = { partMonths: "WHOLE_MONTH", serviceMonths: "COMPLETED" };
+    const counting = { partMonths: "WHOLE_MONTH", serviceMonths: "COMPLETED", serviceFrom: "HIRE_DATE", serviceBreakDays: 0 };
     expect(parseLeaveYearSettings(null)).toEqual({ basis: "CONTRACT_PERIOD", ...counting });
     expect(parseLeaveYearSettings({ basis: "FISCAL" })).toEqual({
       basis: "CONTRACT_PERIOD",

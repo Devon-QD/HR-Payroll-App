@@ -5,6 +5,7 @@ import { selectGrantRules, serviceMonthsFor } from "@/src/modules/hr/lib/contrac
 import { leaveTermsOn } from "@/src/modules/hr/lib/employment-profile";
 import { utcDay, type LeaveCounting } from "@/src/modules/hr/lib/leave-year";
 import { matchProfileAmount, type AmountFacts, type ProfileAmount } from "@/src/modules/hr/lib/profile-amount";
+import { loadServiceStart } from "@/src/modules/hr/services/leave-service";
 import { salaryOn, toSalarySteps } from "@/src/modules/payroll/lib/payroll-period-adjustments";
 
 type Db = Prisma.TransactionClient | typeof prisma;
@@ -39,7 +40,7 @@ const fromAmount = (row: ProfileAmount): LeaveGrantRule => ({
 /** Salary, job class and service on a day, for choosing a profile amount. */
 export async function loadAmountFacts(
   db: Db,
-  input: { contractId: string; hireDate: Date | null; serviceMonths: LeaveCounting["serviceMonths"] },
+  input: { contractId: string; serviceStart: (on: Date) => Date | null; serviceMonths: LeaveCounting["serviceMonths"] },
 ): Promise<(on: Date) => AmountFacts> {
   const contract = await db.employmentContract.findUnique({
     where: { id: input.contractId },
@@ -53,8 +54,12 @@ export async function loadAmountFacts(
   });
   const salary = contract?.payBasis === "SALARIED" ? { baseSalary: contract.baseSalary == null ? null : Number(contract.baseSalary), salarySteps: toSalarySteps(contract.salarySteps) } : null;
   const jobClassificationId = (contract?.position ?? contract?.employee.position)?.jobClassificationId ?? null;
+  const service = (on: Date) => {
+    const start = input.serviceStart(on);
+    return start ? serviceMonthsFor(start, on, input.serviceMonths) : null;
+  };
   return (on) => ({
-    serviceMonths: input.hireDate ? serviceMonthsFor(input.hireDate, on, input.serviceMonths) : null,
+    serviceMonths: service(on),
     salary: salary ? salaryOn(salary, on.toISOString().slice(0, 10)) : null,
     jobClassificationId,
   });
@@ -76,7 +81,7 @@ export async function loadLeaveGrantRules(
     employmentType: EmploymentType | null;
     hireDate: Date | null;
     leaveTypeIds: string[];
-    counting: Pick<LeaveCounting, "serviceMonths">;
+    counting: Pick<LeaveCounting, "serviceMonths" | "serviceFrom" | "serviceBreakDays">;
     /** Amounts that balances already there came from. */
     keptAmountIds?: (string | null)[];
   },
@@ -104,13 +109,15 @@ export async function loadLeaveGrantRules(
   });
   const assignments = await getProfileAssignments(input.employeeId, db);
   const hasAmounts = assignments.some((row) => row.versions.some((version) => (version.amounts ?? []).length > 0));
-  const facts = hasAmounts && input.contractId ? await loadAmountFacts(db, { contractId: input.contractId, hireDate: input.hireDate, serviceMonths: input.counting.serviceMonths }) : null;
+  const serviceStart = await loadServiceStart(db, { id: input.employeeId, hireDate: input.hireDate }, input.counting, input.contractId);
+  const facts = hasAmounts && input.contractId ? await loadAmountFacts(db, { contractId: input.contractId, serviceStart, serviceMonths: input.counting.serviceMonths }) : null;
   const keptIds = [...new Set((input.keptAmountIds ?? []).filter((id): id is string => id != null))];
   const kept = new Map((keptIds.length > 0 ? await db.employmentProfileAmount.findMany({ where: { id: { in: keptIds } }, select: profileAmountSelect }) : []).map((row) => [row.id, toProfileAmount(row)]));
 
   const organizationRule = (leaveTypeId: string, day: Date): LeaveGrantRule | null => {
     const effective = rules.filter((rule) => rule.leaveTypeId === leaveTypeId && utcDay(rule.effectiveFrom) <= day && (rule.effectiveTo == null || utcDay(rule.effectiveTo) >= day));
-    const rule = selectGrantRules(effective, input.hireDate ? serviceMonthsFor(input.hireDate, day, input.counting.serviceMonths) : null)[0];
+    const from = serviceStart(day);
+    const rule = selectGrantRules(effective, from ? serviceMonthsFor(from, day, input.counting.serviceMonths) : null)[0];
     if (!rule) return null;
     return { annualEntitlement: Number(rule.annualEntitlement), accrualMethod: rule.accrualMethod, prorateFirstYear: rule.prorateFirstYear, prorateFinalYear: rule.prorateFinalYear, profileAmountId: null };
   };

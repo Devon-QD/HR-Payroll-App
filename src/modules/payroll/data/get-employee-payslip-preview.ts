@@ -937,6 +937,8 @@ function buildEmployeePayslipPreview(
     for (const balance of payout.candidates) {
       if (balance.cycleStart > lastDay || balance.cycleEnd < lastDay) continue;
       if (payout.followedByAnother && !leaveIsLostAtContractEnd(balance.leaveYearBasis)) continue;
+      // Already paid stays paid; otherwise the days are in the renewal.
+      if (balance.goesIntoRenewal && balance.paidQuantity == null) continue;
       const { quantity } = leavePayoutQuantity(balance, lastDay);
       if (quantity <= 0) continue;
       const { amount, detail } = leavePayoutAmount({

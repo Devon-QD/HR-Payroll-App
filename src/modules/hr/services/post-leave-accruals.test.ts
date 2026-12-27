@@ -13,6 +13,7 @@ vi.mock("@/lib/prisma", () => ({
       update: (...args: unknown[]) => updateBalance(...args),
     },
     domainSetting: { findUnique: async () => null },
+    employeeRecognisedService: { findMany: async () => [] },
     leaveBalanceTransaction: {
       findFirst: (...args: unknown[]) => findFirstTransaction(...args),
       create: (...args: unknown[]) => createTransaction(...args),

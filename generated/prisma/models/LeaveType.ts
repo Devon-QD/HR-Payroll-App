@@ -72,6 +72,7 @@ export type LeaveTypeMinAggregateOutputType = {
   waitBeforeUseMonths: number | null
   waitCountsEachYear: boolean | null
   payOutAtContractEnd: boolean | null
+  carryIntoRenewal: boolean | null
   offsetsNisBenefit: boolean | null
   chargesWeekendBetween: boolean | null
   countsCalendarDays: boolean | null
@@ -113,6 +114,7 @@ export type LeaveTypeMaxAggregateOutputType = {
   waitBeforeUseMonths: number | null
   waitCountsEachYear: boolean | null
   payOutAtContractEnd: boolean | null
+  carryIntoRenewal: boolean | null
   offsetsNisBenefit: boolean | null
   chargesWeekendBetween: boolean | null
   countsCalendarDays: boolean | null
@@ -154,6 +156,7 @@ export type LeaveTypeCountAggregateOutputType = {
   waitBeforeUseMonths: number
   waitCountsEachYear: number
   payOutAtContractEnd: number
+  carryIntoRenewal: number
   paySteps: number
   offsetsNisBenefit: number
   chargesWeekendBetween: number
@@ -222,6 +225,7 @@ export type LeaveTypeMinAggregateInputType = {
   waitBeforeUseMonths?: true
   waitCountsEachYear?: true
   payOutAtContractEnd?: true
+  carryIntoRenewal?: true
   offsetsNisBenefit?: true
   chargesWeekendBetween?: true
   countsCalendarDays?: true
@@ -263,6 +267,7 @@ export type LeaveTypeMaxAggregateInputType = {
   waitBeforeUseMonths?: true
   waitCountsEachYear?: true
   payOutAtContractEnd?: true
+  carryIntoRenewal?: true
   offsetsNisBenefit?: true
   chargesWeekendBetween?: true
   countsCalendarDays?: true
@@ -304,6 +309,7 @@ export type LeaveTypeCountAggregateInputType = {
   waitBeforeUseMonths?: true
   waitCountsEachYear?: true
   payOutAtContractEnd?: true
+  carryIntoRenewal?: true
   paySteps?: true
   offsetsNisBenefit?: true
   chargesWeekendBetween?: true
@@ -433,6 +439,7 @@ export type LeaveTypeGroupByOutputType = {
   waitBeforeUseMonths: number | null
   waitCountsEachYear: boolean
   payOutAtContractEnd: boolean
+  carryIntoRenewal: boolean
   paySteps: runtime.JsonValue | null
   offsetsNisBenefit: boolean
   chargesWeekendBetween: boolean | null
@@ -498,6 +505,7 @@ export type LeaveTypeWhereInput = {
   waitBeforeUseMonths?: Prisma.IntNullableFilter<"LeaveType"> | number | null
   waitCountsEachYear?: Prisma.BoolFilter<"LeaveType"> | boolean
   payOutAtContractEnd?: Prisma.BoolFilter<"LeaveType"> | boolean
+  carryIntoRenewal?: Prisma.BoolFilter<"LeaveType"> | boolean
   paySteps?: Prisma.JsonNullableFilter<"LeaveType">
   offsetsNisBenefit?: Prisma.BoolFilter<"LeaveType"> | boolean
   chargesWeekendBetween?: Prisma.BoolNullableFilter<"LeaveType"> | boolean | null
@@ -553,6 +561,7 @@ export type LeaveTypeOrderByWithRelationInput = {
   waitBeforeUseMonths?: Prisma.SortOrderInput | Prisma.SortOrder
   waitCountsEachYear?: Prisma.SortOrder
   payOutAtContractEnd?: Prisma.SortOrder
+  carryIntoRenewal?: Prisma.SortOrder
   paySteps?: Prisma.SortOrderInput | Prisma.SortOrder
   offsetsNisBenefit?: Prisma.SortOrder
   chargesWeekendBetween?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -613,6 +622,7 @@ export type LeaveTypeWhereUniqueInput = Prisma.AtLeast<{
   waitBeforeUseMonths?: Prisma.IntNullableFilter<"LeaveType"> | number | null
   waitCountsEachYear?: Prisma.BoolFilter<"LeaveType"> | boolean
   payOutAtContractEnd?: Prisma.BoolFilter<"LeaveType"> | boolean
+  carryIntoRenewal?: Prisma.BoolFilter<"LeaveType"> | boolean
   paySteps?: Prisma.JsonNullableFilter<"LeaveType">
   offsetsNisBenefit?: Prisma.BoolFilter<"LeaveType"> | boolean
   chargesWeekendBetween?: Prisma.BoolNullableFilter<"LeaveType"> | boolean | null
@@ -668,6 +678,7 @@ export type LeaveTypeOrderByWithAggregationInput = {
   waitBeforeUseMonths?: Prisma.SortOrderInput | Prisma.SortOrder
   waitCountsEachYear?: Prisma.SortOrder
   payOutAtContractEnd?: Prisma.SortOrder
+  carryIntoRenewal?: Prisma.SortOrder
   paySteps?: Prisma.SortOrderInput | Prisma.SortOrder
   offsetsNisBenefit?: Prisma.SortOrder
   chargesWeekendBetween?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -718,6 +729,7 @@ export type LeaveTypeScalarWhereWithAggregatesInput = {
   waitBeforeUseMonths?: Prisma.IntNullableWithAggregatesFilter<"LeaveType"> | number | null
   waitCountsEachYear?: Prisma.BoolWithAggregatesFilter<"LeaveType"> | boolean
   payOutAtContractEnd?: Prisma.BoolWithAggregatesFilter<"LeaveType"> | boolean
+  carryIntoRenewal?: Prisma.BoolWithAggregatesFilter<"LeaveType"> | boolean
   paySteps?: Prisma.JsonNullableWithAggregatesFilter<"LeaveType">
   offsetsNisBenefit?: Prisma.BoolWithAggregatesFilter<"LeaveType"> | boolean
   chargesWeekendBetween?: Prisma.BoolNullableWithAggregatesFilter<"LeaveType"> | boolean | null
@@ -759,6 +771,7 @@ export type LeaveTypeCreateInput = {
   waitBeforeUseMonths?: number | null
   waitCountsEachYear?: boolean
   payOutAtContractEnd?: boolean
+  carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
@@ -813,6 +826,7 @@ export type LeaveTypeUncheckedCreateInput = {
   waitBeforeUseMonths?: number | null
   waitCountsEachYear?: boolean
   payOutAtContractEnd?: boolean
+  carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
@@ -865,6 +879,7 @@ export type LeaveTypeUpdateInput = {
   waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -919,6 +934,7 @@ export type LeaveTypeUncheckedUpdateInput = {
   waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -972,6 +988,7 @@ export type LeaveTypeCreateManyInput = {
   waitBeforeUseMonths?: number | null
   waitCountsEachYear?: boolean
   payOutAtContractEnd?: boolean
+  carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
@@ -1013,6 +1030,7 @@ export type LeaveTypeUpdateManyMutationInput = {
   waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -1054,6 +1072,7 @@ export type LeaveTypeUncheckedUpdateManyInput = {
   waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -1121,6 +1140,7 @@ export type LeaveTypeCountOrderByAggregateInput = {
   waitBeforeUseMonths?: Prisma.SortOrder
   waitCountsEachYear?: Prisma.SortOrder
   payOutAtContractEnd?: Prisma.SortOrder
+  carryIntoRenewal?: Prisma.SortOrder
   paySteps?: Prisma.SortOrder
   offsetsNisBenefit?: Prisma.SortOrder
   chargesWeekendBetween?: Prisma.SortOrder
@@ -1175,6 +1195,7 @@ export type LeaveTypeMaxOrderByAggregateInput = {
   waitBeforeUseMonths?: Prisma.SortOrder
   waitCountsEachYear?: Prisma.SortOrder
   payOutAtContractEnd?: Prisma.SortOrder
+  carryIntoRenewal?: Prisma.SortOrder
   offsetsNisBenefit?: Prisma.SortOrder
   chargesWeekendBetween?: Prisma.SortOrder
   countsCalendarDays?: Prisma.SortOrder
@@ -1216,6 +1237,7 @@ export type LeaveTypeMinOrderByAggregateInput = {
   waitBeforeUseMonths?: Prisma.SortOrder
   waitCountsEachYear?: Prisma.SortOrder
   payOutAtContractEnd?: Prisma.SortOrder
+  carryIntoRenewal?: Prisma.SortOrder
   offsetsNisBenefit?: Prisma.SortOrder
   chargesWeekendBetween?: Prisma.SortOrder
   countsCalendarDays?: Prisma.SortOrder
@@ -1551,6 +1573,7 @@ export type LeaveTypeCreateWithoutOrganizationInput = {
   waitBeforeUseMonths?: number | null
   waitCountsEachYear?: boolean
   payOutAtContractEnd?: boolean
+  carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
@@ -1603,6 +1626,7 @@ export type LeaveTypeUncheckedCreateWithoutOrganizationInput = {
   waitBeforeUseMonths?: number | null
   waitCountsEachYear?: boolean
   payOutAtContractEnd?: boolean
+  carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
@@ -1685,6 +1709,7 @@ export type LeaveTypeScalarWhereInput = {
   waitBeforeUseMonths?: Prisma.IntNullableFilter<"LeaveType"> | number | null
   waitCountsEachYear?: Prisma.BoolFilter<"LeaveType"> | boolean
   payOutAtContractEnd?: Prisma.BoolFilter<"LeaveType"> | boolean
+  carryIntoRenewal?: Prisma.BoolFilter<"LeaveType"> | boolean
   paySteps?: Prisma.JsonNullableFilter<"LeaveType">
   offsetsNisBenefit?: Prisma.BoolFilter<"LeaveType"> | boolean
   chargesWeekendBetween?: Prisma.BoolNullableFilter<"LeaveType"> | boolean | null
@@ -1726,6 +1751,7 @@ export type LeaveTypeCreateWithoutLinkedFromInput = {
   waitBeforeUseMonths?: number | null
   waitCountsEachYear?: boolean
   payOutAtContractEnd?: boolean
+  carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
@@ -1779,6 +1805,7 @@ export type LeaveTypeUncheckedCreateWithoutLinkedFromInput = {
   waitBeforeUseMonths?: number | null
   waitCountsEachYear?: boolean
   payOutAtContractEnd?: boolean
+  carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
@@ -1835,6 +1862,7 @@ export type LeaveTypeCreateWithoutLinkedLeaveTypeInput = {
   waitBeforeUseMonths?: number | null
   waitCountsEachYear?: boolean
   payOutAtContractEnd?: boolean
+  carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
@@ -1888,6 +1916,7 @@ export type LeaveTypeUncheckedCreateWithoutLinkedLeaveTypeInput = {
   waitBeforeUseMonths?: number | null
   waitCountsEachYear?: boolean
   payOutAtContractEnd?: boolean
+  carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
@@ -1960,6 +1989,7 @@ export type LeaveTypeUpdateWithoutLinkedFromInput = {
   waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -2013,6 +2043,7 @@ export type LeaveTypeUncheckedUpdateWithoutLinkedFromInput = {
   waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -2080,6 +2111,7 @@ export type LeaveTypeCreateWithoutEntitlementRulesInput = {
   waitBeforeUseMonths?: number | null
   waitCountsEachYear?: boolean
   payOutAtContractEnd?: boolean
+  carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
@@ -2133,6 +2165,7 @@ export type LeaveTypeUncheckedCreateWithoutEntitlementRulesInput = {
   waitBeforeUseMonths?: number | null
   waitCountsEachYear?: boolean
   payOutAtContractEnd?: boolean
+  carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
@@ -2200,6 +2233,7 @@ export type LeaveTypeUpdateWithoutEntitlementRulesInput = {
   waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -2253,6 +2287,7 @@ export type LeaveTypeUncheckedUpdateWithoutEntitlementRulesInput = {
   waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -2304,6 +2339,7 @@ export type LeaveTypeCreateWithoutBalancesInput = {
   waitBeforeUseMonths?: number | null
   waitCountsEachYear?: boolean
   payOutAtContractEnd?: boolean
+  carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
@@ -2357,6 +2393,7 @@ export type LeaveTypeUncheckedCreateWithoutBalancesInput = {
   waitBeforeUseMonths?: number | null
   waitCountsEachYear?: boolean
   payOutAtContractEnd?: boolean
+  carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
@@ -2424,6 +2461,7 @@ export type LeaveTypeUpdateWithoutBalancesInput = {
   waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -2477,6 +2515,7 @@ export type LeaveTypeUncheckedUpdateWithoutBalancesInput = {
   waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -2528,6 +2567,7 @@ export type LeaveTypeCreateWithoutTransactionsInput = {
   waitBeforeUseMonths?: number | null
   waitCountsEachYear?: boolean
   payOutAtContractEnd?: boolean
+  carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
@@ -2581,6 +2621,7 @@ export type LeaveTypeUncheckedCreateWithoutTransactionsInput = {
   waitBeforeUseMonths?: number | null
   waitCountsEachYear?: boolean
   payOutAtContractEnd?: boolean
+  carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
@@ -2648,6 +2689,7 @@ export type LeaveTypeUpdateWithoutTransactionsInput = {
   waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -2701,6 +2743,7 @@ export type LeaveTypeUncheckedUpdateWithoutTransactionsInput = {
   waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -2752,6 +2795,7 @@ export type LeaveTypeCreateWithoutOverridesInput = {
   waitBeforeUseMonths?: number | null
   waitCountsEachYear?: boolean
   payOutAtContractEnd?: boolean
+  carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
@@ -2805,6 +2849,7 @@ export type LeaveTypeUncheckedCreateWithoutOverridesInput = {
   waitBeforeUseMonths?: number | null
   waitCountsEachYear?: boolean
   payOutAtContractEnd?: boolean
+  carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
@@ -2872,6 +2917,7 @@ export type LeaveTypeUpdateWithoutOverridesInput = {
   waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -2925,6 +2971,7 @@ export type LeaveTypeUncheckedUpdateWithoutOverridesInput = {
   waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -2976,6 +3023,7 @@ export type LeaveTypeCreateWithoutRequestsInput = {
   waitBeforeUseMonths?: number | null
   waitCountsEachYear?: boolean
   payOutAtContractEnd?: boolean
+  carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
@@ -3029,6 +3077,7 @@ export type LeaveTypeUncheckedCreateWithoutRequestsInput = {
   waitBeforeUseMonths?: number | null
   waitCountsEachYear?: boolean
   payOutAtContractEnd?: boolean
+  carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
@@ -3085,6 +3134,7 @@ export type LeaveTypeCreateWithoutLinkedRequestsInput = {
   waitBeforeUseMonths?: number | null
   waitCountsEachYear?: boolean
   payOutAtContractEnd?: boolean
+  carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
@@ -3138,6 +3188,7 @@ export type LeaveTypeUncheckedCreateWithoutLinkedRequestsInput = {
   waitBeforeUseMonths?: number | null
   waitCountsEachYear?: boolean
   payOutAtContractEnd?: boolean
+  carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
@@ -3205,6 +3256,7 @@ export type LeaveTypeUpdateWithoutRequestsInput = {
   waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -3258,6 +3310,7 @@ export type LeaveTypeUncheckedUpdateWithoutRequestsInput = {
   waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -3320,6 +3373,7 @@ export type LeaveTypeUpdateWithoutLinkedRequestsInput = {
   waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -3373,6 +3427,7 @@ export type LeaveTypeUncheckedUpdateWithoutLinkedRequestsInput = {
   waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -3424,6 +3479,7 @@ export type LeaveTypeCreateWithoutDocumentRulesInput = {
   waitBeforeUseMonths?: number | null
   waitCountsEachYear?: boolean
   payOutAtContractEnd?: boolean
+  carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
@@ -3477,6 +3533,7 @@ export type LeaveTypeUncheckedCreateWithoutDocumentRulesInput = {
   waitBeforeUseMonths?: number | null
   waitCountsEachYear?: boolean
   payOutAtContractEnd?: boolean
+  carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
@@ -3544,6 +3601,7 @@ export type LeaveTypeUpdateWithoutDocumentRulesInput = {
   waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -3597,6 +3655,7 @@ export type LeaveTypeUncheckedUpdateWithoutDocumentRulesInput = {
   waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -3648,6 +3707,7 @@ export type LeaveTypeCreateWithoutEventVersionsInput = {
   waitBeforeUseMonths?: number | null
   waitCountsEachYear?: boolean
   payOutAtContractEnd?: boolean
+  carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
@@ -3701,6 +3761,7 @@ export type LeaveTypeUncheckedCreateWithoutEventVersionsInput = {
   waitBeforeUseMonths?: number | null
   waitCountsEachYear?: boolean
   payOutAtContractEnd?: boolean
+  carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
@@ -3768,6 +3829,7 @@ export type LeaveTypeUpdateWithoutEventVersionsInput = {
   waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -3821,6 +3883,7 @@ export type LeaveTypeUncheckedUpdateWithoutEventVersionsInput = {
   waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -3872,6 +3935,7 @@ export type LeaveTypeCreateWithoutProfileLeaveInput = {
   waitBeforeUseMonths?: number | null
   waitCountsEachYear?: boolean
   payOutAtContractEnd?: boolean
+  carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
@@ -3925,6 +3989,7 @@ export type LeaveTypeUncheckedCreateWithoutProfileLeaveInput = {
   waitBeforeUseMonths?: number | null
   waitCountsEachYear?: boolean
   payOutAtContractEnd?: boolean
+  carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
@@ -3992,6 +4057,7 @@ export type LeaveTypeUpdateWithoutProfileLeaveInput = {
   waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -4045,6 +4111,7 @@ export type LeaveTypeUncheckedUpdateWithoutProfileLeaveInput = {
   waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -4096,6 +4163,7 @@ export type LeaveTypeCreateWithoutProfileAmountsInput = {
   waitBeforeUseMonths?: number | null
   waitCountsEachYear?: boolean
   payOutAtContractEnd?: boolean
+  carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
@@ -4149,6 +4217,7 @@ export type LeaveTypeUncheckedCreateWithoutProfileAmountsInput = {
   waitBeforeUseMonths?: number | null
   waitCountsEachYear?: boolean
   payOutAtContractEnd?: boolean
+  carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
@@ -4216,6 +4285,7 @@ export type LeaveTypeUpdateWithoutProfileAmountsInput = {
   waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -4269,6 +4339,7 @@ export type LeaveTypeUncheckedUpdateWithoutProfileAmountsInput = {
   waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -4320,6 +4391,7 @@ export type LeaveTypeCreateManyOrganizationInput = {
   waitBeforeUseMonths?: number | null
   waitCountsEachYear?: boolean
   payOutAtContractEnd?: boolean
+  carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
@@ -4361,6 +4433,7 @@ export type LeaveTypeUpdateWithoutOrganizationInput = {
   waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -4413,6 +4486,7 @@ export type LeaveTypeUncheckedUpdateWithoutOrganizationInput = {
   waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -4465,6 +4539,7 @@ export type LeaveTypeUncheckedUpdateManyWithoutOrganizationInput = {
   waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -4507,6 +4582,7 @@ export type LeaveTypeCreateManyLinkedLeaveTypeInput = {
   waitBeforeUseMonths?: number | null
   waitCountsEachYear?: boolean
   payOutAtContractEnd?: boolean
+  carryIntoRenewal?: boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean | null
@@ -4547,6 +4623,7 @@ export type LeaveTypeUpdateWithoutLinkedLeaveTypeInput = {
   waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -4600,6 +4677,7 @@ export type LeaveTypeUncheckedUpdateWithoutLinkedLeaveTypeInput = {
   waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -4652,6 +4730,7 @@ export type LeaveTypeUncheckedUpdateManyWithoutLinkedLeaveTypeInput = {
   waitBeforeUseMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waitCountsEachYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payOutAtContractEnd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  carryIntoRenewal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   paySteps?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   offsetsNisBenefit?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chargesWeekendBetween?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -4814,6 +4893,7 @@ export type LeaveTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   waitBeforeUseMonths?: boolean
   waitCountsEachYear?: boolean
   payOutAtContractEnd?: boolean
+  carryIntoRenewal?: boolean
   paySteps?: boolean
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean
@@ -4870,6 +4950,7 @@ export type LeaveTypeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   waitBeforeUseMonths?: boolean
   waitCountsEachYear?: boolean
   payOutAtContractEnd?: boolean
+  carryIntoRenewal?: boolean
   paySteps?: boolean
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean
@@ -4914,6 +4995,7 @@ export type LeaveTypeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   waitBeforeUseMonths?: boolean
   waitCountsEachYear?: boolean
   payOutAtContractEnd?: boolean
+  carryIntoRenewal?: boolean
   paySteps?: boolean
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean
@@ -4958,6 +5040,7 @@ export type LeaveTypeSelectScalar = {
   waitBeforeUseMonths?: boolean
   waitCountsEachYear?: boolean
   payOutAtContractEnd?: boolean
+  carryIntoRenewal?: boolean
   paySteps?: boolean
   offsetsNisBenefit?: boolean
   chargesWeekendBetween?: boolean
@@ -4978,7 +5061,7 @@ export type LeaveTypeSelectScalar = {
   updatedAt?: boolean
 }
 
-export type LeaveTypeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "description" | "category" | "unit" | "isPaid" | "requiresBalance" | "requiresDocument" | "documentRequiredAfter" | "minimumNoticeDays" | "maximumConsecutiveDays" | "allowsHalfDay" | "allowsNegativeBalance" | "carryForwardAllowed" | "carryForwardLimit" | "carryForwardExpiryDays" | "waitBeforeUseMonths" | "waitCountsEachYear" | "payOutAtContractEnd" | "paySteps" | "offsetsNisBenefit" | "chargesWeekendBetween" | "countsCalendarDays" | "balanceLink" | "linkedLeaveTypeId" | "documentRulesMatch" | "missingDocumentMode" | "documentDueDays" | "documentReminderDays" | "allowsDocumentWaiver" | "leaveYearBasis" | "colour" | "sortOrder" | "isSystem" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["leaveType"]>
+export type LeaveTypeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "description" | "category" | "unit" | "isPaid" | "requiresBalance" | "requiresDocument" | "documentRequiredAfter" | "minimumNoticeDays" | "maximumConsecutiveDays" | "allowsHalfDay" | "allowsNegativeBalance" | "carryForwardAllowed" | "carryForwardLimit" | "carryForwardExpiryDays" | "waitBeforeUseMonths" | "waitCountsEachYear" | "payOutAtContractEnd" | "carryIntoRenewal" | "paySteps" | "offsetsNisBenefit" | "chargesWeekendBetween" | "countsCalendarDays" | "balanceLink" | "linkedLeaveTypeId" | "documentRulesMatch" | "missingDocumentMode" | "documentDueDays" | "documentReminderDays" | "allowsDocumentWaiver" | "leaveYearBasis" | "colour" | "sortOrder" | "isSystem" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["leaveType"]>
 export type LeaveTypeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   entitlementRules?: boolean | Prisma.LeaveType$entitlementRulesArgs<ExtArgs>
@@ -5056,6 +5139,11 @@ export type $LeaveTypePayload<ExtArgs extends runtime.Types.Extensions.InternalA
      * at contract end (the person leaves, or leave years follow the contract).
      */
     payOutAtContractEnd: boolean
+    /**
+     * Contract years: unused leave carries into the next contract when that
+     * contract is a renewal (Leave year settings say how long a break can be).
+     */
+    carryIntoRenewal: boolean
     /**
      * Pay while on this leave in steps (Pay engine); null pays in full.
      */
@@ -5564,6 +5652,7 @@ export interface LeaveTypeFieldRefs {
   readonly waitBeforeUseMonths: Prisma.FieldRef<"LeaveType", 'Int'>
   readonly waitCountsEachYear: Prisma.FieldRef<"LeaveType", 'Boolean'>
   readonly payOutAtContractEnd: Prisma.FieldRef<"LeaveType", 'Boolean'>
+  readonly carryIntoRenewal: Prisma.FieldRef<"LeaveType", 'Boolean'>
   readonly paySteps: Prisma.FieldRef<"LeaveType", 'Json'>
   readonly offsetsNisBenefit: Prisma.FieldRef<"LeaveType", 'Boolean'>
   readonly chargesWeekendBetween: Prisma.FieldRef<"LeaveType", 'Boolean'>
