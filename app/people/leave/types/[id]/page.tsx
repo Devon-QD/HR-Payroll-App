@@ -89,8 +89,11 @@ export default async function LeaveTypeDetailPage({
         <div>
           <p className="text-xs text-muted-foreground">Balance</p>
           <p className="mt-1 text-sm font-medium">
-            {leaveType.requiresBalance ? "Uses a balance" : "No balance"}
+            {leaveType.balanceLink === "SHARED" ? `Uses ${leaveType.linkedLeaveTypeName}` : leaveType.requiresBalance ? "Uses a balance" : "No balance"}
           </p>
+          {leaveType.balanceLink === "ALSO_FROM" ? <p className="mt-0.5 text-xs text-muted-foreground">Each day also comes off {leaveType.linkedLeaveTypeName}</p> : null}
+          {leaveType.balanceLink === "WHEN_USED_UP" ? <p className="mt-0.5 text-xs text-muted-foreground">Then uses {leaveType.linkedLeaveTypeName}</p> : null}
+          {leaveType.countsCalendarDays ? <p className="mt-0.5 text-xs text-muted-foreground">Counted in calendar days</p> : null}
         </div>
         <div>
           <p className="text-xs text-muted-foreground">Documents</p>

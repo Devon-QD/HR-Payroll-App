@@ -21,6 +21,8 @@ export type SettledLeave = {
   /** Sick days past the balance (take nothing from it); null = none. */
   extendedQuantity: Prisma.Decimal | null;
   vacationSliceQuantity: Prisma.Decimal | null;
+  /** Days from its own balance when the rest came from another leave; null = all. */
+  ownBalanceQuantity: Prisma.Decimal | null;
 };
 
 const MOVE = {

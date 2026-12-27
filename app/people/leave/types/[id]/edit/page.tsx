@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { LeaveTypeForm } from "@/src/modules/hr/components/leave-type-form";
-import { getLeaveDocumentKindOptions, getLeaveTypeDetail } from "@/src/modules/hr/data/get-leave-types";
+import { getLeaveDocumentKindOptions, getLeaveTypeDetail, getLinkableLeaveTypes } from "@/src/modules/hr/data/get-leave-types";
 import { requireLeaveManageAccess } from "@/src/modules/hr/data/require-people-access";
 
 export const metadata: Metadata = {
@@ -30,5 +30,7 @@ export default async function EditLeaveTypePage({
     leaveType.documentRules.map((rule) => rule.documentKindId).filter((kindId): kindId is string => Boolean(kindId)),
   );
 
-  return <LeaveTypeForm leaveType={leaveType} documentKinds={documentKinds} />;
+  const linkable = await getLinkableLeaveTypes(leaveType.organizationId, leaveType.id, leaveType.linkedLeaveTypeId);
+
+  return <LeaveTypeForm leaveType={leaveType} documentKinds={documentKinds} linkable={linkable} />;
 }

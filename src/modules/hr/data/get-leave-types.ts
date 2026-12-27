@@ -1,5 +1,6 @@
 import { parseLeavePaySteps, type LeavePaySteps } from "@/src/modules/payroll/lib/leave-pay-steps";
 import { prisma } from "@/lib/prisma";
+import type { LeaveBalanceLink } from "@/src/modules/hr/lib/leave-balance-link";
 import { LEAVE_DOCUMENT_RULES_SELECT, toLeaveDocumentRule, type LeaveDocumentRule, type LeaveMissingDocumentMode, type LeaveRuleMatch } from "@/src/modules/hr/lib/leave-document-rules";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 
@@ -33,6 +34,12 @@ export type LeaveTypeListRecord = {
   offsetsNisBenefit: boolean;
   /** Charge a weekend between two leave days. Null: only for sick leave. */
   chargesWeekendBetween: boolean | null;
+  /** Every day counts, weekends and holidays too. */
+  countsCalendarDays: boolean;
+  /** How it draws on another leave's days; null: it doesn't. */
+  balanceLink: LeaveBalanceLink | null;
+  linkedLeaveTypeId: string | null;
+  linkedLeaveTypeName: string | null;
   /** Pay while on this leave in steps; null pays in full. */
   paySteps: LeavePaySteps | null;
   /** Null = follows the organisation's leave year. */
@@ -49,6 +56,15 @@ export async function getLeaveDocumentKindOptions(organizationId: string, includ
     where: { organizationId, OR: [{ isActive: true }, { id: { in: includeIds } }] },
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
     select: { id: true, name: true, isActive: true },
+  });
+}
+
+/** Leave another leave type can take days from: active, with its own balance, and not linked itself. */
+export async function getLinkableLeaveTypes(organizationId: string, exceptId: string | null, includeId: string | null = null) {
+  return prisma.leaveType.findMany({
+    where: { organizationId, id: exceptId ? { not: exceptId } : undefined, OR: [{ isActive: true, requiresBalance: true, balanceLink: null, category: { not: "PERSONAL" } }, ...(includeId ? [{ id: includeId }] : [])] },
+    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+    select: { id: true, name: true },
   });
 }
 
@@ -101,6 +117,9 @@ export async function getLeaveTypes(): Promise<LeaveTypeListRecord[]> {
       payOutAtContractEnd: true,
       offsetsNisBenefit: true,
       chargesWeekendBetween: true,
+      countsCalendarDays: true,
+      balanceLink: true,
+      linkedLeaveType: { select: { id: true, name: true } },
       paySteps: true,
       leaveYearBasis: true,
       isSystem: true,
@@ -142,6 +161,10 @@ export async function getLeaveTypes(): Promise<LeaveTypeListRecord[]> {
     payOutAtContractEnd: leaveType.payOutAtContractEnd,
     offsetsNisBenefit: leaveType.offsetsNisBenefit,
     chargesWeekendBetween: leaveType.chargesWeekendBetween,
+    countsCalendarDays: leaveType.countsCalendarDays,
+    balanceLink: leaveType.balanceLink,
+    linkedLeaveTypeId: leaveType.linkedLeaveType?.id ?? null,
+    linkedLeaveTypeName: leaveType.linkedLeaveType?.name ?? null,
     paySteps: parseLeavePaySteps(leaveType.paySteps),
     leaveYearBasis: leaveType.leaveYearBasis,
     isSystem: leaveType.isSystem,
@@ -184,6 +207,7 @@ export async function getLeaveTypeDetail(
         orderBy: [{ priority: "desc" }, { effectiveFrom: "desc" }],
       },
       documentRules: LEAVE_DOCUMENT_RULES_SELECT,
+      linkedLeaveType: { select: { id: true, name: true } },
       _count: {
         select: {
           entitlementRules: true,
@@ -225,6 +249,10 @@ export async function getLeaveTypeDetail(
     payOutAtContractEnd: leaveType.payOutAtContractEnd,
     offsetsNisBenefit: leaveType.offsetsNisBenefit,
     chargesWeekendBetween: leaveType.chargesWeekendBetween,
+    countsCalendarDays: leaveType.countsCalendarDays,
+    balanceLink: leaveType.balanceLink,
+    linkedLeaveTypeId: leaveType.linkedLeaveType?.id ?? null,
+    linkedLeaveTypeName: leaveType.linkedLeaveType?.name ?? null,
     paySteps: parseLeavePaySteps(leaveType.paySteps),
     leaveYearBasis: leaveType.leaveYearBasis,
     isSystem: leaveType.isSystem,

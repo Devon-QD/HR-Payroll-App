@@ -316,6 +316,7 @@ export async function getLeaveRegisterReport(
         requiresDocument: true,
         documentRequiredAfter: true,
         chargesWeekendBetween: true,
+        countsCalendarDays: true,
       },
     }),
     prisma.employee.findMany({
@@ -541,7 +542,7 @@ export async function getLeaveRegisterReport(
       let days = request.days.map((day) => ({ date: iso(day.leaveDate), quantity: Number(day.quantity.toString()) }));
       if (days.length === 0) {
         days = scaleDaysToTotal(
-          buildChargeableLeaveDays(startDate, endDate, holidays, type?.category, type?.chargesWeekendBetween).map((d) => ({ date: d.date, quantity: d.quantity })),
+          buildChargeableLeaveDays(startDate, endDate, holidays, type?.category, type?.chargesWeekendBetween, type?.countsCalendarDays).map((d) => ({ date: d.date, quantity: d.quantity })),
           total,
         );
       }

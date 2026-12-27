@@ -121,6 +121,7 @@ export async function getSelfServiceProfileExtras(
         startDate: true,
         requestedQuantity: true,
         extendedQuantity: true,
+        ownBalanceQuantity: true,
       },
     }),
     getVacationForfeitureWarningForEmployee(employeeId),
@@ -178,7 +179,7 @@ export async function getSelfServiceProfileExtras(
     }
 
     // Extended sick days take nothing from the balance.
-    const quantity = balanceDaysOf(request);
+    const quantity = request.ownBalanceQuantity == null ? balanceDaysOf(request) : Number(request.ownBalanceQuantity.toString());
 
     if (!Number.isFinite(quantity) || quantity <= 0) {
       continue;

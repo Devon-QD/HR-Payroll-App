@@ -3,12 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { LeaveTypeCategory, Prisma } from "@/generated/prisma/client";
+import { LeaveTypeCategory, LeaveUnit, Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { isLeaveTypeCategory } from "@/src/modules/hr/lib/infer-leave-type-category";
+import { checkLeaveBalanceLink, isLeaveBalanceLink } from "@/src/modules/hr/lib/leave-balance-link";
 import { isLeaveYearBasis } from "@/src/modules/hr/lib/leave-year";
 import { checkLeavePaySteps, type LeavePaySteps } from "@/src/modules/payroll/lib/leave-pay-steps";
 import {
@@ -249,6 +250,9 @@ function validateLeaveType(formData: FormData) {
     ? categoryRaw
     : LeaveTypeCategory.OTHER;
 
+  const linkRaw = formData.get("balanceLink");
+  const balanceLink = category !== LeaveTypeCategory.PERSONAL && isLeaveBalanceLink(linkRaw) ? linkRaw : null;
+
   return {
     valid: Object.keys(fieldErrors).length === 0,
     fieldErrors,
@@ -279,12 +283,27 @@ function validateLeaveType(formData: FormData) {
       paySteps,
       offsetsNisBenefit: formData.get("offsetsNisBenefit") === "on",
       chargesWeekendBetween: weekendChoice(formData.get("chargesWeekendBetween")),
+      countsCalendarDays: formData.get("dayCount") === "CALENDAR",
+      balanceLink,
+      linkedLeaveTypeId: balanceLink ? nullableText(formData, "linkedLeaveTypeId") : null,
       leaveYearBasis,
       colour: nullableText(formData, "colour"),
       sortOrder: Number.isInteger(sortOrder) ? sortOrder : 0,
       isActive: formData.get("isActive") === "on",
     },
   };
+}
+
+/** Whether its days can come from the other leave, and whether leave that takes days from it still can. */
+async function linkProblem(organizationId: string, id: string | null, values: ReturnType<typeof validateLeaveType>["values"], unit: LeaveUnit): Promise<string | null> {
+  const [to, from] = await Promise.all([
+    values.linkedLeaveTypeId ? prisma.leaveType.findFirst({ where: { id: values.linkedLeaveTypeId, organizationId }, select: { id: true, name: true, category: true, unit: true, requiresBalance: true, isActive: true, balanceLink: true } }) : null,
+    id ? prisma.leaveType.findMany({ where: { organizationId, linkedLeaveTypeId: id }, select: { name: true } }) : [],
+  ]);
+  const names = from.map((type) => type.name);
+  if (values.balanceLink) return checkLeaveBalanceLink({ id, category: values.category, unit, requiresBalance: values.requiresBalance }, values.balanceLink, to, names);
+  if (names.length > 0 && (!values.isActive || !values.requiresBalance || values.category === LeaveTypeCategory.PERSONAL)) return `${names.join(", ")} takes days from this leave. Change that first, so it still has days to take.`;
+  return null;
 }
 
 async function resolveOrganizationId() {
@@ -347,6 +366,9 @@ export async function createLeaveType(
       message: "A leave type with this code or name already exists.",
     };
   }
+
+  const link = await linkProblem(organizationId, null, validation.values, LeaveUnit.DAYS);
+  if (link) return { status: "error", message: link, fieldErrors: { balanceLink: link } };
 
   if (!(await documentKindsBelong(organizationId, validation.documentRules))) {
     return { status: "error", message: "A document rule names a document kind that no longer exists. Choose it again.", fieldErrors: { documentRules: "Choose the document again." } };
@@ -471,6 +493,9 @@ export async function updateLeaveType(
       message: "A leave type with this code or name already exists.",
     };
   }
+
+  const link = await linkProblem(existing.organizationId, id, validation.values, existing.unit);
+  if (link) return { status: "error", message: link, fieldErrors: { balanceLink: link } };
 
   if (!(await documentKindsBelong(existing.organizationId, validation.documentRules))) {
     return { status: "error", message: "A document rule names a document kind that no longer exists. Choose it again.", fieldErrors: { documentRules: "Choose the document again." } };

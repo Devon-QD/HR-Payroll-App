@@ -281,6 +281,8 @@ export async function planContractYearConversion(
       leaveBalanceId: true,
       leaveTypeId: true,
       vacationSliceQuantity: true,
+      ownBalanceQuantity: true,
+      linkedLeaveTypeId: true,
       days: { select: { leaveDate: true, quantity: true }, orderBy: { leaveDate: "asc" } },
     },
   });
@@ -341,7 +343,7 @@ export async function planContractYearConversion(
     // Leave on this balance: the type's own requests, plus vacation slices
     // of personal requests posted to this (vacation) row.
     const sliceRequestIds =
-      kind === "VACATION"
+      kind === "VACATION" || requests.some((request) => request.linkedLeaveTypeId === lt.id)
         ? new Set(
             (
               await prisma.leaveBalanceTransaction.findMany({
@@ -374,7 +376,9 @@ export async function planContractYearConversion(
       }));
       const days = slice
         ? scaleUsageDays(rawDays, n(request.vacationSliceQuantity))
-        : rawDays;
+        : request.ownBalanceQuantity
+          ? scaleUsageDays(rawDays, n(request.ownBalanceQuantity))
+          : rawDays;
       const daysByYear = new Map<number, number>();
       for (const day of days) {
         usage.push({ ...day, bucket, requestId: request.id });

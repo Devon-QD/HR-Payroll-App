@@ -755,6 +755,13 @@ export type BoolNullableFilter<$PrismaModel = never> = {
   not?: Prisma.NestedBoolNullableFilter<$PrismaModel> | boolean | null
 }
 
+export type EnumLeaveBalanceLinkNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveBalanceLink | Prisma.EnumLeaveBalanceLinkFieldRefInput<$PrismaModel> | null
+  in?: $Enums.LeaveBalanceLink[] | Prisma.ListEnumLeaveBalanceLinkFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.LeaveBalanceLink[] | Prisma.ListEnumLeaveBalanceLinkFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumLeaveBalanceLinkNullableFilter<$PrismaModel> | $Enums.LeaveBalanceLink | null
+}
+
 export type EnumLeaveRuleMatchFilter<$PrismaModel = never> = {
   equals?: $Enums.LeaveRuleMatch | Prisma.EnumLeaveRuleMatchFieldRefInput<$PrismaModel>
   in?: $Enums.LeaveRuleMatch[] | Prisma.ListEnumLeaveRuleMatchFieldRefInput<$PrismaModel>
@@ -818,6 +825,16 @@ export type BoolNullableWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedBoolNullableFilter<$PrismaModel>
   _max?: Prisma.NestedBoolNullableFilter<$PrismaModel>
+}
+
+export type EnumLeaveBalanceLinkNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveBalanceLink | Prisma.EnumLeaveBalanceLinkFieldRefInput<$PrismaModel> | null
+  in?: $Enums.LeaveBalanceLink[] | Prisma.ListEnumLeaveBalanceLinkFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.LeaveBalanceLink[] | Prisma.ListEnumLeaveBalanceLinkFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumLeaveBalanceLinkNullableWithAggregatesFilter<$PrismaModel> | $Enums.LeaveBalanceLink | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLeaveBalanceLinkNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLeaveBalanceLinkNullableFilter<$PrismaModel>
 }
 
 export type EnumLeaveRuleMatchWithAggregatesFilter<$PrismaModel = never> = {
@@ -4270,6 +4287,13 @@ export type NestedBoolNullableFilter<$PrismaModel = never> = {
   not?: Prisma.NestedBoolNullableFilter<$PrismaModel> | boolean | null
 }
 
+export type NestedEnumLeaveBalanceLinkNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveBalanceLink | Prisma.EnumLeaveBalanceLinkFieldRefInput<$PrismaModel> | null
+  in?: $Enums.LeaveBalanceLink[] | Prisma.ListEnumLeaveBalanceLinkFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.LeaveBalanceLink[] | Prisma.ListEnumLeaveBalanceLinkFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumLeaveBalanceLinkNullableFilter<$PrismaModel> | $Enums.LeaveBalanceLink | null
+}
+
 export type NestedEnumLeaveRuleMatchFilter<$PrismaModel = never> = {
   equals?: $Enums.LeaveRuleMatch | Prisma.EnumLeaveRuleMatchFieldRefInput<$PrismaModel>
   in?: $Enums.LeaveRuleMatch[] | Prisma.ListEnumLeaveRuleMatchFieldRefInput<$PrismaModel>
@@ -4333,6 +4357,16 @@ export type NestedBoolNullableWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedBoolNullableFilter<$PrismaModel>
   _max?: Prisma.NestedBoolNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumLeaveBalanceLinkNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveBalanceLink | Prisma.EnumLeaveBalanceLinkFieldRefInput<$PrismaModel> | null
+  in?: $Enums.LeaveBalanceLink[] | Prisma.ListEnumLeaveBalanceLinkFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.LeaveBalanceLink[] | Prisma.ListEnumLeaveBalanceLinkFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumLeaveBalanceLinkNullableWithAggregatesFilter<$PrismaModel> | $Enums.LeaveBalanceLink | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLeaveBalanceLinkNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLeaveBalanceLinkNullableFilter<$PrismaModel>
 }
 
 export type NestedEnumLeaveRuleMatchWithAggregatesFilter<$PrismaModel = never> = {

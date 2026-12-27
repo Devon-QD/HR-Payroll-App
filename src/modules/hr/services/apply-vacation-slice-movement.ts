@@ -32,6 +32,32 @@ type LeaveDb = Pick<
   | "employmentContract"
 >;
 
+/**
+ * The balance of the other leave this request's days were last posted to
+ * (follows a contract-year conversion). Null: nothing posted yet.
+ */
+export async function postedLinkedBalanceId(db: Pick<TransactionClient, "leaveBalanceTransaction">, leaveRequestId: string, linkedLeaveTypeId: string | null): Promise<string | null> {
+  const posted = await db.leaveBalanceTransaction.findFirst({
+    where: {
+      referenceType: { in: ["LeaveRequest", LEAVE_CONTRACT_YEAR_CONVERSION_REFERENCE_TYPE] },
+      referenceId: leaveRequestId,
+      leaveType: linkedLeaveTypeId ? { id: linkedLeaveTypeId } : { OR: [{ category: "VACATION" }, { code: VACATION_LEAVE_TYPE_CODE }] },
+      leaveBalance: { supersededAt: null },
+    },
+    orderBy: { createdAt: "desc" },
+    select: { leaveBalanceId: true },
+  });
+  return posted?.leaveBalanceId ?? null;
+}
+
+const LINKED_TEXT: Record<VacationSliceMovement, string> = {
+  reserve: "Days reserved for",
+  approve: "Days taken for",
+  release: "Reserved days given back from",
+  cancelTaken: "Days given back from",
+  takeDirect: "Days taken for",
+};
+
 /** Read persisted slice from a LeaveRequest (column may need prisma generate). */
 export function readPersistedVacationSliceQuantity(request: {
   vacationSliceQuantity?: Prisma.Decimal | string | null;
@@ -197,6 +223,9 @@ export async function applyVacationSliceBalanceMovement(input: {
     return;
   }
 
+  // Null = vacation (personal leave); else the leave this type is linked to.
+  const { linkedLeaveTypeId } = await input.transaction.leaveRequest.findUniqueOrThrow({ where: { id: input.leaveRequestId }, select: { linkedLeaveTypeId: true } });
+
   let cycleStart = input.cycleStart;
   let cycleEnd = input.cycleEnd;
 
@@ -204,19 +233,11 @@ export async function applyVacationSliceBalanceMovement(input: {
   // and contract-year cycles; follows a contract-year conversion).
   let postedBalanceId: string | null = null;
   if (!input.vacationLeaveBalanceId && (!cycleStart || !cycleEnd)) {
-    const posted = await input.transaction.leaveBalanceTransaction.findFirst({
-      where: {
-        referenceType: { in: ["LeaveRequest", LEAVE_CONTRACT_YEAR_CONVERSION_REFERENCE_TYPE] },
-        referenceId: input.leaveRequestId,
-        leaveType: {
-          OR: [{ category: "VACATION" }, { code: VACATION_LEAVE_TYPE_CODE }],
-        },
-        leaveBalance: { supersededAt: null },
-      },
-      orderBy: { createdAt: "desc" },
-      select: { leaveBalanceId: true },
-    });
-    postedBalanceId = posted?.leaveBalanceId ?? null;
+    postedBalanceId = await postedLinkedBalanceId(input.transaction, input.leaveRequestId, linkedLeaveTypeId);
+  }
+
+  if (linkedLeaveTypeId && !input.vacationLeaveBalanceId && !postedBalanceId) {
+    throw new Error("We couldn't find the balance this leave's days came from. Ask HR to check the balance.");
   }
 
   if (!postedBalanceId && !input.vacationLeaveBalanceId && (!cycleStart || !cycleEnd)) {
@@ -256,7 +277,7 @@ export async function applyVacationSliceBalanceMovement(input: {
 
   if (!balance) {
     throw new Error(
-      "The vacation leave balance for this personal leave request no longer exists.",
+      linkedLeaveTypeId ? "The leave balance these days came from no longer exists." : "The vacation leave balance for this personal leave request no longer exists.",
     );
   }
 
@@ -287,7 +308,7 @@ export async function applyVacationSliceBalanceMovement(input: {
 
   if (balanceResult.count !== 1) {
     throw new Error(
-      "Someone else changed this vacation balance at the same time. Refresh the page and try again.",
+      "Someone else changed this leave balance at the same time. Refresh the page and try again.",
     );
   }
 
@@ -304,7 +325,7 @@ export async function applyVacationSliceBalanceMovement(input: {
       effectiveDate: input.effectiveDate,
       referenceType: "LeaveRequest",
       referenceId: input.leaveRequestId,
-      description: input.description,
+      description: linkedLeaveTypeId ? `${LINKED_TEXT[input.movement]} leave request${input.requestNumber ? ` ${input.requestNumber}` : ""}.` : input.description,
       createdByUserId: input.actorUserId,
     },
   });

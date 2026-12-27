@@ -9,6 +9,7 @@ import {
   availablePersonalLeave,
   planPersonalLeaveFromVacation,
 } from "@/src/modules/hr/lib/personal-leave-from-vacation";
+import { planLinkedLeave, type LeaveBalanceLink, type LinkedLeavePlan } from "@/src/modules/hr/lib/leave-balance-link";
 
 /**
  * What a request for these dates would cost, worked out the one way: the leave
@@ -29,6 +30,8 @@ export type LeaveForecast = {
   isPersonal: boolean;
   /** The leave or contract year the first day falls in. */
   requestYear: LeaveYearWindowRow | null;
+  /** Days that come from another leave, for these dates. */
+  linkPreview: LinkPreview | null;
   /** That year is later than the balance on show, with its own allowance. */
   requestYearIsLater: boolean;
   availableForDates: string;
@@ -36,6 +39,14 @@ export type LeaveForecast = {
   workingDays: number;
   personalPreview: PersonalPreview | null;
   balanceForecast: { available: number; after: number; shortfall: boolean } | null;
+};
+
+type LinkPreview = LinkedLeavePlan & {
+  mode: LeaveBalanceLink;
+  leaveTypeName: string;
+  linkedAvailable: number;
+  linkedAfter: number;
+  ownAfter: number;
 };
 
 type PersonalPreview = {
@@ -97,8 +108,9 @@ export function forecastLeave(
     requestYearIsLater && requestYear ? requestYear.available : (selectedBalance?.availableBalance ?? "0");
 
   const weekends = selectedBalance?.leaveTypeChargesWeekendBetween ?? null;
-  const chargeableDays = buildChargeableLeaveDays(startDate, endDate, data.holidayDates, category, weekends);
-  const workingDays = countWorkingDaysInclusive(startDate, endDate, data.holidayDates, category, weekends);
+  const everyDay = selectedBalance?.countsCalendarDays ?? false;
+  const chargeableDays = buildChargeableLeaveDays(startDate, endDate, data.holidayDates, category, weekends, everyDay);
+  const workingDays = countWorkingDaysInclusive(startDate, endDate, data.holidayDates, category, weekends, everyDay);
 
   let personalPreview: PersonalPreview | null = null;
   if (isPersonal && selectedBalance && startDate && endDate) {
@@ -152,9 +164,24 @@ export function forecastLeave(
     };
   }
 
+  let linkPreview: LinkPreview | null = null;
+  const link = selectedBalance?.link ?? null;
+  if (selectedBalance && link && startDate && endDate && endDate >= startDate) {
+    const year = leaveYearWindowFor(data.leaveYearWindows, link.leaveTypeId, startDate);
+    const linkedAvailable = Number(year && year.start !== link.cycleStart ? year.available : link.available);
+    const ownAvailable = Number(availableForDates);
+    const plan = planLinkedLeave({ link: link.mode, days: workingDays, ownAvailable, ownMayGoBelowZero: selectedBalance.allowsNegativeBalance, linkedAvailable });
+    linkPreview = { ...plan, mode: link.mode, leaveTypeName: link.leaveTypeName, linkedAvailable, linkedAfter: linkedAvailable - plan.linked, ownAfter: ownAvailable - plan.own };
+  }
+
   let balanceForecast: LeaveForecast["balanceForecast"] = null;
   // Leave without a balance has nothing to run down.
-  if (selectedBalance?.requiresBalance && startDate && endDate && endDate >= startDate) {
+  if (linkPreview) {
+    // What can be taken in all, and what is left of it after.
+    const own = Number(availableForDates);
+    const available = linkPreview.mode === "SHARED" ? linkPreview.linkedAvailable : linkPreview.mode === "ALSO_FROM" ? Math.min(own, linkPreview.linkedAvailable) : Math.max(0, own) + linkPreview.linkedAvailable;
+    balanceForecast = { available, after: available - workingDays, shortfall: linkPreview.shortfall != null };
+  } else if (selectedBalance?.requiresBalance && startDate && endDate && endDate >= startDate) {
     if (isPersonal && personalPreview) {
       balanceForecast = {
         available: Number(personalPreview.effectiveAvailable),
@@ -180,6 +207,7 @@ export function forecastLeave(
     chargeableDays,
     workingDays,
     personalPreview,
+    linkPreview,
     balanceForecast,
   };
 }

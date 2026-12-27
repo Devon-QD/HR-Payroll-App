@@ -189,12 +189,12 @@ export function LeavePlanner({
   );
   const coverPartial = Boolean(range && (range.start < windowFrom || range.end > windowTo));
 
-  const holidaysInRange = range
+  const holidaysInRange = range && !balance?.countsCalendarDays
     ? Object.entries(holidays)
         .filter(([day]) => day >= range.start && day <= range.end)
         .sort(([a], [b]) => (a < b ? -1 : 1))
     : [];
-  const weekendDays = forecast?.chargeableDays.filter((d) => !d.isWorkingDay && !d.isPublicHoliday).length ?? 0;
+  const weekendDays = forecast?.chargeableDays.filter((d) => d.quantity === 0 && !d.isPublicHoliday).length ?? 0;
   const charged = forecast?.workingDays ?? 0;
 
   // Leave rules: a document that must come with the request means the full form.
@@ -376,7 +376,7 @@ export function LeavePlanner({
               >
                 {data.balances.map((b) => (
                   <option key={b.id} value={b.id}>
-                    {b.leaveTypeName} · {qty(b.availableBalance)} left
+                    {b.leaveTypeName}{b.link?.mode === "SHARED" ? ` · ${qty(b.link.available)} left` : b.requiresBalance ? ` · ${qty(b.availableBalance)} left` : ""}
                   </option>
                 ))}
               </select>

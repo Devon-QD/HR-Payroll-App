@@ -35,6 +35,8 @@ async function loadEmployeeLeaveYearUsage(
       requestedQuantity: true,
       extendedQuantity: true,
       vacationSliceQuantity: true,
+      ownBalanceQuantity: true,
+      linkedLeaveType: { select: { code: true, category: true } },
       status: true,
       leaveType: {
         select: {
@@ -45,9 +47,9 @@ async function loadEmployeeLeaveYearUsage(
     },
   });
 
-  return requests.map((request) => {
+  return requests.flatMap((request) => {
     // Extended sick days take nothing from the balance.
-    const quantity = balanceDaysOf(request);
+    const quantity = request.ownBalanceQuantity == null ? balanceDaysOf(request) : Number(request.ownBalanceQuantity.toString());
     const slice =
       request.vacationSliceQuantity == null
         ? null
@@ -64,15 +66,20 @@ async function loadEmployeeLeaveYearUsage(
         : "reserved";
     }
 
-    return {
+    const linked = request.linkedLeaveType;
+    const own = {
       leaveTypeCategory: request.leaveType.category,
       leaveTypeCode: request.leaveType.code,
       startDate: request.startDate.toISOString().slice(0, 10),
       quantity: Number.isFinite(quantity) ? quantity : 0,
       vacationSliceQuantity:
-        slice != null && Number.isFinite(slice) ? slice : null,
+        !linked && slice != null && Number.isFinite(slice) ? slice : null,
       bucket,
     };
+    // Days from another leave are that leave's own use.
+    return linked && slice
+      ? [own, { ...own, leaveTypeCategory: linked.category, leaveTypeCode: linked.code, quantity: slice }]
+      : [own];
   });
 }
 

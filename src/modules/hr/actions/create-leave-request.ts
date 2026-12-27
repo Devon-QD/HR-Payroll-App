@@ -1,5 +1,6 @@
 "use server";
 
+import { balanceQuantity } from "@/src/modules/hr/services/leave-balance-quantity";
 import { linkSickCase } from "@/src/modules/hr/services/sick-cases";
 import { todayIsoDate } from "@/src/lib/today";
 import { revalidatePath } from "next/cache";
@@ -662,6 +663,8 @@ export async function createLeaveRequest(
           extendedFrom: validated.sick?.extendedFrom ?? null,
           // Persisted at create so later approve/reject/cancel do not re-read year rows.
           vacationSliceQuantity: validated.vacationSliceQuantity,
+          linkedLeaveTypeId: validated.linkedLeaveTypeId,
+          ownBalanceQuantity: validated.ownBalanceQuantity,
           reason,
           employeeComment,
           shortNoticeReason: validated.shortNotice?.reason ?? null,
@@ -763,9 +766,7 @@ export async function createLeaveRequest(
       });
 
       // Extended sick days take nothing from the balance.
-      const drawnQuantity = validated.sick?.extendedQuantity
-        ? validated.requestedQuantity.minus(validated.sick.extendedQuantity)
-        : validated.requestedQuantity;
+      const drawnQuantity = balanceQuantity({ requestedQuantity: validated.requestedQuantity, extendedQuantity: validated.sick?.extendedQuantity ?? null, ownBalanceQuantity: validated.ownBalanceQuantity });
 
       if (validated.leaveBalanceId && drawnQuantity.gt(0)) {
         const balance = await transaction.employeeLeaveBalance.findUnique({

@@ -240,6 +240,15 @@ export const LeaveUnit = {
 export type LeaveUnit = (typeof LeaveUnit)[keyof typeof LeaveUnit]
 
 
+export const LeaveBalanceLink = {
+  ALSO_FROM: 'ALSO_FROM',
+  SHARED: 'SHARED',
+  WHEN_USED_UP: 'WHEN_USED_UP'
+} as const
+
+export type LeaveBalanceLink = (typeof LeaveBalanceLink)[keyof typeof LeaveBalanceLink]
+
+
 export const LeaveTypeCategory = {
   VACATION: 'VACATION',
   SICK: 'SICK',

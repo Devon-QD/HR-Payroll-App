@@ -1,5 +1,54 @@
 [
   {
+    "version": "v0.274.0",
+    "title": "Leave that takes days from another leave",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "For HR and leave administrators"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Days from another leave.** Each leave type can stand on its own, use another leave's days, take each day off both, or use its own days first and then the other leave's.",
+                "children": []
+              },
+              {
+                "text": "**Working or calendar days.** Each leave type can count every day, with weekends and public holidays.",
+                "children": []
+              },
+              {
+                "text": "**Checked before saving.** A choice that can't work is refused with the reason, such as leave whose other leave has no balance.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "For staff"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**See where the days come from.** The request form says which leave the days are taken from and what is left there.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-27",
+    "live": false
+  },
+  {
     "version": "v0.273.0",
     "title": "Days of leave for each employment profile",
     "sections": [

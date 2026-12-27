@@ -1,3 +1,4 @@
+import type { LeaveBalanceLink } from "@/src/modules/hr/lib/leave-balance-link";
 import { prisma } from "@/lib/prisma";
 import { getLeaveEventHistory, getLeaveEventVersions } from "@/src/modules/hr/data/leave-event-access";
 import { getLeaveRules, getWaivedWaitingPeriodLeaveTypeIds } from "@/src/modules/hr/data/get-leave-rules";
@@ -81,6 +82,9 @@ const LEAVE_TYPE_SELECT = {
   requiresBalance: true,
   allowsNegativeBalance: true,
   chargesWeekendBetween: true,
+  countsCalendarDays: true,
+  balanceLink: true,
+  linkedLeaveType: { select: { id: true, name: true } },
   waitBeforeUseMonths: true,
   waitCountsEachYear: true,
 } as const;
@@ -520,6 +524,15 @@ export async function getNewLeaveRequestData(
     options.mode === "self" || options.includeEventHistory ? getLeaveEventHistory(employee.id) : null,
   ]);
 
+  // The other leave's days, also when the person's profile doesn't offer that leave itself.
+  const linkFor = (type: { category: string; balanceLink: LeaveBalanceLink | null; linkedLeaveType: { id: string; name: string } | null }) => {
+    if (!type.balanceLink || !type.linkedLeaveType || type.category === "PERSONAL") return null;
+    const today = Date.now();
+    const rows = balances.filter((row) => row.leaveTypeId === type.linkedLeaveType!.id && (!currentContract || row.contractId === currentContract.id));
+    const row = rows.reduce<(typeof rows)[number] | null>((best, candidate) => (!best || preferForToday(candidate, best, today) ? candidate : best), null);
+    return { mode: type.balanceLink, leaveTypeId: type.linkedLeaveType.id, leaveTypeName: type.linkedLeaveType.name, available: row?.availableBalance.toString() ?? "0", cycleStart: row?.cycleStart.toISOString().slice(0, 10) ?? null };
+  };
+
   const withBalance = dedupedBalances.map((balance) => {
     const yearScoped = resolveYearScopedBalanceAmounts({
       leaveTypeCategory: balance.leaveType.category,
@@ -553,6 +566,10 @@ export async function getNewLeaveRequestData(
       leaveTypeCategory: balance.leaveType.category,
       /** Leave type choice: charge a weekend between two leave days. Null: sick leave only. */
       leaveTypeChargesWeekendBetween: balance.leaveType.chargesWeekendBetween,
+      /** Every day counts, weekends and holidays too. */
+      countsCalendarDays: balance.leaveType.countsCalendarDays,
+      /** Days from another leave: how, which, and what is left there. */
+      link: linkFor(balance.leaveType),
       documentRuleSet: toRuleSet(balance.leaveType),
       minimumNoticeDays: balance.leaveType.minimumNoticeDays,
       maximumConsecutiveDays:
@@ -613,6 +630,8 @@ export async function getNewLeaveRequestData(
       leaveTypeHelp: choice?.helpText ?? null,
       leaveTypeCategory: type.category,
       leaveTypeChargesWeekendBetween: type.chargesWeekendBetween,
+      countsCalendarDays: type.countsCalendarDays,
+      link: linkFor(type),
       documentRuleSet: toRuleSet(type),
       minimumNoticeDays: type.minimumNoticeDays,
       maximumConsecutiveDays: type.maximumConsecutiveDays?.toString() ?? null,

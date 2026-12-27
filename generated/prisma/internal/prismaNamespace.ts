@@ -23305,6 +23305,9 @@ export const LeaveTypeScalarFieldEnum = {
   paySteps: 'paySteps',
   offsetsNisBenefit: 'offsetsNisBenefit',
   chargesWeekendBetween: 'chargesWeekendBetween',
+  countsCalendarDays: 'countsCalendarDays',
+  balanceLink: 'balanceLink',
+  linkedLeaveTypeId: 'linkedLeaveTypeId',
   documentRulesMatch: 'documentRulesMatch',
   missingDocumentMode: 'missingDocumentMode',
   documentDueDays: 'documentDueDays',
@@ -23458,6 +23461,8 @@ export const LeaveRequestScalarFieldEnum = {
   leaveTypeLabel: 'leaveTypeLabel',
   pipelineSnapshot: 'pipelineSnapshot',
   vacationSliceQuantity: 'vacationSliceQuantity',
+  linkedLeaveTypeId: 'linkedLeaveTypeId',
+  ownBalanceQuantity: 'ownBalanceQuantity',
   physicalDocumentReceivedAt: 'physicalDocumentReceivedAt',
   physicalDocumentReceivedByUserId: 'physicalDocumentReceivedByUserId',
   physicalDocumentNote: 'physicalDocumentNote',
@@ -29248,6 +29253,20 @@ export type EnumLeaveUnitFieldRefInput<$PrismaModel> = FieldRefInputType<$Prisma
  * Reference to a field of type 'LeaveUnit[]'
  */
 export type ListEnumLeaveUnitFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LeaveUnit[]'>
+    
+
+
+/**
+ * Reference to a field of type 'LeaveBalanceLink'
+ */
+export type EnumLeaveBalanceLinkFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LeaveBalanceLink'>
+    
+
+
+/**
+ * Reference to a field of type 'LeaveBalanceLink[]'
+ */
+export type ListEnumLeaveBalanceLinkFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LeaveBalanceLink[]'>
     
 
 

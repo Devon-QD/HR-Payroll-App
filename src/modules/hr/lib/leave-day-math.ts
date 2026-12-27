@@ -52,6 +52,7 @@ export function buildChargeableLeaveDays(
   category?: string | null,
   /** Leave type choice: charge a weekend between two leave days. Null: sick leave only. */
   chargesWeekendBetween?: boolean | null,
+  countsCalendarDays = false,
 ): ChargeableLeaveDay[] {
   if (!startIso || !endIso || endIso < startIso) {
     return [];
@@ -71,7 +72,9 @@ export function buildChargeableLeaveDays(
     const isWorkingDay = !isWeekend && !isPublicHoliday;
 
     let quantity = 0;
-    if (isWeekend) {
+    if (countsCalendarDays) {
+      quantity = 1;
+    } else if (isWeekend) {
       if (
         applySandwich &&
         sandwichWeekendApplies(iso, dayOfWeek, startIso, endIso)
@@ -102,6 +105,7 @@ export function countChargeableLeaveDays(
   holidayDates: string[] = [],
   category?: string | null,
   chargesWeekendBetween?: boolean | null,
+  countsCalendarDays = false,
 ): number {
   return buildChargeableLeaveDays(
     startIso,
@@ -109,6 +113,7 @@ export function countChargeableLeaveDays(
     holidayDates,
     category,
     chargesWeekendBetween,
+    countsCalendarDays,
   ).reduce((total, day) => total + day.quantity, 0);
 }
 
@@ -122,6 +127,7 @@ export function countWorkingDaysInclusive(
   holidayDates: string[] = [],
   category?: string | null,
   chargesWeekendBetween?: boolean | null,
+  countsCalendarDays = false,
 ): number {
-  return countChargeableLeaveDays(startIso, endIso, holidayDates, category, chargesWeekendBetween);
+  return countChargeableLeaveDays(startIso, endIso, holidayDates, category, chargesWeekendBetween, countsCalendarDays);
 }

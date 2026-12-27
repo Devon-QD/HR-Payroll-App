@@ -1,4 +1,5 @@
 import { Prisma } from "@/generated/prisma/client";
+import { linkedLeaveRefusal, planLinkedLeave } from "@/src/modules/hr/lib/leave-balance-link";
 import { getLeaveRules, getWaivedWaitingPeriodLeaveTypeIds } from "@/src/modules/hr/data/get-leave-rules";
 import {
   checkLeaveNotice,
@@ -21,6 +22,7 @@ import type { LeaveEvaluation } from "@/src/modules/hr/lib/leave-document-rules"
 import { evaluateLeaveDocuments } from "@/src/modules/hr/services/evaluate-leave-documents";
 import { calculateLeaveDays } from "@/src/modules/hr/services/calculate-leave-days";
 import {
+  postedLinkedBalanceId,
   findContractVacationLeaveBalance,
   resolveVacationLeaveTypeId,
 } from "@/src/modules/hr/services/apply-vacation-slice-movement";
@@ -60,6 +62,10 @@ export type ValidatedContractLeaveRequest = {
   vacationSliceQuantity: Prisma.Decimal | null;
   /** Vacation balance id when vacationSliceQuantity is set; else null. */
   vacationLeaveBalanceId: string | null;
+  /** The other leave those days come from; null = vacation (personal leave). */
+  linkedLeaveTypeId: string | null;
+  /** Days from its own balance when the rest came from the other leave; null = all. */
+  ownBalanceQuantity: Prisma.Decimal | null;
   /**
    * Sick leave (step 3): the open case it carries on, and the days past the
    * balance under a sick leave policy. Null for every other leave.
@@ -315,6 +321,9 @@ export async function validateContractLeaveRequest({
       requiresBalance: true,
       allowsNegativeBalance: true,
       chargesWeekendBetween: true,
+      countsCalendarDays: true,
+      balanceLink: true,
+      linkedLeaveType: { select: { id: true, name: true } },
       maximumConsecutiveDays: true,
       minimumNoticeDays: true,
       name: true,
@@ -378,6 +387,7 @@ export async function validateContractLeaveRequest({
     holidayDates,
     category: leaveType.category,
     chargesWeekendBetween: leaveType.chargesWeekendBetween,
+    countsCalendarDays: leaveType.countsCalendarDays,
   });
 
   if (calculation.requestedQuantity.lte(0)) {
@@ -389,7 +399,7 @@ export async function validateContractLeaveRequest({
     calculation.requestedQuantity.gt(leaveType.maximumConsecutiveDays)
   ) {
     throw new Error(
-      `This leave type permits a maximum of ${leaveType.maximumConsecutiveDays.toString()} consecutive working days.`,
+      `This leave type permits a maximum of ${leaveType.maximumConsecutiveDays.toString()} consecutive ${leaveType.countsCalendarDays ? "calendar" : "working"} days.`,
     );
   }
 
@@ -440,6 +450,22 @@ export async function validateContractLeaveRequest({
     );
   }
 
+  // Days from another leave (step 4). Personal leave keeps its own rule below.
+  const linkedType = leaveType.balanceLink && leaveType.category !== "PERSONAL" ? leaveType.linkedLeaveType : null;
+  const linkedBalance = linkedType
+    ? await findLeaveBalanceForDates({ contractId, leaveTypeId: linkedType.id, contractStart: contract.startDate, contractEnd: contract.endDate, startDate })
+    : null;
+  let linkPlan: ReturnType<typeof planLinkedLeave> | null = null;
+  if (linkedType && leaveType.balanceLink) {
+    if (!linkedBalance) throw new Error(`${leaveType.name} takes days from ${linkedType.name}, and this contract has no balance of it. Ask HR to check the balance.`);
+    if (endDate > linkedBalance.cycleEnd) throw new Error(leaveYearCrossingMessage(linkedBalance.cycleEnd));
+    const back = requestId && givesBack?.vacationSliceQuantity && (await postedLinkedBalanceId(prisma, requestId, linkedType.id)) === linkedBalance.id ? givesBack.vacationSliceQuantity : new Prisma.Decimal(0);
+    const left = { own: Number(available ?? 0), linked: Number(linkedBalance.availableBalance.plus(back)) };
+    linkPlan = planLinkedLeave({ link: leaveType.balanceLink, days: Number(calculation.requestedQuantity), ownAvailable: left.own, ownMayGoBelowZero: leaveType.allowsNegativeBalance, linkedAvailable: left.linked });
+    const refusal = linkedLeaveRefusal(leaveType.balanceLink, linkPlan, { own: leaveType.name, linked: linkedType.name }, left);
+    if (refusal) throw new Error(refusal);
+  }
+
   // Sick leave past its balance: extended days under a sick leave policy
   // (refused below as before when none covers the person). Also finds the
   // open sick leave case this request carries on.
@@ -462,7 +488,9 @@ export async function validateContractLeaveRequest({
     ? calculation.days.map((day, index) => ({ ...day, portion: sickPlan.portions![index] }))
     : calculation.days;
   // What this request takes from its balance (extended days take nothing).
-  const drawnQuantity = sickPlan?.extended
+  const drawnQuantity = linkPlan
+    ? new Prisma.Decimal(linkPlan.own)
+    : sickPlan?.extended
     ? calculation.requestedQuantity.minus(sickPlan.extended.quantity)
     : calculation.requestedQuantity;
 
@@ -603,11 +631,21 @@ export async function validateContractLeaveRequest({
     vacationLeaveBalanceId = vacationBalance.id;
   }
 
+  // Some days, or all, come from the other leave.
+  const usesUp = linkPlan != null && leaveType.balanceLink === "WHEN_USED_UP" && linkPlan.linked > 0;
+  if (linkPlan && linkPlan.linked > 0) {
+    vacationSliceQuantity = new Prisma.Decimal(linkPlan.linked);
+    vacationLeaveBalanceId = linkedBalance!.id;
+  }
+
   return {
     employeeId,
     contractId,
     leaveTypeId,
-    leaveBalanceId: balance?.id ?? null,
+    // Nothing from its own balance: the request doesn't point at one.
+    leaveBalanceId: linkPlan && linkPlan.own === 0 ? null : (balance?.id ?? null),
+    linkedLeaveTypeId: linkPlan && linkPlan.linked > 0 ? linkedType!.id : null,
+    ownBalanceQuantity: usesUp ? new Prisma.Decimal(linkPlan!.own) : null,
     requestedQuantity: calculation.requestedQuantity,
     evaluation,
     days,

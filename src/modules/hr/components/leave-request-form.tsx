@@ -212,6 +212,7 @@ export function LeaveRequestForm({
     chargeableDays,
     workingDays,
     personalPreview,
+    linkPreview,
     balanceForecast,
   } = useMemo(
     () => forecastLeave(data, leaveBalanceId, startDate, endDate),
@@ -709,7 +710,7 @@ export function LeaveRequestForm({
                             {balance.leaveTypeName}
                           </span>
                           <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
-                            {balance.requiresBalance ? `${daysText(personalEffective ?? balance.availableBalance)} left` : "No balance"}
+                            {balance.link?.mode === "SHARED" ? `${daysText(balance.link.available)} left` : balance.requiresBalance ? `${daysText(personalEffective ?? balance.availableBalance)} left` : "No balance"}
                           </span>
                         </span>
                         {selected && balance.leaveTypeHelp ? (
@@ -929,7 +930,7 @@ export function LeaveRequestForm({
                   data-testid="leave-days-result"
                 >
                   <p className="text-base font-semibold">
-                    {formatQuantity(workingDays)} working{" "}
+                    {formatQuantity(workingDays)} {selectedBalance.countsCalendarDays ? "calendar" : "working"}{" "}
                     {workingDays === 1 ? "day" : "days"}
                   </p>
                   <p className="mt-1 text-sm text-muted-foreground">
@@ -968,6 +969,18 @@ export function LeaveRequestForm({
                   </div>
                 ) : null}
 
+
+                {linkPreview && !linkPreview.shortfall && workingDays > 0 ? (
+                  <p className="text-xs text-muted-foreground" data-testid="leave-linked-days">
+                    {linkPreview.mode === "SHARED"
+                      ? `These days come from ${linkPreview.leaveTypeName}: ${daysText(linkPreview.linkedAfter)} left after this.`
+                      : linkPreview.mode === "ALSO_FROM"
+                        ? `These days also come off ${linkPreview.leaveTypeName}: ${daysText(linkPreview.linkedAfter)} left there after this.`
+                        : linkPreview.linked > 0
+                          ? `${daysText(linkPreview.linked)} of these come from ${linkPreview.leaveTypeName}: ${daysText(linkPreview.linkedAfter)} left there after this.`
+                          : `When this leave runs out, ${linkPreview.leaveTypeName} is used.`}
+                  </p>
+                ) : null}
 
                 {isPersonal && personalPreview ? (
                   <p className="text-xs text-muted-foreground">
@@ -1335,7 +1348,7 @@ export function LeaveRequestForm({
                   </div>
                   <div>
                     <dt className="text-xs text-muted-foreground">
-                      Working days
+                      {selectedBalance?.countsCalendarDays ? "Calendar days" : "Working days"}
                     </dt>
                     <dd className="mt-1 font-medium tabular-nums">
                       {workingDays}

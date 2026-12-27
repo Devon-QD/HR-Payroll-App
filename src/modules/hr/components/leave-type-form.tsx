@@ -29,6 +29,7 @@ import {
 } from "@/src/modules/hr/lib/leave-year";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 import { LeaveDocumentRulesFields, type LeaveDocumentKindOption } from "@/src/modules/hr/components/leave-document-rules-fields";
+import { LeaveBalanceLinkFields, type LinkableLeaveOption } from "@/src/modules/hr/components/leave-balance-link-fields";
 import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 import {
   LEAVE_PAY_STEP_COUNT_LABEL,
@@ -155,9 +156,12 @@ function initialCategory(
 export function LeaveTypeForm({
   leaveType,
   documentKinds,
+  linkable,
 }: {
   leaveType?: LeaveTypeDetailRecord | null;
   documentKinds: LeaveDocumentKindOption[];
+  /** Leave its days can come from. */
+  linkable: LinkableLeaveOption[];
 }) {
   const action = leaveType ? updateLeaveType : createLeaveType;
   const [state, formAction, pending] = useKeepValuesFormAction(action, initialState);
@@ -486,6 +490,21 @@ export function LeaveTypeForm({
           </p>
         </fieldset>
 
+        <LeaveBalanceLinkFields key={category === "PERSONAL" ? "personal" : "other"} link={leaveType?.balanceLink ?? null} linkedLeaveTypeId={leaveType?.linkedLeaveTypeId ?? null} options={linkable} isPersonal={category === "PERSONAL"} error={state.fieldErrors?.balanceLink} />
+
+        <fieldset className="space-y-2 border-b border-border py-6" data-testid="leave-day-count">
+          <legend className="text-sm font-medium">How its days are counted</legend>
+          {([["WORKING", "Working days: Monday to Friday, without public holidays"], ["CALENDAR", "Calendar days: every day, with weekends and public holidays"]] as const).map(([value, label]) => (
+            <label key={value} className="flex items-center gap-2 text-sm">
+              <input type="radio" name="dayCount" value={value} defaultChecked={(leaveType?.countsCalendarDays ? "CALENDAR" : "WORKING") === value} />
+              {label}
+            </label>
+          ))}
+          <p className="text-xs text-muted-foreground">
+            Applies to leave booked from now on. Pay for this leave still follows the working days in it.
+          </p>
+        </fieldset>
+
         <fieldset className="space-y-2 border-b border-border py-6" data-testid="leave-weekend-between">
           <legend className="text-sm font-medium">A weekend between two days of this leave</legend>
           {(
@@ -508,7 +527,7 @@ export function LeaveTypeForm({
             </label>
           ))}
           <p className="text-xs text-muted-foreground">
-            Applies to leave booked from now on and to pay for this leave. Public holidays are never charged.
+            For leave counted in working days. Applies to leave booked from now on and to pay for this leave. Public holidays are never charged.
           </p>
         </fieldset>
 

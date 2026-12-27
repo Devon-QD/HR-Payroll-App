@@ -4,7 +4,8 @@
  * A change applies the days that were signed, not days worked out again later.
  */
 import { leaveRequestTypeName } from "@/src/modules/hr/lib/employment-profile";
-import { balanceQuantity } from "@/src/modules/hr/services/leave-balance-quantity";
+import { balanceQuantity, daysHeld } from "@/src/modules/hr/services/leave-balance-quantity";
+import { postedLinkedBalanceId } from "@/src/modules/hr/services/apply-vacation-slice-movement";
 import { Prisma } from "@/generated/prisma/client";
 import { formatDisplayDate } from "@/src/lib/format";
 import { todayIsoDate } from "@/src/lib/today";
@@ -31,6 +32,9 @@ export type ChangePlan = {
   leaveBalanceId: string | null;
   vacationSliceQuantity: string | null;
   vacationLeaveBalanceId: string | null;
+  /** Days from another leave (missing on changes asked before v0.274.0 = none). */
+  linkedLeaveTypeId?: string | null;
+  ownBalanceQuantity?: string | null;
   days: { leaveDate: string; quantity: string; isWorkingDay: boolean; isPublicHoliday: boolean; portion?: "ORDINARY" | "EXTENDED" | null }[];
   /** Sick days past the balance for the new dates (missing before v0.226.0 = none). */
   extendedQuantity?: string | null;
@@ -113,8 +117,15 @@ export const leaveChangeSubject: WorkflowSubject = {
     if (plan.leaveBalanceId && !balance) return "The leave balance for these dates no longer exists.";
     if (balance) {
       const free = balance.availableBalance.plus(plan.leaveBalanceId === r.leaveBalanceId ? balanceQuantity(r) : 0);
-      const drawn = plan.extendedQuantity ? c.newQuantity!.minus(plan.extendedQuantity) : c.newQuantity!;
+      const drawn = plan.ownBalanceQuantity ? new Prisma.Decimal(plan.ownBalanceQuantity) : plan.extendedQuantity ? c.newQuantity!.minus(plan.extendedQuantity) : c.newQuantity!;
       if (free.lt(drawn)) return `Only ${free.toString()} days are left for these dates.`;
+    }
+    if (plan.linkedLeaveTypeId && plan.vacationLeaveBalanceId && plan.vacationSliceQuantity) {
+      const linked = await tx.employeeLeaveBalance.findUnique({ where: { id: plan.vacationLeaveBalanceId }, select: { availableBalance: true, leaveType: { select: { name: true } } } });
+      if (!linked) return "The leave balance for these dates no longer exists.";
+      const back = r.vacationSliceQuantity && r.linkedLeaveTypeId === plan.linkedLeaveTypeId && (await postedLinkedBalanceId(tx, r.id, r.linkedLeaveTypeId)) === plan.vacationLeaveBalanceId ? r.vacationSliceQuantity : 0;
+      const free = linked.availableBalance.plus(back);
+      if (free.lt(plan.vacationSliceQuantity)) return `Only ${free.toString()} days of ${linked.leaveType.name} are left for these dates.`;
     }
     return leaveGate(tx, r.id, { from: c.newStartDate!, to: c.newEndDate! });
   },
@@ -150,14 +161,14 @@ export const leaveChangeSubject: WorkflowSubject = {
       await claim({ status: "CANCELLED", cancelledAt: now });
       await settleLeaveBalance(tx, r, { movement: "cancelTaken", actorUserId: by, now, because: "cancelled" });
       await audit("CANCEL", `Cancelled approved ${what} after approval.`, { changeId: id, status: "CANCELLED", comment: c.reason });
-      return { title: "Leave cancelled", message: `${what} is cancelled and ${Number(balanceQuantity(r))} days are back in your balance.`, severity: "SUCCESS" };
+      return { title: "Leave cancelled", message: `${what} is cancelled and ${Number(daysHeld(r))} days are back in your balance.`, severity: "SUCCESS" };
     }
     const plan = c.plan as unknown as ChangePlan;
     const slice = plan.vacationSliceQuantity == null ? null : new Prisma.Decimal(plan.vacationSliceQuantity);
     if (r.status !== was.status || iso(r.startDate) !== was.startDate.slice(0, 10) || iso(r.endDate) !== was.endDate.slice(0, 10) || !r.requestedQuantity.equals(was.quantity)) throw new Error("The leave changed since this was asked for.");
     // The earlier dates stay in `before` and the audit.
     await applyLeaveDates(tx, r, {
-      startDate: c.newStartDate!, endDate: c.newEndDate!, requestedQuantity: c.newQuantity!, extendedQuantity: plan.extendedQuantity ? new Prisma.Decimal(plan.extendedQuantity) : null, extendedFrom: plan.extendedFrom ? new Date(plan.extendedFrom) : null, leaveBalanceId: plan.leaveBalanceId, vacationSliceQuantity: slice, vacationLeaveBalanceId: plan.vacationLeaveBalanceId,
+      startDate: c.newStartDate!, endDate: c.newEndDate!, requestedQuantity: c.newQuantity!, extendedQuantity: plan.extendedQuantity ? new Prisma.Decimal(plan.extendedQuantity) : null, extendedFrom: plan.extendedFrom ? new Date(plan.extendedFrom) : null, leaveBalanceId: plan.leaveBalanceId, vacationSliceQuantity: slice, vacationLeaveBalanceId: plan.vacationLeaveBalanceId, linkedLeaveTypeId: plan.linkedLeaveTypeId ?? null, ownBalanceQuantity: plan.ownBalanceQuantity ? new Prisma.Decimal(plan.ownBalanceQuantity) : null,
       days: plan.days.map((d) => ({ leaveDate: new Date(d.leaveDate), quantity: new Prisma.Decimal(d.quantity), isWorkingDay: d.isWorkingDay, isPublicHoliday: d.isPublicHoliday, portion: d.portion ?? null })),
       evaluation: plan.evaluation ?? null,
     }, { actorUserId: by, now, because: "changed", clearReturn: true });

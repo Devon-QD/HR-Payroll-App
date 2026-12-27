@@ -226,6 +226,18 @@ enum LeaveUnit {
 }
 
 /// Coarse leave-type band used for calendar/timeline coloring and reporting.
+/// How a leave type draws on another leave's days.
+enum LeaveBalanceLink {
+  /// Its own days, and the same days off the other leave.
+  ALSO_FROM
+  /// No days of its own: it uses the other leave's.
+  SHARED
+  /// Its own days first, then the other leave's.
+  WHEN_USED_UP
+
+  @@schema("hr")
+}
+
 enum LeaveTypeCategory {
   VACATION
   SICK
@@ -2040,6 +2052,11 @@ model LeaveType {
   offsetsNisBenefit      Boolean           @default(false)
   /// Charge a weekend that falls between two days of this leave. Null: only for sick leave (as before).
   chargesWeekendBetween  Boolean?
+  /// Count every day of this leave, weekends and holidays too. Pay still follows working days.
+  countsCalendarDays     Boolean           @default(false)
+  /// How this leave draws on another leave's days. Null: it doesn't (personal leave follows Leave rules).
+  balanceLink            LeaveBalanceLink?
+  linkedLeaveTypeId      String?
   /// How this type's document rules combine: ANY rule asks for a document, or only when ALL do.
   documentRulesMatch     LeaveRuleMatch    @default(ANY)
   /// When a needed document may still be missing. Null = before submitting (as before).
@@ -2070,11 +2087,15 @@ model LeaveType {
   eventVersions    LeaveEventVersion[]
 
   requests LeaveRequest[]
+  linkedLeaveType LeaveType?     @relation("LeaveTypeLink", fields: [linkedLeaveTypeId], references: [id], onDelete: Restrict)
+  linkedFrom      LeaveType[]    @relation("LeaveTypeLink")
+  linkedRequests  LeaveRequest[] @relation("LeaveRequestLinkedType")
 
   @@unique([organizationId, code])
   @@unique([organizationId, name])
   @@index([organizationId, isActive])
   @@index([sortOrder])
+  @@index([linkedLeaveTypeId])
   @@map("leave_types")
   @@schema("hr")
 }
@@ -2286,6 +2307,11 @@ model LeaveRequest {
   pipelineSnapshot      Json?
   /// Days of a PERSONAL request that also reserve vacation. Null = separate-balance behavior.
   vacationSliceQuantity Decimal?       @db.Decimal(9, 2)
+  /// The leave vacationSliceQuantity is drawn from. Null = vacation (personal leave).
+  linkedLeaveTypeId     String?
+  /// Days drawn from this leave's own balance when part came from the linked
+  /// leave instead. Null = all its days (less extended sick days).
+  ownBalanceQuantity    Decimal?       @db.Decimal(9, 2)
   /// When a physical (non-uploaded) supporting document was presented/received.
   physicalDocumentReceivedAt       DateTime?
   physicalDocumentReceivedByUserId String?
@@ -2324,6 +2350,7 @@ model LeaveRequest {
   coverEmployee   Employee?             @relation("LeaveRequestCover", fields: [coverEmployeeId], references: [id], onDelete: SetNull)
   contract        EmploymentContract    @relation(fields: [contractId], references: [id], onDelete: Restrict)
   leaveType       LeaveType             @relation(fields: [leaveTypeId], references: [id], onDelete: Restrict)
+  linkedLeaveType LeaveType?            @relation("LeaveRequestLinkedType", fields: [linkedLeaveTypeId], references: [id], onDelete: Restrict)
   leaveBalance    EmployeeLeaveBalance? @relation(fields: [leaveBalanceId], references: [id], onDelete: SetNull)
   finalDecisionBy User?                 @relation("LeaveFinalDecisionUser", fields: [finalDecisionByUserId], references: [id], onDelete: SetNull)
   createdBy       User?                 @relation("LeaveRequestCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
@@ -2358,6 +2385,7 @@ model LeaveRequest {
   @@index([returnConfirmedByUserId])
   @@index([documentWaivedByUserId])
   @@index([sickCaseId])
+  @@index([linkedLeaveTypeId])
   @@map("leave_requests")
   @@schema("hr")
 }

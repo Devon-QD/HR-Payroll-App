@@ -52,13 +52,13 @@ export async function getEmploymentProfileList(organizationId: string, today: st
   }));
 }
 
-export type ProfileLeaveType = { id: string; name: string; code: string; isActive: boolean; requiresBalance: boolean };
+export type ProfileLeaveType = { id: string; name: string; code: string; isActive: boolean; requiresBalance: boolean; linkedLeaveType: { name: string } | null };
 
 export async function getProfileLeaveTypes(organizationId: string): Promise<ProfileLeaveType[]> {
   return prisma.leaveType.findMany({
     where: { organizationId },
     orderBy: [{ isActive: "desc" }, { sortOrder: "asc" }, { name: "asc" }],
-    select: { id: true, name: true, code: true, isActive: true, requiresBalance: true },
+    select: { id: true, name: true, code: true, isActive: true, requiresBalance: true, linkedLeaveType: { select: { name: true } } },
   });
 }
 

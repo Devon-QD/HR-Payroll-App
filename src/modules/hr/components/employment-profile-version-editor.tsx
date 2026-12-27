@@ -128,7 +128,7 @@ export function EmploymentProfileVersionEditor({
                 </Button>
               </span>
               {row.isOffered && !type.requiresBalance ? (
-                <p className="text-xs text-muted-foreground md:col-span-4">No balance: people can ask for it, and no days are taken from them.</p>
+                <p className="text-xs text-muted-foreground md:col-span-4">{type.linkedLeaveType ? `Its days come from ${type.linkedLeaveType.name}.` : "No balance: people can ask for it, and no days are taken from them."}</p>
               ) : null}
               {counted.has(row.leaveTypeId) ? (
                 <ProfileAmountRows

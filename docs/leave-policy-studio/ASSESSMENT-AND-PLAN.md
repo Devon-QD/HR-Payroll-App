@@ -156,3 +156,11 @@ Links:
 - Balances people hold now change only when HR ticks them on the profile page. Days used, booked, carried or adjusted are never touched, a change below zero is refused, and a contract's own days are left alone.
 - Leave a profile does not offer gets no new days from its first later leave year. Existing balances stay.
 - The preview never shows anyone's salary.
+
+## 5d. Step 4 as built (v0.274.0)
+
+- `LeaveType.balanceLink` (ALSO_FROM, SHARED, WHEN_USED_UP) and `linkedLeaveTypeId`; null is independent. One pure rule, `lib/leave-balance-link.ts`, for the server check and the form.
+- It uses the movement personal leave already had (`vacationSliceQuantity`, `apply-vacation-slice-movement.ts`): the request keeps `linkedLeaveTypeId` (null = vacation) and, when its own days ran out, `ownBalanceQuantity`. No second ledger.
+- Personal leave from vacation stays in Leave rules, and sick leave past its days stays with the sick leave policies: one editor for each fact.
+- A linked leave can't itself be linked, so there are no chains.
+- `LeaveType.countsCalendarDays` changes what a request takes. Pay code does not read it, so pay follows working days.
