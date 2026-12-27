@@ -103,7 +103,7 @@ Additive only. No existing row is updated or deleted.
 |---|---|---|
 | 1 | No table. `signing_authorities.holderType` also accepts `ACTING` (one check constraint) | Put the old check back; existing rows are untouched |
 | 2 | `hr.reporting_line_history` (positions' lines and people's own lines, written by a trigger, so no writer can miss it), `core.org_change_sets`, `core.org_change_items` | Drop the two triggers and their function, then the tables. The steps are at the top of the migration |
-| 4 | New `WorkflowStepAction` values; review columns on `approval_policy_versions` | Values stay unused; finish requests that use them first |
+| 4 | New `WorkflowStepAction` values; review columns on `approval_policy_versions` | Values stay unused; finish requests that use them first. See "Step 4 as built" |
 | 6 | Appraisal types, reviewers, rating revisions, appeals | Go back to the earlier process, as with leave |
 | 7 | Notification choices per event | Drop the table |
 
@@ -127,9 +127,24 @@ Each migration runs on a throwaway database, then on the anonymised staging copy
 - Two faults in earlier previews were fixed, on the leave form, the reviews of a change and the checks of leave routes. A stage signed by "anyone with a permission" looked as if nobody could sign it, and "the employee signs for others" was always taken as no. Live requests were not affected.
 - Not covered: appraisals, which join the engine in step 6. Leave facts such as colleagues away are entered by hand, not looked up.
 
+### Step 4 as built (27 December 2026, not released)
+
+- **Conditions.** Adds "between", "is one of" and "is not one of", and brackets that are judged on their own. New facts: leave type, days away in a row, days of this type taken this leave year or over a number of months, balance before and after, department, position, whether the leave rules ask for a document, and whether the usual officer can sign. Every figure starts empty, and an unfinished condition cannot be published.
+- **Order of evaluation.** Every way whose condition is true is taken. "Otherwise" is taken only when none is, and it is required wherever every way has a condition. Facts are worked out when the request is sent and kept with it, so the same request always takes the same way.
+- **Leave types.** Each has its own code (`leave.type.<id>`) under its category. One without a rule follows its category, then "all leave", so today's rules give today's routes. Nothing is stored until someone sets a rule. Deleting a leave type ends the rules that named it.
+- **The employee's own stages.** Self-assess, respond and acknowledge only. They cannot approve, reject, return or be given an approval by hand. Those stages never move to someone else.
+- **Going back.** A stage lists the earlier stages it may send a request back to. That stage and what follows run again; earlier signatures stay on the record and do not count for the new round.
+- **More on a stage.** It can ask for a note or a document (leave only), keep its notes private, and tell others without giving them a part. A rejection or a return always gives the employee its reason.
+- **"Notify" stages.** The officer shown on them was never used: only the employee was told. The screen now says so, and others can be added.
+- **Before publishing.** Shows whose leave route changes, who would be put on hold, and how many open requests keep their version. The same is kept with the version.
+- **A second person.** Off by default (Approval policy). When on, nothing is published until someone else who may publish approves it. Whoever created, last changed or sent it cannot, unless nobody else can, and the record then says so. It is waiting work under Needs you. It covers versions of a workflow, not the rules that say who uses it.
+- **Going back to v0.267.0 or an earlier step.** Older code cannot read the new parts. First publish versions without them, finish the requests using them, and take back any version being checked.
+- Not covered: appraisal facts (type, rating, disagreement), which come with step 6 because nothing supplies them yet. The appraisal actions can be chosen now but only do ordinary signing until then. Who would change is worked out for leave, on a usual five-day request; other kinds of request are named only.
+
 ## 7. Risks
 
 - **Live leave.** Steps 1 and 4 touch code that routes production leave. The compare tool must show every route unchanged before release.
 - **Other branches.** `claude/simple-roles` (v0.268.0) changes roles. This branch must take it in before adding permissions.
+- **v0.270.0 (employment profiles) ships first.** Merge it before releasing. It touches the schema and generated client, the two leave subjects, and the settings menu and search. Its migration is `20270330090000_employment_profiles`. Here, step 1 is `20270329090000` and step 2 is also `20270330090000`, so give both later timestamps at the merge, in the same order and before step 4 (`20270401090000`).
 - **Shared staging and memory.** One session at a time on staging; no type check or test run beside it.
 - **Facts are fixed when a request is sent.** That keeps routing repeatable. Officer availability is the exception and is always read fresh.

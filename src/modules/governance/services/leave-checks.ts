@@ -3,6 +3,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { formatDisplayDate } from "@/src/lib/format";
 import { loadOrgSnapshot } from "@/src/modules/governance/data/load-snapshot";
+import { leaveKinds } from "@/src/modules/governance/lib/contexts";
 import { checkOfficer, seatsOf, usersInSeat } from "@/src/modules/governance/lib/authority";
 import { assessCoverage, type CoverageAssessment, type RoutedStages } from "@/src/modules/governance/lib/coverage";
 import { dayFrom, dayNumber, type OrgSnapshot } from "@/src/modules/governance/lib/model";
@@ -16,7 +17,6 @@ import { chooseWorkflow, loadPublished, type PublishedTemplates } from "@/src/mo
 type Db = Tx | typeof prisma;
 const PENDING = ["SUBMITTED", "AWAITING_ACKNOWLEDGEMENT", "PENDING_APPROVAL", "MANAGER_APPROVED"] as const;
 const FINAL = ["APPROVED", "RECEIVED"] as const;
-export const LEAVE_TYPES = ["leave.vacation", "leave.sick", "leave.personal", "leave.other"] as const;
 
 export type Staffing = { headcount: number; minimum: number | null; mostAway: number; worstDay: string | null; belowMinimum: boolean };
 
@@ -48,8 +48,9 @@ export function staffingWarnings(s: Staffing, maxAway: number | null): string[] 
 }
 
 function routesFor(org: OrgSnapshot, published: PublishedTemplates, at: Date): RoutedStages {
+  const kinds = leaveKinds(org);
   return [...org.employees.values()].filter((e) => !e.isBoard && ["ACTIVE", "ON_LEAVE"].includes(e.status)).flatMap((e) =>
-    LEAVE_TYPES.flatMap((requestType) => {
+    kinds.flatMap((requestType) => {
       const chosen = chooseWorkflow(org, published, e.id, requestType, at);
       return chosen.status === "FOUND" ? [{ employeeId: e.id, requestType, stages: chosen.graph.stages }] : [];
     }));

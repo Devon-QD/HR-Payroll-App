@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { loadOrgSnapshot } from "@/src/modules/governance/data/load-snapshot";
 import { lineHistorySince, scheduledChanges, withLinesOn } from "@/src/modules/governance/data/lines-on";
 import { isAway } from "@/src/modules/governance/lib/authority";
-import { dayFrom, dayNumber, inDates, type OrgSnapshot } from "@/src/modules/governance/lib/model";
+import { dayFrom, dayNumber, inDates, type ContextType, type OrgSnapshot } from "@/src/modules/governance/lib/model";
 import { describeScope, findRuleConflicts, resolveRelationship } from "@/src/modules/governance/lib/rules";
 
 export const isoDay = (d: Date | null | undefined) => (d ? d.toISOString().slice(0, 10) : null);
@@ -25,7 +25,7 @@ export type MatrixCell = {
   source: "RULE" | "PERSON_SETTING" | "PERSON_LINE" | "POSITION_LINE" | null;
   inherited: boolean; mandatory: boolean; ruleId: string | null; why: string; from: string | null; to: string | null;
 };
-export type WorkspaceContext = { code: string; name: string; parentCode: string | null };
+export type WorkspaceContext = ContextType;
 export type Workspace = {
   asOf: string;
   people: WorkspacePerson[];
@@ -35,6 +35,8 @@ export type Workspace = {
   /** Switched-off ones too (isActive false): pickers offer only the ones on. */
   classifications: { id: string; code: string; name: string; grade: string | null; managementLevel: number | null; isActive: boolean }[];
   contexts: WorkspaceContext[];
+  /** Leave types without officers of their own. They follow their category until one is set. */
+  moreContexts: WorkspaceContext[];
   /** Types added in this organisation (not built in): these can be renamed or deleted. */
   customTypes: { code: string; name: string; description: string | null; parentCode: string | null }[];
   /** matrix[employeeId][contextCode] */
@@ -107,7 +109,9 @@ export async function loadWorkspace(organizationId: string, asOf?: Date): Promis
   const people = [...org.employees.values()].filter((e) => ["ACTIVE", "ON_LEAVE"].includes(e.status)).sort((a, b) => a.name.localeCompare(b.name));
   const heads = new Set([...org.departments.values()].flatMap((d) => d.managerPositionId ?? []));
   const matrix: Workspace["matrix"] = {};
-  for (const e of people) if (!e.isBoard) matrix[e.id] = Object.fromEntries([...org.contexts.keys()].map((c) => [c, matrixCell(org, e.id, c, at)]));
+  const named = new Set(org.rules.filter((r) => r.kind === "RELATIONSHIP" && !r.endedAt).map((r) => r.contextCode));
+  const contexts = [...org.contexts.values()].filter((c) => !c.leaveType || named.has(c.code));
+  for (const e of people) if (!e.isBoard) matrix[e.id] = Object.fromEntries(contexts.map((c) => [c.code, matrixCell(org, e.id, c.code, at)]));
   return {
     asOf: isoDay(at)!,
     people: people.map((e) => ({ id: e.id, name: e.name, number: e.number, userId: e.userId, canSignIn: e.userId != null && (org.users.get(e.userId)?.isActive ?? false), positionId: e.positionId, departmentId: e.departmentId, isActing: e.isActing, isBoard: e.isBoard, status: e.status, away: isAway(org, e.id, at), secondaryPositionIds: e.secondaryPositionIds, ownLine: e.reportsToPositionId != null })),
@@ -115,7 +119,8 @@ export async function loadWorkspace(organizationId: string, asOf?: Date): Promis
     departments: [...org.departments.values()].sort((a, b) => a.name.localeCompare(b.name)).map((d) => ({ id: d.id, name: d.name, parentId: d.parentId, managerPositionId: d.managerPositionId ?? null, minimumOnDuty: minimums.find((m) => m.id === d.id)?.minimumOnDuty ?? null })),
     locations: [...org.locations.values()].map((l) => ({ id: l.id, name: l.name })),
     classifications: classifications.map((c) => ({ id: c.id, code: c.code, name: c.name, grade: c.grade, managementLevel: c.managementLevel, isActive: c.isActive })),
-    contexts: [...org.contexts.values()],
+    contexts,
+    moreContexts: [...org.contexts.values()].filter((c) => c.leaveType?.isActive && !named.has(c.code)),
     customTypes,
     matrix,
     coverages: org.coverages.map((c) => ({ id: c.id, kind: c.kind, reference: c.reference, fromUserId: c.fromUserId, toUserId: c.toUserId, from: isoDay(c.startsOn)!, to: isoDay(c.endsOn), live: !c.revokedAt && inDates(at, c.startsOn, c.endsOn) })),

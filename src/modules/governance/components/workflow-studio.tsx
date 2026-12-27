@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bell, Check, Expand, FileText, GitFork, Lock, Maximize, Minus, PenLine, Plus, Redo2, Undo2, UserCheck } from "lucide-react";
@@ -15,16 +15,19 @@ import { OverflowMenu } from "@/src/components/overflow-menu";
 import { formatDisplayDate, formatDisplayDateTime } from "@/src/lib/format";
 import { todayIsoDate } from "@/src/lib/today";
 import { useUnsavedChangesWarning } from "@/src/lib/use-unsaved-changes";
-import { assignWorkflow, checkWorkflow, discardWorkflowVersion, endWorkflowRule, previewRoute, publishWorkflow, saveWorkflowDraft } from "@/src/modules/governance/actions/workspace";
+import { assignWorkflow, checkWorkflow, discardWorkflowVersion, endWorkflowRule, previewRoute, publishWorkflow, reviewPublish, saveWorkflowDraft, submitWorkflow } from "@/src/modules/governance/actions/workspace";
 import { RouteOutcome, RouteSteps } from "@/src/modules/governance/components/route-steps";
-import { selectorText, SelectorFields, StagePanel, type Mode } from "@/src/modules/governance/components/studio-stage-panel";
+import { ActionOptions, KindOptions } from "@/src/modules/governance/components/kind-options";
+import { changeAction, selectorText, SelectorFields, StagePanel, type Mode } from "@/src/modules/governance/components/studio-stage-panel";
+import { PublishEffect, ReviewPanel } from "@/src/modules/governance/components/workflow-review";
 import { WorkflowMenu } from "@/src/modules/governance/components/workflow-menu";
 import { useChange } from "@/src/modules/governance/components/use-change";
 import type { StudioData } from "@/src/modules/governance/data/studio";
+import { factLabel, fieldsUsed } from "@/src/modules/governance/lib/explain";
 import { validateGraph, type GraphIssue } from "@/src/modules/governance/lib/graph";
 import { addBeside, arrange, insertOn, moveStage, newStage, removeStage, updateStage } from "@/src/modules/governance/lib/graph-edit";
-import { ACTION_LABEL, END, SCOPE_LABEL, START, STAGE_ACTIONS, type ScopeType, type StageAction, type WorkflowGraph } from "@/src/modules/governance/lib/model";
-import type { RouteView } from "@/src/modules/governance/services/impact";
+import { ACTION_LABEL, END, SCOPE_LABEL, START, type ScopeType, type StageAction, type WorkflowGraph } from "@/src/modules/governance/lib/model";
+import type { PublishImpact, RouteView } from "@/src/modules/governance/services/impact";
 
 const CARD = { w: 264, h: 92, gapX: 56, gapY: 60, side: 228 };
 const LEVEL_NOTE: Record<Mode, string> = {
@@ -35,7 +38,10 @@ const LEVEL_NOTE: Record<Mode, string> = {
 type Tab = "designer" | "rules" | "coverage" | "simulation" | "history";
 const TABS: [Tab, string][] = [["designer", "Designer"], ["rules", "Rules"], ["coverage", "Coverage"], ["simulation", "Simulation"], ["history", "History"]];
 
-export function WorkflowStudio({ data, canEdit, canPublish }: { data: StudioData; canEdit: boolean; canPublish: boolean }) {
+export function WorkflowStudio({ data, canEdit: mayEdit, canPublish }: { data: StudioData; canEdit: boolean; canPublish: boolean }) {
+  // A version being checked stays as it was sent.
+  const canEdit = mayEdit && !data.submitted;
+  const canSend = !data.submitted && (data.needsReview ? mayEdit : canPublish);
   const router = useRouter();
   const change = useChange();
   const [confirm, confirmDialog] = useConfirm();
@@ -51,6 +57,7 @@ export function WorkflowStudio({ data, canEdit, canPublish }: { data: StudioData
   const [live, setLive] = useState<{ key: string; route: RouteView } | null>(null);
   const [issues, setIssues] = useState<GraphIssue[] | null>(null);
   const [publishing, setPublishing] = useState<{ from: string; note: string } | null>(null);
+  const [effect, setEffect] = useState<{ key: string; result: PublishImpact | { error: string } } | null>(null);
   const dirty = JSON.stringify(graph) !== saved.text;
 
   const edit = (next: WorkflowGraph) => { if (next === graph) return; setPast((p) => [...p.slice(-49), graph]); setFuture([]); setGraph(next); setIssues(null); };
@@ -70,11 +77,16 @@ export function WorkflowStudio({ data, canEdit, canPublish }: { data: StudioData
 
   const quickIssues = useMemo(() => issues ?? validateGraph(graph), [issues, graph]);
   const broken = quickIssues.some((i) => i.level === "error");
-  const save = (then?: () => void) => change.run(() => saveWorkflowDraft({ templateId: data.template.id, graph, changeNote: publishing?.note ?? "", expectedUpdatedAt: saved.at }), (r) => { setSaved({ text: JSON.stringify(graph), at: r.ok ? (r.updatedAt ?? null) : saved.at }); then?.(); });
+  // Who it would change is shown before the button can be pressed.
+  const effectKey = publishing ? JSON.stringify([graph, publishing.from]) : null;
+  const loadEffect = useCallback((k: string, from: string) => reviewPublish({ templateId: data.template.id, graph, on: from || null }).then((result) => setEffect({ key: k, result }), () => setEffect({ key: k, result: { error: "What this changes could not be worked out." } })), [data.template.id, graph]);
+  useEffect(() => { if (effectKey && effect?.key !== effectKey) void loadEffect(effectKey, publishing!.from); }, [effectKey, effect?.key, loadEffect, publishing]);
+  const shownEffect = effect && effect.key === effectKey ? effect.result : null;
+  const save = (then?: (at: string | null) => void) => change.run(() => saveWorkflowDraft({ templateId: data.template.id, graph, changeNote: publishing?.note ?? "", expectedUpdatedAt: saved.at }), (r) => { setSaved({ text: JSON.stringify(graph), at: r.ok ? (r.updatedAt ?? null) : saved.at }); then?.(r.ok ? (r.updatedAt ?? null) : null); });
   const publish = () => {
     if (!publishing) return;
-    const go = () => change.run(() => publishWorkflow({ templateId: data.template.id, from: publishing.from || null }), () => { setPublishing(null); setSaved((s) => ({ ...s, at: null })); });
-    if (dirty || !data.draftUpdatedAt) save(go); else go();
+    const go = (expectedUpdatedAt: string | null) => change.run(() => (data.needsReview ? submitWorkflow : publishWorkflow)({ templateId: data.template.id, from: publishing.from || null, expectedUpdatedAt }), () => { setPublishing(null); setSaved((s) => ({ ...s, at: null })); });
+    if (dirty || !data.draftUpdatedAt || publishing.note.trim()) save(go); else go(saved.at);
   };
   const ordered = useMemo(() => { const { spots } = arrange(graph); return [...graph.stages].sort((a, b) => spots.get(a.key)!.row - spots.get(b.key)!.row || spots.get(a.key)!.column - spots.get(b.key)!.column); }, [graph]);
   const stage = graph.stages.find((s) => s.key === selected);
@@ -97,10 +109,11 @@ export function WorkflowStudio({ data, canEdit, canPublish }: { data: StudioData
           {canEdit ? <><Button type="button" size="icon-sm" variant="ghost" aria-label="Undo" disabled={!past.length} onClick={undo}><Undo2 /></Button><Button type="button" size="icon-sm" variant="ghost" aria-label="Redo" disabled={!future.length} onClick={redo}><Redo2 /></Button></> : null}
           <Button type="button" variant="outline" onClick={() => void checkWorkflow(graph).then(setIssues)}>Validate</Button>
           {canEdit ? <Button type="button" variant="outline" disabled={!dirty || change.pending} onClick={() => save()}>{change.pending ? "Saving…" : "Save draft"}</Button> : null}
-          {canPublish ? <Button type="button" disabled={broken || change.pending || (!dirty && !data.draftUpdatedAt)} onClick={() => { change.clear(); setPublishing({ from: "", note: "" }); }}>Publish</Button> : null}
-          {canEdit ? <WorkflowMenu workflow={data.row} canPublish={canPublish} onDeleted={() => router.replace("/governance/studio")} /> : null}
+          {canSend ? <Button type="button" disabled={broken || change.pending || (!dirty && !data.draftUpdatedAt)} onClick={() => { change.clear(); setPublishing({ from: "", note: "" }); }}>{data.needsReview ? "Send to be checked" : "Publish"}</Button> : null}
+          {mayEdit ? <WorkflowMenu workflow={data.row} canPublish={canPublish} onDeleted={() => router.replace("/governance/studio")} /> : null}
         </div>
       </div>
+      <ReviewPanel data={data} canTakeBack={mayEdit} />
       {change.error && !publishing ? <p role="alert" className="text-sm text-destructive">{change.error}</p> : null}
       {issues ? <div role="status" className={cn("rounded-xl border p-3 text-sm", issues.length ? "border-warning/40 bg-warning/10" : "border-success/40 bg-success-bg")}>{issues.length ? <ul className="space-y-1">{issues.map((i, n) => <li key={n}>{i.level === "error" ? "Fix: " : "Note: "}{i.message}</li>)}</ul> : "Ready to publish. Every stage has an officer and leads to the end."}</div> : null}
 
@@ -138,14 +151,14 @@ export function WorkflowStudio({ data, canEdit, canPublish }: { data: StudioData
       {tab === "simulation" ? <Simulator data={data} graph={graph} employeeId={employeeId} requestType={requestType} broken={broken} /> : null}
       {tab === "history" ? (
         <ul className="divide-y divide-border rounded-xl border border-border bg-card text-sm">
-          {data.versions.map((v) => <li key={v.id} className="flex flex-wrap items-start gap-3 px-4 py-3"><div className="min-w-0 flex-1"><p className="flex flex-wrap items-center gap-2 font-medium">Version {v.version}<Badge variant={v.status === "ACTIVE" ? (data.liveName === "Live" ? "success" : "info") : v.status === "DRAFT" ? "warning" : v.status === "SCHEDULED" ? "info" : "secondary"}>{({ ACTIVE: data.liveName, DRAFT: "Draft", SCHEDULED: "Scheduled", SUPERSEDED: "Replaced", DISCARDED: "Discarded" } as Record<string, string>)[v.status] ?? v.status}</Badge></p><p className="text-muted-foreground">{v.stages.join(" → ") || "No stages"}</p><p className="text-xs text-muted-foreground">Started by {v.by ?? "the system"}, {formatDisplayDateTime(v.at)}{v.publishedAt ? ` · Published by ${v.publishedBy ?? "the system"}, ${formatDisplayDateTime(v.publishedAt)}` : ""}{v.status === "SCHEDULED" && v.from ? ` · From ${formatDisplayDate(v.from)}` : ""}</p>{v.note ? <p>{v.note}</p> : null}</div>{canPublish && (v.status === "DRAFT" || v.status === "SCHEDULED") ? <Button type="button" size="sm" variant="outline" disabled={change.pending} onClick={() => change.run(() => discardWorkflowVersion(v.id), () => { window.location.reload(); })}>{v.status === "SCHEDULED" ? "Cancel" : "Discard"}</Button> : null}</li>)}
+          {data.versions.map((v) => <li key={v.id} className="flex flex-wrap items-start gap-3 px-4 py-3"><div className="min-w-0 flex-1"><p className="flex flex-wrap items-center gap-2 font-medium">Version {v.version}<Badge variant={v.status === "ACTIVE" ? (data.liveName === "Live" ? "success" : "info") : v.status === "DRAFT" ? "warning" : v.status === "SCHEDULED" ? "info" : "secondary"}>{({ ACTIVE: data.liveName, DRAFT: "Draft", SCHEDULED: "Scheduled", SUBMITTED: "Being checked", SUPERSEDED: "Replaced", DISCARDED: "Discarded" } as Record<string, string>)[v.status] ?? v.status}</Badge></p><p className="text-muted-foreground">{v.stages.join(" → ") || "No stages"}</p><p className="text-xs text-muted-foreground">Started by {v.by ?? "the system"}, {formatDisplayDateTime(v.at)}{v.sentAt ? ` · Sent to be checked by ${v.sentBy ?? "a former user"}, ${formatDisplayDateTime(v.sentAt)}` : ""}{v.reviewedAt ? ` · ${v.publishedAt || v.status === "SCHEDULED" ? "Approved" : "Declined"} by ${v.reviewedBy ?? "a former user"}, ${formatDisplayDateTime(v.reviewedAt)}` : ""}{v.publishedAt ? ` · Published by ${v.publishedBy ?? "the system"}, ${formatDisplayDateTime(v.publishedAt)}` : ""}{v.status === "SCHEDULED" && v.from ? ` · From ${formatDisplayDate(v.from)}` : ""}</p>{v.note ? <p>{v.note}</p> : null}{v.reviewNote ? <p>Note from the check: {v.reviewNote}</p> : null}{v.impact ? <details className="mt-1"><summary className="cursor-pointer rounded-sm text-xs text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/40">What it changed for people</summary><div className="mt-2 space-y-2"><PublishEffect impact={v.impact} /></div></details> : null}</div>{canPublish && (v.status === "DRAFT" || v.status === "SCHEDULED") ? <Button type="button" size="sm" variant="outline" disabled={change.pending} onClick={() => change.run(() => discardWorkflowVersion(v.id), () => { window.location.reload(); })}>{v.status === "SCHEDULED" ? "Cancel" : "Discard"}</Button> : null}</li>)}
         </ul>
       ) : null}
 
       {confirmDialog}
       {unsavedDialog}
-      <Modal open={publishing != null} onOpenChange={(o) => { if (!o) setPublishing(null); }} title="Publish this workflow" description="New requests use it. Requests already open keep the version they started with." footer={<><Button type="button" variant="outline" onClick={() => setPublishing(null)}>Cancel</Button><Button type="button" disabled={change.pending} onClick={publish}>{change.pending ? "Publishing…" : publishing?.from ? "Schedule" : "Publish now"}</Button></>}>
-        {publishing ? <div className="space-y-4 text-sm">{change.error ? <p role="alert" className="text-destructive">{change.error}</p> : null}{quickIssues.map((i, n) => <p key={n} className="text-warning-ink">{i.message}</p>)}<div><label htmlFor="pub-note" className="block font-medium">What changed</label><Input id="pub-note" className="mt-1.5" value={publishing.note} onChange={(e) => setPublishing({ ...publishing, note: e.target.value })} /></div><div><label htmlFor="pub-from" className="block font-medium">Start on (leave blank for now)</label><Input id="pub-from" type="date" className="mt-1.5" min={todayIsoDate()} value={publishing.from} onChange={(e) => setPublishing({ ...publishing, from: e.target.value })} /></div></div> : null}
+      <Modal open={publishing != null} onOpenChange={(o) => { if (!o) setPublishing(null); }} title={data.needsReview ? "Send this workflow to be checked" : "Publish this workflow"} description={data.needsReview ? "Someone else checks it before it is published. Nothing changes until then." : "New requests use it. Requests already open keep the version they started with."} footer={<><Button type="button" variant="outline" onClick={() => setPublishing(null)}>Cancel</Button><Button type="button" disabled={change.pending || !shownEffect || "error" in shownEffect} onClick={publish}>{change.pending ? (data.needsReview ? "Sending…" : "Publishing…") : data.needsReview ? "Send" : publishing?.from ? "Schedule" : "Publish now"}</Button></>}>
+        {publishing ? <div className="space-y-4 text-sm">{change.error ? <p role="alert" className="text-destructive">{change.error}</p> : null}{quickIssues.map((i, n) => <p key={n} className="text-warning-ink">{i.message}</p>)}<div><label htmlFor="pub-note" className="block font-medium">What changed</label><Input id="pub-note" className="mt-1.5" value={publishing.note} onChange={(e) => setPublishing({ ...publishing, note: e.target.value })} /></div><div><label htmlFor="pub-from" className="block font-medium">Start on (leave blank for now)</label><Input id="pub-from" type="date" className="mt-1.5" min={todayIsoDate()} value={publishing.from} onChange={(e) => setPublishing({ ...publishing, from: e.target.value })} /></div><section aria-label="What it changes" aria-live="polite" className="space-y-2 border-t border-border pt-4"><h3 className="font-semibold text-heading">What it changes</h3>{!shownEffect ? <p className="text-muted-foreground">Working out who it changes…</p> : "error" in shownEffect ? <p role="alert" className="flex flex-wrap items-center gap-2 text-destructive">{shownEffect.error}<Button type="button" size="sm" variant="outline" onClick={() => setEffect(null)}>Try again</Button></p> : <PublishEffect impact={shownEffect} />}</section></div> : null}
       </Modal>
     </div>
   );
@@ -158,8 +171,8 @@ function QuickList({ graph, ordered, data, disabled, onChange, onSelect }: { gra
       {ordered.map((k, i) => { const s = graph.stages.find((x) => x.key === k)!; return (
         <div key={k} className="grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-[2rem_minmax(0,1fr)_minmax(0,1fr)_auto]" onFocus={() => onSelect(k)}>
           <span className="text-lg font-semibold tabular-nums text-muted-foreground">{i + 1}</span>
-          <div><label htmlFor={`q-${k}`} className="font-medium">Action</label><select id={`q-${k}`} className="mt-1.5 w-full" value={s.action} onChange={(e) => onChange(updateStage(graph, k, { action: e.target.value as StageAction }))}>{STAGE_ACTIONS.map((a) => <option key={a} value={a}>{ACTION_LABEL[a]}</option>)}</select></div>
-          <SelectorFields selector={s.selector} options={data.options} employees={data.employees} mode="quick" idPrefix={`q-${k}`} onChange={(selector) => onChange(updateStage(graph, k, { selector }))} />
+          <div><label htmlFor={`q-${k}`} className="font-medium">Action</label><select id={`q-${k}`} className="mt-1.5 w-full" value={s.action} onChange={(e) => onChange(updateStage(graph, k, changeAction(s, e.target.value as StageAction)))}><ActionOptions /></select></div>
+          {s.action === "NOTIFY" ? <div><p className="font-medium">Who is told</p><p className="mt-1.5 text-muted-foreground">{["The employee", ...(s.alsoTell ?? []).map((x) => selectorText(x, data.options))].join(", ")}</p></div> : <SelectorFields selector={s.selector} options={data.options} employees={data.employees} mode="quick" idPrefix={`q-${k}`} action={s.action} onChange={(selector) => onChange(updateStage(graph, k, { selector }))} />}
           <Button type="button" size="sm" variant="ghost" className="self-start" onClick={() => onChange(removeStage(graph, k))}>Remove</Button>
         </div>
       ); })}
@@ -208,9 +221,9 @@ function Canvas({ graph, data, route, stale, selected, disabled, advanced, issue
                     <button type="button" onClick={() => onSelect(s.key)} aria-pressed={selected === s.key} className="flex size-full items-start gap-3 rounded-xl p-3 pr-10 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/40">
                       <span className="grid size-8 shrink-0 place-items-center rounded-full bg-tint text-primary">{s.action === "NOTIFY" ? <Bell className="size-4" aria-hidden /> : s.action === "APPROVE" ? <UserCheck className="size-4" aria-hidden /> : <PenLine className="size-4" aria-hidden />}</span>
                       <span className={cn("min-w-0 flex-1 text-sm", stale && "opacity-70")}>
-                        <span className="block truncate font-semibold">{absent ?? (r && r.officers.length > 1 ? `${r.officers.length} officers` : first?.name) ?? selectorText(s.selector, data.options)}</span>
+                        <span className="block truncate font-semibold">{absent ?? (r && r.officers.length > 1 ? `${r.officers.length} officers` : first?.name) ?? (s.action === "NOTIFY" ? "The employee is told" : selectorText(s.selector, data.options))}</span>
                         <span className="block truncate text-xs text-muted-foreground">{ACTION_LABEL[s.action]} · {s.name}</span>
-                        <span className="mt-1 flex flex-wrap gap-1"><Badge variant="secondary">Stage {number}</Badge>{absent ? <Badge variant="warning">Cannot sign now</Badge> : null}{r?.result === "HOLD" ? <Badge variant="warning">On hold</Badge> : null}{r?.result === "NOT_NEEDED" ? <Badge variant="outline">Not needed</Badge> : null}{s.condition ? <Badge variant="outline">If</Badge> : null}{!s.mandatory ? <Badge variant="outline">Optional</Badge> : null}</span>
+                        <span className="mt-1 flex gap-1 overflow-hidden whitespace-nowrap"><Badge variant="secondary">Stage {number}</Badge>{absent ? <Badge variant="warning">Cannot sign now</Badge> : null}{r?.result === "HOLD" ? <Badge variant="warning">On hold</Badge> : null}{r?.result === "NOT_NEEDED" ? <Badge variant="outline">Not needed</Badge> : null}{s.condition ? <Badge variant="outline">If</Badge> : null}{!s.mandatory ? <Badge variant="outline">Optional</Badge> : null}</span>
                       </span>
                     </button>
                     {disabled ? null : <div className="absolute right-1 top-1"><OverflowMenu label={`Actions for ${s.name}`} items={[...(linear ? [{ key: "up", label: "Move up", disabled: number === 1, onSelect: () => onChange(moveStage(graph, s.key, -1)) }, { key: "down", label: "Move down", disabled: number === graph.stages.length, onSelect: () => onChange(moveStage(graph, s.key, 1)) }] : []), ...(advanced || linear ? [{ key: "beside", label: "Add a stage beside it", onSelect: () => { const x = newStage(graph); onChange(addBeside(graph, s.key, x)); onSelect(x.key); } }] : []), { key: "remove", label: "Remove", destructive: true, separatorBefore: true, onSelect: () => onChange(removeStage(graph, s.key)) }]} /></div>}
@@ -248,11 +261,11 @@ function Rules({ data, canPublish }: { data: StudioData; canPublish: boolean }) 
   const list = r.scopeType === "DEPARTMENT" ? data.options.departments : r.scopeType === "LOCATION" ? data.options.locations : r.scopeType === "POSITION" ? data.options.positions : data.employees;
   return (
     <div className="grid gap-5 text-sm lg:grid-cols-2">
-      <section className="space-y-2"><h2 className="font-semibold text-heading">Used for</h2>{data.rules.length ? <ul className="divide-y divide-border rounded-xl border border-border bg-card">{data.rules.map((x) => <li key={x.id} className="flex items-center gap-3 px-3 py-2"><span className="flex-1"><span className="font-medium">{x.context}</span> for {x.scope}<span className="block text-xs text-muted-foreground">From {x.from}{x.to ? ` to ${x.to}` : ""}{x.mandatory ? " · mandatory" : ""}</span></span>{canPublish ? <Button type="button" size="sm" variant="ghost" disabled={change.pending} onClick={() => change.run(() => endWorkflowRule(x.id))}>End</Button> : null}</li>)}</ul> : <p className="rounded-xl border border-border bg-card p-4 text-muted-foreground">No request uses this workflow yet.</p>}<p className="text-xs text-muted-foreground">The closest rule wins: one person, then position, classification, department, location, whole organisation. Mandatory rules come first.</p></section>
+      <section className="space-y-2"><h2 className="font-semibold text-heading">Used for</h2>{data.rules.length ? <ul className="divide-y divide-border rounded-xl border border-border bg-card">{data.rules.map((x) => <li key={x.id} className="flex items-center gap-3 px-3 py-2"><span className="flex-1"><span className="font-medium">{x.context}</span> for {x.scope}<span className="block text-xs text-muted-foreground">From {x.from}{x.to ? ` to ${x.to}` : ""}{x.mandatory ? " · mandatory" : ""}</span></span>{canPublish ? <Button type="button" size="sm" variant="ghost" disabled={change.pending} onClick={() => change.run(() => endWorkflowRule(x.id))}>End</Button> : null}</li>)}</ul> : <p className="rounded-xl border border-border bg-card p-4 text-muted-foreground">No request uses this workflow yet.</p>}<p className="text-xs text-muted-foreground">A rule for one leave type comes before its category, and a category before all leave. Then the closest rule wins: one person, then position, classification, department, location, whole organisation. Mandatory rules come first.</p></section>
       {canPublish ? (
         <section className="space-y-3 rounded-xl border border-border bg-card p-4"><h2 className="font-semibold text-heading">Use this workflow for</h2>
           {change.error ? <p role="alert" className="text-destructive">{change.error}</p> : null}
-          <div><label htmlFor="r-type" className="block font-medium">Kind of request</label><select id="r-type" className="mt-1.5 w-full" value={r.contextCode} onChange={(e) => set({ ...r, contextCode: e.target.value })}>{data.options.contexts.filter((c) => !["administrative", "secondary", "technical", "functional", "project"].includes(c.code)).map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}</select></div>
+          <div><label htmlFor="r-type" className="block font-medium">Kind of request</label><select id="r-type" className="mt-1.5 w-full" value={r.contextCode} onChange={(e) => set({ ...r, contextCode: e.target.value })}><KindOptions kinds={data.options.contexts.filter((c) => !["administrative", "secondary", "technical", "functional", "project"].includes(c.code))} /></select></div>
           <div className="grid grid-cols-2 gap-3"><div><label htmlFor="r-scope" className="block font-medium">For</label><select id="r-scope" className="mt-1.5 w-full" value={r.scopeType} onChange={(e) => set({ ...r, scopeType: e.target.value as ScopeType, scopeId: "" })}>{(["ORGANIZATION", "LOCATION", "DEPARTMENT", "POSITION", "EMPLOYEE"] as const).map((s) => <option key={s} value={s}>{SCOPE_LABEL[s]}</option>)}</select></div>{r.scopeType !== "ORGANIZATION" ? <div><label htmlFor="r-id" className="block font-medium">Which one</label><select id="r-id" className="mt-1.5 w-full" value={r.scopeId} onChange={(e) => set({ ...r, scopeId: e.target.value })}><option value="">Choose</option>{list.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></div> : null}</div>
           <div className="grid grid-cols-2 gap-3"><div><label htmlFor="r-from" className="block font-medium">First day</label><Input id="r-from" type="date" className="mt-1.5" value={r.from} onChange={(e) => set({ ...r, from: e.target.value })} /></div><div><label htmlFor="r-to" className="block font-medium">Last day (optional)</label><Input id="r-to" type="date" className="mt-1.5" value={r.to} onChange={(e) => set({ ...r, to: e.target.value })} /></div></div>
           <label className="flex items-center gap-2"><input type="checkbox" checked={r.mandatory} onChange={(e) => set({ ...r, mandatory: e.target.checked })} />Mandatory: closer rules cannot replace it</label>
@@ -277,7 +290,10 @@ function CoverageTab({ data, route, employee }: { data: StudioData; route: Route
 
 function Simulator({ data, graph, employeeId, requestType, broken }: { data: StudioData; graph: WorkflowGraph; employeeId: string; requestType: string; broken: boolean }) {
   const [f, set] = useState({ days: "5", amount: "", asOf: todayIsoDate(), which: "shown" as "shown" | "live" });
-  const [facts, setFacts] = useState<Record<string, boolean>>({});
+  const [facts, setFacts] = useState<Record<string, boolean | number>>({});
+  // Yes or no facts are always offered. Figures only where the workflow asks for them.
+  const known = ["days", "amount", "subjectIsOfficer", "officerAvailable", "managementLevel"];
+  const asks = [...new Set([...fieldsUsed([graph]), ...data.options.fields.filter((x) => x.type === "yesno").map((x) => x.field)])].flatMap((k) => { const field = data.options.fields.find((x) => x.field === k.split(":")[0]); return field && field.type !== "text" && !known.includes(field.field) ? [{ key: k, type: field.type }] : []; });
   const [route, setRoute] = useState<RouteView | null>(null);
   const [busy, setBusy] = useState(false);
   const run = () => { setBusy(true); previewRoute({ employeeId, requestType, days: f.days ? Number(f.days) : null, amount: f.amount ? Number(f.amount) : null, asOf: f.asOf, facts, graph: f.which === "shown" ? graph : null }).then(setRoute, () => setRoute(null)).finally(() => setBusy(false)); };
@@ -289,7 +305,9 @@ function Simulator({ data, graph, employeeId, requestType, broken }: { data: Stu
         <div><label htmlFor="sim-which" className="block font-medium">Workflow</label><select id="sim-which" className="mt-1.5 w-full" value={f.which} onChange={(e) => set({ ...f, which: e.target.value as typeof f.which })}><option value="shown">The one shown here</option><option value="live">The one this person would get today</option></select></div>
         <div className="grid grid-cols-2 gap-3"><div><label htmlFor="sim-days" className="block font-medium">Working days</label><Input id="sim-days" type="number" min={0.5} step={0.5} className="mt-1.5" value={f.days} onChange={(e) => set({ ...f, days: e.target.value })} /></div><div><label htmlFor="sim-amount" className="block font-medium">Amount</label><Input id="sim-amount" type="number" className="mt-1.5" value={f.amount} onChange={(e) => set({ ...f, amount: e.target.value })} /></div></div>
         <div><label htmlFor="sim-day" className="block font-medium">Sent in on</label><Input id="sim-day" type="date" className="mt-1.5" value={f.asOf} onChange={(e) => set({ ...f, asOf: e.target.value })} /><p className="mt-1 text-xs text-muted-foreground">Absences and cover are judged on this day.</p></div>
-        {data.options.fields.filter((x) => x.type === "yesno" && x.field !== "subjectIsOfficer").map((x) => <label key={x.field} className="flex items-center gap-2"><input type="checkbox" checked={facts[x.field] ?? x.field === "isPaid"} onChange={(e) => setFacts({ ...facts, [x.field]: e.target.checked })} />{x.label}</label>)}
+        {asks.map((x) => x.type === "number"
+          ? <div key={x.key}><label htmlFor={`sim-${x.key}`} className="block font-medium">{factLabel(x.key)}</label><Input id={`sim-${x.key}`} type="number" step="any" className="mt-1.5" value={String(facts[x.key] ?? "")} onChange={(e) => { const next = { ...facts }; if (e.target.value === "") delete next[x.key]; else next[x.key] = Number(e.target.value); setFacts(next); }} /></div>
+          : <label key={x.key} className="flex items-center gap-2"><input type="checkbox" checked={Boolean(facts[x.key] ?? x.key === "isPaid")} onChange={(e) => setFacts({ ...facts, [x.key]: e.target.checked })} />{factLabel(x.key)}</label>)}
         <Button type="button" disabled={busy || (broken && f.which === "shown")} onClick={run}>{busy ? "Working out…" : "Run"}</Button>
       </section>
       <section aria-live="polite">{route ? <div className="space-y-3"><RouteOutcome route={route} /><RouteSteps route={route} /></div> : <p className="text-muted-foreground">Choose the details and run it to see who signs, and why.</p>}</section>

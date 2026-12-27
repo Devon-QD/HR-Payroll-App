@@ -1,5 +1,5 @@
 import type { Prisma, WorkflowTask } from "@/generated/prisma/client";
-import type { Facts } from "@/src/modules/governance/lib/model";
+import type { ConditionTest, Facts } from "@/src/modules/governance/lib/model";
 import { absenceNoticeSubject } from "@/src/modules/governance/services/absence-notice-subject";
 import { leaveChangeSubject } from "@/src/modules/governance/services/leave-change-subject";
 import { leaveSubject } from "@/src/modules/governance/services/leave-subject";
@@ -38,6 +38,8 @@ export interface WorkflowSubject {
   /** Permission that may reassign its requests by hand. */
   manageCapability: string;
   load(tx: Tx, id: string): Promise<SubjectInfo | null>;
+  /** Facts that take counting, only for the tests this workflow makes. Worked out once, when it starts. */
+  measure?(tx: Tx, id: string, tests: readonly ConditionTest[]): Promise<Facts>;
   /** Refuse a final approval for a business reason. Null = fine. */
   beforeFinal?(tx: Tx, id: string, info: SubjectInfo): Promise<string | null>;
   /** Business effect of the outcome, in the engine's own transaction. */

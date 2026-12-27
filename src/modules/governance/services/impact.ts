@@ -2,8 +2,10 @@
 import { prisma } from "@/lib/prisma";
 import { todayIsoDate } from "@/src/lib/today";
 import { loadOrgSnapshot } from "@/src/modules/governance/data/load-snapshot";
-import { USUAL_FACTS } from "@/src/modules/governance/lib/contexts";
+import { fieldsFor, leaveKinds, USUAL_FACTS } from "@/src/modules/governance/lib/contexts";
 import { checkedConditions, type CheckedCondition } from "@/src/modules/governance/lib/explain";
+import { baseFacts } from "@/src/modules/governance/lib/facts";
+import { testsOf } from "@/src/modules/governance/lib/graph";
 import { CAPACITY_LABEL } from "@/src/modules/governance/lib/authority";
 import { ACTION_LABEL, dayFrom, dayNumber, type Facts, type OrgSnapshot, type Rule, type WorkflowGraph } from "@/src/modules/governance/lib/model";
 import { simulate, type Simulation } from "@/src/modules/governance/lib/plan";
@@ -11,7 +13,6 @@ import { checkLines, plannedBy, withLines, type PlannedLine } from "@/src/module
 import { scheduledChanges, withLinesOn } from "@/src/modules/governance/data/lines-on";
 import { describeScope, resolveRule, subjectScope, wouldCreateReportingLoop } from "@/src/modules/governance/lib/rules";
 import { chooseWorkflow, loadPublished, type PublishedTemplates } from "@/src/modules/governance/services/templates";
-import { LEAVE_TYPES } from "@/src/modules/governance/services/leave-checks";
 
 export type ProposedChange =
   | { kind: "REPORTING"; positionId: string; reportsToPositionId: string | null }
@@ -39,18 +40,23 @@ export function applyChange(org: OrgSnapshot, change: ProposedChange): OrgSnapsh
   return { ...org, rules: [...org.rules.filter((r) => !change.rules.some((n) => same(r, n))), ...change.rules.map((r, i): Rule => ({ ...r, id: `proposed-${i}`, effectiveFrom: dayFrom(0), effectiveTo: null, endedAt: null }))] };
 }
 
-export function compareRoutes(before: OrgSnapshot, after: OrgSnapshot, published: PublishedTemplates, at: Date): Impact["changes"] {
+/** A workflow asks which leave type it is, so each type can come out differently. */
+const asksLeaveType = (published: PublishedTemplates) => [...published.values()].some((p) => testsOf(p.graph).some((t) => t.field === "leaveType"));
+
+export function compareRoutes(before: OrgSnapshot, after: OrgSnapshot, published: PublishedTemplates, at: Date, publishedAfter: PublishedTemplates = published): Impact["changes"] {
   const changes: Impact["changes"] = [];
-  const route = (org: OrgSnapshot, employeeId: string, requestType: string) => {
-    const w = chooseWorkflow(org, published, employeeId, requestType, at);
+  const kinds = [...new Set([...leaveKinds(before, asksLeaveType(published) || asksLeaveType(publishedAfter)), ...leaveKinds(after)])];
+  const route = (org: OrgSnapshot, workflows: PublishedTemplates, employeeId: string, requestType: string) => {
+    const w = chooseWorkflow(org, workflows, employeeId, requestType, at);
     if (w.status !== "FOUND") return { text: w.message, held: true };
-    const s = simulate(org, w.graph, { requestType, subjectEmployeeId: employeeId, days: 5, amount: null, facts: { days: 5 }, asOf: at });
+    const known = { requestType, subjectEmployeeId: employeeId, days: 5, amount: null, asOf: at };
+    const s = simulate(org, w.graph, { ...known, facts: { ...baseFacts(org, known), ...USUAL_FACTS } });
     return { text: routeText(s), held: s.held };
   };
   for (const e of before.employees.values()) {
     if (e.isBoard || !["ACTIVE", "ON_LEAVE"].includes(e.status)) continue;
-    for (const requestType of LEAVE_TYPES) {
-      const a = route(before, e.id, requestType), b = route(after, e.id, requestType);
+    for (const requestType of kinds) {
+      const a = route(before, published, e.id, requestType), b = route(after, publishedAfter, e.id, requestType);
       if (a.text !== b.text) changes.push({ employeeId: e.id, employee: e.name, requestType: before.contexts.get(requestType)?.name ?? requestType, before: a.text, after: b.text, worse: b.held && !a.held });
     }
   }
@@ -111,6 +117,30 @@ export function describeSimulation(graph: WorkflowGraph, s: Simulation): RouteVi
   ];
 }
 
+/** Who a new version of a workflow would change, before it is published. */
+export type PublishImpact = Pick<Impact, "changes" | "people" | "waiting"> & {
+  /** People whose leave this workflow handles on that day. */
+  covered: number;
+  /** Kinds of request it is chosen for. Leave routes can be compared person by person. */
+  uses: string[];
+};
+
+export async function previewPublish(organizationId: string, templateId: string, graph: WorkflowGraph, on?: Date | null): Promise<PublishImpact> {
+  const at = dayFrom(dayNumber(on ?? new Date()));
+  const published = await loadPublished(organizationId);
+  const loaded = await loadOrgSnapshot(organizationId, { asOf: at, capabilityCodes: permissionsNamed([...[...published.values()].map((p) => p.graph), graph]) });
+  const org = await withLinesOn(loaded, at.toISOString().slice(0, 10));
+  const now = published.get(templateId);
+  const after: PublishedTemplates = new Map([...published, [templateId, { definitionId: now?.definitionId ?? "", name: now?.name ?? "", version: null, graph }]]);
+  const changes = compareRoutes(org, org, published, at, after);
+  const kinds = leaveKinds(org);
+  const covered = [...org.employees.values()].filter((e) => !e.isBoard && ["ACTIVE", "ON_LEAVE"].includes(e.status) && kinds.some((k) => { const w = chooseWorkflow(org, after, e.id, k, at); return w.status === "FOUND" && w.templateId === templateId; }));
+  const definitions = await prisma.workflowDefinition.findMany({ where: { organizationId, sourceType: "TEMPLATE", sourceKey: templateId }, select: { id: true } });
+  const waiting = await prisma.workflowInstance.count({ where: { organizationId, engineVersion: 2, status: { in: ["ACTIVE", "HELD"] }, definitionId: { in: definitions.map((d) => d.id) } } });
+  const uses = [...new Set(org.rules.filter((r) => r.kind === "WORKFLOW" && r.templateId === templateId && !r.endedAt && (!r.effectiveTo || r.effectiveTo >= at)).map((r) => org.contexts.get(r.contextCode)?.name ?? r.contextCode))];
+  return { changes: changes.slice(0, 200), people: new Set(changes.map((c) => c.employeeId)).size, waiting, covered: covered.length, uses };
+}
+
 /** Stages signed by anyone with a permission need its holders loaded, or they look as if nobody could sign. */
 const permissionsNamed = (graphs: readonly WorkflowGraph[]) => graphs.flatMap((g) => g.stages.flatMap((s) => (s.selector.kind === "CAPABILITY" ? [s.selector.capabilityCode] : [])));
 
@@ -147,9 +177,10 @@ export function simulateOn(org: OrgSnapshot, published: PublishedTemplates, inpu
     ({ graph, name: workflow, version } = chosen);
   }
   const days = input.days ?? 5;
-  const facts: Facts = { days, amount: input.amount ?? null, leaveCategory: input.requestType.startsWith("leave.") ? input.requestType.split(".")[1]!.toUpperCase() : null, employmentType: employee.employmentType, managementLevel: org.positions.get(employee.positionId ?? "")?.managementLevel ?? null, ...USUAL_FACTS, subjectIsOfficer: [...org.positions.values()].some((p) => p.reportsToPositionId != null && p.reportsToPositionId === employee.positionId), ...input.facts };
-  const s = simulate(org, graph, { requestType: input.requestType, subjectEmployeeId: employee.id, initiatorUserId: employee.userId, days, amount: input.amount ?? null, facts, asOf: at });
-  return { workflow, version, outcome: s.outcome, held: s.held, message: null, why, conditions: checkedConditions(graph, s, facts), stages: describeSimulation(graph, s) };
+  const known = { requestType: input.requestType, subjectEmployeeId: employee.id, initiatorUserId: employee.userId, days, amount: input.amount ?? null, asOf: at };
+  const facts: Facts = { ...USUAL_FACTS, consecutiveDays: days, ...baseFacts(org, known), ...input.facts };
+  const s = simulate(org, graph, { ...known, facts });
+  return { workflow, version, outcome: s.outcome, held: s.held, message: null, why, conditions: checkedConditions(graph, s, facts, fieldsFor(org)), stages: describeSimulation(graph, s) };
 }
 
 export type RouteSummary = { employeeId: string; text: string; state: "OK" | "HELD" | "NONE" };

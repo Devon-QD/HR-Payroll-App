@@ -7186,6 +7186,13 @@ enum WorkflowStepAction {
   CONSULT
   PROCESS
   NOTIFY
+  /// The employee's own stages, and appraisal work.
+  SELF_ASSESS
+  EVALUATE
+  MODERATE
+  RESPOND
+  PLAN
+  RECORD
 
   @@schema("core")
 }
@@ -8780,6 +8787,8 @@ model EmployeeCaseEntry {
 
 enum ApprovalPolicyStatus {
   DRAFT
+  /// Waiting for a second person to check it before it is published.
+  SUBMITTED
   SCHEDULED
   ACTIVE
   SUPERSEDED
@@ -8809,6 +8818,16 @@ model ApprovalPolicyVersion {
   activatedAt       DateTime?
   createdAt         DateTime             @default(now())
   updatedAt         DateTime             @default(now()) @updatedAt
+  /// Who last changed the draft, when that was not its creator.
+  editedByUserId    String?
+  submittedByUserId String?
+  submittedAt       DateTime?
+  /// Who approved or declined it, and why.
+  reviewedByUserId  String?
+  reviewedAt        DateTime?
+  reviewNote        String?
+  /// Who it would change, as shown when it was sent or published.
+  impact            Json?
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 

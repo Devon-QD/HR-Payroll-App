@@ -2,8 +2,8 @@ import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { dbOrDefault } from "@/src/lib/db-or-default";
 import { effectiveUserRoleWhere } from "@/src/modules/auth/lib/effective-user-role";
-import { DEFAULT_CONTEXTS } from "@/src/modules/governance/lib/contexts";
-import { dayFrom, dayNumber, type ActingAppointment, type Authority, type Coverage, type OrgSnapshot, type Rule, type ScopeType } from "@/src/modules/governance/lib/model";
+import { DEFAULT_CONTEXTS, leaveTypeContexts } from "@/src/modules/governance/lib/contexts";
+import { dayFrom, dayNumber, type ActingAppointment, type Authority, type ContextType, type Coverage, type OrgSnapshot, type Rule, type ScopeType } from "@/src/modules/governance/lib/model";
 import { getGovernancePolicy } from "@/src/modules/governance/services/policy";
 
 type Db = Prisma.TransactionClient | typeof prisma;
@@ -23,7 +23,7 @@ export async function loadOrgSnapshot(
   const ended = options.history ? {} : { endedAt: null };
   const revoked = options.history ? {} : { revokedAt: null };
 
-  const [policy, positions, employees, users, departments, locations, types, rules, authorities, coverages, groups, overrides, backups, leave, roles, appointments, actingSeats] = await Promise.all([
+  const [policy, positions, employees, users, departments, locations, types, rules, authorities, coverages, groups, overrides, backups, leave, roles, appointments, actingSeats, leaveTypes] = await Promise.all([
     getGovernancePolicy(organizationId, db),
     db.position.findMany({
       where: { department: { organizationId } },
@@ -68,6 +68,7 @@ export async function loadOrgSnapshot(
       where: { employee: { organizationId }, isSecondary: true, isActing: true, ...(options.history ? {} : { OR: [{ endDate: null }, { endDate: { gte: today } }] }) },
       select: { id: true, startDate: true, endDate: true },
     }),
+    db.leaveType.findMany({ where: { organizationId }, orderBy: { name: "asc" }, select: { id: true, name: true, category: true, isActive: true } }),
   ]);
 
   // An applied appointment lasts as long as its seat; an approved one is still to come.
@@ -143,7 +144,10 @@ export async function loadOrgSnapshot(
     users: new Map(users.map((u) => [u.id, { id: u.id, name: `${u.firstName} ${u.lastName}`, email: u.email, isActive: u.isActive, employeeId: u.employeeId }])),
     departments: new Map(departments.map((x) => [x.id, x])),
     locations: new Map(locations.map((x) => [x.id, x])),
-    contexts: new Map([...DEFAULT_CONTEXTS, ...types.filter((t) => t.isActive)].map((t) => [t.code, { code: t.code, name: t.name, parentCode: t.parentCode }])),
+    contexts: new Map([
+      ...[...DEFAULT_CONTEXTS, ...types.filter((t) => t.isActive)].map((t): ContextType => ({ code: t.code, name: t.name, parentCode: t.parentCode })),
+      ...leaveTypeContexts(leaveTypes),
+    ].map((c) => [c.code, c])),
     rules: rules.map((r) => ({ ...r, kind: r.kind as Rule["kind"], scopeType: r.scopeType as ScopeType })),
     authorities: authorities.map((a) => ({ ...a, holderType: a.holderType as Authority["holderType"], maxDays: number(a.maxDays), maxAmount: number(a.maxAmount) })),
     coverages: coverages.map((c): Coverage => ({ ...c, maxDays: number(c.maxDays), maxAmount: number(c.maxAmount) })),

@@ -7,9 +7,12 @@ import { balanceQuantity } from "@/src/modules/hr/services/leave-balance-quantit
 import { Prisma } from "@/generated/prisma/client";
 import { formatDisplayDate } from "@/src/lib/format";
 import { todayIsoDate } from "@/src/lib/today";
+import { factKey } from "@/src/modules/governance/lib/graph";
 import { dayNumber } from "@/src/modules/governance/lib/model";
 import { leaveGate, staffingFor } from "@/src/modules/governance/services/leave-checks";
 import type { Tx, WorkflowSubject } from "@/src/modules/governance/services/subjects";
+import { daysTaken, leaveRuleFacts } from "@/src/modules/governance/services/leave-subject";
+import { parseLeaveEvaluation } from "@/src/modules/hr/lib/leave-document-rules";
 import { applyLeaveDates } from "@/src/modules/hr/services/change-leave-dates";
 import { settleLeaveBalance } from "@/src/modules/hr/services/settle-leave-balance";
 import { refuseLeaveClashInTransaction } from "@/src/modules/hr/services/leave-day-clash";
@@ -69,7 +72,7 @@ export const leaveChangeSubject: WorkflowSubject = {
       positionId: null,
       days,
       amount: null,
-      facts: { leaveCategory: r.leaveType.category, isPaid: r.leaveType.isPaid, hasDocument: r._count.attachments > 0 || r.physicalDocumentReceivedAt != null, belowMinimumStaffing: staffing.belowMinimum, noticeDays: dayNumber(from) - dayNumber(c.createdAt) },
+      facts: { leaveCategory: r.leaveType.category, leaveType: r.leaveTypeId, ...leaveRuleFacts(parseLeaveEvaluation((c.plan as ChangePlan | null)?.evaluation ?? r.evaluation), days), isPaid: r.leaveType.isPaid, hasDocument: r._count.attachments > 0 || r.physicalDocumentReceivedAt != null, belowMinimumStaffing: staffing.belowMinimum, noticeDays: dayNumber(from) - dayNumber(c.createdAt) },
       label: `${CHANGE_LABEL[kind]}, ${r.leaveType.name} ${r.requestNumber ?? ""}`.trim(),
       detail: kind === "DATES" ? `from ${dates(new Date((c.before as ChangeBefore).startDate), new Date((c.before as ChangeBefore).endDate))} to ${dates(from, to)} (${count})` : `${dates(from, to)} (${count})`,
       employeeName: `${r.employee.firstName} ${r.employee.lastName}`,
@@ -78,6 +81,18 @@ export const leaveChangeSubject: WorkflowSubject = {
       moduleKey: "hr",
       open: c.status === "PENDING",
     };
+  },
+
+  async measure(tx, id, tests) {
+    const wanted = tests.filter((t) => t.field === "takenDays");
+    const c = wanted.length ? await find(tx, id) : null;
+    if (!c) return {};
+    const r = c.leaveRequest;
+    const year = r.leaveBalanceId ? await tx.employeeLeaveBalance.findUnique({ where: { id: (c.plan as ChangePlan | null)?.leaveBalanceId ?? r.leaveBalanceId }, select: { cycleStart: true, cycleEnd: true } }) : null;
+    const asked = { employeeId: r.employeeId, leaveTypeId: r.leaveTypeId, startDate: c.newStartDate ?? r.startDate, endDate: c.newEndDate ?? r.endDate, leaveBalance: year, instead: { requestId: r.id, days: Number(c.newQuantity ?? r.requestedQuantity) } };
+    const out: Record<string, number> = {};
+    for (const test of new Map(wanted.map((t) => [factKey(t), t])).values()) out[factKey(test)] = await daysTaken(tx, asked, test.months ?? null);
+    return out;
   },
 
   async beforeFinal(tx, id) {

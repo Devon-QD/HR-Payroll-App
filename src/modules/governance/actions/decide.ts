@@ -36,9 +36,9 @@ export async function decideGovernedTask(_previous: DecisionState, form: FormDat
   const user = await assertSession().catch(() => null);
   if (!user) return { status: "error", message: "Sign in again to continue." };
   const decision = text(form, "decision");
-  if (decision !== "COMPLETE" && decision !== "REJECT" && decision !== "RETURN") return { status: "error", message: "Choose what to do." };
+  if (decision !== "COMPLETE" && decision !== "REJECT" && decision !== "RETURN" && decision !== "SEND_BACK") return { status: "error", message: "Choose what to do." };
   const taskId = text(form, "taskId");
-  const result = await decideTask({ taskId, organizationId: user.organizationId, actorUserId: user.id, decision, comment: text(form, "comment").slice(0, 2000) || null, audit: await getAuditRequestMetadata(form) });
+  const result = await decideTask({ taskId, organizationId: user.organizationId, actorUserId: user.id, decision, toStageKey: text(form, "toStageKey") || null, comment: text(form, "comment").slice(0, 2000) || null, audit: await getAuditRequestMetadata(form) });
   if (!result.ok) return { status: "error", message: result.message };
   const row = await subjectOf(taskId, user.organizationId);
   if (row && "noticeId" in row) {

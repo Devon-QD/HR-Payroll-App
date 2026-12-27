@@ -23,7 +23,7 @@ import { acceptFallback, arrangeCover, deleteAuthorityGroup, endAuthority, remov
 import { useChange } from "@/src/modules/governance/components/use-change";
 import type { ActingRow, AuthorityView, CoverNeed } from "@/src/modules/governance/data/authority-view";
 import { CAPACITY_LABEL, type Capacity } from "@/src/modules/governance/lib/authority";
-import { ACTION_LABEL, HUMAN_ACTIONS, type StageAction } from "@/src/modules/governance/lib/model";
+import { ACTION_LABEL, HUMAN_ACTIONS, ONLY_SUBJECT_ACTIONS, type StageAction } from "@/src/modules/governance/lib/model";
 
 const dates = (from: string, to: string | null) => `${formatDisplayDate(from)} ${to ? `to ${formatDisplayDate(to)}` : "onwards"}`;
 export type Tab = "cover" | "authorities" | "groups";
@@ -214,7 +214,7 @@ function Reach({ contexts, actions, requestTypes, onChange }: { contexts: Author
   const flip = (list: string[], x: string) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <fieldset><legend className="font-medium">May do</legend><div className="mt-1.5 space-y-1">{HUMAN_ACTIONS.map((a) => <label key={a} className="flex items-center gap-2"><input type="checkbox" checked={actions.includes(a)} onChange={() => onChange({ actions: flip(actions, a) })} />{ACTION_LABEL[a]}</label>)}</div></fieldset>
+      <fieldset><legend className="font-medium">May do</legend><div className="mt-1.5 space-y-1">{HUMAN_ACTIONS.filter((a) => !ONLY_SUBJECT_ACTIONS.has(a)).map((a) => <label key={a} className="flex items-center gap-2"><input type="checkbox" checked={actions.includes(a)} onChange={() => onChange({ actions: flip(actions, a) })} />{ACTION_LABEL[a]}</label>)}</div></fieldset>
       <fieldset><legend className="font-medium">For these requests</legend><div className="mt-1.5 max-h-48 space-y-1 overflow-auto"><label className="flex items-center gap-2"><input type="checkbox" checked={requestTypes.includes("*")} onChange={(e) => onChange({ requestTypes: e.target.checked ? ["*"] : [] })} />Everything</label>{contexts.filter((c) => !["administrative", "secondary", "technical", "functional", "project"].includes(c.code)).map((c) => <label key={c.code} className="flex items-center gap-2"><input type="checkbox" disabled={requestTypes.includes("*")} checked={requestTypes.includes(c.code)} onChange={() => onChange({ requestTypes: flip(requestTypes, c.code) })} />{c.name}</label>)}</div></fieldset>
     </div>
   );

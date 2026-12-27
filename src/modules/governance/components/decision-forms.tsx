@@ -16,6 +16,7 @@ import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 function decidedWord(decision: FormDataEntryValue | null, action: string): string {
   if (decision === "REJECT") return "rejected";
   if (decision === "RETURN") return "sent back for correction";
+  if (decision === "SEND_BACK") return "sent back to an earlier stage";
   return action === "APPROVE" ? "approved" : "signed";
 }
 
@@ -40,7 +41,13 @@ export function DecisionForm({
     }
     return result;
   }, idle, { resetOnSuccess: true });
+  const [backTo, setBackTo] = useState(act.sendBackTo[0]?.key ?? "");
   const reason = comment.trim().length >= 3;
+  const hints = [
+    act.needsNote ? "Needed to finish this stage." : null,
+    act.canReturn ? `Needed if you ${new Intl.ListFormat("en-GB", { type: "disjunction" }).format([...(act.canReject ? ["reject"] : []), "return", ...(act.sendBackTo.length ? ["send back"] : [])])} the request.` : null,
+    act.privateNotes ? (act.own ? "Only the officers read it." : "Only the officers read it, unless you reject or return the request.") : act.own ? null : "The employee sees it.",
+  ].filter(Boolean);
   return (
     <form onSubmit={run} className="space-y-3" data-testid="governed-decision">
       <input type="hidden" name="taskId" value={act.taskId} />
@@ -51,15 +58,24 @@ export function DecisionForm({
         </p>
       ) : null}
       <div>
-        <label htmlFor="governed-comment" className="text-sm font-medium">Comment</label>
+        <label htmlFor="governed-comment" className="text-sm font-medium">{act.own ? "Your answer" : "Comment"}</label>
         <Textarea id="governed-comment" name="comment" rows={3} maxLength={2000} className="mt-1.5" value={comment} onChange={(e) => setComment(e.target.value)} aria-describedby="governed-comment-hint" />
-        <p id="governed-comment-hint" className="mt-1 text-xs text-muted-foreground">Needed if you {act.canReject ? "reject or return" : "return"} the request. The employee sees it.</p>
+        <p id="governed-comment-hint" className="mt-1 text-xs text-muted-foreground">{hints.join(" ")}</p>
       </div>
+      {act.needsDocument ? <p className="text-xs text-muted-foreground">A supporting document has to be on the request before this stage can be finished.</p> : null}
+      {act.sendBackTo.length > 1 ? (
+        <div>
+          <label htmlFor="governed-back" className="text-sm font-medium">Send back to</label>
+          <select id="governed-back" className="mt-1.5 w-full" value={backTo} onChange={(e) => setBackTo(e.target.value)}>{act.sendBackTo.map((s) => <option key={s.key} value={s.key}>{s.name}</option>)}</select>
+        </div>
+      ) : null}
+      <input type="hidden" name="toStageKey" value={backTo} />
       {state.status === "error" ? <p role="alert" className="text-sm text-destructive">{state.message}</p> : null}
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" name="decision" value="COMPLETE" data-option="1" disabled={pending}><Check />{ACTION_LABEL[act.action as StageAction] ?? "Complete"}</Button>
+        <Button type="submit" name="decision" value="COMPLETE" data-option="1" disabled={pending || (act.needsNote && !reason)}><Check />{ACTION_LABEL[act.action as StageAction] ?? "Complete"}</Button>
         {act.canReject ? <Button type="submit" name="decision" value="REJECT" data-option="2" variant="destructive" disabled={pending || !reason}><X />Reject</Button> : null}
-        <Button type="submit" name="decision" value="RETURN" data-option={act.canReject ? "3" : "2"} variant="outline" disabled={pending || !reason}><Undo2 />Return for correction</Button>
+        {act.canReturn ? <Button type="submit" name="decision" value="RETURN" data-option={act.canReject ? "3" : "2"} variant="outline" disabled={pending || !reason}><Undo2 />Return for correction</Button> : null}
+        {act.sendBackTo.length ? <Button type="submit" name="decision" value="SEND_BACK" variant="outline" disabled={pending || !reason}><Undo2 />{act.sendBackTo.length === 1 ? `Send back to ${act.sendBackTo[0]!.name}` : "Send back"}</Button> : null}
       </div>
     </form>
   );

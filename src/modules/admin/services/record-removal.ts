@@ -2,6 +2,7 @@ import { releaseFinalPay } from "@/src/modules/payroll/services/place-final-pay"
 import "server-only";
 
 import type { Prisma } from "@/generated/prisma/client";
+import { leaveTypeCode } from "@/src/modules/governance/lib/contexts";
 import { prisma } from "@/lib/prisma";
 import { permanentRemovalBlockers } from "@/src/modules/registry/services/registry-lifecycle-service";
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
@@ -202,6 +203,8 @@ export const REMOVAL_KINDS: Record<RemovableKind, RemovalKind> = {
     removes: async (_organizationId, id) => counted(await prisma.leaveEntitlementRule.count({ where: { leaveTypeId: id } }), "entitlement rule"),
     remove: async (tx, organizationId, id) => {
       await tx.leaveType.deleteMany({ where: { id, organizationId } });
+      // Approval rules made only for this type end with it. They stay in the history.
+      await tx.governanceRule.updateMany({ where: { organizationId, contextCode: leaveTypeCode(id), endedAt: null }, data: { endedAt: new Date() } });
     },
     paths: ["/settings", "/people/leave"],
   },

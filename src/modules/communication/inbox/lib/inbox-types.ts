@@ -31,6 +31,7 @@ export type InboxItemType =
   | "salary"
   | "jobchange"
   | "structure"
+  | "workflow"
   | "duty"
   | "change"
   | "stock"
@@ -53,6 +54,7 @@ export const INBOX_TYPE_LABEL: Record<InboxItemType, string> = {
   salary: "Salaries and back pay",
   jobchange: "Job changes",
   structure: "Reporting changes",
+  workflow: "Workflows to check",
   duty: "Duty form",
   change: "Details changes",
   stock: "Stock requests",

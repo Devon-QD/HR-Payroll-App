@@ -80,7 +80,7 @@ export async function loadAuthorityView(viewer: GovernanceViewer): Promise<Autho
     positions: [...org.positions.values()].filter((p) => p.isActive).map((p) => ({ id: p.id, name: seatName(org, p.id) })).sort((a, b) => a.name.localeCompare(b.name)),
     departments: [...org.departments.values()].map((d) => ({ id: d.id, name: d.name })), locations: [...org.locations.values()].map((l) => ({ id: l.id, name: l.name })),
     people: [...org.employees.values()].filter((e) => !e.isBoard).map((e) => ({ id: e.id, name: e.name })).sort((a, b) => a.name.localeCompare(b.name)),
-    contexts: [...org.contexts.values()].filter((c) => c.code !== "conflict_of_interest").map((c) => ({ code: c.code, name: c.name })),
+    contexts: [...org.contexts.values()].filter((c) => c.code !== "conflict_of_interest" && c.leaveType?.isActive !== false).map((c) => ({ code: c.code, name: c.name })),
     requireExplicitAuthority: policy.requireExplicitAuthority,
   };
 }

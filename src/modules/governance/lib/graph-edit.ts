@@ -32,7 +32,7 @@ export function removeStage(graph: WorkflowGraph, key: string): WorkflowGraph {
   const joined = before.flatMap((b) => after.map((a) => link(b.from, a.to, b.condition ?? a.condition, b.otherwise || a.otherwise)));
   // A stage beside the removed one already makes the connection.
   const others = (t: Transition) => rest.some((r) => r.from === t.from) && rest.some((r) => r.to === t.to) && reaches(rest, t.from, t.to);
-  return { ...graph, stages: graph.stages.filter((s) => s.key !== key), transitions: unique([...rest, ...joined.filter((t) => t.condition || t.otherwise || !others(t))]) };
+  return { ...graph, stages: graph.stages.filter((s) => s.key !== key).map((s) => (s.sendBackTo?.includes(key) ? { ...s, sendBackTo: s.sendBackTo.filter((k) => k !== key) } : s)), transitions: unique([...rest, ...joined.filter((t) => t.condition || t.otherwise || !others(t))]) };
 }
 
 function reaches(list: Transition[], from: string, to: string): boolean {
@@ -95,5 +95,5 @@ export const STARTERS: { id: string; name: string; about: string; graph: () => W
   { id: "two", name: "Two approvals", about: "The officer, then the next officer up.", graph: () => line([named("Officer approval", "APPROVE", officer), named("Next level approval", "APPROVE", next)]) },
   { id: "three", name: "Recommend, approve, record", about: "The officer recommends, the next one approves, HR records it.", graph: () => line([named("Recommendation", "RECOMMEND", officer), named("Approval", "APPROVE", next), named("HR record", "ACKNOWLEDGE", hr)]) },
   { id: "sick", name: "Absence notice", about: "The officer acknowledges, then HR processes it. Nobody approves.", graph: () => line([named("Officer acknowledgement", "ACKNOWLEDGE", officer), named("HR processing", "PROCESS", hr)]) },
-  { id: "notice", name: "Notice only", about: "The department head is told. Nobody signs.", graph: () => line([named("Tell the department head", "NOTIFY", { kind: "DEPARTMENT_HEAD" })]) },
+  { id: "notice", name: "Notice only", about: "The department head is told. Nobody signs.", graph: () => line([named("Tell the department head", "NOTIFY", { kind: "DEPARTMENT_HEAD" }, { alsoTell: [{ kind: "DEPARTMENT_HEAD" }] })]) },
 ];

@@ -8,6 +8,7 @@ import { ancestry, contextChain, describeScope, resolveRelationship } from "./ru
 import {
   CONFLICT_OF_INTEREST,
   inDates,
+  SUBJECT_ACTIONS,
   type ActingAppointment,
   type Authority,
   type Coverage,
@@ -16,11 +17,12 @@ import {
   type OrgSnapshot,
   type RequestContext,
   type Stage,
+  type StageSelector,
 } from "./model";
 
 const MAX_HOPS = 50;
 
-export type Capacity = "PRIMARY" | "ACTING" | "TEMPORARY" | "ALTERNATE" | "EQUIVALENT" | "SUPERIOR" | "GROUP" | "POOL" | "MANUAL";
+export type Capacity = "PRIMARY" | "ACTING" | "TEMPORARY" | "ALTERNATE" | "EQUIVALENT" | "SUPERIOR" | "GROUP" | "POOL" | "MANUAL" | "EMPLOYEE";
 
 export const CAPACITY_LABEL: Record<Capacity, string> = {
   PRIMARY: "Own authority",
@@ -32,6 +34,7 @@ export const CAPACITY_LABEL: Record<Capacity, string> = {
   GROUP: "Group member",
   POOL: "Anyone with the permission",
   MANUAL: "Assigned by an administrator",
+  EMPLOYEE: "The employee themselves",
 };
 
 export type Officer = {
@@ -297,6 +300,14 @@ function skipGovernance(org: OrgSnapshot, start: Primary | null, at: Date, trace
   return null;
 }
 
+function headOf(org: OrgSnapshot, request: RequestContext) {
+  const subject = org.employees.get(request.subjectEmployeeId);
+  const seat = org.positions.get(request.positionId ?? subject?.positionId ?? "");
+  const departmentId = request.positionId ? seat?.departmentId : (subject?.departmentId ?? seat?.departmentId);
+  const department = ancestry(org.departments, departmentId).map((id) => org.departments.get(id)).find((d) => d?.managerPositionId);
+  return { headId: seat?.headPositionId ?? department?.managerPositionId ?? null, department, departmentId };
+}
+
 type Attempt = { officer: Officer } | null;
 
 function label(org: OrgSnapshot, p: Primary): string {
@@ -460,6 +471,13 @@ export function resolveStage(org: OrgSnapshot, stage: Stage, request: RequestCon
   const at = request.asOf;
   const selector = stage.selector;
   const subject = org.employees.get(request.subjectEmployeeId);
+  if (selector.kind === "SUBJECT") {
+    // Their own part, so no cover, no superior and no signing authority: only the employee can give it, away or not.
+    const usable = SUBJECT_ACTIONS.has(stage.action) && subject?.userId != null && org.users.get(subject.userId)?.isActive === true;
+    const reason = !SUBJECT_ACTIONS.has(stage.action) ? "An employee cannot decide their own request." : `${subject?.name ?? "The employee"} has no active sign-in.`;
+    trace.push({ step: "PRIMARY", officer: subject?.name ?? null, ok: usable, note: usable ? "The employee the request is about." : reason });
+    return usable ? { status: "RESOLVED", officers: [toOfficer(org, subject!.userId!, "EMPLOYEE", request.positionId)], required: 1, trace } : none(stage, trace, reason);
+  }
   const barred = new Set(excluded);
   if (stage.independent && request.initiatorUserId) barred.add(request.initiatorUserId);
   const single = (attempt: Attempt): StageResolution =>
@@ -537,10 +555,7 @@ export function resolveStage(org: OrgSnapshot, stage: Stage, request: RequestCon
     }
     primary = skipGovernance(org, primary, at, trace);
   } else if (selector.kind === "DEPARTMENT_HEAD") {
-    const seat = org.positions.get(request.positionId ?? subject?.positionId ?? "");
-    const departmentId = request.positionId ? seat?.departmentId : (subject?.departmentId ?? seat?.departmentId);
-    const department = ancestry(org.departments, departmentId).map((id) => org.departments.get(id)).find((d) => d?.managerPositionId);
-    const headId = seat?.headPositionId ?? department?.managerPositionId ?? null;
+    const { headId, department, departmentId } = headOf(org, request);
     if (headId) primary = { userId: usersInSeat(org, headId)[0] ?? null, positionId: headId, contextCode: request.requestType, why: `Heads ${describeScope(org, "DEPARTMENT", department?.id ?? departmentId ?? null)}.` };
     else trace.push({ step: "PRIMARY", officer: null, ok: false, note: "The department has no head." });
   } else if (selector.kind === "POSITION") {
@@ -552,6 +567,37 @@ export function resolveStage(org: OrgSnapshot, stage: Stage, request: RequestCon
     primary = { userId, positionId: null, contextCode: request.requestType, why: "Named for this stage." };
   }
   return single(primary ? withFallback(org, primary, stage, need, barred, trace, usesBackup) : null);
+}
+
+/** Accounts to tell about a stage. Being told gives no part in the request, so being away or without authority does not matter. */
+export function toTell(org: OrgSnapshot, selectors: readonly StageSelector[], request: RequestContext): { userIds: string[]; capabilityCodes: string[] } {
+  const userIds = new Set<string>(), capabilityCodes = new Set<string>();
+  const subject = org.employees.get(request.subjectEmployeeId);
+  for (const s of selectors) {
+    if (s.kind === "CAPABILITY") capabilityCodes.add(s.capabilityCode);
+    if (s.kind === "USER") userIds.add(s.userId);
+    if (s.kind === "EMPLOYEE") userIds.add(org.employees.get(s.employeeId)?.userId ?? "");
+    if (s.kind === "GROUP") for (const id of groupMembers(org, s.groupId, request.asOf)) userIds.add(id);
+    if (s.kind === "POSITION") for (const id of usersInSeat(org, s.positionId)) userIds.add(id);
+    if (s.kind === "DEPARTMENT_HEAD") {
+      const { headId } = headOf(org, request);
+      for (const id of usersInSeat(org, headId)) userIds.add(id);
+    }
+    if (s.kind === "RELATIONSHIP") {
+      const found = officerOf(org, subject?.id ?? null, request.positionId ?? null, s.contextCode ?? request.requestType, request.asOf);
+      let p: Primary | null = found.status === "FOUND" ? found.primary : null;
+      for (let level = 2; p && level <= s.level; level += 1) p = superiorOf(org, p, request.asOf);
+      if (p?.userId) userIds.add(p.userId);
+    }
+  }
+  const mayKnow = (id: string) => { const check = checkOfficer(org, id, request); return check.ok || check.kind === "AVAILABILITY"; };
+  return { userIds: [...userIds].filter((id) => id && mayKnow(id)), capabilityCodes: [...capabilityCodes] };
+}
+
+/** Whether the officer who normally answers for this request can act on its day. */
+export function usualOfficerAvailable(org: OrgSnapshot, request: RequestContext): boolean {
+  const found = officerOf(org, request.subjectEmployeeId, request.positionId ?? null, request.requestType, request.asOf);
+  return found.status === "FOUND" && found.primary.userId != null && checkOfficer(org, found.primary.userId, request).ok;
 }
 
 // ---------------------------------------------------------------- at the moment of decision
@@ -568,6 +614,12 @@ export type ActorCheck =
  * the request has moved, or is about to move, to whoever covers them.
  */
 export function checkActor(org: OrgSnapshot, actorUserId: string, permissions: readonly string[], task: ActorTask, need: Need, excluded: ReadonlySet<string> = new Set()): ActorCheck {
+  if (task.capacity === "EMPLOYEE") {
+    const own = org.employees.get(need.request.subjectEmployeeId)?.userId === actorUserId && task.assigneeUserId === actorUserId;
+    if (!own || !SUBJECT_ACTIONS.has(need.action)) return { ok: false, message: "Only the employee can complete this stage." };
+    if (!org.users.get(actorUserId)?.isActive) return { ok: false, message: "Your account cannot act on requests." };
+    return { ok: true, capacity: "EMPLOYEE", coverageId: null, onBehalfOfUserId: null, authorityReference: null };
+  }
   const check = checkOfficer(org, actorUserId, need.request, excluded);
   if (!check.ok) {
     const message =

@@ -438,6 +438,7 @@ export async function createLeaveRequest(
       organizationId: targetEmployee.organizationId,
       employeeId: targetEmployee.id,
       category: leaveTypeMeta.category,
+      leaveTypeId: validated.leaveTypeId,
     });
     if (!chosen.ok) return { status: "error", message: chosen.message };
     governedDefinitionId = chosen.definitionId;

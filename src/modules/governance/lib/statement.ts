@@ -1,7 +1,7 @@
 import type { Officer } from "./authority";
 import { ACTION_PAST, type StageAction } from "./model";
 
-export type DecisionWord = StageAction | "REJECT" | "RETURN";
+export type DecisionWord = StageAction | "REJECT" | "RETURN" | "SEND_BACK";
 
 /**
  * The signature line. Always the person who acted; the officer they acted for

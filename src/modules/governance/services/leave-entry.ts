@@ -11,9 +11,9 @@ import { chooseWorkflow, loadPublished } from "@/src/modules/governance/services
 
 export const GOVERNED_MESSAGE = "This request is on the new approval process. Open it and use the buttons at its current stage.";
 
-export async function chooseLeaveWorkflow(input: { organizationId: string; employeeId: string; category: string | null | undefined }): Promise<{ ok: true; definitionId: string; acknowledges: boolean } | { ok: false; message: string }> {
+export async function chooseLeaveWorkflow(input: { organizationId: string; employeeId: string; category: string | null | undefined; leaveTypeId?: string | null }): Promise<{ ok: true; definitionId: string; acknowledges: boolean } | { ok: false; message: string }> {
   const [org, published] = await Promise.all([loadOrgSnapshot(input.organizationId), loadPublished(input.organizationId)]);
-  const chosen = chooseWorkflow(org, published, input.employeeId, leaveRequestType(input.category), new Date());
+  const chosen = chooseWorkflow(org, published, input.employeeId, leaveRequestType(input.category, input.leaveTypeId), new Date());
   if (chosen.status !== "FOUND") return { ok: false, message: `${chosen.message} Ask HR to set one.` };
   return { ok: true, definitionId: chosen.definitionId, acknowledges: !chosen.graph.stages.some((s) => s.action === "APPROVE") };
 }

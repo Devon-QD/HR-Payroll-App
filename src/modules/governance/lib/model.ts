@@ -6,7 +6,7 @@
 
 // ---------------------------------------------------------------- workflow
 
-export const HUMAN_ACTIONS = ["APPROVE", "RECOMMEND", "REVIEW", "ACKNOWLEDGE", "VERIFY", "CERTIFY", "CONSULT", "PROCESS"] as const;
+export const HUMAN_ACTIONS = ["APPROVE", "RECOMMEND", "REVIEW", "ACKNOWLEDGE", "VERIFY", "CERTIFY", "CONSULT", "PROCESS", "SELF_ASSESS", "EVALUATE", "MODERATE", "RESPOND", "PLAN", "RECORD"] as const;
 export type HumanAction = (typeof HUMAN_ACTIONS)[number];
 export const STAGE_ACTIONS = [...HUMAN_ACTIONS, "NOTIFY"] as const;
 export type StageAction = (typeof STAGE_ACTIONS)[number];
@@ -20,10 +20,16 @@ export const ACTION_LABEL: Record<StageAction, string> = {
   CERTIFY: "Certify",
   CONSULT: "Give advice",
   PROCESS: "Process",
+  SELF_ASSESS: "Self-assessment",
+  EVALUATE: "Evaluate",
+  MODERATE: "Moderate",
+  RESPOND: "Respond",
+  PLAN: "Plan development",
+  RECORD: "Complete the record",
   NOTIFY: "Notify",
 };
 
-export const ACTION_PAST: Record<StageAction | "REJECT" | "RETURN", string> = {
+export const ACTION_PAST: Record<StageAction | "REJECT" | "RETURN" | "SEND_BACK", string> = {
   APPROVE: "Approved",
   RECOMMEND: "Recommended",
   REVIEW: "Reviewed",
@@ -32,9 +38,16 @@ export const ACTION_PAST: Record<StageAction | "REJECT" | "RETURN", string> = {
   CERTIFY: "Certified",
   CONSULT: "Advice given",
   PROCESS: "Processed",
+  SELF_ASSESS: "Self-assessment completed",
+  EVALUATE: "Evaluated",
+  MODERATE: "Moderated",
+  RESPOND: "Response given",
+  PLAN: "Development plan completed",
+  RECORD: "Record completed",
   NOTIFY: "Notified",
   REJECT: "Rejected",
   RETURN: "Returned for correction",
+  SEND_BACK: "Sent back",
 };
 
 export function isHumanAction(action: StageAction): action is HumanAction {
@@ -44,13 +57,20 @@ export function isHumanAction(action: StageAction): action is HumanAction {
 /** Only these may end a request with a refusal. The others can return it. */
 export const REJECTING_ACTIONS: ReadonlySet<StageAction> = new Set(["APPROVE", "CERTIFY"]);
 
+/** What the employee the request is about may do on it. Never an approval. */
+export const SUBJECT_ACTIONS: ReadonlySet<StageAction> = new Set(["SELF_ASSESS", "RESPOND", "ACKNOWLEDGE"]);
+/** Only the employee can do these. */
+export const ONLY_SUBJECT_ACTIONS: ReadonlySet<StageAction> = new Set(["SELF_ASSESS", "RESPOND"]);
+
 export type Fact = string | number | boolean | null;
 export type Facts = Record<string, Fact>;
 
-export const CONDITION_OPERATORS = ["eq", "ne", "gt", "gte", "lt", "lte", "in"] as const;
+export const CONDITION_OPERATORS = ["eq", "ne", "gt", "gte", "lt", "lte", "between", "in", "notIn"] as const;
 export type ConditionOperator = (typeof CONDITION_OPERATORS)[number];
-export type ConditionTest = { field: string; op: ConditionOperator; value: Fact | Fact[] };
-export type Condition = { match: "ALL" | "ANY"; tests: ConditionTest[] };
+/** `value`: [lowest, highest] for "between" (both count), a list for "in" and "notIn". `months`: how far back a counted fact looks; absent = this leave year. */
+export type ConditionTest = { field: string; op: ConditionOperator; value: Fact | Fact[]; months?: number };
+/** `groups` are conditions in brackets, judged on their own and then matched like one more test. */
+export type Condition = { match: "ALL" | "ANY"; tests: ConditionTest[]; groups?: Condition[] };
 
 export type StageSelector =
   /** The officer for a relationship. contextCode null = the request's own type. Level 2 = that officer's own officer. */
@@ -65,7 +85,9 @@ export type StageSelector =
   /** Up the relationship until someone holds a signing authority for this. */
   | { kind: "AUTHORITY"; contextCode: string | null }
   /** The first usable seat in this order. */
-  | { kind: "CHAIN"; positionIds: string[] };
+  | { kind: "CHAIN"; positionIds: string[] }
+  /** The employee the request is about. Only for SUBJECT_ACTIONS. */
+  | { kind: "SUBJECT" };
 export type SelectorKind = StageSelector["kind"];
 
 export const FALLBACK_STEPS = ["PRIMARY", "TEMPORARY", "ALTERNATE", "EQUIVALENT", "SUPERIOR"] as const;
@@ -90,6 +112,17 @@ export type Stage = {
   escalateAfterHours: number | null;
   /** Also tell the employee when this stage is done. */
   notifyEmployee: boolean;
+  // Absent on workflows published before these existed: nothing extra happens.
+  /** Earlier stages the officer may send the request back to. */
+  sendBackTo?: string[];
+  /** A note has to be written before this stage can be completed. */
+  needsNote?: boolean;
+  /** A supporting document has to be on the request first. */
+  needsDocument?: boolean;
+  /** Notes are for the officers. A rejection or return still gives the employee its reason. */
+  privateNotes?: boolean;
+  /** Who else is told when this stage is done. They get no part in it. */
+  alsoTell?: StageSelector[];
 };
 
 export const START = "start";
@@ -100,7 +133,7 @@ export type WorkflowGraph = { version: 1; stages: Stage[]; transitions: Transiti
 
 export type StageStatus = "WAITING" | "ACTIVE" | "DONE" | "SKIPPED" | "DEAD";
 export type EdgeStatus = "OPEN" | "TAKEN" | "DEAD";
-export type GraphState = { stages: Record<string, StageStatus>; edges: Record<string, EdgeStatus>; ended: boolean };
+export type GraphState = { stages: Record<string, StageStatus>; edges: Record<string, EdgeStatus>; ended: boolean; /** Stages opened again: tasks up to this round belong to an earlier time through. */ since?: Record<string, number> };
 
 // ---------------------------------------------------------------- rules
 
@@ -120,7 +153,7 @@ export const ADMINISTRATIVE = "administrative";
 /** Officers named here may never act on the employee's requests. */
 export const CONFLICT_OF_INTEREST = "conflict_of_interest";
 
-export type ContextType = { code: string; name: string; parentCode: string | null };
+export type ContextType = { code: string; name: string; parentCode: string | null; /** Set for one leave type, listed under its category. */ leaveType?: { id: string; isActive: boolean } };
 
 export type Rule = {
   id: string;
@@ -248,6 +281,8 @@ export type GovernancePolicy = {
   enforceStaffing: boolean;
   /** A second person approves changes to who a position reports to. */
   approveReportingChanges: boolean;
+  /** A second person checks a workflow before it is published. */
+  approveWorkflowChanges: boolean;
 };
 
 export const DEFAULT_POLICY: GovernancePolicy = {
@@ -261,6 +296,7 @@ export const DEFAULT_POLICY: GovernancePolicy = {
   maxSimultaneousAbsences: null,
   enforceStaffing: false,
   approveReportingChanges: false,
+  approveWorkflowChanges: false,
 };
 
 export type OrgSnapshot = {

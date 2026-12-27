@@ -7,10 +7,11 @@ import { Prisma, type WorkflowTask } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { lockAdvisoryXact } from "@/src/lib/db-concurrency";
 import { loadOrgSnapshot } from "@/src/modules/governance/data/load-snapshot";
-import { checkActor, checkOfficer, seatsOf, type Capacity, type Officer } from "@/src/modules/governance/lib/authority";
-import type { Outcome } from "@/src/modules/governance/lib/graph";
+import { checkActor, checkOfficer, seatsOf, toTell, type Capacity, type Officer } from "@/src/modules/governance/lib/authority";
+import { baseFacts } from "@/src/modules/governance/lib/facts";
+import { stagesAfter, testsOf, type Outcome } from "@/src/modules/governance/lib/graph";
 import { ACTION_LABEL, REJECTING_ACTIONS, type Facts, type GraphState, type HumanAction, type OrgSnapshot, type RequestContext, type Stage, type WorkflowGraph } from "@/src/modules/governance/lib/model";
-import { excludedFor, planStage, runOn, type Party, type RunResult, type StagePlan } from "@/src/modules/governance/lib/plan";
+import { excludedFor, planStage, reopenOn, runOn, type Party, type RunResult, type StagePlan } from "@/src/modules/governance/lib/plan";
 import { signatureStatement, type DecisionWord } from "@/src/modules/governance/lib/statement";
 import { deliverSoon, enqueue, type OutboxMessage } from "@/src/modules/governance/services/outbox";
 import { workflowSubject, type EmployeeMessage, type SubjectInfo, type Tx, type WorkflowOutcome, type WorkflowSubject } from "@/src/modules/governance/services/subjects";
@@ -45,11 +46,14 @@ function capabilityCodes(graph: WorkflowGraph, subject: WorkflowSubject): string
   return [subject.manageCapability, ...graph.stages.flatMap((s) => (s.selector.kind === "CAPABILITY" ? [s.selector.capabilityCode] : []))];
 }
 
-function parties(tasks: WorkflowTask[]): Party[] {
-  return tasks.flatMap((t): Party[] => {
+/** False for tasks from before the stage was opened again. Their decisions stay on record but do not count now. */
+const counts = (run: Pick<Run, "state">, t: WorkflowTask) => t.round > (run.state.since?.[t.stageKey ?? ""] ?? 0);
+
+function parties(run: Pick<Run, "state" | "tasks">): Party[] {
+  return run.tasks.flatMap((t): Party[] => {
     const userId = t.decidedByUserId ?? t.assigneeUserId;
     if (!userId || !t.stageKey) return [];
-    if (t.status === "COMPLETED") return [{ userId, stageKey: t.stageKey, decided: true }];
+    if (t.status === "COMPLETED") return [{ userId, stageKey: t.stageKey, decided: counts(run, t) }];
     return t.status === "PENDING" ? [{ userId, stageKey: t.stageKey, decided: false }] : [];
   });
 }
@@ -86,20 +90,38 @@ async function setTask(run: Run, task: WorkflowTask, data: Prisma.WorkflowTaskUn
 }
 
 function tellOfficer(run: Run, task: WorkflowTask, stage: Stage, officer: Officer) {
+  const own = officer.capacity === "EMPLOYEE";
   const instead = officer.onBehalfOf ? ` You are acting for ${officer.onBehalfOf.name}${officer.authorityReference ? ` (${officer.authorityReference})` : ""}.` : "";
   run.messages.push({
     eventKey: `task:${task.id}:assigned`,
     topic: "TASK_ASSIGNED",
     title: `${ACTION_LABEL[stage.action]}: ${run.info.label}`,
-    message: `${run.info.employeeName}, ${run.info.label}, ${run.info.detail}. This is waiting for you at "${stage.name}".${instead}`,
+    message: own ? `Your ${run.info.label}, ${run.info.detail}, needs your part: "${stage.name}".` : `${run.info.employeeName}, ${run.info.label}, ${run.info.detail}. This is waiting for you at "${stage.name}".${instead}`,
     moduleKey: run.info.moduleKey,
     actionUrl: run.info.actionUrl,
     relatedType: run.instance.subjectType,
     relatedId: run.instance.subjectId,
     userIds: officer.userId ? [officer.userId] : [],
     capabilityCode: officer.userId ? null : officer.capabilityCode,
-    excludeUserIds: run.info.employeeUserId ? [run.info.employeeUserId] : [],
+    excludeUserIds: run.info.employeeUserId && !own ? [run.info.employeeUserId] : [],
   });
+}
+
+/** A stage opened again tells people again. */
+const pass = (run: Run, stage: Stage) => { const since = run.state.since?.[stage.key]; return since ? `:after${since}` : ""; };
+
+/** The others a stage is set to tell. Its notes are not included. */
+function tellOthers(run: Run, stage: Stage, what: string) {
+  if (!stage.alsoTell?.length) return;
+  const { userIds, capabilityCodes } = toTell(run.org, stage.alsoTell, run.request);
+  const base = {
+    topic: "EMPLOYEE_PROGRESS" as const, title: `For your information: ${run.info.label}`, message: `${run.info.employeeName}, ${run.info.label}, ${run.info.detail}. ${what} You don't need to do anything.`,
+    // Being told does not open the request itself.
+    moduleKey: run.info.moduleKey, actionUrl: "/notifications", relatedType: run.instance.subjectType, relatedId: run.instance.subjectId, excludeUserIds: [run.info.employeeUserId, run.actorUserId].filter((id): id is string => id != null),
+  };
+  const key = `instance:${run.instance.id}:stage:${stage.key}${pass(run, stage)}:others`;
+  if (userIds.length) run.messages.push({ ...base, eventKey: key, userIds });
+  for (const code of capabilityCodes) run.messages.push({ ...base, eventKey: `${key}:${code}`, userIds: [], capabilityCode: code });
 }
 
 function tellEmployee(run: Run, key: string, topic: "EMPLOYEE_OUTCOME" | "EMPLOYEE_PROGRESS", message: EmployeeMessage) {
@@ -118,12 +140,12 @@ function tellEmployee(run: Run, key: string, topic: "EMPLOYEE_OUTCOME" | "EMPLOY
 
 /** Make the saved tasks of a stage match its plan, keeping those that still fit. */
 async function assign(run: Run, plan: Extract<StagePlan, { kind: "ASSIGN" }>, why: string | null) {
-  const mine = run.tasks.filter((t) => t.stageKey === plan.stage.key);
+  const mine = run.tasks.filter((t) => t.stageKey === plan.stage.key && counts(run, t));
   const decided = new Set(mine.filter((t) => t.status === "COMPLETED").map((t) => t.decidedByUserId));
   const open = mine.filter((t) => (OPEN_TASKS as readonly string[]).includes(t.status));
   const same = (t: WorkflowTask, o: Officer) => t.status === "PENDING" && t.assigneeUserId === o.userId && (t.capabilityCode ?? null) === o.capabilityCode && t.capacity === o.capacity && (t.delegationId ?? null) === o.coverageId && (o.capacity !== "ACTING" || t.authorityReference === o.authorityReference);
   const wanted = plan.officers.filter((o) => !o.userId || !decided.has(o.userId));
-  const round = Math.max(0, ...mine.map((t) => t.round)) + 1;
+  const round = Math.max(0, ...run.tasks.filter((t) => t.stageKey === plan.stage.key).map((t) => t.round)) + 1;
   for (const task of open) {
     if (wanted.some((o) => same(task, o))) continue;
     await setTask(run, task, { status: "CANCELLED", decidedAt: run.now, decisionComment: why ?? "Moved to another officer." });
@@ -180,7 +202,8 @@ async function savePlan(run: Run, plan: StagePlan, why: string | null = null) {
   if (plan.kind === "NOTIFY") {
     const task = await addTask(run, stage, { status: "COMPLETED", decidedAt: run.now });
     await event(run, "NOTIFIED", { taskId: task.id });
-    tellEmployee(run, `stage:${stage.key}`, "EMPLOYEE_PROGRESS", { title: stage.name, message: `Your ${run.info.label}, ${run.info.detail}, has reached "${stage.name}".`, severity: "INFORMATION" });
+    tellOthers(run, stage, `It has reached "${stage.name}".`);
+    tellEmployee(run, `stage:${stage.key}${pass(run, stage)}`, "EMPLOYEE_PROGRESS", { title: stage.name, message: `Your ${run.info.label}, ${run.info.detail}, has reached "${stage.name}".`, severity: "INFORMATION" });
     return;
   }
   if (plan.kind === "PASS_OVER") {
@@ -261,24 +284,16 @@ export async function startWorkflow(
   if (!definition?.graph) throw new WorkflowRefusal("No published workflow applies to this request.");
   const graph = definition.graph as unknown as WorkflowGraph;
   const org = input.org ?? (await loadOrgSnapshot(info.organizationId, { asOf: now, capabilityCodes: capabilityCodes(graph, subject), db: tx }));
-  const employee = org.employees.get(info.subjectEmployeeId);
-  const request: RequestContext = {
+  const known = {
     requestType: info.requestType,
     subjectEmployeeId: info.subjectEmployeeId,
     positionId: info.positionId,
     initiatorUserId: input.startedByUserId,
     days: info.days,
     amount: info.amount,
-    facts: {
-      days: info.days,
-      amount: info.amount,
-      employmentType: employee?.employmentType ?? null,
-      managementLevel: org.positions.get(employee?.positionId ?? "")?.managementLevel ?? null,
-      subjectIsOfficer: [...org.positions.values()].some((p) => p.reportsToPositionId != null && p.reportsToPositionId === employee?.positionId),
-      ...info.facts,
-    },
     asOf: now,
   };
+  const request: RequestContext = { ...known, facts: { ...baseFacts(org, known), ...info.facts, ...(await subject.measure?.(tx, input.subjectId, testsOf(graph))) } };
   const result = runOn(org, graph, null, null, request, []);
   const instance = await tx.workflowInstance.create({
     data: {
@@ -333,7 +348,7 @@ const isOpen = (run: Run) => run.info.open && !run.state.ended && run.tasks.some
 
 // ---------------------------------------------------------------- decide
 
-export type DecideInput = { taskId: string; organizationId: string; actorUserId: string; decision: "COMPLETE" | "REJECT" | "RETURN"; comment?: string | null; audit?: { ipAddress?: string | null; userAgent?: string | null; clientHostName?: string | null }; now?: Date };
+export type DecideInput = { taskId: string; organizationId: string; actorUserId: string; decision: "COMPLETE" | "REJECT" | "RETURN" | "SEND_BACK"; /** SEND_BACK: the stage it goes to. */ toStageKey?: string | null; comment?: string | null; audit?: { ipAddress?: string | null; userAgent?: string | null; clientHostName?: string | null }; now?: Date };
 export type DecideResult = { ok: true; message: string; outcome: string | null; statement: string } | { ok: false; message: string };
 
 export async function decideTask(input: DecideInput): Promise<DecideResult> {
@@ -356,8 +371,13 @@ export async function decideTask(input: DecideInput): Promise<DecideResult> {
         return { ok: false, message: before ? `${before.actorName} has already dealt with this.` : "This is no longer waiting for a decision." };
       }
       if (input.decision === "REJECT" && !REJECTING_ACTIONS.has(stage.action)) return { ok: false, message: `"${stage.name}" cannot reject a request. Return it for correction instead.` };
+      if (input.decision !== "COMPLETE" && stage.selector.kind === "SUBJECT") return { ok: false, message: "This is your own request, so you can only complete your part. To stop the request, withdraw it." };
+      const back = input.decision === "SEND_BACK" ? run.graph.stages.find((s) => s.key === input.toStageKey) : undefined;
+      if (input.decision === "SEND_BACK" && !(back && stage.sendBackTo?.includes(back.key) && run.state.stages[back.key] === "DONE" && stagesAfter(run.graph, back.key).has(stage.key))) return { ok: false, message: "It cannot be sent back to that stage." };
+      if (input.decision === "COMPLETE" && stage.needsNote && !comment) return { ok: false, message: `Write a note first. "${stage.name}" asks for one.` };
+      if (input.decision === "COMPLETE" && stage.needsDocument && run.info.facts.hasDocument === false) return { ok: false, message: `A supporting document has to be on the request before "${stage.name}" can be completed.` };
 
-      const excluded = excludedFor(run.graph, stage, parties(run.tasks));
+      const excluded = excludedFor(run.graph, stage, parties(run));
       if (stage.independent && run.request.initiatorUserId) excluded.add(run.request.initiatorUserId);
       const pool = task.capabilityCode != null && (run.org.capabilityHolders.get(task.capabilityCode) ?? []).includes(input.actorUserId);
       const allowed = checkActor(
@@ -390,17 +410,24 @@ export async function decideTask(input: DecideInput): Promise<DecideResult> {
           workflowName: run.instance.workflowName, workflowVersion: run.instance.workflowVersion, statement, decidedAt: now,
         },
       });
-      await event(run, word === "REJECT" ? "REJECTED" : word === "RETURN" ? "RETURNED" : "DECIDED", { taskId: task.id, comment, data: { decision: word, statement } });
+      await event(run, word === "REJECT" ? "REJECTED" : word === "RETURN" ? "RETURNED" : word === "SEND_BACK" ? "SENT_BACK" : "DECIDED", { taskId: task.id, comment, data: { decision: word, statement, ...(back ? { to: back.name } : {}) } });
       await tx.auditEvent.create({
         data: {
           organizationId: run.instance.organizationId, userId: actor.id, moduleKey: run.info.moduleKey, action: word, entityType: run.instance.subjectType, entityId: run.instance.subjectId,
-          description: `${statement} ${run.info.label}, ${run.info.employeeName}. Stage: ${stage.name}.`,
+          description: `${statement} ${run.info.label}, ${run.info.employeeName}. Stage: ${stage.name}.${back ? ` Back to: ${back.name}.` : ""}`,
           oldValues: { taskStatus: "PENDING", revision: run.instance.revision },
           newValues: { decision: word, comment, capacity: allowed.capacity, onBehalfOfUserId: onBehalfOf?.userId ?? null, authorityReference: allowed.authorityReference, workflowVersion: run.instance.workflowVersion },
           ipAddress: input.audit?.ipAddress ?? null, userAgent: input.audit?.userAgent ?? null, clientHostName: input.audit?.clientHostName ?? null,
         },
       });
 
+      if (back) {
+        const rounds = Object.fromEntries(run.graph.stages.map((s) => [s.key, Math.max(0, ...run.tasks.filter((t) => t.stageKey === s.key).map((t) => t.round))]));
+        const next = reopenOn(run.org, run.graph, run.state, back.key, run.request, parties(run), rounds);
+        for (const t of run.tasks.filter((t) => next.reopened.includes(t.stageKey ?? "") && (OPEN_TASKS as readonly string[]).includes(t.status))) await setTask(run, t, { status: "CANCELLED", decidedAt: now, decisionComment: `Sent back to "${back.name}".` });
+        await carryOn(run, next);
+        return { ok: true, message: `Sent back to "${back.name}". What was already signed stays on record.`, outcome: next.outcome, statement };
+      }
       if (input.decision !== "COMPLETE") {
         run.state = { ...run.state, ended: true };
         const outcome = input.decision === "REJECT" ? "REJECTED" : "RETURNED";
@@ -409,15 +436,17 @@ export async function decideTask(input: DecideInput): Promise<DecideResult> {
       }
 
       const required = explained.required ?? 1;
-      const done = run.tasks.filter((t) => t.stageKey === stage.key && t.status === "COMPLETED").length;
+      const done = run.tasks.filter((t) => t.stageKey === stage.key && t.status === "COMPLETED" && counts(run, t)).length;
       if (done < required) {
         await save(run, null);
         return { ok: true, message: `Recorded. ${required - done} more needed at this stage.`, outcome: null, statement };
       }
       for (const t of run.tasks.filter((t) => t.stageKey === stage.key && t.status === "PENDING")) await setTask(run, t, { status: "CANCELLED", decidedAt: now, decisionComment: "Enough officers have acted." });
-      const next = runOn(run.org, run.graph, run.state, [{ key: stage.key, status: "DONE" }], run.request, parties(run.tasks));
-      if (stage.notifyEmployee && !next.outcome) tellEmployee(run, `stage:${stage.key}`, "EMPLOYEE_PROGRESS", { title: "Your request has moved on", message: `Your ${run.info.label}, ${run.info.detail}, has passed "${stage.name}".`, severity: "INFORMATION" });
-      await carryOn(run, next, comment);
+      const next = runOn(run.org, run.graph, run.state, [{ key: stage.key, status: "DONE" }], run.request, parties(run));
+      tellOthers(run, stage, `"${stage.name}" is done.`);
+      if (stage.notifyEmployee && !next.outcome) tellEmployee(run, `stage:${stage.key}${pass(run, stage)}`, "EMPLOYEE_PROGRESS", { title: "Your request has moved on", message: `Your ${run.info.label}, ${run.info.detail}, has passed "${stage.name}".`, severity: "INFORMATION" });
+      // The last comment is kept on the request itself, where the employee reads it.
+      await carryOn(run, next, stage.privateNotes ? null : comment);
       return { ok: true, message: next.outcome ? "Recorded. This was the last stage, and the employee will be told." : "Recorded. It has moved to the next stage.", outcome: next.outcome, statement };
     }, TX);
     if (result.ok) await deliverSoon(input.organizationId);
@@ -463,7 +492,8 @@ export async function assignByHand(input: { taskId: string; organizationId: stri
     if (!(run.org.capabilityHolders.get(run.subject.manageCapability) ?? []).includes(input.actorUserId)) return { ok: false, message: "You cannot reassign this request." };
     if (run.info.employeeUserId === input.actorUserId) return { ok: false, message: "You cannot choose the officer for your own request." };
     const stage = run.graph.stages.find((s) => s.key === task.stageKey)!;
-    const check = checkOfficer(run.org, input.toUserId, run.request, excludedFor(run.graph, stage, parties(run.tasks)));
+    if (stage.selector.kind === "SUBJECT") return { ok: false, message: "Only the employee can do this stage. It cannot be given to someone else." };
+    const check = checkOfficer(run.org, input.toUserId, run.request, excludedFor(run.graph, stage, parties(run)));
     const officer = run.org.users.get(input.toUserId);
     if (!check.ok || !officer) return { ok: false, message: `${officer?.name ?? "That person"} ${check.note}.` };
     const before = task.assigneeUserId ? run.org.users.get(task.assigneeUserId) : undefined;
@@ -499,16 +529,16 @@ export async function recheckWorkflow(instanceId: string, options: { reason?: st
     let needsReview = false;
     for (const stage of run.graph.stages.filter((s) => run.state.stages[s.key] === "ACTIVE")) {
       const pending = run.tasks.filter((t) => t.stageKey === stage.key && t.status === "PENDING");
-      const excluded = excludedFor(run.graph, stage, parties(run.tasks));
+      const excluded = excludedFor(run.graph, stage, parties(run));
       if (stage.independent && run.request.initiatorUserId) excluded.add(run.request.initiatorUserId);
       const usable = pending.length > 0 && pending.every((t) =>
         t.assigneeUserId
           ? checkActor(run.org, t.assigneeUserId, [], { assigneeUserId: t.assigneeUserId, capabilityCode: null, delegationId: t.delegationId, capacity: (t.capacity ?? "PRIMARY") as Capacity, onBehalfOfUserId: t.originalAssigneeUserId, authorityReference: t.authorityReference }, { action: stage.action as HumanAction, request: run.request }, excluded).ok
           : (run.org.capabilityHolders.get(t.capabilityCode ?? "") ?? []).some((id) => checkOfficer(run.org, id, run.request, excluded).ok));
       // Waited too long: the next eligible officer gets it, once.
-      const late = usable && !options.force && stage.escalateAfterHours != null && pending.every((t) => t.assigneeUserId && !t.escalatedAt && t.dueAt && t.dueAt <= run.now);
+      const late = usable && !options.force && stage.selector.kind !== "SUBJECT" && stage.escalateAfterHours != null && pending.every((t) => t.assigneeUserId && !t.escalatedAt && t.dueAt && t.dueAt <= run.now);
       if (late) {
-        const onward = planStage(run.org, run.graph, stage, run.request, parties(run.tasks), new Set(pending.map((t) => t.assigneeUserId!)));
+        const onward = planStage(run.org, run.graph, stage, run.request, parties(run), new Set(pending.map((t) => t.assigneeUserId!)));
         if (onward.kind === "ASSIGN") {
           await savePlan(run, onward, `No answer within ${stage.escalateAfterHours} hours.`);
           for (const t of run.tasks.filter((t) => t.stageKey === stage.key && t.status === "PENDING")) await setTask(run, t, { escalatedAt: run.now });
@@ -519,7 +549,7 @@ export async function recheckWorkflow(instanceId: string, options: { reason?: st
       if (usable && !options.force && pending.some((t) => t.escalatedAt)) continue;
       // Named by hand: stays until that officer can no longer act.
       if (usable && !options.force && pending.some((t) => t.capacity === "MANUAL")) continue;
-      const plan = planStage(run.org, run.graph, stage, run.request, parties(run.tasks));
+      const plan = planStage(run.org, run.graph, stage, run.request, parties(run));
       if (usable && !options.force) {
         const covering = pending.some((t) => t.capacity !== "PRIMARY" && t.capacity !== "GROUP" && t.capacity !== "POOL");
         const first = plan.kind === "ASSIGN" ? plan.officers[0] : undefined;
@@ -540,7 +570,7 @@ export async function recheckWorkflow(instanceId: string, options: { reason?: st
     if (needsReview && !(await tx.workflowEvent.findFirst({ where: { instanceId, eventType: "REVIEW_NEEDED", createdAt: { gte: new Date(run.now.getTime() - 7 * 86_400_000) } }, select: { id: true } }))) {
       await event(run, "REVIEW_NEEDED", { comment: options.reason ?? "The organisation changed while this was waiting." });
     }
-    if (finished.length) { await carryOn(run, runOn(run.org, run.graph, run.state, finished, run.request, parties(run.tasks))); return true; }
+    if (finished.length) { await carryOn(run, runOn(run.org, run.graph, run.state, finished, run.request, parties(run))); return true; }
     if (run.tasks.map((t) => `${t.id}:${t.status}:${t.escalatedAt?.getTime()}`).join() === before) return false;
     await save(run, null);
     return true;
@@ -549,7 +579,7 @@ export async function recheckWorkflow(instanceId: string, options: { reason?: st
 
 async function savePlanIfDifferent(run: Run, plan: Extract<StagePlan, { kind: "ASSIGN" }>, why: string | null) {
   const pending = run.tasks.filter((t) => t.stageKey === plan.stage.key && t.status === "PENDING");
-  const decided = new Set(run.tasks.filter((t) => t.stageKey === plan.stage.key && t.status === "COMPLETED").map((t) => t.decidedByUserId));
+  const decided = new Set(run.tasks.filter((t) => t.stageKey === plan.stage.key && t.status === "COMPLETED" && counts(run, t)).map((t) => t.decidedByUserId));
   const who = plan.officers.filter((o) => !decided.has(o.userId)).map((o) => o.userId ?? o.capabilityCode).sort().join();
   if (pending.map((t) => t.assigneeUserId ?? t.capabilityCode).sort().join() !== who) await savePlan(run, plan, why);
 }

@@ -35,6 +35,7 @@ import {
   type InboxItem,
 } from "@/src/modules/communication/inbox/lib/inbox-types";
 import { listWaitingChangeSets } from "@/src/modules/governance/data/change-sets";
+import { listWaitingWorkflows, PUBLISH } from "@/src/modules/governance/services/workflow-review";
 import { changeSetHref } from "@/src/modules/governance/lib/change-set";
 import { listWaitingJobChanges } from "@/src/modules/hr/data/get-job-changes";
 import { listDutyTodos } from "@/src/modules/hr/data/get-duty-sign-offs";
@@ -79,8 +80,8 @@ async function leaveToDo(): Promise<InboxItem[]> {
     key: row.governed ? `leave-task:${row.key}` : `leave:${row.leaveRequestId}:${row.sequence}`,
     type: "leave",
     tab: "todo",
-    title: `${row.noticeId ? "Absence" : "Leave"} · ${row.employeeName}`,
-    heading: row.noticeId ? undefined : `${row.employeeName}'s leave`,
+    title: row.governed?.own ? `Your ${row.noticeId ? "absence" : "leave"}` : `${row.noticeId ? "Absence" : "Leave"} · ${row.employeeName}`,
+    heading: row.noticeId ? undefined : row.governed?.own ? "Your leave" : `${row.employeeName}'s leave`,
     personName: row.employeeName,
     subtitle: `${row.leaveTypeName} · ${row.endDate ? dateRange(row.startDate, row.endDate) : `from ${formatDisplayDate(row.startDate)}`} · ${row.stepLabel}`,
     at: row.since,
@@ -674,6 +675,25 @@ async function reportingChangeItems(organizationId: string, user: { id: string }
   }));
 }
 
+/** Workflow versions waiting for a second person, for those who may publish. */
+async function workflowItems(organizationId: string, user: { id: string }, permissions: readonly string[]): Promise<InboxItem[]> {
+  if (!permissions.includes(PUBLISH)) return [];
+  return (await listWaitingWorkflows(organizationId, user.id)).map((w) => ({
+    key: `workflow:${w.id}`,
+    type: "workflow" as const,
+    tab: w.waitingOnOthers ? ("waiting" as const) : ("todo" as const),
+    title: w.name,
+    subtitle: [`Version ${w.version}`, w.people == null ? null : w.people === 0 ? "no route changes" : `changes routes for ${w.people} ${w.people === 1 ? "person" : "people"}`, w.from ? `from ${formatDisplayDate(w.from)}` : null].filter(Boolean).join(" · "),
+    at: w.at.toISOString(),
+    href: w.href,
+    urgency: "medium" as const,
+    badge: w.waitingOnOthers ? { label: "Being checked", tone: "secondary" as const } : { label: "Approve", tone: "warning" as const },
+    unread: true,
+    canMarkDone: false,
+    ref: { workflowVersionId: w.id },
+  }));
+}
+
 async function jobChangeItems(organizationId: string, user: { id: string; employeeId: string | null }, permissions: readonly string[]): Promise<InboxItem[]> {
   if (!permissions.includes("people.manage")) return [];
   return (await listWaitingJobChanges(organizationId, { userId: user.id, employeeId: user.employeeId })).map((c) => ({
@@ -860,6 +880,7 @@ async function loadInbox({ todoOnly = false } = {}): Promise<InboxData> {
     capabilities ? finalPayItems(organizationId, capabilities) : [],
     jobChangeItems(organizationId, user, permissions),
     reportingChangeItems(organizationId, user, permissions),
+    workflowItems(organizationId, user, permissions),
     probationReviewItems(organizationId, user.id),
     capabilities ? dutyItems(organizationId, capabilities) : [],
   ]);

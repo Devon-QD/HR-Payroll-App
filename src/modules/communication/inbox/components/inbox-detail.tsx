@@ -279,6 +279,8 @@ function OpenDetail({ item }: { item: InboxItem }) {
                     ? "Open their payroll page"
                     : item.type === "jobchange"
                       ? "Open the job change"
+                      : item.type === "workflow"
+                      ? "Open the workflow"
                       : item.type === "structure"
                       ? "Open the change"
                       : item.type === "probation"
@@ -307,6 +309,10 @@ function OpenDetail({ item }: { item: InboxItem }) {
           ? item.tab === "waiting"
             ? "You proposed this, so someone else has to approve it."
             : "See what the change would do, then approve or decline it. If it could not take effect, the page says why."
+          : item.type === "workflow"
+          ? item.tab === "waiting"
+            ? "You prepared this version, so someone else has to check it."
+            : "See the stages and who it changes, then approve or decline it. Nothing changes until it is approved."
           : item.type === "structure"
           ? item.tab === "waiting"
             ? "You prepared this, or it moves your own position, so someone else has to approve it."
@@ -444,7 +450,7 @@ export async function InboxDetail({ item }: { item: InboxItem }) {
         <LifecycleInboxDetail item={item} />
       ) : item.type === "desk" ? (
         <DeskInboxDetail ticketId={item.ref.ticketId!} />
-      ) : item.type === "expense" || item.type === "signature" || item.type === "appraisal" || item.type === "requisition" || item.type === "salary" || item.type === "jobchange" || item.type === "structure" || item.type === "duty" || item.type === "finalpay" || item.key.startsWith("probation-review:") ? (
+      ) : item.type === "expense" || item.type === "signature" || item.type === "appraisal" || item.type === "requisition" || item.type === "salary" || item.type === "jobchange" || item.type === "structure" || item.type === "workflow" || item.type === "duty" || item.type === "finalpay" || item.key.startsWith("probation-review:") ? (
         <OpenDetail item={item} />
       ) : (
         <ReminderDetail item={item} />

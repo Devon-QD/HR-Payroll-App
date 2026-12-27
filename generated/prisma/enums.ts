@@ -1480,7 +1480,13 @@ export const WorkflowStepAction = {
   CERTIFY: 'CERTIFY',
   CONSULT: 'CONSULT',
   PROCESS: 'PROCESS',
-  NOTIFY: 'NOTIFY'
+  NOTIFY: 'NOTIFY',
+  SELF_ASSESS: 'SELF_ASSESS',
+  EVALUATE: 'EVALUATE',
+  MODERATE: 'MODERATE',
+  RESPOND: 'RESPOND',
+  PLAN: 'PLAN',
+  RECORD: 'RECORD'
 } as const
 
 export type WorkflowStepAction = (typeof WorkflowStepAction)[keyof typeof WorkflowStepAction]
@@ -1783,6 +1789,7 @@ export type EmployeeCaseEntryKind = (typeof EmployeeCaseEntryKind)[keyof typeof 
 
 export const ApprovalPolicyStatus = {
   DRAFT: 'DRAFT',
+  SUBMITTED: 'SUBMITTED',
   SCHEDULED: 'SCHEDULED',
   ACTIVE: 'ACTIVE',
   SUPERSEDED: 'SUPERSEDED',

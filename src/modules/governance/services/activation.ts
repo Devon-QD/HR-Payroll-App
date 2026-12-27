@@ -86,7 +86,7 @@ export async function prepareFromToday(actor: Actor): Promise<Result<{ workflows
     }
     const made = await createTemplate(actor, { name: t.name, description: "Made from the leave route in use before the switch.", family: "leave", graph: t.graph });
     if (!made.ok) return made;
-    const live = await publishDraft(actor, { templateId: made.templateId, org });
+    const live = await publishDraft(actor, { templateId: made.templateId, org, carryOver: true });
     if (!live.ok) return refuse(`"${t.name}": ${live.message}`);
     ids.set(key, made.templateId);
   }

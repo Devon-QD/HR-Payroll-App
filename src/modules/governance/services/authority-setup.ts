@@ -248,7 +248,7 @@ export async function groupBlockers(tx: Tx, organizationId: string, groupId: str
   const [authorities, templates, drafts] = await Promise.all([
     tx.signingAuthority.count({ where: { organizationId, holderType: "GROUP", holderId: groupId, revokedAt: null, OR: [{ effectiveTo: null }, { effectiveTo: { gte: today() } }] } }),
     tx.workflowTemplate.findMany({ where: { organizationId, isActive: true, definitionId: { not: null } }, select: { definitionId: true } }),
-    tx.approvalPolicyVersion.findMany({ where: { organizationId, status: { in: ["DRAFT", "SCHEDULED"] }, processKey: { startsWith: "template:" } }, select: { config: true } }),
+    tx.approvalPolicyVersion.findMany({ where: { organizationId, status: { in: ["DRAFT", "SUBMITTED", "SCHEDULED"] }, processKey: { startsWith: "template:" } }, select: { config: true } }),
   ]);
   const definitions = templates.length
     ? await tx.workflowDefinition.findMany({ where: { id: { in: templates.map((t) => t.definitionId!) } }, select: { graph: true } })

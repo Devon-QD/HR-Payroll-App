@@ -54,7 +54,7 @@ export default async function PeopleStructurePage({ searchParams }: { searchPara
   const [leaveRoutingPreview, jobDescriptions, routeCheck] = await Promise.all([
     position && !governed ? getLeaveRoutingPreviewForPosition(position) : null,
     getCurrentJobDescriptionFiles(departments.flatMap((d) => d.positions.map((p) => p.id))),
-    tab === "route" ? loadRouteCheckOptions(organizationId, workspace.contexts) : null,
+    tab === "route" ? loadRouteCheckOptions(organizationId, [...workspace.contexts, ...workspace.moreContexts]) : null,
   ]);
 
   return (

@@ -1,4 +1,4 @@
-import type { ContextType } from "./model";
+import type { ContextType, OrgSnapshot } from "./model";
 
 /** Built-in relationship and request types. Organisations can add their own. */
 export const DEFAULT_CONTEXTS: readonly (ContextType & { description: string })[] = [
@@ -28,16 +28,31 @@ export const DEFAULT_CONTEXTS: readonly (ContextType & { description: string })[
 ];
 
 /** Facts a condition may use, with the label and type the Studio shows. */
-export const CONDITION_FIELDS: readonly { field: string; label: string; type: "number" | "text" | "yesno"; options?: { value: string; label: string }[] }[] = [
+export type ConditionField = {
+  field: string; label: string; type: "number" | "text" | "yesno";
+  options?: { value: string; label: string }[];
+  /** Counted over a period the condition names. */
+  period?: boolean;
+};
+export const CONDITION_FIELDS: readonly ConditionField[] = [
   { field: "days", label: "Working days requested", type: "number" },
   { field: "amount", label: "Amount", type: "number" },
+  { field: "leaveType", label: "Leave type", type: "text", options: [] },
   { field: "leaveCategory", label: "Leave category", type: "text", options: [{ value: "VACATION", label: "Vacation" }, { value: "SICK", label: "Sick" }, { value: "PERSONAL", label: "Personal" }, { value: "OTHER", label: "Other" }] },
+  { field: "consecutiveDays", label: "Working days away in a row, with leave joined to it", type: "number" },
+  { field: "takenDays", label: "Days of this leave type, with this request", type: "number", period: true },
+  { field: "availableBalance", label: "Leave balance before this request", type: "number" },
+  { field: "balanceAfter", label: "Leave balance after this request", type: "number" },
   { field: "employmentType", label: "Employment type", type: "text" },
+  { field: "department", label: "Department", type: "text", options: [] },
+  { field: "position", label: "Position", type: "text", options: [] },
   { field: "managementLevel", label: "Management level", type: "number" },
   { field: "hasDocument", label: "Supporting document provided", type: "yesno" },
+  { field: "documentNeeded", label: "The leave rules ask for a document", type: "yesno" },
   { field: "isPaid", label: "Paid leave", type: "yesno" },
   { field: "overlapping", label: "Colleagues away at the same time", type: "number" },
   { field: "belowMinimumStaffing", label: "Department below its minimum", type: "yesno" },
+  { field: "officerAvailable", label: "The usual officer can sign that day", type: "yesno" },
   { field: "subjectIsOfficer", label: "The employee signs for others", type: "yesno" },
   { field: "noticeDays", label: "Days of notice given", type: "number" },
   { field: "payPercent", label: "Lowest pay % decided (sick leave)", type: "number" },
@@ -47,6 +62,36 @@ export const CONDITION_FIELDS: readonly { field: string; label: string; type: "n
 /** What a try-out assumes until told otherwise. */
 export const USUAL_FACTS: Readonly<Record<string, string | number | boolean | null>> = { hasDocument: false, isPaid: true, overlapping: 0, belowMinimumStaffing: false, noticeDays: 14 };
 
-export function leaveRequestType(category: string | null | undefined): string {
-  return `leave.${(category ?? "OTHER").toLowerCase()}`;
+const LEAVE_TYPE = "leave.type.";
+/** One leave type has its own code under its category, so a type without its own rule follows the category. */
+export const leaveTypeCode = (leaveTypeId: string) => `${LEAVE_TYPE}${leaveTypeId}`;
+export const leaveTypeIdOf = (code: string) => (code.startsWith(LEAVE_TYPE) ? code.slice(LEAVE_TYPE.length) : null);
+
+export function leaveRequestType(category: string | null | undefined, leaveTypeId?: string | null): string {
+  return leaveTypeId ? leaveTypeCode(leaveTypeId) : `leave.${(category ?? "OTHER").toLowerCase()}`;
+}
+
+/** Leave types as kinds of request. A type named like its category says which one it is. */
+export function leaveTypeContexts(types: readonly { id: string; name: string; category: string | null; isActive: boolean }[]): ContextType[] {
+  const taken = new Set(DEFAULT_CONTEXTS.map((c) => c.name.toLowerCase()));
+  return types.map((t) => ({ code: leaveTypeCode(t.id), name: taken.has(t.name.trim().toLowerCase()) ? `${t.name} (this type only)` : t.name, parentCode: leaveRequestType(t.category), leaveType: { id: t.id, isActive: t.isActive } }));
+}
+
+/** The four leave categories, and any leave type with a rule of its own (or all of them, where a workflow asks about the type). */
+export function leaveKinds(org: Pick<OrgSnapshot, "contexts" | "rules">, askedAbout = false): string[] {
+  const named = new Set(org.rules.filter((r) => !r.endedAt).map((r) => r.contextCode));
+  return [...LEAVE_CATEGORY_CODES, ...[...org.contexts.values()].filter((c) => c.leaveType && (named.has(c.code) || (askedAbout && c.leaveType.isActive))).map((c) => c.code)];
+}
+export const LEAVE_CATEGORY_CODES = ["leave.vacation", "leave.sick", "leave.personal", "leave.other"] as const;
+
+/** The facts with this organisation's own leave types, departments and positions to choose from. */
+export function fieldsFor(org: Pick<OrgSnapshot, "contexts" | "departments" | "positions" | "employees">): ConditionField[] {
+  const sorted = (list: { value: string; label: string }[]) => list.sort((a, b) => a.label.localeCompare(b.label));
+  const own: Record<string, () => { value: string; label: string }[]> = {
+    leaveType: () => sorted([...org.contexts.values()].flatMap((c) => (c.leaveType ? [{ value: c.leaveType.id, label: c.leaveType.isActive ? c.name : `${c.name} (not in use)` }] : []))),
+    department: () => sorted([...org.departments.values()].map((d) => ({ value: d.id, label: d.name }))),
+    position: () => sorted([...org.positions.values()].map((p) => ({ value: p.id, label: `${p.title}${p.code ? ` · ${p.code}` : ""}` }))),
+    employmentType: () => sorted([...new Set([...org.employees.values()].flatMap((e) => e.employmentType ?? []))].map((v) => ({ value: v, label: v.charAt(0) + v.slice(1).toLowerCase().replaceAll("_", " ") }))),
+  };
+  return CONDITION_FIELDS.map((f) => { const options = own[f.field]?.(); return options ? { ...f, options } : f; });
 }

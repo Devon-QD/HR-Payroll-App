@@ -18,12 +18,13 @@ import { loadOrgSnapshot } from "@/src/modules/governance/data/load-snapshot";
 import { DUPLICATE_POLICIES, FALLBACK_STEPS, PENDING_POLICIES, SCOPE_TYPES, type GovernancePolicy, type ScopeType, type WorkflowGraph } from "@/src/modules/governance/lib/model";
 import * as setup from "@/src/modules/governance/services/authority-setup";
 import { recheckOpenWorkflows } from "@/src/modules/governance/services/engine";
-import { previewImpact, routesFor, simulateRequest, type Impact, type ProposedChange, type RouteSummary, type RouteView } from "@/src/modules/governance/services/impact";
+import { previewImpact, previewPublish, type PublishImpact, routesFor, simulateRequest, type Impact, type ProposedChange, type RouteSummary, type RouteView } from "@/src/modules/governance/services/impact";
 import { refreshLeaveCover } from "@/src/modules/governance/services/leave-checks";
 import { getGovernancePolicy, parseGovernancePolicy, saveGovernancePolicy } from "@/src/modules/governance/services/policy";
 import { audit, changing, refuse, type Actor, type Result } from "@/src/modules/governance/services/shared";
 import * as structure from "@/src/modules/governance/services/structure-setup";
 import * as templates from "@/src/modules/governance/services/templates";
+import * as review from "@/src/modules/governance/services/workflow-review";
 
 const text = (v: unknown, max = 500) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const list = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").slice(0, 500) : []);
@@ -367,10 +368,53 @@ export async function checkWorkflow(graph: WorkflowGraph): Promise<{ level: "err
   return templates.checkGraph(parsed, await loadOrgSnapshot(viewer.organizationId));
 }
 
-export async function publishWorkflow(input: { templateId: string; from: string | null }): Promise<Result> {
+/** Who the draft would change. Read before publishing, sending or approving it. */
+export async function reviewPublish(input: { templateId: string; graph: WorkflowGraph; on: string | null }): Promise<PublishImpact | { error: string }> {
+  const viewer = await getGovernanceViewer();
+  const graph = templates.parseGraph(input.graph);
+  if (!viewer.canView || !graph) return { error: "What this changes could not be worked out." };
+  return previewPublish(viewer.organizationId, text(input.templateId), graph, input.on ? day(input.on) : null);
+}
+
+/** What is saved as a version, never what the browser says it is. */
+async function savedImpact(organizationId: string, templateId: string, status: "DRAFT" | "SUBMITTED", on: Date | null): Promise<PublishImpact | null> {
+  const row = await prisma.approvalPolicyVersion.findFirst({ where: { organizationId, processKey: templates.templateKey(templateId), status }, select: { config: true, effectiveFrom: true } });
+  return row ? previewPublish(organizationId, templateId, row.config as unknown as WorkflowGraph, on ?? row.effectiveFrom) : null;
+}
+
+export async function submitWorkflow(input: { templateId: string; from: string | null; expectedUpdatedAt: string | null }): Promise<Result> {
+  const gate = await actorFor("governance.manage", "governance.workflow.publish");
+  if (!gate.ok) return gate;
+  const { organizationId } = gate.actor, templateId = text(input.templateId), from = input.from ? day(input.from) : null;
+  const result = await review.submitDraft(gate.actor, { templateId, org: await loadOrgSnapshot(organizationId), effectiveFrom: from, expectedUpdatedAt: input.expectedUpdatedAt, impact: await savedImpact(organizationId, templateId, "DRAFT", from) });
+  if (result.ok) revalidatePath("/governance", "layout");
+  return result;
+}
+
+export async function decideWorkflow(input: { templateId: string; versionId: string; approve: boolean; note: string; seen: string }): Promise<Result> {
   const gate = await actorFor("governance.workflow.publish");
   if (!gate.ok) return gate;
-  const result = await templates.publishDraft(gate.actor, { templateId: text(input.templateId), org: await loadOrgSnapshot(gate.actor.organizationId), effectiveFrom: input.from ? day(input.from) : null });
+  const { organizationId } = gate.actor;
+  const result = await review.decideVersion(gate.actor, { versionId: text(input.versionId), approve: input.approve === true, note: text(input.note, 1000), seen: text(input.seen), org: await loadOrgSnapshot(organizationId), impact: input.approve === true ? await savedImpact(organizationId, text(input.templateId), "SUBMITTED", null) : null });
+  if (!result.ok) return result;
+  if (input.approve === true) await settle(organizationId, "A workflow was published.");
+  else revalidatePath("/governance", "layout");
+  return result;
+}
+
+export async function takeBackWorkflow(versionId: string): Promise<Result> {
+  const gate = await actorFor("governance.manage", "governance.workflow.publish");
+  if (!gate.ok) return gate;
+  const result = await review.takeBack(gate.actor, text(versionId));
+  if (result.ok) revalidatePath("/governance", "layout");
+  return result;
+}
+
+export async function publishWorkflow(input: { templateId: string; from: string | null; expectedUpdatedAt?: string | null }): Promise<Result> {
+  const gate = await actorFor("governance.workflow.publish");
+  if (!gate.ok) return gate;
+  const { organizationId } = gate.actor, templateId = text(input.templateId), from = input.from ? day(input.from) : null;
+  const result = await templates.publishDraft(gate.actor, { templateId, org: await loadOrgSnapshot(organizationId), effectiveFrom: from, expectedUpdatedAt: input.expectedUpdatedAt, impact: await savedImpact(organizationId, templateId, "DRAFT", from) });
   if (result.ok) await settle(gate.actor.organizationId, "A workflow was published.");
   return result;
 }

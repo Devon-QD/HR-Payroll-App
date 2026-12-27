@@ -187,6 +187,7 @@ const APPROVAL_KINDS: Partial<Record<InboxItemType, [one: string, many: string]>
   requisition: ["requisition", "requisitions"],
   appraisal: ["appraisal", "appraisals"],
   structure: ["reporting change", "reporting changes"],
+  workflow: ["workflow", "workflows"],
 };
 
 export type ApprovalGroup = { type: InboxItemType; count: number; label: string; overdue: number; href: string };

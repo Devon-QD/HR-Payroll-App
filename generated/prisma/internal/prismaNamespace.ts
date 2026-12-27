@@ -26035,7 +26035,14 @@ export const ApprovalPolicyVersionScalarFieldEnum = {
   activatedByUserId: 'activatedByUserId',
   activatedAt: 'activatedAt',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  editedByUserId: 'editedByUserId',
+  submittedByUserId: 'submittedByUserId',
+  submittedAt: 'submittedAt',
+  reviewedByUserId: 'reviewedByUserId',
+  reviewedAt: 'reviewedAt',
+  reviewNote: 'reviewNote',
+  impact: 'impact'
 } as const
 
 export type ApprovalPolicyVersionScalarFieldEnum = (typeof ApprovalPolicyVersionScalarFieldEnum)[keyof typeof ApprovalPolicyVersionScalarFieldEnum]

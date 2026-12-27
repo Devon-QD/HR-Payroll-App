@@ -4,7 +4,7 @@
  * simulator both call `runOn`.
  */
 import { resolveStage, type Officer, type StageResolution, type TraceStep } from "./authority";
-import { advance, finalOutcome, initialState, type Outcome } from "./graph";
+import { advance, finalOutcome, initialState, reopen, type Outcome } from "./graph";
 import type { GraphState, OrgSnapshot, RequestContext, Stage, WorkflowGraph } from "./model";
 
 /** Someone who already has a part in this request. */
@@ -36,6 +36,8 @@ export function planStage(org: OrgSnapshot, graph: WorkflowGraph, stage: Stage, 
     : { kind: r.status === "HELD" ? "HOLD" : "PASS_OVER", stage, reason: r.reason, trace: r.trace };
 
   const first = resolveStage(org, stage, request, excluded);
+  // The employee's own part is never merged with anyone's signature, nor given to someone else.
+  if (stage.selector.kind === "SUBJECT") return asPlan(first, null);
   if (first.status !== "RESOLVED" || first.officers.length !== 1) return asPlan(first, null);
   const officer = first.officers[0]!;
   const earlier = parties.find((p) => p.userId === officer.userId && p.stageKey !== stage.key);
@@ -77,6 +79,17 @@ export function runOn(
   }
 }
 
+/** Send a request back: the earlier stage opens again and is planned as if new. */
+export function reopenOn(org: OrgSnapshot, graph: WorkflowGraph, before: GraphState, key: string, request: RequestContext, parties: Party[], rounds: Record<string, number>): RunResult & { reopened: string[] } {
+  const { state, reopened } = reopen(graph, before, key, rounds);
+  // It is asked again, so a signature given elsewhere does not answer for it.
+  const known = parties.filter((p) => !reopened.includes(p.stageKey) || p.stageKey === key).map((p) => ({ ...p, decided: false }));
+  const plan = planStage(org, graph, stageOf(graph, key)!, request, known);
+  if (plan.kind !== "PASS_OVER") return { state, plans: [plan], outcome: null, reopened };
+  const next = runOn(org, graph, state, [{ key, status: "SKIPPED" }], request, parties);
+  return { ...next, plans: [plan, ...next.plans], reopened };
+}
+
 export type SimulatedStage = StagePlan & { round: number; /** Who gets it when the first officer has not answered in time. */ onward?: StagePlan };
 export type Simulation = { stages: SimulatedStage[]; skippedStageKeys: string[]; outcome: Outcome | null; held: boolean };
 
@@ -88,7 +101,7 @@ export function simulate(org: OrgSnapshot, graph: WorkflowGraph, request: Reques
   let round = 1;
   for (; round <= graph.stages.length + 1; round += 1) {
     stages.push(...run.plans.map((p): SimulatedStage => {
-      if (p.kind !== "ASSIGN" || p.stage.escalateAfterHours == null) return { ...p, round };
+      if (p.kind !== "ASSIGN" || p.stage.escalateAfterHours == null || p.stage.selector.kind === "SUBJECT") return { ...p, round };
       const asked = new Set(p.officers.flatMap((o) => o.userId ?? []));
       return { ...p, round, onward: planStage(org, graph, p.stage, request, parties, asked) };
     }));
