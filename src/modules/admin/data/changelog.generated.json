@@ -101,7 +101,7 @@
                 "children": []
               },
               {
-                "text": "**Small celebrations and thanks** can be turned off for everyone in Settings → Appearance. Each person can also turn them off for themselves.",
+                "text": "**Small celebrations and thanks** can be turned off for everyone in Settings → Branding & sign-in page. Each person can also turn them off for themselves.",
                 "children": []
               },
               {
@@ -122,7 +122,7 @@
       }
     ],
     "deployedOn": "2026-12-27",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.266.0",
