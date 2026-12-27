@@ -16,7 +16,7 @@ const SETTLE = 30_000;
 const WEEKS_AHEAD = 21;
 
 test.skip(!/:3443\b/.test(process.env.PLAYWRIGHT_BASE_URL ?? "") || !ADMIN || !EMPLOYEE || !PASSWORD, "staging only");
-test.use({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 } });
+test.use({ ignoreHTTPSErrors: true, actionTimeout: 30_000, viewport: { width: 1440, height: 900 } });
 test.setTimeout(300_000);
 
 async function signIn(page: Page, email: string) {
@@ -41,10 +41,11 @@ test("leave for an event asks what it is for and keeps it private", async ({ pag
   await page.locator('[name="code"]').fill(`EV${stamp}`);
   await page.locator('[name="name"]').fill(name);
   await page.getByLabel("Uses a balance of days").uncheck();
-  await page.locator('main button[type="submit"]').click();
-  await page.goto("/people/leave/types");
-  await page.getByRole("link", { name: new RegExp(name) }).first().click();
-  await page.getByRole("link", { name: "Open events" }).click();
+  await page.locator('[name="category"]').selectOption("OTHER");
+  await page.getByRole("button", { name: /^(Create|Save|Add)/ }).last().click();
+  // Saving opens the new leave type.
+  await page.waitForURL(/\/leave\/types\/(?!new)[a-z0-9]{10,}$/, { timeout: SETTLE });
+  await page.getByTestId("leave-type-events").getByText("Open events").click();
   await page.getByRole("button", { name: "Set up events" }).click();
   const draft = page.getByTestId("leave-event-draft");
   await draft.getByRole("button", { name: "Add an event" }).click();
@@ -93,13 +94,21 @@ test("leave for an event asks what it is for and keeps it private", async ({ pag
   await expect(page.getByTestId("leave-event-detail")).toContainText("Browser check", { timeout: SETTLE });
   await picture(page, "request");
   const request = new URL(page.url()).pathname;
+  const number = (await page.getByText(/^LR-\d{8}-\d+$/).first().innerText()).trim();
 
   if (OTHER) {
     await signIn(page, OTHER);
     await page.goto(request.replace("/me/leave/", "/people/leave/"));
-    await expect(page.locator("main")).toBeVisible({ timeout: SETTLE });
+    // Wait for the request itself: a page still loading hides everything.
+    await expect(page.getByTestId("leave-event-hidden")).toBeVisible({ timeout: SETTLE });
     await expect(page.getByText(/Death in the family|Browser check/)).toHaveCount(0);
+    expect(await page.content()).not.toMatch(/Death in the family|Browser check/);
     await picture(page, "approver");
+    // Their own approvals name the leave; the list of everyone's says only "Leave".
+    await page.goto("/people/leave?status=waiting");
+    const row = page.locator("main").getByRole("row").filter({ hasText: number, hasNotText: name });
+    await expect(row.first()).toContainText("Leave", { timeout: SETTLE });
+    await picture(page, "list");
   }
 
   await signIn(page, EMPLOYEE);
@@ -111,6 +120,6 @@ test("leave for an event asks what it is for and keeps it private", async ({ pag
   await page.goto(`${settings}/edit`);
   await page.getByLabel("Active", { exact: true }).uncheck();
   await page.locator('main button[type="submit"]').click();
-  await expect(page.getByLabel("Active", { exact: true })).toHaveCount(0, { timeout: SETTLE });
+  await page.waitForURL((url) => url.pathname === settings, { timeout: SETTLE });
   expect(errors).toEqual([]);
 });

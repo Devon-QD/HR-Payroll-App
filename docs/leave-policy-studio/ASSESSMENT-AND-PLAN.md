@@ -113,6 +113,10 @@ Left for later steps
 
 Migration `20270403090000_leave_events` only adds three tables and two types.
 
+Staging check 2026-12-27: `e2e/staging-leave-events.spec.ts` passed, with the leave, calendar, duty, approval, settings and profile specs (56 passed), and the no-double, leave-year and contract-year specs on a fresh copy.
+- Files run in name order, so run `staging-leave-no-double` in a run of its own: the profiles spec renames the test employee's leave until midnight.
+- `staging-plan-leave` still fails, as it has since v0.183.0: it plans vacation inside the 11-month wait, which is refused. The spec needs new dates.
+
 ## 6. Rolling back
 
 A step can be switched off by ending its assignments: without a profile the app behaves as before. The new tables are not read by payroll.
