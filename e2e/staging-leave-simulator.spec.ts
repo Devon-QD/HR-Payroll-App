@@ -31,11 +31,11 @@ test("HR tries leave on a person and on a made-up one, and no balance changes", 
   await page.goto("/people/leave/simulator");
   const form = page.getByTestId("leave-simulator");
   const result = page.getByTestId("leave-simulation-result");
-  const vacation = await form.getByLabel("Leave", { exact: true }).locator("option", { hasText: /vacation|annual/i }).first().getAttribute("value");
-  await form.getByLabel("Person", { exact: true }).selectOption(EMPLOYEE_ID);
-  await form.getByLabel("Leave", { exact: true }).selectOption(vacation!);
-  await form.getByLabel("First day", { exact: true }).fill("2027-05-03");
-  await form.getByLabel("Last day", { exact: true }).fill("2027-05-07");
+  const vacation = await form.getByRole("combobox", { name: "Leave", exact: true }).locator("option", { hasText: /vacation|annual/i }).first().getAttribute("value");
+  await form.getByRole("combobox", { name: "Person", exact: true }).selectOption(EMPLOYEE_ID);
+  await form.getByRole("combobox", { name: "Leave", exact: true }).selectOption(vacation!);
+  await form.getByRole("textbox", { name: "First day", exact: true }).fill("2027-05-03");
+  await form.getByRole("textbox", { name: "Last day", exact: true }).fill("2027-05-07");
   await form.getByRole("button", { name: "Try it" }).click();
   await expect(result).toContainText("nothing was saved", { timeout: SETTLE });
   await expect(result).toContainText("Days given to");
