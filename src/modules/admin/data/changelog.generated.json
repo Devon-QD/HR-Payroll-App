@@ -1,5 +1,44 @@
 [
   {
+    "version": "v0.277.0",
+    "title": "Try a leave policy",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "For HR and leave administrators"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Try a leave policy.** Settings → Try a leave policy shows what would happen if someone asked for leave: whether it could be sent, the days given and left, the documents, who would decide, and the pay.",
+                "children": []
+              },
+              {
+                "text": "**Try a draft.** Pick a draft or future employment profile and see its effect on one person before anyone is under it.",
+                "children": []
+              },
+              {
+                "text": "**A made-up person.** Set the contract dates, service, salary and job class to test a rule nobody meets yet.",
+                "children": []
+              },
+              {
+                "text": "**Why.** Each answer lists the rules it used, and where the number of days comes from.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-27",
+    "live": false
+  },
+  {
     "version": "v0.276.0",
     "title": "The documents behind leave rules",
     "sections": [
