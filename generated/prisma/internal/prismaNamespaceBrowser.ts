@@ -296,6 +296,9 @@ export const ModelName = {
   AuthorityCoverageRequirement: 'AuthorityCoverageRequirement',
   WorkflowTemplate: 'WorkflowTemplate',
   WorkflowDecision: 'WorkflowDecision',
+  ReportingLineHistory: 'ReportingLineHistory',
+  OrgChangeSet: 'OrgChangeSet',
+  OrgChangeItem: 'OrgChangeItem',
   GovernanceOutbox: 'GovernanceOutbox',
   InventoryCategory: 'InventoryCategory',
   InventoryFieldDefinition: 'InventoryFieldDefinition',
@@ -5605,6 +5608,54 @@ export const WorkflowDecisionScalarFieldEnum = {
 } as const
 
 export type WorkflowDecisionScalarFieldEnum = (typeof WorkflowDecisionScalarFieldEnum)[keyof typeof WorkflowDecisionScalarFieldEnum]
+
+
+export const ReportingLineHistoryScalarFieldEnum = {
+  id: 'id',
+  positionId: 'positionId',
+  assignmentId: 'assignmentId',
+  reportsToPositionId: 'reportsToPositionId',
+  replacedAt: 'replacedAt',
+  changeSetId: 'changeSetId'
+} as const
+
+export type ReportingLineHistoryScalarFieldEnum = (typeof ReportingLineHistoryScalarFieldEnum)[keyof typeof ReportingLineHistoryScalarFieldEnum]
+
+
+export const OrgChangeSetScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  title: 'title',
+  reason: 'reason',
+  effectiveOn: 'effectiveOn',
+  status: 'status',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  submittedAt: 'submittedAt',
+  decidedByUserId: 'decidedByUserId',
+  decidedAt: 'decidedAt',
+  decisionNote: 'decisionNote',
+  appliedAt: 'appliedAt',
+  cancelledByUserId: 'cancelledByUserId',
+  cancelledAt: 'cancelledAt',
+  cancelReason: 'cancelReason',
+  problem: 'problem',
+  impact: 'impact'
+} as const
+
+export type OrgChangeSetScalarFieldEnum = (typeof OrgChangeSetScalarFieldEnum)[keyof typeof OrgChangeSetScalarFieldEnum]
+
+
+export const OrgChangeItemScalarFieldEnum = {
+  id: 'id',
+  changeSetId: 'changeSetId',
+  positionId: 'positionId',
+  fromPositionId: 'fromPositionId',
+  toPositionId: 'toPositionId'
+} as const
+
+export type OrgChangeItemScalarFieldEnum = (typeof OrgChangeItemScalarFieldEnum)[keyof typeof OrgChangeItemScalarFieldEnum]
 
 
 export const GovernanceOutboxScalarFieldEnum = {

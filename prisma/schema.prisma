@@ -776,6 +776,7 @@ model Organization {
   authorityGroups           AuthorityGroup[]
   coverageRequirements      AuthorityCoverageRequirement[]
   workflowTemplates         WorkflowTemplate[]
+  orgChangeSets             OrgChangeSet[]
   governanceOutbox          GovernanceOutbox[]
   announcements         Announcement[]
 
@@ -1707,6 +1708,7 @@ model Position {
   userRoleGrants           UserRole[]
   defaultLeaveWorkflowProfile LeaveWorkflowProfile? @relation("PositionDefaultLeaveWorkflowProfile", fields: [defaultLeaveWorkflowProfileId], references: [id], onDelete: SetNull)
 
+  lineHistory           ReportingLineHistory[]
   leaveApprovalSteps    LeaveApprovalStep[]
   leaveAcknowledgements LeaveRequestAcknowledgement[]
   employmentContracts   EmploymentContract[]
@@ -1984,6 +1986,7 @@ model EmployeeAssignment {
   position            Position?               @relation(fields: [positionId], references: [id])
   reportsToPosition   Position?               @relation("AssignmentReportingOverride", fields: [reportsToPositionId], references: [id], onDelete: SetNull)
   jobDescription      PositionJobDescription? @relation(fields: [jobDescriptionId], references: [id])
+  lineHistory         ReportingLineHistory[]
   appraisals          PerformanceAppraisal[]
 
   @@index([departmentId])
@@ -10371,6 +10374,86 @@ model WorkflowDecision {
   @@index([instanceId, decidedAt])
   @@index([actorUserId, decidedAt])
   @@map("workflow_decisions")
+  @@schema("core")
+}
+
+/// A reporting line that has been replaced. Written only by the database
+/// (trigger reporting_line_history), so no writer can miss it. The line in
+/// force now stays on the position or assignment and is never copied here.
+model ReportingLineHistory {
+  id                  String   @id @default(dbgenerated("(gen_random_uuid())::text"))
+  /// Exactly one of positionId (the position's line) and assignmentId (one
+  /// person's own line) is set.
+  positionId          String?
+  assignmentId        String?
+  /// The line as it was. Null = none. No foreign key: the position it names
+  /// may have been deleted since.
+  reportsToPositionId String?
+  /// Microseconds, so two changes made together keep their order.
+  replacedAt          DateTime @default(now()) @db.Timestamp(6)
+  /// The planned change that replaced it, when there was one.
+  changeSetId         String?
+
+  position   Position?           @relation(fields: [positionId], references: [id], onDelete: Cascade)
+  assignment EmployeeAssignment? @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  changeSet  OrgChangeSet?       @relation(fields: [changeSetId], references: [id], onDelete: SetNull)
+
+  @@index([positionId, replacedAt])
+  @@index([assignmentId, replacedAt])
+  @@index([changeSetId])
+  @@map("reporting_line_history")
+  @@schema("hr")
+}
+
+/// Reporting-line changes prepared together, checked together and put into
+/// effect together on one day. Nothing here is a current line.
+model OrgChangeSet {
+  id                String    @id @default(cuid())
+  organizationId    String
+  title             String
+  reason            String?
+  effectiveOn       DateTime  @db.Date
+  /// DRAFT | SUBMITTED | SCHEDULED | APPLIED | DECLINED | CANCELLED
+  status            String    @default("DRAFT")
+  createdByUserId   String
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  submittedAt       DateTime?
+  /// Null on a scheduled change that needed no second person.
+  decidedByUserId   String?
+  decidedAt         DateTime?
+  decisionNote      String?
+  appliedAt         DateTime?
+  cancelledByUserId String?
+  cancelledAt       DateTime?
+  cancelReason      String?
+  /// Why it could not take effect. Tried again until it can, or is cancelled.
+  problem           String?
+  /// The effect as shown to whoever scheduled or approved it.
+  impact            Json?
+
+  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  items        OrgChangeItem[]
+  history      ReportingLineHistory[]
+
+  @@index([organizationId, status, effectiveOn])
+  @@map("org_change_sets")
+  @@schema("core")
+}
+
+model OrgChangeItem {
+  id             String  @id @default(cuid())
+  changeSetId    String
+  positionId     String
+  /// The line it was prepared against. If that has moved on, the set stops.
+  fromPositionId String?
+  toPositionId   String?
+
+  changeSet OrgChangeSet @relation(fields: [changeSetId], references: [id], onDelete: Cascade)
+
+  @@unique([changeSetId, positionId])
+  @@index([positionId])
+  @@map("org_change_items")
   @@schema("core")
 }
 

@@ -1429,6 +1429,24 @@ export type WorkflowTemplate = Prisma.WorkflowTemplateModel
  */
 export type WorkflowDecision = Prisma.WorkflowDecisionModel
 /**
+ * Model ReportingLineHistory
+ * A reporting line that has been replaced. Written only by the database
+ * (trigger reporting_line_history), so no writer can miss it. The line in
+ * force now stays on the position or assignment and is never copied here.
+ */
+export type ReportingLineHistory = Prisma.ReportingLineHistoryModel
+/**
+ * Model OrgChangeSet
+ * Reporting-line changes prepared together, checked together and put into
+ * effect together on one day. Nothing here is a current line.
+ */
+export type OrgChangeSet = Prisma.OrgChangeSetModel
+/**
+ * Model OrgChangeItem
+ * 
+ */
+export type OrgChangeItem = Prisma.OrgChangeItemModel
+/**
  * Model GovernanceOutbox
  * Written in the same transaction as the outcome, delivered afterwards.
  */

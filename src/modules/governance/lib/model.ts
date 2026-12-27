@@ -246,6 +246,8 @@ export type GovernancePolicy = {
   maxSimultaneousAbsences: number | null;
   /** Refuse (rather than warn) when staffing limits are broken. */
   enforceStaffing: boolean;
+  /** A second person approves changes to who a position reports to. */
+  approveReportingChanges: boolean;
 };
 
 export const DEFAULT_POLICY: GovernancePolicy = {
@@ -258,6 +260,7 @@ export const DEFAULT_POLICY: GovernancePolicy = {
   coverageBeforeFinalApproval: false,
   maxSimultaneousAbsences: null,
   enforceStaffing: false,
+  approveReportingChanges: false,
 };
 
 export type OrgSnapshot = {

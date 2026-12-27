@@ -4,6 +4,7 @@
  */
 import { prisma } from "@/lib/prisma";
 import { loadOrgSnapshot } from "@/src/modules/governance/data/load-snapshot";
+import { lineHistorySince, scheduledChanges, withLinesOn } from "@/src/modules/governance/data/lines-on";
 import { isAway } from "@/src/modules/governance/lib/authority";
 import { dayFrom, dayNumber, inDates, type OrgSnapshot } from "@/src/modules/governance/lib/model";
 import { describeScope, findRuleConflicts, resolveRelationship } from "@/src/modules/governance/lib/rules";
@@ -41,6 +42,12 @@ export type Workspace = {
   coverages: { id: string; kind: string; reference: string | null; fromUserId: string; toUserId: string; from: string; to: string | null; live: boolean }[];
   groups: { id: string; name: string; isActive: boolean; members: { positionId: string | null; userId: string | null }[] }[];
   users: { id: string; name: string; employeeId: string | null }[];
+  /** Agreed changes to come: which positions they move, and when. */
+  planned: { id: string; title: string; on: string; positionIds: string[] }[];
+  /** On an earlier date: the first day reporting history was kept. */
+  linesSince: string | null;
+  /** A second person approves reporting-line changes. */
+  approveReportingChanges: boolean;
   problems: { kind: "CIRCLE" | "NOT_IN_USE" | "NO_LINE" | "RULES" | "NO_POSITION"; text: string; href: string | null }[];
 };
 
@@ -80,13 +87,16 @@ export function findProblems(org: OrgSnapshot, at: Date): Workspace["problems"] 
 
 export async function loadWorkspace(organizationId: string, asOf?: Date): Promise<Workspace> {
   const at = dayFrom(dayNumber(asOf ?? new Date()));
-  const [org, classifications, minimums, stamps, customTypes] = await Promise.all([
+  const [loaded, classifications, minimums, stamps, customTypes, planned, linesSince] = await Promise.all([
     loadOrgSnapshot(organizationId, { asOf: at, history: asOf != null }),
     prisma.jobClassification.findMany({ where: { organizationId }, orderBy: [{ isActive: "desc" }, { managementLevel: "asc" }, { name: "asc" }] }),
     prisma.department.findMany({ where: { organizationId }, select: { id: true, minimumOnDuty: true } }),
     prisma.position.findMany({ where: { department: { organizationId } }, select: { id: true, updatedAt: true } }),
     prisma.relationshipType.findMany({ where: { organizationId, isSystem: false, isActive: true }, orderBy: { name: "asc" }, select: { code: true, name: true, description: true, parentCode: true } }),
+    scheduledChanges(organizationId),
+    asOf ? lineHistorySince() : null,
   ]);
+  const org = asOf ? await withLinesOn(loaded, isoDay(at)!) : loaded;
   // Looking back: a rule ended later was still in force on that day.
   if (asOf) {
     org.rules = org.rules.filter((r) => !r.endedAt || dayNumber(r.endedAt) > dayNumber(at)).map((r) => ({ ...r, endedAt: null }));
@@ -109,6 +119,9 @@ export async function loadWorkspace(organizationId: string, asOf?: Date): Promis
     coverages: org.coverages.map((c) => ({ id: c.id, kind: c.kind, reference: c.reference, fromUserId: c.fromUserId, toUserId: c.toUserId, from: isoDay(c.startsOn)!, to: isoDay(c.endsOn), live: !c.revokedAt && inDates(at, c.startsOn, c.endsOn) })),
     groups: [...org.groups.values()].map((g) => ({ id: g.id, name: g.name, isActive: g.isActive, members: g.members.filter((m) => !m.endedAt && inDates(at, m.from, m.to)).map((m) => ({ positionId: m.positionId, userId: m.userId })) })),
     users: [...org.users.values()].filter((u) => u.isActive).map((u) => ({ id: u.id, name: u.name, employeeId: u.employeeId })).sort((a, b) => a.name.localeCompare(b.name)),
+    planned: planned.map((p) => ({ id: p.id, title: p.title, on: p.effectiveOn, positionIds: p.lines.map((l) => l.positionId) })),
+    linesSince,
+    approveReportingChanges: org.policy.approveReportingChanges,
     problems: findProblems(org, at),
   };
 }

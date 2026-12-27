@@ -11,6 +11,7 @@ import { DEPARTMENT_ASSET_ROLE_LABELS } from "@/src/modules/assets/lib/departmen
 import { countEmployeeOpenCustody } from "@/src/modules/assets/lib/employee-open-custody";
 import { planPositionRoleSync } from "@/src/modules/auth/lib/position-role-sync";
 import { loadAudienceCandidates } from "@/src/modules/communication/announcements/services/announcement-audience";
+import { withLinesOn } from "@/src/modules/governance/data/lines-on";
 import { loadOrgSnapshot } from "@/src/modules/governance/data/load-snapshot";
 import type { OrgSnapshot } from "@/src/modules/governance/lib/model";
 import { compareRoutes } from "@/src/modules/governance/services/impact";
@@ -299,7 +300,7 @@ export async function assessSeatChange(organizationId: string, employeeId: strin
   const today = todayIsoDate();
   // A past day is judged on the organisation as it is now.
   const seat = { ...proposed, from: proposed.from < today ? today : proposed.from };
-  const org = await loadOrgSnapshot(organizationId, { asOf: at(seat.from) });
+  const org = await withLinesOn(await loadOrgSnapshot(organizationId, { asOf: at(seat.from) }), seat.from, today);
   const person = org.employees.get(employeeId);
   if (!person) return [];
   const found: Found = { org, after: withChange(org, employeeId, seat), organizationId, employeeId, userId: person.userId, seat, was: { positionId: person.positionId, departmentId: person.departmentId } };

@@ -3,9 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
+import { lockAdvisoryXact } from "@/src/lib/db-concurrency";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { getGovernancePolicy } from "@/src/modules/governance/services/policy";
 
 export type PositionReportingFormState = {
   status: "idle" | "success" | "error" | "conflict";
@@ -18,6 +21,7 @@ function textValue(formData: FormData, key: string): string {
 }
 
 async function wouldCreateCircularHierarchy(
+  db: Prisma.TransactionClient,
   positionId: string,
   proposedManagerId: string,
 ): Promise<boolean> {
@@ -41,7 +45,7 @@ async function wouldCreateCircularHierarchy(
 
     const current: {
       reportsToPositionId: string | null;
-    } | null = await prisma.position.findUnique({
+    } | null = await db.position.findUnique({
       where: {
         id: currentId,
       },
@@ -146,19 +150,6 @@ export async function updatePositionReporting(
       };
     }
 
-    const circular = await wouldCreateCircularHierarchy(
-      positionId,
-      reportsToPositionId,
-    );
-
-    if (circular) {
-      return {
-        status: "error",
-        message:
-          "This reporting relationship would create a circular organizational structure.",
-      };
-    }
-
     managerTitle = proposedManager.title;
   }
 
@@ -166,6 +157,12 @@ export async function updatePositionReporting(
 
   try {
     const saved = await prisma.$transaction(async (transaction) => {
+      // One structure change at a time, so two together can't make a circle.
+      const { organizationId } = position.department;
+      await lockAdvisoryXact(transaction, "governance", organizationId);
+      if ((await getGovernancePolicy(organizationId, transaction)).approveReportingChanges) return "NEEDS_APPROVAL" as const;
+      if (reportsToPositionId && (await wouldCreateCircularHierarchy(transaction, positionId, reportsToPositionId))) return "CIRCLE" as const;
+
       const updateResult = await transaction.position.updateMany({
         where: {
           id: positionId,
@@ -204,6 +201,21 @@ export async function updatePositionReporting(
 
       return true;
     });
+
+    if (saved === "NEEDS_APPROVAL") {
+      return {
+        status: "error",
+        message: "Someone else has to approve changes to reporting lines here. Add this one to a draft, then send it for approval.",
+      };
+    }
+
+    if (saved === "CIRCLE") {
+      return {
+        status: "error",
+        message:
+          "This reporting relationship would create a circular organizational structure.",
+      };
+    }
 
     if (!saved) {
       return {

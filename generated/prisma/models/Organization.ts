@@ -397,6 +397,7 @@ export type OrganizationWhereInput = {
   authorityGroups?: Prisma.AuthorityGroupListRelationFilter
   coverageRequirements?: Prisma.AuthorityCoverageRequirementListRelationFilter
   workflowTemplates?: Prisma.WorkflowTemplateListRelationFilter
+  orgChangeSets?: Prisma.OrgChangeSetListRelationFilter
   governanceOutbox?: Prisma.GovernanceOutboxListRelationFilter
   announcements?: Prisma.AnnouncementListRelationFilter
   leaveRequests?: Prisma.LeaveRequestListRelationFilter
@@ -552,6 +553,7 @@ export type OrganizationOrderByWithRelationInput = {
   authorityGroups?: Prisma.AuthorityGroupOrderByRelationAggregateInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementOrderByRelationAggregateInput
   workflowTemplates?: Prisma.WorkflowTemplateOrderByRelationAggregateInput
+  orgChangeSets?: Prisma.OrgChangeSetOrderByRelationAggregateInput
   governanceOutbox?: Prisma.GovernanceOutboxOrderByRelationAggregateInput
   announcements?: Prisma.AnnouncementOrderByRelationAggregateInput
   leaveRequests?: Prisma.LeaveRequestOrderByRelationAggregateInput
@@ -710,6 +712,7 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   authorityGroups?: Prisma.AuthorityGroupListRelationFilter
   coverageRequirements?: Prisma.AuthorityCoverageRequirementListRelationFilter
   workflowTemplates?: Prisma.WorkflowTemplateListRelationFilter
+  orgChangeSets?: Prisma.OrgChangeSetListRelationFilter
   governanceOutbox?: Prisma.GovernanceOutboxListRelationFilter
   announcements?: Prisma.AnnouncementListRelationFilter
   leaveRequests?: Prisma.LeaveRequestListRelationFilter
@@ -917,6 +920,7 @@ export type OrganizationCreateInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -1072,6 +1076,7 @@ export type OrganizationUncheckedCreateInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1227,6 +1232,7 @@ export type OrganizationUpdateInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -1382,6 +1388,7 @@ export type OrganizationUncheckedUpdateInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3422,6 +3429,20 @@ export type OrganizationUpdateOneRequiredWithoutWorkflowTemplatesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutWorkflowTemplatesInput, Prisma.OrganizationUpdateWithoutWorkflowTemplatesInput>, Prisma.OrganizationUncheckedUpdateWithoutWorkflowTemplatesInput>
 }
 
+export type OrganizationCreateNestedOneWithoutOrgChangeSetsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutOrgChangeSetsInput, Prisma.OrganizationUncheckedCreateWithoutOrgChangeSetsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutOrgChangeSetsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutOrgChangeSetsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutOrgChangeSetsInput, Prisma.OrganizationUncheckedCreateWithoutOrgChangeSetsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutOrgChangeSetsInput
+  upsert?: Prisma.OrganizationUpsertWithoutOrgChangeSetsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutOrgChangeSetsInput, Prisma.OrganizationUpdateWithoutOrgChangeSetsInput>, Prisma.OrganizationUncheckedUpdateWithoutOrgChangeSetsInput>
+}
+
 export type OrganizationCreateNestedOneWithoutGovernanceOutboxInput = {
   create?: Prisma.XOR<Prisma.OrganizationCreateWithoutGovernanceOutboxInput, Prisma.OrganizationUncheckedCreateWithoutGovernanceOutboxInput>
   connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutGovernanceOutboxInput
@@ -3590,6 +3611,7 @@ export type OrganizationCreateWithoutOrganizationHolidaysInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -3744,6 +3766,7 @@ export type OrganizationUncheckedCreateWithoutOrganizationHolidaysInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3914,6 +3937,7 @@ export type OrganizationUpdateWithoutOrganizationHolidaysInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -4068,6 +4092,7 @@ export type OrganizationUncheckedUpdateWithoutOrganizationHolidaysInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4222,6 +4247,7 @@ export type OrganizationCreateWithoutUsersInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -4376,6 +4402,7 @@ export type OrganizationUncheckedCreateWithoutUsersInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4546,6 +4573,7 @@ export type OrganizationUpdateWithoutUsersInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -4700,6 +4728,7 @@ export type OrganizationUncheckedUpdateWithoutUsersInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4855,6 +4884,7 @@ export type OrganizationCreateWithoutKindNotesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -5009,6 +5039,7 @@ export type OrganizationUncheckedCreateWithoutKindNotesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5179,6 +5210,7 @@ export type OrganizationUpdateWithoutKindNotesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -5333,6 +5365,7 @@ export type OrganizationUncheckedUpdateWithoutKindNotesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5486,6 +5519,7 @@ export type OrganizationCreateWithoutRolesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -5640,6 +5674,7 @@ export type OrganizationUncheckedCreateWithoutRolesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5810,6 +5845,7 @@ export type OrganizationUpdateWithoutRolesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -5964,6 +6000,7 @@ export type OrganizationUncheckedUpdateWithoutRolesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -6118,6 +6155,7 @@ export type OrganizationCreateWithoutBusinessUnitsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -6272,6 +6310,7 @@ export type OrganizationUncheckedCreateWithoutBusinessUnitsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -6442,6 +6481,7 @@ export type OrganizationUpdateWithoutBusinessUnitsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -6596,6 +6636,7 @@ export type OrganizationUncheckedUpdateWithoutBusinessUnitsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -6750,6 +6791,7 @@ export type OrganizationCreateWithoutLocationsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -6904,6 +6946,7 @@ export type OrganizationUncheckedCreateWithoutLocationsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -7074,6 +7117,7 @@ export type OrganizationUpdateWithoutLocationsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -7228,6 +7272,7 @@ export type OrganizationUncheckedUpdateWithoutLocationsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -7382,6 +7427,7 @@ export type OrganizationCreateWithoutReferenceDataSetsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -7536,6 +7582,7 @@ export type OrganizationUncheckedCreateWithoutReferenceDataSetsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -7706,6 +7753,7 @@ export type OrganizationUpdateWithoutReferenceDataSetsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -7860,6 +7908,7 @@ export type OrganizationUncheckedUpdateWithoutReferenceDataSetsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -8014,6 +8063,7 @@ export type OrganizationCreateWithoutFeatureControlsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -8168,6 +8218,7 @@ export type OrganizationUncheckedCreateWithoutFeatureControlsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -8338,6 +8389,7 @@ export type OrganizationUpdateWithoutFeatureControlsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -8492,6 +8544,7 @@ export type OrganizationUncheckedUpdateWithoutFeatureControlsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -8646,6 +8699,7 @@ export type OrganizationCreateWithoutDomainSettingsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -8800,6 +8854,7 @@ export type OrganizationUncheckedCreateWithoutDomainSettingsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -8970,6 +9025,7 @@ export type OrganizationUpdateWithoutDomainSettingsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -9124,6 +9180,7 @@ export type OrganizationUncheckedUpdateWithoutDomainSettingsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -9278,6 +9335,7 @@ export type OrganizationCreateWithoutNumberingSequencesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -9432,6 +9490,7 @@ export type OrganizationUncheckedCreateWithoutNumberingSequencesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -9602,6 +9661,7 @@ export type OrganizationUpdateWithoutNumberingSequencesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -9756,6 +9816,7 @@ export type OrganizationUncheckedUpdateWithoutNumberingSequencesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -9910,6 +9971,7 @@ export type OrganizationCreateWithoutDepartmentsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -10064,6 +10126,7 @@ export type OrganizationUncheckedCreateWithoutDepartmentsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -10234,6 +10297,7 @@ export type OrganizationUpdateWithoutDepartmentsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -10388,6 +10452,7 @@ export type OrganizationUncheckedUpdateWithoutDepartmentsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -10542,6 +10607,7 @@ export type OrganizationCreateWithoutEmployeesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -10696,6 +10762,7 @@ export type OrganizationUncheckedCreateWithoutEmployeesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -10866,6 +10933,7 @@ export type OrganizationUpdateWithoutEmployeesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -11020,6 +11088,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -11174,6 +11243,7 @@ export type OrganizationCreateWithoutLeaveWorkflowProfilesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -11328,6 +11398,7 @@ export type OrganizationUncheckedCreateWithoutLeaveWorkflowProfilesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -11498,6 +11569,7 @@ export type OrganizationUpdateWithoutLeaveWorkflowProfilesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -11652,6 +11724,7 @@ export type OrganizationUncheckedUpdateWithoutLeaveWorkflowProfilesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -11806,6 +11879,7 @@ export type OrganizationCreateWithoutLeaveTypesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -11960,6 +12034,7 @@ export type OrganizationUncheckedCreateWithoutLeaveTypesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -12130,6 +12205,7 @@ export type OrganizationUpdateWithoutLeaveTypesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -12284,6 +12360,7 @@ export type OrganizationUncheckedUpdateWithoutLeaveTypesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -12438,6 +12515,7 @@ export type OrganizationCreateWithoutLeaveEntitlementRulesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -12592,6 +12670,7 @@ export type OrganizationUncheckedCreateWithoutLeaveEntitlementRulesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -12762,6 +12841,7 @@ export type OrganizationUpdateWithoutLeaveEntitlementRulesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -12916,6 +12996,7 @@ export type OrganizationUncheckedUpdateWithoutLeaveEntitlementRulesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -13071,6 +13152,7 @@ export type OrganizationCreateWithoutLeaveRequestsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   employeeCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutOrganizationInput
@@ -13225,6 +13307,7 @@ export type OrganizationUncheckedCreateWithoutLeaveRequestsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   employeeCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutOrganizationInput
@@ -13395,6 +13478,7 @@ export type OrganizationUpdateWithoutLeaveRequestsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   employeeCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutOrganizationNestedInput
@@ -13549,6 +13633,7 @@ export type OrganizationUncheckedUpdateWithoutLeaveRequestsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   employeeCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -13703,6 +13788,7 @@ export type OrganizationCreateWithoutDutySignOffsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -13857,6 +13943,7 @@ export type OrganizationUncheckedCreateWithoutDutySignOffsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -14027,6 +14114,7 @@ export type OrganizationUpdateWithoutDutySignOffsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -14181,6 +14269,7 @@ export type OrganizationUncheckedUpdateWithoutDutySignOffsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -14334,6 +14423,7 @@ export type OrganizationCreateWithoutLeaveDocumentKindsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -14488,6 +14578,7 @@ export type OrganizationUncheckedCreateWithoutLeaveDocumentKindsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -14658,6 +14749,7 @@ export type OrganizationUpdateWithoutLeaveDocumentKindsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -14812,6 +14904,7 @@ export type OrganizationUncheckedUpdateWithoutLeaveDocumentKindsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -14967,6 +15060,7 @@ export type OrganizationCreateWithoutEmployeeCorrespondencesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -15121,6 +15215,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeCorrespondencesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -15291,6 +15386,7 @@ export type OrganizationUpdateWithoutEmployeeCorrespondencesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -15445,6 +15541,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeCorrespondencesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -15599,6 +15696,7 @@ export type OrganizationCreateWithoutCorrespondenceTemplatesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -15753,6 +15851,7 @@ export type OrganizationUncheckedCreateWithoutCorrespondenceTemplatesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -15923,6 +16022,7 @@ export type OrganizationUpdateWithoutCorrespondenceTemplatesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -16077,6 +16177,7 @@ export type OrganizationUncheckedUpdateWithoutCorrespondenceTemplatesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -16231,6 +16332,7 @@ export type OrganizationCreateWithoutEmployeeCredentialsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -16385,6 +16487,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeCredentialsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -16555,6 +16658,7 @@ export type OrganizationUpdateWithoutEmployeeCredentialsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -16709,6 +16813,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeCredentialsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -16863,6 +16968,7 @@ export type OrganizationCreateWithoutEmployeeTrainingRecordsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -17017,6 +17123,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeTrainingRecordsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -17187,6 +17294,7 @@ export type OrganizationUpdateWithoutEmployeeTrainingRecordsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -17341,6 +17449,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeTrainingRecordsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -17495,6 +17604,7 @@ export type OrganizationCreateWithoutEmployeeQualificationDocumentsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -17649,6 +17759,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeQualificationDocumentsInpu
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -17819,6 +17930,7 @@ export type OrganizationUpdateWithoutEmployeeQualificationDocumentsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -17973,6 +18085,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeQualificationDocumentsInpu
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -18127,6 +18240,7 @@ export type OrganizationCreateWithoutEmployeeFileChecklistItemsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -18281,6 +18395,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeFileChecklistItemsInput = 
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -18451,6 +18566,7 @@ export type OrganizationUpdateWithoutEmployeeFileChecklistItemsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -18605,6 +18721,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeFileChecklistItemsInput = 
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -18759,6 +18876,7 @@ export type OrganizationCreateWithoutEmployeeFileUpdateRequestsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -18913,6 +19031,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeFileUpdateRequestsInput = 
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -19083,6 +19202,7 @@ export type OrganizationUpdateWithoutEmployeeFileUpdateRequestsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -19237,6 +19357,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeFileUpdateRequestsInput = 
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -19391,6 +19512,7 @@ export type OrganizationCreateWithoutEmployeeCorrespondenceResponsesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -19545,6 +19667,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeCorrespondenceResponsesInp
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -19715,6 +19838,7 @@ export type OrganizationUpdateWithoutEmployeeCorrespondenceResponsesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -19869,6 +19993,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeCorrespondenceResponsesInp
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -20022,6 +20147,7 @@ export type OrganizationCreateWithoutAllowanceCategoriesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -20176,6 +20302,7 @@ export type OrganizationUncheckedCreateWithoutAllowanceCategoriesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -20346,6 +20473,7 @@ export type OrganizationUpdateWithoutAllowanceCategoriesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -20500,6 +20628,7 @@ export type OrganizationUncheckedUpdateWithoutAllowanceCategoriesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -20654,6 +20783,7 @@ export type OrganizationCreateWithoutAllowanceCategoryTaxRevisionsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -20808,6 +20938,7 @@ export type OrganizationUncheckedCreateWithoutAllowanceCategoryTaxRevisionsInput
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -20978,6 +21109,7 @@ export type OrganizationUpdateWithoutAllowanceCategoryTaxRevisionsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -21132,6 +21264,7 @@ export type OrganizationUncheckedUpdateWithoutAllowanceCategoryTaxRevisionsInput
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -21287,6 +21420,7 @@ export type OrganizationCreateWithoutStoredFilesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -21441,6 +21575,7 @@ export type OrganizationUncheckedCreateWithoutStoredFilesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -21611,6 +21746,7 @@ export type OrganizationUpdateWithoutStoredFilesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -21765,6 +21901,7 @@ export type OrganizationUncheckedUpdateWithoutStoredFilesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -21919,6 +22056,7 @@ export type OrganizationCreateWithoutEmployeeProfilePhotosInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -22073,6 +22211,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeProfilePhotosInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -22243,6 +22382,7 @@ export type OrganizationUpdateWithoutEmployeeProfilePhotosInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -22397,6 +22537,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeProfilePhotosInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -22551,6 +22692,7 @@ export type OrganizationCreateWithoutEmployeeFilePacksInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -22705,6 +22847,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeFilePacksInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -22875,6 +23018,7 @@ export type OrganizationUpdateWithoutEmployeeFilePacksInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -23029,6 +23173,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeFilePacksInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -23183,6 +23328,7 @@ export type OrganizationCreateWithoutEmployeeLifecycleTemplatesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -23337,6 +23483,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeLifecycleTemplatesInput = 
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -23507,6 +23654,7 @@ export type OrganizationUpdateWithoutEmployeeLifecycleTemplatesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -23661,6 +23809,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeLifecycleTemplatesInput = 
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -23815,6 +23964,7 @@ export type OrganizationCreateWithoutLifecycleDocumentsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -23969,6 +24119,7 @@ export type OrganizationUncheckedCreateWithoutLifecycleDocumentsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -24139,6 +24290,7 @@ export type OrganizationUpdateWithoutLifecycleDocumentsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -24293,6 +24445,7 @@ export type OrganizationUncheckedUpdateWithoutLifecycleDocumentsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -24447,6 +24600,7 @@ export type OrganizationCreateWithoutEmployeeOnboardingCasesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -24601,6 +24755,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeOnboardingCasesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -24771,6 +24926,7 @@ export type OrganizationUpdateWithoutEmployeeOnboardingCasesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -24925,6 +25081,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeOnboardingCasesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -25079,6 +25236,7 @@ export type OrganizationCreateWithoutEmployeeOffboardingCasesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -25233,6 +25391,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeOffboardingCasesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -25403,6 +25562,7 @@ export type OrganizationUpdateWithoutEmployeeOffboardingCasesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -25557,6 +25717,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeOffboardingCasesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -25711,6 +25872,7 @@ export type OrganizationCreateWithoutEmployeeTaxProfilesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -25865,6 +26027,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeTaxProfilesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -26035,6 +26198,7 @@ export type OrganizationUpdateWithoutEmployeeTaxProfilesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -26189,6 +26353,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeTaxProfilesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -26343,6 +26508,7 @@ export type OrganizationCreateWithoutEmployeeTd1RevisionsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -26497,6 +26663,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeTd1RevisionsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -26667,6 +26834,7 @@ export type OrganizationUpdateWithoutEmployeeTd1RevisionsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -26821,6 +26989,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeTd1RevisionsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -26975,6 +27144,7 @@ export type OrganizationCreateWithoutEmployeePriorEmploymentYtdsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -27129,6 +27299,7 @@ export type OrganizationUncheckedCreateWithoutEmployeePriorEmploymentYtdsInput =
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -27299,6 +27470,7 @@ export type OrganizationUpdateWithoutEmployeePriorEmploymentYtdsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -27453,6 +27625,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeePriorEmploymentYtdsInput =
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -27607,6 +27780,7 @@ export type OrganizationCreateWithoutEmployeeOpeningYtdBalancesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -27761,6 +27935,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeOpeningYtdBalancesInput = 
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -27931,6 +28106,7 @@ export type OrganizationUpdateWithoutEmployeeOpeningYtdBalancesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -28085,6 +28261,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeOpeningYtdBalancesInput = 
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -28239,6 +28416,7 @@ export type OrganizationCreateWithoutEmployeePriorEmploymentDocumentsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -28393,6 +28571,7 @@ export type OrganizationUncheckedCreateWithoutEmployeePriorEmploymentDocumentsIn
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -28563,6 +28742,7 @@ export type OrganizationUpdateWithoutEmployeePriorEmploymentDocumentsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -28717,6 +28897,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeePriorEmploymentDocumentsIn
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -28871,6 +29052,7 @@ export type OrganizationCreateWithoutEmployeePayrollStatutoryOverridesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -29025,6 +29207,7 @@ export type OrganizationUncheckedCreateWithoutEmployeePayrollStatutoryOverridesI
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -29195,6 +29378,7 @@ export type OrganizationUpdateWithoutEmployeePayrollStatutoryOverridesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -29349,6 +29533,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeePayrollStatutoryOverridesI
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -29503,6 +29688,7 @@ export type OrganizationCreateWithoutEmployeeAnnualPayrollProjectionsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -29657,6 +29843,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeAnnualPayrollProjectionsIn
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -29827,6 +30014,7 @@ export type OrganizationUpdateWithoutEmployeeAnnualPayrollProjectionsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -29981,6 +30169,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeAnnualPayrollProjectionsIn
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -30135,6 +30324,7 @@ export type OrganizationCreateWithoutEmployeeTaxYearAdjustmentsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -30289,6 +30479,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeTaxYearAdjustmentsInput = 
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -30459,6 +30650,7 @@ export type OrganizationUpdateWithoutEmployeeTaxYearAdjustmentsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -30613,6 +30805,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeTaxYearAdjustmentsInput = 
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -30767,6 +30960,7 @@ export type OrganizationCreateWithoutEmployeeEarningTreatmentOverridesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -30921,6 +31115,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeEarningTreatmentOverridesI
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -31091,6 +31286,7 @@ export type OrganizationUpdateWithoutEmployeeEarningTreatmentOverridesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -31245,6 +31441,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeEarningTreatmentOverridesI
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -31399,6 +31596,7 @@ export type OrganizationCreateWithoutEmployeeBankAccountsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -31553,6 +31751,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeBankAccountsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -31723,6 +31922,7 @@ export type OrganizationUpdateWithoutEmployeeBankAccountsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -31877,6 +32077,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeBankAccountsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -32031,6 +32232,7 @@ export type OrganizationCreateWithoutEmployeePayrollAllocationsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -32185,6 +32387,7 @@ export type OrganizationUncheckedCreateWithoutEmployeePayrollAllocationsInput = 
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -32355,6 +32558,7 @@ export type OrganizationUpdateWithoutEmployeePayrollAllocationsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -32509,6 +32713,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeePayrollAllocationsInput = 
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -32663,6 +32868,7 @@ export type OrganizationCreateWithoutPayrollPaymentsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -32817,6 +33023,7 @@ export type OrganizationUncheckedCreateWithoutPayrollPaymentsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -32987,6 +33194,7 @@ export type OrganizationUpdateWithoutPayrollPaymentsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -33141,6 +33349,7 @@ export type OrganizationUncheckedUpdateWithoutPayrollPaymentsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -33295,6 +33504,7 @@ export type OrganizationCreateWithoutBankExportProfilesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -33449,6 +33659,7 @@ export type OrganizationUncheckedCreateWithoutBankExportProfilesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -33619,6 +33830,7 @@ export type OrganizationUpdateWithoutBankExportProfilesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -33773,6 +33985,7 @@ export type OrganizationUncheckedUpdateWithoutBankExportProfilesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -33927,6 +34140,7 @@ export type OrganizationCreateWithoutAchPaymentBatchesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -34081,6 +34295,7 @@ export type OrganizationUncheckedCreateWithoutAchPaymentBatchesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -34251,6 +34466,7 @@ export type OrganizationUpdateWithoutAchPaymentBatchesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -34405,6 +34621,7 @@ export type OrganizationUncheckedUpdateWithoutAchPaymentBatchesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -34559,6 +34776,7 @@ export type OrganizationCreateWithoutNisEarningsClassesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -34713,6 +34931,7 @@ export type OrganizationUncheckedCreateWithoutNisEarningsClassesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -34883,6 +35102,7 @@ export type OrganizationUpdateWithoutNisEarningsClassesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -35037,6 +35257,7 @@ export type OrganizationUncheckedUpdateWithoutNisEarningsClassesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -35191,6 +35412,7 @@ export type OrganizationCreateWithoutNisClassZRatesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -35345,6 +35567,7 @@ export type OrganizationUncheckedCreateWithoutNisClassZRatesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -35515,6 +35738,7 @@ export type OrganizationUpdateWithoutNisClassZRatesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -35669,6 +35893,7 @@ export type OrganizationUncheckedUpdateWithoutNisClassZRatesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -35823,6 +36048,7 @@ export type OrganizationCreateWithoutNisEligibilityConfigsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -35977,6 +36203,7 @@ export type OrganizationUncheckedCreateWithoutNisEligibilityConfigsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -36147,6 +36374,7 @@ export type OrganizationUpdateWithoutNisEligibilityConfigsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -36301,6 +36529,7 @@ export type OrganizationUncheckedUpdateWithoutNisEligibilityConfigsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -36455,6 +36684,7 @@ export type OrganizationCreateWithoutPayeTaxConfigsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -36609,6 +36839,7 @@ export type OrganizationUncheckedCreateWithoutPayeTaxConfigsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -36779,6 +37010,7 @@ export type OrganizationUpdateWithoutPayeTaxConfigsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -36933,6 +37165,7 @@ export type OrganizationUncheckedUpdateWithoutPayeTaxConfigsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -37087,6 +37320,7 @@ export type OrganizationCreateWithoutHealthSurchargeConfigsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -37241,6 +37475,7 @@ export type OrganizationUncheckedCreateWithoutHealthSurchargeConfigsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -37411,6 +37646,7 @@ export type OrganizationUpdateWithoutHealthSurchargeConfigsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -37565,6 +37801,7 @@ export type OrganizationUncheckedUpdateWithoutHealthSurchargeConfigsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -37719,6 +37956,7 @@ export type OrganizationCreateWithoutGratuityPoliciesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -37873,6 +38111,7 @@ export type OrganizationUncheckedCreateWithoutGratuityPoliciesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -38043,6 +38282,7 @@ export type OrganizationUpdateWithoutGratuityPoliciesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -38197,6 +38437,7 @@ export type OrganizationUncheckedUpdateWithoutGratuityPoliciesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -38351,6 +38592,7 @@ export type OrganizationCreateWithoutFinalPaysInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -38505,6 +38747,7 @@ export type OrganizationUncheckedCreateWithoutFinalPaysInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -38675,6 +38918,7 @@ export type OrganizationUpdateWithoutFinalPaysInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -38829,6 +39073,7 @@ export type OrganizationUncheckedUpdateWithoutFinalPaysInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -38983,6 +39228,7 @@ export type OrganizationCreateWithoutGratuitySettlementsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -39137,6 +39383,7 @@ export type OrganizationUncheckedCreateWithoutGratuitySettlementsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -39307,6 +39554,7 @@ export type OrganizationUpdateWithoutGratuitySettlementsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -39461,6 +39709,7 @@ export type OrganizationUncheckedUpdateWithoutGratuitySettlementsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -39615,6 +39864,7 @@ export type OrganizationCreateWithoutGratuityAccrualEntriesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -39769,6 +40019,7 @@ export type OrganizationUncheckedCreateWithoutGratuityAccrualEntriesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -39939,6 +40190,7 @@ export type OrganizationUpdateWithoutGratuityAccrualEntriesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -40093,6 +40345,7 @@ export type OrganizationUncheckedUpdateWithoutGratuityAccrualEntriesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -40247,6 +40500,7 @@ export type OrganizationCreateWithoutPayrollPeriodsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -40401,6 +40655,7 @@ export type OrganizationUncheckedCreateWithoutPayrollPeriodsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -40571,6 +40826,7 @@ export type OrganizationUpdateWithoutPayrollPeriodsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -40725,6 +40981,7 @@ export type OrganizationUncheckedUpdateWithoutPayrollPeriodsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -40879,6 +41136,7 @@ export type OrganizationCreateWithoutStatutoryRemittanceLedgerEntriesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -41033,6 +41291,7 @@ export type OrganizationUncheckedCreateWithoutStatutoryRemittanceLedgerEntriesIn
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -41203,6 +41462,7 @@ export type OrganizationUpdateWithoutStatutoryRemittanceLedgerEntriesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -41357,6 +41617,7 @@ export type OrganizationUncheckedUpdateWithoutStatutoryRemittanceLedgerEntriesIn
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -41511,6 +41772,7 @@ export type OrganizationCreateWithoutPayRunsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -41665,6 +41927,7 @@ export type OrganizationUncheckedCreateWithoutPayRunsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -41835,6 +42098,7 @@ export type OrganizationUpdateWithoutPayRunsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -41989,6 +42253,7 @@ export type OrganizationUncheckedUpdateWithoutPayRunsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -42143,6 +42408,7 @@ export type OrganizationCreateWithoutPayslipsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -42297,6 +42563,7 @@ export type OrganizationUncheckedCreateWithoutPayslipsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -42467,6 +42734,7 @@ export type OrganizationUpdateWithoutPayslipsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -42621,6 +42889,7 @@ export type OrganizationUncheckedUpdateWithoutPayslipsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -42775,6 +43044,7 @@ export type OrganizationCreateWithoutPayrollLineItemsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -42929,6 +43199,7 @@ export type OrganizationUncheckedCreateWithoutPayrollLineItemsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -43099,6 +43370,7 @@ export type OrganizationUpdateWithoutPayrollLineItemsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -43253,6 +43525,7 @@ export type OrganizationUncheckedUpdateWithoutPayrollLineItemsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -43407,6 +43680,7 @@ export type OrganizationCreateWithoutTd4EmployeeYearsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -43561,6 +43835,7 @@ export type OrganizationUncheckedCreateWithoutTd4EmployeeYearsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -43731,6 +44006,7 @@ export type OrganizationUpdateWithoutTd4EmployeeYearsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -43885,6 +44161,7 @@ export type OrganizationUncheckedUpdateWithoutTd4EmployeeYearsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -44039,6 +44316,7 @@ export type OrganizationCreateWithoutTd4CertificatesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -44193,6 +44471,7 @@ export type OrganizationUncheckedCreateWithoutTd4CertificatesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -44363,6 +44642,7 @@ export type OrganizationUpdateWithoutTd4CertificatesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -44517,6 +44797,7 @@ export type OrganizationUncheckedUpdateWithoutTd4CertificatesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -44671,6 +44952,7 @@ export type OrganizationCreateWithoutTd4EmployerFilingsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -44825,6 +45107,7 @@ export type OrganizationUncheckedCreateWithoutTd4EmployerFilingsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -44995,6 +45278,7 @@ export type OrganizationUpdateWithoutTd4EmployerFilingsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -45149,6 +45433,7 @@ export type OrganizationUncheckedUpdateWithoutTd4EmployerFilingsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -45303,6 +45588,7 @@ export type OrganizationCreateWithoutPayrollComponentDefinitionsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -45457,6 +45743,7 @@ export type OrganizationUncheckedCreateWithoutPayrollComponentDefinitionsInput =
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -45627,6 +45914,7 @@ export type OrganizationUpdateWithoutPayrollComponentDefinitionsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -45781,6 +46069,7 @@ export type OrganizationUncheckedUpdateWithoutPayrollComponentDefinitionsInput =
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -45935,6 +46224,7 @@ export type OrganizationCreateWithoutEmployeePayrollRecurringItemsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -46089,6 +46379,7 @@ export type OrganizationUncheckedCreateWithoutEmployeePayrollRecurringItemsInput
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -46259,6 +46550,7 @@ export type OrganizationUpdateWithoutEmployeePayrollRecurringItemsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -46413,6 +46705,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeePayrollRecurringItemsInput
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -46567,6 +46860,7 @@ export type OrganizationCreateWithoutEmailDeliveriesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -46721,6 +47015,7 @@ export type OrganizationUncheckedCreateWithoutEmailDeliveriesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -46891,6 +47186,7 @@ export type OrganizationUpdateWithoutEmailDeliveriesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -47045,6 +47341,7 @@ export type OrganizationUncheckedUpdateWithoutEmailDeliveriesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -47199,6 +47496,7 @@ export type OrganizationCreateWithoutAuditEventsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -47353,6 +47651,7 @@ export type OrganizationUncheckedCreateWithoutAuditEventsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -47523,6 +47822,7 @@ export type OrganizationUpdateWithoutAuditEventsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -47677,6 +47977,7 @@ export type OrganizationUncheckedUpdateWithoutAuditEventsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -47831,6 +48132,7 @@ export type OrganizationCreateWithoutAssetsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -47985,6 +48287,7 @@ export type OrganizationUncheckedCreateWithoutAssetsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -48155,6 +48458,7 @@ export type OrganizationUpdateWithoutAssetsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -48309,6 +48613,7 @@ export type OrganizationUncheckedUpdateWithoutAssetsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -48463,6 +48768,7 @@ export type OrganizationCreateWithoutAssetAssignmentsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -48617,6 +48923,7 @@ export type OrganizationUncheckedCreateWithoutAssetAssignmentsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -48787,6 +49094,7 @@ export type OrganizationUpdateWithoutAssetAssignmentsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -48941,6 +49249,7 @@ export type OrganizationUncheckedUpdateWithoutAssetAssignmentsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -49095,6 +49404,7 @@ export type OrganizationCreateWithoutAssetEssReportsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -49249,6 +49559,7 @@ export type OrganizationUncheckedCreateWithoutAssetEssReportsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -49419,6 +49730,7 @@ export type OrganizationUpdateWithoutAssetEssReportsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -49573,6 +49885,7 @@ export type OrganizationUncheckedUpdateWithoutAssetEssReportsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -49727,6 +50040,7 @@ export type OrganizationCreateWithoutAssetDocumentsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -49881,6 +50195,7 @@ export type OrganizationUncheckedCreateWithoutAssetDocumentsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -50051,6 +50366,7 @@ export type OrganizationUpdateWithoutAssetDocumentsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -50205,6 +50521,7 @@ export type OrganizationUncheckedUpdateWithoutAssetDocumentsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -50359,6 +50676,7 @@ export type OrganizationCreateWithoutAssetVerificationCampaignsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -50513,6 +50831,7 @@ export type OrganizationUncheckedCreateWithoutAssetVerificationCampaignsInput = 
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -50683,6 +51002,7 @@ export type OrganizationUpdateWithoutAssetVerificationCampaignsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -50837,6 +51157,7 @@ export type OrganizationUncheckedUpdateWithoutAssetVerificationCampaignsInput = 
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -50991,6 +51312,7 @@ export type OrganizationCreateWithoutAssetVerificationLinesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -51145,6 +51467,7 @@ export type OrganizationUncheckedCreateWithoutAssetVerificationLinesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -51315,6 +51638,7 @@ export type OrganizationUpdateWithoutAssetVerificationLinesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -51469,6 +51793,7 @@ export type OrganizationUncheckedUpdateWithoutAssetVerificationLinesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -51622,6 +51947,7 @@ export type OrganizationCreateWithoutWorkflowDefinitionsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -51776,6 +52102,7 @@ export type OrganizationUncheckedCreateWithoutWorkflowDefinitionsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -51946,6 +52273,7 @@ export type OrganizationUpdateWithoutWorkflowDefinitionsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -52100,6 +52428,7 @@ export type OrganizationUncheckedUpdateWithoutWorkflowDefinitionsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -52254,6 +52583,7 @@ export type OrganizationCreateWithoutWorkflowInstancesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -52408,6 +52738,7 @@ export type OrganizationUncheckedCreateWithoutWorkflowInstancesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -52578,6 +52909,7 @@ export type OrganizationUpdateWithoutWorkflowInstancesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -52732,6 +53064,7 @@ export type OrganizationUncheckedUpdateWithoutWorkflowInstancesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -52886,6 +53219,7 @@ export type OrganizationCreateWithoutWorkflowDelegationsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -53040,6 +53374,7 @@ export type OrganizationUncheckedCreateWithoutWorkflowDelegationsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -53210,6 +53545,7 @@ export type OrganizationUpdateWithoutWorkflowDelegationsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -53364,6 +53700,7 @@ export type OrganizationUncheckedUpdateWithoutWorkflowDelegationsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -53518,6 +53855,7 @@ export type OrganizationCreateWithoutWorkflowApproverOverridesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -53672,6 +54010,7 @@ export type OrganizationUncheckedCreateWithoutWorkflowApproverOverridesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -53842,6 +54181,7 @@ export type OrganizationUpdateWithoutWorkflowApproverOverridesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -53996,6 +54336,7 @@ export type OrganizationUncheckedUpdateWithoutWorkflowApproverOverridesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -54150,6 +54491,7 @@ export type OrganizationCreateWithoutWorkflowBackupApproversInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -54304,6 +54646,7 @@ export type OrganizationUncheckedCreateWithoutWorkflowBackupApproversInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -54474,6 +54817,7 @@ export type OrganizationUpdateWithoutWorkflowBackupApproversInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -54628,6 +54972,7 @@ export type OrganizationUncheckedUpdateWithoutWorkflowBackupApproversInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -54782,6 +55127,7 @@ export type OrganizationCreateWithoutExpenseCategoriesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -54936,6 +55282,7 @@ export type OrganizationUncheckedCreateWithoutExpenseCategoriesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -55106,6 +55453,7 @@ export type OrganizationUpdateWithoutExpenseCategoriesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -55260,6 +55608,7 @@ export type OrganizationUncheckedUpdateWithoutExpenseCategoriesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -55414,6 +55763,7 @@ export type OrganizationCreateWithoutExpenseClaimsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -55568,6 +55918,7 @@ export type OrganizationUncheckedCreateWithoutExpenseClaimsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -55738,6 +56089,7 @@ export type OrganizationUpdateWithoutExpenseClaimsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -55892,6 +56244,7 @@ export type OrganizationUncheckedUpdateWithoutExpenseClaimsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -56047,6 +56400,7 @@ export type OrganizationCreateWithoutAnnouncementsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
   employeeCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutOrganizationInput
@@ -56201,6 +56555,7 @@ export type OrganizationUncheckedCreateWithoutAnnouncementsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
   employeeCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutOrganizationInput
@@ -56371,6 +56726,7 @@ export type OrganizationUpdateWithoutAnnouncementsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
   employeeCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutOrganizationNestedInput
@@ -56525,6 +56881,7 @@ export type OrganizationUncheckedUpdateWithoutAnnouncementsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
   employeeCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -56679,6 +57036,7 @@ export type OrganizationCreateWithoutAssetAccessGrantsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -56833,6 +57191,7 @@ export type OrganizationUncheckedCreateWithoutAssetAccessGrantsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -57003,6 +57362,7 @@ export type OrganizationUpdateWithoutAssetAccessGrantsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -57157,6 +57517,7 @@ export type OrganizationUncheckedUpdateWithoutAssetAccessGrantsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -57310,6 +57671,7 @@ export type OrganizationCreateWithoutPoliciesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -57464,6 +57826,7 @@ export type OrganizationUncheckedCreateWithoutPoliciesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -57634,6 +57997,7 @@ export type OrganizationUpdateWithoutPoliciesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -57788,6 +58152,7 @@ export type OrganizationUncheckedUpdateWithoutPoliciesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -57942,6 +58307,7 @@ export type OrganizationCreateWithoutEmployeeCasesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -58096,6 +58462,7 @@ export type OrganizationUncheckedCreateWithoutEmployeeCasesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -58266,6 +58633,7 @@ export type OrganizationUpdateWithoutEmployeeCasesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -58420,6 +58788,7 @@ export type OrganizationUncheckedUpdateWithoutEmployeeCasesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -58574,6 +58943,7 @@ export type OrganizationCreateWithoutApprovalPolicyVersionsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -58728,6 +59098,7 @@ export type OrganizationUncheckedCreateWithoutApprovalPolicyVersionsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -58898,6 +59269,7 @@ export type OrganizationUpdateWithoutApprovalPolicyVersionsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -59052,6 +59424,7 @@ export type OrganizationUncheckedUpdateWithoutApprovalPolicyVersionsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -59207,6 +59580,7 @@ export type OrganizationCreateWithoutAppraisalTemplatesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -59361,6 +59735,7 @@ export type OrganizationUncheckedCreateWithoutAppraisalTemplatesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -59531,6 +59906,7 @@ export type OrganizationUpdateWithoutAppraisalTemplatesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -59685,6 +60061,7 @@ export type OrganizationUncheckedUpdateWithoutAppraisalTemplatesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -59839,6 +60216,7 @@ export type OrganizationCreateWithoutAppraisalRoundsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -59993,6 +60371,7 @@ export type OrganizationUncheckedCreateWithoutAppraisalRoundsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -60163,6 +60542,7 @@ export type OrganizationUpdateWithoutAppraisalRoundsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -60317,6 +60697,7 @@ export type OrganizationUncheckedUpdateWithoutAppraisalRoundsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -60471,6 +60852,7 @@ export type OrganizationCreateWithoutPositionJobDescriptionFilesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -60625,6 +61007,7 @@ export type OrganizationUncheckedCreateWithoutPositionJobDescriptionFilesInput =
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -60795,6 +61178,7 @@ export type OrganizationUpdateWithoutPositionJobDescriptionFilesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -60949,6 +61333,7 @@ export type OrganizationUncheckedUpdateWithoutPositionJobDescriptionFilesInput =
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -61103,6 +61488,7 @@ export type OrganizationCreateWithoutAssetManagementGroupsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -61257,6 +61643,7 @@ export type OrganizationUncheckedCreateWithoutAssetManagementGroupsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -61427,6 +61814,7 @@ export type OrganizationUpdateWithoutAssetManagementGroupsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -61581,6 +61969,7 @@ export type OrganizationUncheckedUpdateWithoutAssetManagementGroupsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -61735,6 +62124,7 @@ export type OrganizationCreateWithoutAssetCategoryDefinitionsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -61889,6 +62279,7 @@ export type OrganizationUncheckedCreateWithoutAssetCategoryDefinitionsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -62059,6 +62450,7 @@ export type OrganizationUpdateWithoutAssetCategoryDefinitionsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -62213,6 +62605,7 @@ export type OrganizationUncheckedUpdateWithoutAssetCategoryDefinitionsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -62367,6 +62760,7 @@ export type OrganizationCreateWithoutAssetClassificationsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -62521,6 +62915,7 @@ export type OrganizationUncheckedCreateWithoutAssetClassificationsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -62691,6 +63086,7 @@ export type OrganizationUpdateWithoutAssetClassificationsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -62845,6 +63241,7 @@ export type OrganizationUncheckedUpdateWithoutAssetClassificationsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -62998,6 +63395,7 @@ export type OrganizationCreateWithoutEmploymentModelsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -63152,6 +63550,7 @@ export type OrganizationUncheckedCreateWithoutEmploymentModelsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -63322,6 +63721,7 @@ export type OrganizationUpdateWithoutEmploymentModelsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -63476,6 +63876,7 @@ export type OrganizationUncheckedUpdateWithoutEmploymentModelsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -63630,6 +64031,7 @@ export type OrganizationCreateWithoutEmploymentFieldDefinitionsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -63784,6 +64186,7 @@ export type OrganizationUncheckedCreateWithoutEmploymentFieldDefinitionsInput = 
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -63954,6 +64357,7 @@ export type OrganizationUpdateWithoutEmploymentFieldDefinitionsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -64108,6 +64512,7 @@ export type OrganizationUncheckedUpdateWithoutEmploymentFieldDefinitionsInput = 
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -64262,6 +64667,7 @@ export type OrganizationCreateWithoutEmploymentRecordsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -64416,6 +64822,7 @@ export type OrganizationUncheckedCreateWithoutEmploymentRecordsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -64586,6 +64993,7 @@ export type OrganizationUpdateWithoutEmploymentRecordsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -64740,6 +65148,7 @@ export type OrganizationUncheckedUpdateWithoutEmploymentRecordsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -64894,6 +65303,7 @@ export type OrganizationCreateWithoutEmploymentConfigVersionsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -65048,6 +65458,7 @@ export type OrganizationUncheckedCreateWithoutEmploymentConfigVersionsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -65218,6 +65629,7 @@ export type OrganizationUpdateWithoutEmploymentConfigVersionsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -65372,6 +65784,7 @@ export type OrganizationUncheckedUpdateWithoutEmploymentConfigVersionsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -65526,6 +65939,7 @@ export type OrganizationCreateWithoutEmploymentRegisterUserViewsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -65680,6 +66094,7 @@ export type OrganizationUncheckedCreateWithoutEmploymentRegisterUserViewsInput =
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -65850,6 +66265,7 @@ export type OrganizationUpdateWithoutEmploymentRegisterUserViewsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -66004,6 +66420,7 @@ export type OrganizationUncheckedUpdateWithoutEmploymentRegisterUserViewsInput =
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -66158,6 +66575,7 @@ export type OrganizationCreateWithoutNumberingSchemeVersionsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -66312,6 +66730,7 @@ export type OrganizationUncheckedCreateWithoutNumberingSchemeVersionsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -66482,6 +66901,7 @@ export type OrganizationUpdateWithoutNumberingSchemeVersionsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -66636,6 +67056,7 @@ export type OrganizationUncheckedUpdateWithoutNumberingSchemeVersionsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -66790,6 +67211,7 @@ export type OrganizationCreateWithoutNumberingCountersInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -66944,6 +67366,7 @@ export type OrganizationUncheckedCreateWithoutNumberingCountersInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -67114,6 +67537,7 @@ export type OrganizationUpdateWithoutNumberingCountersInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -67268,6 +67692,7 @@ export type OrganizationUncheckedUpdateWithoutNumberingCountersInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -67422,6 +67847,7 @@ export type OrganizationCreateWithoutNumberIssuancesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -67576,6 +68002,7 @@ export type OrganizationUncheckedCreateWithoutNumberIssuancesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -67746,6 +68173,7 @@ export type OrganizationUpdateWithoutNumberIssuancesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -67900,6 +68328,7 @@ export type OrganizationUncheckedUpdateWithoutNumberIssuancesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -68054,6 +68483,7 @@ export type OrganizationCreateWithoutRegistryReferenceTypesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -68208,6 +68638,7 @@ export type OrganizationUncheckedCreateWithoutRegistryReferenceTypesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -68378,6 +68809,7 @@ export type OrganizationUpdateWithoutRegistryReferenceTypesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -68532,6 +68964,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryReferenceTypesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -68686,6 +69119,7 @@ export type OrganizationCreateWithoutRegistryDestinationsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -68840,6 +69274,7 @@ export type OrganizationUncheckedCreateWithoutRegistryDestinationsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -69010,6 +69445,7 @@ export type OrganizationUpdateWithoutRegistryDestinationsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -69164,6 +69600,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryDestinationsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -69318,6 +69755,7 @@ export type OrganizationCreateWithoutRegistryCategoriesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -69472,6 +69910,7 @@ export type OrganizationUncheckedCreateWithoutRegistryCategoriesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -69642,6 +70081,7 @@ export type OrganizationUpdateWithoutRegistryCategoriesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -69796,6 +70236,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryCategoriesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -69950,6 +70391,7 @@ export type OrganizationCreateWithoutRegistryRecordsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -70104,6 +70546,7 @@ export type OrganizationUncheckedCreateWithoutRegistryRecordsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -70274,6 +70717,7 @@ export type OrganizationUpdateWithoutRegistryRecordsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -70428,6 +70872,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryRecordsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -70582,6 +71027,7 @@ export type OrganizationCreateWithoutRegistryImportBatchesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -70736,6 +71182,7 @@ export type OrganizationUncheckedCreateWithoutRegistryImportBatchesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -70906,6 +71353,7 @@ export type OrganizationUpdateWithoutRegistryImportBatchesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -71060,6 +71508,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryImportBatchesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -71214,6 +71663,7 @@ export type OrganizationCreateWithoutRegistryExpendituresInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -71368,6 +71818,7 @@ export type OrganizationUncheckedCreateWithoutRegistryExpendituresInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -71538,6 +71989,7 @@ export type OrganizationUpdateWithoutRegistryExpendituresInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -71692,6 +72144,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryExpendituresInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -71846,6 +72299,7 @@ export type OrganizationCreateWithoutRegistryDocumentTemplatesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -72000,6 +72454,7 @@ export type OrganizationUncheckedCreateWithoutRegistryDocumentTemplatesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -72170,6 +72625,7 @@ export type OrganizationUpdateWithoutRegistryDocumentTemplatesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -72324,6 +72780,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryDocumentTemplatesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -72478,6 +72935,7 @@ export type OrganizationCreateWithoutRegistryApiKeysInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -72632,6 +73090,7 @@ export type OrganizationUncheckedCreateWithoutRegistryApiKeysInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -72802,6 +73261,7 @@ export type OrganizationUpdateWithoutRegistryApiKeysInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -72956,6 +73416,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryApiKeysInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -73110,6 +73571,7 @@ export type OrganizationCreateWithoutRegistrySavedViewsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -73264,6 +73726,7 @@ export type OrganizationUncheckedCreateWithoutRegistrySavedViewsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -73434,6 +73897,7 @@ export type OrganizationUpdateWithoutRegistrySavedViewsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -73588,6 +74052,7 @@ export type OrganizationUncheckedUpdateWithoutRegistrySavedViewsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -73742,6 +74207,7 @@ export type OrganizationCreateWithoutRegistryCorrespondenceInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -73896,6 +74362,7 @@ export type OrganizationUncheckedCreateWithoutRegistryCorrespondenceInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -74066,6 +74533,7 @@ export type OrganizationUpdateWithoutRegistryCorrespondenceInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -74220,6 +74688,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryCorrespondenceInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -74374,6 +74843,7 @@ export type OrganizationCreateWithoutRegistryMeetingsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -74528,6 +74998,7 @@ export type OrganizationUncheckedCreateWithoutRegistryMeetingsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -74698,6 +75169,7 @@ export type OrganizationUpdateWithoutRegistryMeetingsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -74852,6 +75324,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryMeetingsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -75006,6 +75479,7 @@ export type OrganizationCreateWithoutRegistryDecisionsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -75160,6 +75634,7 @@ export type OrganizationUncheckedCreateWithoutRegistryDecisionsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -75330,6 +75805,7 @@ export type OrganizationUpdateWithoutRegistryDecisionsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -75484,6 +75960,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryDecisionsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -75638,6 +76115,7 @@ export type OrganizationCreateWithoutRegistryRequisitionsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -75792,6 +76270,7 @@ export type OrganizationUncheckedCreateWithoutRegistryRequisitionsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -75962,6 +76441,7 @@ export type OrganizationUpdateWithoutRegistryRequisitionsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -76116,6 +76596,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryRequisitionsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -76270,6 +76751,7 @@ export type OrganizationCreateWithoutRegistryApprovalStepsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -76424,6 +76906,7 @@ export type OrganizationUncheckedCreateWithoutRegistryApprovalStepsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -76594,6 +77077,7 @@ export type OrganizationUpdateWithoutRegistryApprovalStepsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -76748,6 +77232,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryApprovalStepsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -76902,6 +77387,7 @@ export type OrganizationCreateWithoutRegistryActionsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -77056,6 +77542,7 @@ export type OrganizationUncheckedCreateWithoutRegistryActionsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -77226,6 +77713,7 @@ export type OrganizationUpdateWithoutRegistryActionsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -77380,6 +77868,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryActionsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -77534,6 +78023,7 @@ export type OrganizationCreateWithoutRegistryLinksInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -77688,6 +78178,7 @@ export type OrganizationUncheckedCreateWithoutRegistryLinksInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -77858,6 +78349,7 @@ export type OrganizationUpdateWithoutRegistryLinksInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -78012,6 +78504,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryLinksInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -78166,6 +78659,7 @@ export type OrganizationCreateWithoutRegistryRecordActivitiesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -78320,6 +78814,7 @@ export type OrganizationUncheckedCreateWithoutRegistryRecordActivitiesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -78490,6 +78985,7 @@ export type OrganizationUpdateWithoutRegistryRecordActivitiesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -78644,6 +79140,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryRecordActivitiesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -78798,6 +79295,7 @@ export type OrganizationCreateWithoutRegistryRecordAttachmentsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -78952,6 +79450,7 @@ export type OrganizationUncheckedCreateWithoutRegistryRecordAttachmentsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -79122,6 +79621,7 @@ export type OrganizationUpdateWithoutRegistryRecordAttachmentsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -79276,6 +79776,7 @@ export type OrganizationUncheckedUpdateWithoutRegistryRecordAttachmentsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -79430,6 +79931,7 @@ export type OrganizationCreateWithoutJobClassificationsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -79584,6 +80086,7 @@ export type OrganizationUncheckedCreateWithoutJobClassificationsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -79754,6 +80257,7 @@ export type OrganizationUpdateWithoutJobClassificationsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -79908,6 +80412,7 @@ export type OrganizationUncheckedUpdateWithoutJobClassificationsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -80062,6 +80567,7 @@ export type OrganizationCreateWithoutRelationshipTypesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -80216,6 +80722,7 @@ export type OrganizationUncheckedCreateWithoutRelationshipTypesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -80386,6 +80893,7 @@ export type OrganizationUpdateWithoutRelationshipTypesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -80540,6 +81048,7 @@ export type OrganizationUncheckedUpdateWithoutRelationshipTypesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -80694,6 +81203,7 @@ export type OrganizationCreateWithoutGovernanceRulesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -80848,6 +81358,7 @@ export type OrganizationUncheckedCreateWithoutGovernanceRulesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -81018,6 +81529,7 @@ export type OrganizationUpdateWithoutGovernanceRulesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -81172,6 +81684,7 @@ export type OrganizationUncheckedUpdateWithoutGovernanceRulesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -81326,6 +81839,7 @@ export type OrganizationCreateWithoutSigningAuthoritiesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -81480,6 +81994,7 @@ export type OrganizationUncheckedCreateWithoutSigningAuthoritiesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -81650,6 +82165,7 @@ export type OrganizationUpdateWithoutSigningAuthoritiesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -81804,6 +82320,7 @@ export type OrganizationUncheckedUpdateWithoutSigningAuthoritiesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -81958,6 +82475,7 @@ export type OrganizationCreateWithoutAuthorityGroupsInput = {
   signingAuthorities?: Prisma.SigningAuthorityCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -82112,6 +82630,7 @@ export type OrganizationUncheckedCreateWithoutAuthorityGroupsInput = {
   signingAuthorities?: Prisma.SigningAuthorityUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -82282,6 +82801,7 @@ export type OrganizationUpdateWithoutAuthorityGroupsInput = {
   signingAuthorities?: Prisma.SigningAuthorityUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -82436,6 +82956,7 @@ export type OrganizationUncheckedUpdateWithoutAuthorityGroupsInput = {
   signingAuthorities?: Prisma.SigningAuthorityUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -82590,6 +83111,7 @@ export type OrganizationCreateWithoutCoverageRequirementsInput = {
   signingAuthorities?: Prisma.SigningAuthorityCreateNestedManyWithoutOrganizationInput
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -82744,6 +83266,7 @@ export type OrganizationUncheckedCreateWithoutCoverageRequirementsInput = {
   signingAuthorities?: Prisma.SigningAuthorityUncheckedCreateNestedManyWithoutOrganizationInput
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -82914,6 +83437,7 @@ export type OrganizationUpdateWithoutCoverageRequirementsInput = {
   signingAuthorities?: Prisma.SigningAuthorityUpdateManyWithoutOrganizationNestedInput
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -83068,6 +83592,7 @@ export type OrganizationUncheckedUpdateWithoutCoverageRequirementsInput = {
   signingAuthorities?: Prisma.SigningAuthorityUncheckedUpdateManyWithoutOrganizationNestedInput
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -83222,6 +83747,7 @@ export type OrganizationCreateWithoutWorkflowTemplatesInput = {
   signingAuthorities?: Prisma.SigningAuthorityCreateNestedManyWithoutOrganizationInput
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -83376,6 +83902,7 @@ export type OrganizationUncheckedCreateWithoutWorkflowTemplatesInput = {
   signingAuthorities?: Prisma.SigningAuthorityUncheckedCreateNestedManyWithoutOrganizationInput
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -83546,6 +84073,7 @@ export type OrganizationUpdateWithoutWorkflowTemplatesInput = {
   signingAuthorities?: Prisma.SigningAuthorityUpdateManyWithoutOrganizationNestedInput
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -83700,6 +84228,643 @@ export type OrganizationUncheckedUpdateWithoutWorkflowTemplatesInput = {
   signingAuthorities?: Prisma.SigningAuthorityUncheckedUpdateManyWithoutOrganizationNestedInput
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
+  governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
+  announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutOrganizationNestedInput
+  correspondenceTemplates?: Prisma.CorrespondenceTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeFileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedUpdateManyWithoutOrganizationNestedInput
+  storedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeFilePacks?: Prisma.EmployeeFilePackUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeLifecycleTemplates?: Prisma.EmployeeLifecycleTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  lifecycleDocuments?: Prisma.LifecycleDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  dutySignOffs?: Prisma.DutySignOffUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutOrganizationNestedInput
+  nisEarningsClasses?: Prisma.NisEarningsClassUncheckedUpdateManyWithoutOrganizationNestedInput
+  nisClassZRates?: Prisma.NisClassZRateUncheckedUpdateManyWithoutOrganizationNestedInput
+  nisEligibilityConfigs?: Prisma.NisEligibilityConfigUncheckedUpdateManyWithoutOrganizationNestedInput
+  payeTaxConfigs?: Prisma.PayeTaxConfigUncheckedUpdateManyWithoutOrganizationNestedInput
+  healthSurchargeConfigs?: Prisma.HealthSurchargeConfigUncheckedUpdateManyWithoutOrganizationNestedInput
+  gratuityPolicies?: Prisma.GratuityPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutOrganizationNestedInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeTd1Revisions?: Prisma.EmployeeTd1RevisionUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutOrganizationNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutOrganizationNestedInput
+  td4Certificates?: Prisma.Td4CertificateUncheckedUpdateManyWithoutOrganizationNestedInput
+  td4EmployerFilings?: Prisma.Td4EmployerFilingUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutOrganizationNestedInput
+  payrollPeriods?: Prisma.PayrollPeriodUncheckedUpdateManyWithoutOrganizationNestedInput
+  payRuns?: Prisma.PayRunUncheckedUpdateManyWithoutOrganizationNestedInput
+  payslips?: Prisma.PayslipUncheckedUpdateManyWithoutOrganizationNestedInput
+  payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutOrganizationNestedInput
+  payrollComponentDefinitions?: Prisma.PayrollComponentDefinitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  payrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutOrganizationNestedInput
+  achPaymentBatches?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutOrganizationNestedInput
+  bankExportProfiles?: Prisma.BankExportProfileUncheckedUpdateManyWithoutOrganizationNestedInput
+  statutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  emailDeliveries?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutOrganizationNestedInput
+  assets?: Prisma.AssetUncheckedUpdateManyWithoutOrganizationNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutOrganizationNestedInput
+  assetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedUpdateManyWithoutOrganizationNestedInput
+  assetVerificationLines?: Prisma.AssetVerificationLineUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedUpdateManyWithoutOrganizationNestedInput
+  appraisalTemplates?: Prisma.AppraisalTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  appraisalRounds?: Prisma.AppraisalRoundUncheckedUpdateManyWithoutOrganizationNestedInput
+  positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutOrganizationNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+  assetManagementGroups?: Prisma.AssetManagementGroupUncheckedUpdateManyWithoutOrganizationNestedInput
+  assetCategoryDefinitions?: Prisma.AssetCategoryDefinitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  assetClassifications?: Prisma.AssetClassificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  finalPays?: Prisma.FinalPayUncheckedUpdateManyWithoutOrganizationNestedInput
+  kindNotes?: Prisma.KindNoteUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutOrgChangeSetsInput = {
+  id?: string
+  code: string
+  name: string
+  shortName?: string | null
+  legalName?: string | null
+  email?: string | null
+  phone?: string | null
+  website?: string | null
+  status?: $Enums.OrganizationStatus
+  defaultTimeZone?: string
+  defaultCurrency?: string
+  defaultLanguage?: string
+  dateFormat?: string
+  firstDayOfWeek?: number
+  version?: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  departments?: Prisma.DepartmentCreateNestedManyWithoutOrganizationInput
+  users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
+  employees?: Prisma.EmployeeCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleCreateNestedManyWithoutOrganizationInput
+  businessUnits?: Prisma.BusinessUnitCreateNestedManyWithoutOrganizationInput
+  locations?: Prisma.LocationCreateNestedManyWithoutOrganizationInput
+  referenceDataSets?: Prisma.ReferenceDataSetCreateNestedManyWithoutOrganizationInput
+  featureControls?: Prisma.FeatureControlCreateNestedManyWithoutOrganizationInput
+  domainSettings?: Prisma.DomainSettingCreateNestedManyWithoutOrganizationInput
+  numberingSequences?: Prisma.NumberingSequenceCreateNestedManyWithoutOrganizationInput
+  allowanceCategories?: Prisma.AllowanceCategoryCreateNestedManyWithoutOrganizationInput
+  allowanceCategoryTaxRevisions?: Prisma.AllowanceCategoryTaxRevisionCreateNestedManyWithoutOrganizationInput
+  employmentModels?: Prisma.EmploymentModelCreateNestedManyWithoutOrganizationInput
+  employmentFieldDefinitions?: Prisma.EmploymentFieldDefinitionCreateNestedManyWithoutOrganizationInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutOrganizationInput
+  employmentConfigVersions?: Prisma.EmploymentConfigVersionCreateNestedManyWithoutOrganizationInput
+  employmentRegisterUserViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutOrganizationInput
+  numberingSchemeVersions?: Prisma.NumberingSchemeVersionCreateNestedManyWithoutOrganizationInput
+  numberingCounters?: Prisma.NumberingCounterCreateNestedManyWithoutOrganizationInput
+  numberIssuances?: Prisma.NumberIssuanceCreateNestedManyWithoutOrganizationInput
+  registryReferenceTypes?: Prisma.RegistryReferenceTypeCreateNestedManyWithoutOrganizationInput
+  registryDestinations?: Prisma.RegistryDestinationCreateNestedManyWithoutOrganizationInput
+  registryCategories?: Prisma.RegistryCategoryCreateNestedManyWithoutOrganizationInput
+  registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutOrganizationInput
+  registryRecordActivities?: Prisma.RegistryRecordActivityCreateNestedManyWithoutOrganizationInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentCreateNestedManyWithoutOrganizationInput
+  registryLinks?: Prisma.RegistryLinkCreateNestedManyWithoutOrganizationInput
+  registryCorrespondence?: Prisma.RegistryCorrespondenceCreateNestedManyWithoutOrganizationInput
+  registryMeetings?: Prisma.RegistryMeetingCreateNestedManyWithoutOrganizationInput
+  registryDecisions?: Prisma.RegistryDecisionCreateNestedManyWithoutOrganizationInput
+  registryActions?: Prisma.RegistryActionCreateNestedManyWithoutOrganizationInput
+  registryRequisitions?: Prisma.RegistryRequisitionCreateNestedManyWithoutOrganizationInput
+  registryImportBatches?: Prisma.RegistryImportBatchCreateNestedManyWithoutOrganizationInput
+  registrySavedViews?: Prisma.RegistrySavedViewCreateNestedManyWithoutOrganizationInput
+  registryExpenditures?: Prisma.RegistryExpenditureCreateNestedManyWithoutOrganizationInput
+  registryDocumentTemplates?: Prisma.RegistryDocumentTemplateCreateNestedManyWithoutOrganizationInput
+  registryApiKeys?: Prisma.RegistryApiKeyCreateNestedManyWithoutOrganizationInput
+  registryApprovalSteps?: Prisma.RegistryApprovalStepCreateNestedManyWithoutOrganizationInput
+  leaveTypes?: Prisma.LeaveTypeCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindCreateNestedManyWithoutOrganizationInput
+  sickPayClasses?: Prisma.SickPayClassCreateNestedManyWithoutOrganizationInput
+  collectiveAgreements?: Prisma.CollectiveAgreementCreateNestedManyWithoutOrganizationInput
+  sickPolicies?: Prisma.SickPolicyCreateNestedManyWithoutOrganizationInput
+  sickCases?: Prisma.SickCaseCreateNestedManyWithoutOrganizationInput
+  sickCaseDecisions?: Prisma.SickCaseDecisionCreateNestedManyWithoutOrganizationInput
+  leaveEntitlementRules?: Prisma.LeaveEntitlementRuleCreateNestedManyWithoutOrganizationInput
+  organizationHolidays?: Prisma.OrganizationHolidayCreateNestedManyWithoutOrganizationInput
+  leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileCreateNestedManyWithoutOrganizationInput
+  workflowDefinitions?: Prisma.WorkflowDefinitionCreateNestedManyWithoutOrganizationInput
+  workflowInstances?: Prisma.WorkflowInstanceCreateNestedManyWithoutOrganizationInput
+  workflowDelegations?: Prisma.WorkflowDelegationCreateNestedManyWithoutOrganizationInput
+  workflowApproverOverrides?: Prisma.WorkflowApproverOverrideCreateNestedManyWithoutOrganizationInput
+  workflowBackupApprovers?: Prisma.WorkflowBackupApproverCreateNestedManyWithoutOrganizationInput
+  expenseCategories?: Prisma.ExpenseCategoryCreateNestedManyWithoutOrganizationInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutOrganizationInput
+  policies?: Prisma.PolicyCreateNestedManyWithoutOrganizationInput
+  employeeCases?: Prisma.EmployeeCaseCreateNestedManyWithoutOrganizationInput
+  approvalPolicyVersions?: Prisma.ApprovalPolicyVersionCreateNestedManyWithoutOrganizationInput
+  jobClassifications?: Prisma.JobClassificationCreateNestedManyWithoutOrganizationInput
+  relationshipTypes?: Prisma.RelationshipTypeCreateNestedManyWithoutOrganizationInput
+  governanceRules?: Prisma.GovernanceRuleCreateNestedManyWithoutOrganizationInput
+  signingAuthorities?: Prisma.SigningAuthorityCreateNestedManyWithoutOrganizationInput
+  authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
+  coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
+  workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
+  announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
+  employeeCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutOrganizationInput
+  correspondenceTemplates?: Prisma.CorrespondenceTemplateCreateNestedManyWithoutOrganizationInput
+  employeeCredentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutOrganizationInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordCreateNestedManyWithoutOrganizationInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentCreateNestedManyWithoutOrganizationInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutOrganizationInput
+  employeeFileUpdateRequests?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutOrganizationInput
+  employeeCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseCreateNestedManyWithoutOrganizationInput
+  storedFiles?: Prisma.StoredFileCreateNestedManyWithoutOrganizationInput
+  employeeFilePacks?: Prisma.EmployeeFilePackCreateNestedManyWithoutOrganizationInput
+  employeeLifecycleTemplates?: Prisma.EmployeeLifecycleTemplateCreateNestedManyWithoutOrganizationInput
+  lifecycleDocuments?: Prisma.LifecycleDocumentCreateNestedManyWithoutOrganizationInput
+  dutySignOffs?: Prisma.DutySignOffCreateNestedManyWithoutOrganizationInput
+  employeeOnboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutOrganizationInput
+  employeeOffboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutOrganizationInput
+  nisEarningsClasses?: Prisma.NisEarningsClassCreateNestedManyWithoutOrganizationInput
+  nisClassZRates?: Prisma.NisClassZRateCreateNestedManyWithoutOrganizationInput
+  nisEligibilityConfigs?: Prisma.NisEligibilityConfigCreateNestedManyWithoutOrganizationInput
+  payeTaxConfigs?: Prisma.PayeTaxConfigCreateNestedManyWithoutOrganizationInput
+  healthSurchargeConfigs?: Prisma.HealthSurchargeConfigCreateNestedManyWithoutOrganizationInput
+  gratuityPolicies?: Prisma.GratuityPolicyCreateNestedManyWithoutOrganizationInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutOrganizationInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutOrganizationInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutOrganizationInput
+  employeeTd1Revisions?: Prisma.EmployeeTd1RevisionCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutOrganizationInput
+  employeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutOrganizationInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutOrganizationInput
+  td4Certificates?: Prisma.Td4CertificateCreateNestedManyWithoutOrganizationInput
+  td4EmployerFilings?: Prisma.Td4EmployerFilingCreateNestedManyWithoutOrganizationInput
+  employeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutOrganizationInput
+  employeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutOrganizationInput
+  employeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutOrganizationInput
+  employeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutOrganizationInput
+  payrollPeriods?: Prisma.PayrollPeriodCreateNestedManyWithoutOrganizationInput
+  payRuns?: Prisma.PayRunCreateNestedManyWithoutOrganizationInput
+  payslips?: Prisma.PayslipCreateNestedManyWithoutOrganizationInput
+  payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutOrganizationInput
+  payrollComponentDefinitions?: Prisma.PayrollComponentDefinitionCreateNestedManyWithoutOrganizationInput
+  employeePayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutOrganizationInput
+  employeeBankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutOrganizationInput
+  employeePayrollAllocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutOrganizationInput
+  payrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutOrganizationInput
+  achPaymentBatches?: Prisma.AchPaymentBatchCreateNestedManyWithoutOrganizationInput
+  bankExportProfiles?: Prisma.BankExportProfileCreateNestedManyWithoutOrganizationInput
+  statutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutOrganizationInput
+  auditEvents?: Prisma.AuditEventCreateNestedManyWithoutOrganizationInput
+  emailDeliveries?: Prisma.EmailDeliveryCreateNestedManyWithoutOrganizationInput
+  assets?: Prisma.AssetCreateNestedManyWithoutOrganizationInput
+  assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutOrganizationInput
+  assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutOrganizationInput
+  assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutOrganizationInput
+  assetVerificationCampaigns?: Prisma.AssetVerificationCampaignCreateNestedManyWithoutOrganizationInput
+  assetVerificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutOrganizationInput
+  employeeProfilePhotos?: Prisma.EmployeeProfilePhotoCreateNestedManyWithoutOrganizationInput
+  appraisalTemplates?: Prisma.AppraisalTemplateCreateNestedManyWithoutOrganizationInput
+  appraisalRounds?: Prisma.AppraisalRoundCreateNestedManyWithoutOrganizationInput
+  positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutOrganizationInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutOrganizationInput
+  assetManagementGroups?: Prisma.AssetManagementGroupCreateNestedManyWithoutOrganizationInput
+  assetCategoryDefinitions?: Prisma.AssetCategoryDefinitionCreateNestedManyWithoutOrganizationInput
+  assetClassifications?: Prisma.AssetClassificationCreateNestedManyWithoutOrganizationInput
+  finalPays?: Prisma.FinalPayCreateNestedManyWithoutOrganizationInput
+  kindNotes?: Prisma.KindNoteCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutOrgChangeSetsInput = {
+  id?: string
+  code: string
+  name: string
+  shortName?: string | null
+  legalName?: string | null
+  email?: string | null
+  phone?: string | null
+  website?: string | null
+  status?: $Enums.OrganizationStatus
+  defaultTimeZone?: string
+  defaultCurrency?: string
+  defaultLanguage?: string
+  dateFormat?: string
+  firstDayOfWeek?: number
+  version?: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
+  employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutOrganizationInput
+  businessUnits?: Prisma.BusinessUnitUncheckedCreateNestedManyWithoutOrganizationInput
+  locations?: Prisma.LocationUncheckedCreateNestedManyWithoutOrganizationInput
+  referenceDataSets?: Prisma.ReferenceDataSetUncheckedCreateNestedManyWithoutOrganizationInput
+  featureControls?: Prisma.FeatureControlUncheckedCreateNestedManyWithoutOrganizationInput
+  domainSettings?: Prisma.DomainSettingUncheckedCreateNestedManyWithoutOrganizationInput
+  numberingSequences?: Prisma.NumberingSequenceUncheckedCreateNestedManyWithoutOrganizationInput
+  allowanceCategories?: Prisma.AllowanceCategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  allowanceCategoryTaxRevisions?: Prisma.AllowanceCategoryTaxRevisionUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentModels?: Prisma.EmploymentModelUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentFieldDefinitions?: Prisma.EmploymentFieldDefinitionUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentConfigVersions?: Prisma.EmploymentConfigVersionUncheckedCreateNestedManyWithoutOrganizationInput
+  employmentRegisterUserViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutOrganizationInput
+  numberingSchemeVersions?: Prisma.NumberingSchemeVersionUncheckedCreateNestedManyWithoutOrganizationInput
+  numberingCounters?: Prisma.NumberingCounterUncheckedCreateNestedManyWithoutOrganizationInput
+  numberIssuances?: Prisma.NumberIssuanceUncheckedCreateNestedManyWithoutOrganizationInput
+  registryReferenceTypes?: Prisma.RegistryReferenceTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  registryDestinations?: Prisma.RegistryDestinationUncheckedCreateNestedManyWithoutOrganizationInput
+  registryCategories?: Prisma.RegistryCategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutOrganizationInput
+  registryRecordActivities?: Prisma.RegistryRecordActivityUncheckedCreateNestedManyWithoutOrganizationInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedCreateNestedManyWithoutOrganizationInput
+  registryLinks?: Prisma.RegistryLinkUncheckedCreateNestedManyWithoutOrganizationInput
+  registryCorrespondence?: Prisma.RegistryCorrespondenceUncheckedCreateNestedManyWithoutOrganizationInput
+  registryMeetings?: Prisma.RegistryMeetingUncheckedCreateNestedManyWithoutOrganizationInput
+  registryDecisions?: Prisma.RegistryDecisionUncheckedCreateNestedManyWithoutOrganizationInput
+  registryActions?: Prisma.RegistryActionUncheckedCreateNestedManyWithoutOrganizationInput
+  registryRequisitions?: Prisma.RegistryRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  registryImportBatches?: Prisma.RegistryImportBatchUncheckedCreateNestedManyWithoutOrganizationInput
+  registrySavedViews?: Prisma.RegistrySavedViewUncheckedCreateNestedManyWithoutOrganizationInput
+  registryExpenditures?: Prisma.RegistryExpenditureUncheckedCreateNestedManyWithoutOrganizationInput
+  registryDocumentTemplates?: Prisma.RegistryDocumentTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  registryApiKeys?: Prisma.RegistryApiKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveTypes?: Prisma.LeaveTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedCreateNestedManyWithoutOrganizationInput
+  sickPayClasses?: Prisma.SickPayClassUncheckedCreateNestedManyWithoutOrganizationInput
+  collectiveAgreements?: Prisma.CollectiveAgreementUncheckedCreateNestedManyWithoutOrganizationInput
+  sickPolicies?: Prisma.SickPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  sickCases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutOrganizationInput
+  sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedCreateNestedManyWithoutOrganizationInput
+  organizationHolidays?: Prisma.OrganizationHolidayUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowDefinitions?: Prisma.WorkflowDefinitionUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowInstances?: Prisma.WorkflowInstanceUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowDelegations?: Prisma.WorkflowDelegationUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowApproverOverrides?: Prisma.WorkflowApproverOverrideUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowBackupApprovers?: Prisma.WorkflowBackupApproverUncheckedCreateNestedManyWithoutOrganizationInput
+  expenseCategories?: Prisma.ExpenseCategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutOrganizationInput
+  policies?: Prisma.PolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeCases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutOrganizationInput
+  approvalPolicyVersions?: Prisma.ApprovalPolicyVersionUncheckedCreateNestedManyWithoutOrganizationInput
+  jobClassifications?: Prisma.JobClassificationUncheckedCreateNestedManyWithoutOrganizationInput
+  relationshipTypes?: Prisma.RelationshipTypeUncheckedCreateNestedManyWithoutOrganizationInput
+  governanceRules?: Prisma.GovernanceRuleUncheckedCreateNestedManyWithoutOrganizationInput
+  signingAuthorities?: Prisma.SigningAuthorityUncheckedCreateNestedManyWithoutOrganizationInput
+  authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
+  coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
+  announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutOrganizationInput
+  correspondenceTemplates?: Prisma.CorrespondenceTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeFileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedCreateNestedManyWithoutOrganizationInput
+  storedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeFilePacks?: Prisma.EmployeeFilePackUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeLifecycleTemplates?: Prisma.EmployeeLifecycleTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  lifecycleDocuments?: Prisma.LifecycleDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  dutySignOffs?: Prisma.DutySignOffUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutOrganizationInput
+  nisEarningsClasses?: Prisma.NisEarningsClassUncheckedCreateNestedManyWithoutOrganizationInput
+  nisClassZRates?: Prisma.NisClassZRateUncheckedCreateNestedManyWithoutOrganizationInput
+  nisEligibilityConfigs?: Prisma.NisEligibilityConfigUncheckedCreateNestedManyWithoutOrganizationInput
+  payeTaxConfigs?: Prisma.PayeTaxConfigUncheckedCreateNestedManyWithoutOrganizationInput
+  healthSurchargeConfigs?: Prisma.HealthSurchargeConfigUncheckedCreateNestedManyWithoutOrganizationInput
+  gratuityPolicies?: Prisma.GratuityPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutOrganizationInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeTd1Revisions?: Prisma.EmployeeTd1RevisionUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutOrganizationInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutOrganizationInput
+  td4Certificates?: Prisma.Td4CertificateUncheckedCreateNestedManyWithoutOrganizationInput
+  td4EmployerFilings?: Prisma.Td4EmployerFilingUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutOrganizationInput
+  payrollPeriods?: Prisma.PayrollPeriodUncheckedCreateNestedManyWithoutOrganizationInput
+  payRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutOrganizationInput
+  payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutOrganizationInput
+  payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutOrganizationInput
+  payrollComponentDefinitions?: Prisma.PayrollComponentDefinitionUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutOrganizationInput
+  payrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutOrganizationInput
+  achPaymentBatches?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutOrganizationInput
+  bankExportProfiles?: Prisma.BankExportProfileUncheckedCreateNestedManyWithoutOrganizationInput
+  statutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutOrganizationInput
+  auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutOrganizationInput
+  emailDeliveries?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutOrganizationInput
+  assets?: Prisma.AssetUncheckedCreateNestedManyWithoutOrganizationInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutOrganizationInput
+  assetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedCreateNestedManyWithoutOrganizationInput
+  assetVerificationLines?: Prisma.AssetVerificationLineUncheckedCreateNestedManyWithoutOrganizationInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+  employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedCreateNestedManyWithoutOrganizationInput
+  appraisalTemplates?: Prisma.AppraisalTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  appraisalRounds?: Prisma.AppraisalRoundUncheckedCreateNestedManyWithoutOrganizationInput
+  positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutOrganizationInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutOrganizationInput
+  assetManagementGroups?: Prisma.AssetManagementGroupUncheckedCreateNestedManyWithoutOrganizationInput
+  assetCategoryDefinitions?: Prisma.AssetCategoryDefinitionUncheckedCreateNestedManyWithoutOrganizationInput
+  assetClassifications?: Prisma.AssetClassificationUncheckedCreateNestedManyWithoutOrganizationInput
+  finalPays?: Prisma.FinalPayUncheckedCreateNestedManyWithoutOrganizationInput
+  kindNotes?: Prisma.KindNoteUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutOrgChangeSetsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutOrgChangeSetsInput, Prisma.OrganizationUncheckedCreateWithoutOrgChangeSetsInput>
+}
+
+export type OrganizationUpsertWithoutOrgChangeSetsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutOrgChangeSetsInput, Prisma.OrganizationUncheckedUpdateWithoutOrgChangeSetsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutOrgChangeSetsInput, Prisma.OrganizationUncheckedCreateWithoutOrgChangeSetsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutOrgChangeSetsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutOrgChangeSetsInput, Prisma.OrganizationUncheckedUpdateWithoutOrgChangeSetsInput>
+}
+
+export type OrganizationUpdateWithoutOrgChangeSetsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  shortName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  defaultTimeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  dateFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  firstDayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  departments?: Prisma.DepartmentUpdateManyWithoutOrganizationNestedInput
+  users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
+  employees?: Prisma.EmployeeUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutOrganizationNestedInput
+  businessUnits?: Prisma.BusinessUnitUpdateManyWithoutOrganizationNestedInput
+  locations?: Prisma.LocationUpdateManyWithoutOrganizationNestedInput
+  referenceDataSets?: Prisma.ReferenceDataSetUpdateManyWithoutOrganizationNestedInput
+  featureControls?: Prisma.FeatureControlUpdateManyWithoutOrganizationNestedInput
+  domainSettings?: Prisma.DomainSettingUpdateManyWithoutOrganizationNestedInput
+  numberingSequences?: Prisma.NumberingSequenceUpdateManyWithoutOrganizationNestedInput
+  allowanceCategories?: Prisma.AllowanceCategoryUpdateManyWithoutOrganizationNestedInput
+  allowanceCategoryTaxRevisions?: Prisma.AllowanceCategoryTaxRevisionUpdateManyWithoutOrganizationNestedInput
+  employmentModels?: Prisma.EmploymentModelUpdateManyWithoutOrganizationNestedInput
+  employmentFieldDefinitions?: Prisma.EmploymentFieldDefinitionUpdateManyWithoutOrganizationNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutOrganizationNestedInput
+  employmentConfigVersions?: Prisma.EmploymentConfigVersionUpdateManyWithoutOrganizationNestedInput
+  employmentRegisterUserViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutOrganizationNestedInput
+  numberingSchemeVersions?: Prisma.NumberingSchemeVersionUpdateManyWithoutOrganizationNestedInput
+  numberingCounters?: Prisma.NumberingCounterUpdateManyWithoutOrganizationNestedInput
+  numberIssuances?: Prisma.NumberIssuanceUpdateManyWithoutOrganizationNestedInput
+  registryReferenceTypes?: Prisma.RegistryReferenceTypeUpdateManyWithoutOrganizationNestedInput
+  registryDestinations?: Prisma.RegistryDestinationUpdateManyWithoutOrganizationNestedInput
+  registryCategories?: Prisma.RegistryCategoryUpdateManyWithoutOrganizationNestedInput
+  registryRecords?: Prisma.RegistryRecordUpdateManyWithoutOrganizationNestedInput
+  registryRecordActivities?: Prisma.RegistryRecordActivityUpdateManyWithoutOrganizationNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUpdateManyWithoutOrganizationNestedInput
+  registryLinks?: Prisma.RegistryLinkUpdateManyWithoutOrganizationNestedInput
+  registryCorrespondence?: Prisma.RegistryCorrespondenceUpdateManyWithoutOrganizationNestedInput
+  registryMeetings?: Prisma.RegistryMeetingUpdateManyWithoutOrganizationNestedInput
+  registryDecisions?: Prisma.RegistryDecisionUpdateManyWithoutOrganizationNestedInput
+  registryActions?: Prisma.RegistryActionUpdateManyWithoutOrganizationNestedInput
+  registryRequisitions?: Prisma.RegistryRequisitionUpdateManyWithoutOrganizationNestedInput
+  registryImportBatches?: Prisma.RegistryImportBatchUpdateManyWithoutOrganizationNestedInput
+  registrySavedViews?: Prisma.RegistrySavedViewUpdateManyWithoutOrganizationNestedInput
+  registryExpenditures?: Prisma.RegistryExpenditureUpdateManyWithoutOrganizationNestedInput
+  registryDocumentTemplates?: Prisma.RegistryDocumentTemplateUpdateManyWithoutOrganizationNestedInput
+  registryApiKeys?: Prisma.RegistryApiKeyUpdateManyWithoutOrganizationNestedInput
+  registryApprovalSteps?: Prisma.RegistryApprovalStepUpdateManyWithoutOrganizationNestedInput
+  leaveTypes?: Prisma.LeaveTypeUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUpdateManyWithoutOrganizationNestedInput
+  sickPayClasses?: Prisma.SickPayClassUpdateManyWithoutOrganizationNestedInput
+  collectiveAgreements?: Prisma.CollectiveAgreementUpdateManyWithoutOrganizationNestedInput
+  sickPolicies?: Prisma.SickPolicyUpdateManyWithoutOrganizationNestedInput
+  sickCases?: Prisma.SickCaseUpdateManyWithoutOrganizationNestedInput
+  sickCaseDecisions?: Prisma.SickCaseDecisionUpdateManyWithoutOrganizationNestedInput
+  leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUpdateManyWithoutOrganizationNestedInput
+  organizationHolidays?: Prisma.OrganizationHolidayUpdateManyWithoutOrganizationNestedInput
+  leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUpdateManyWithoutOrganizationNestedInput
+  workflowDefinitions?: Prisma.WorkflowDefinitionUpdateManyWithoutOrganizationNestedInput
+  workflowInstances?: Prisma.WorkflowInstanceUpdateManyWithoutOrganizationNestedInput
+  workflowDelegations?: Prisma.WorkflowDelegationUpdateManyWithoutOrganizationNestedInput
+  workflowApproverOverrides?: Prisma.WorkflowApproverOverrideUpdateManyWithoutOrganizationNestedInput
+  workflowBackupApprovers?: Prisma.WorkflowBackupApproverUpdateManyWithoutOrganizationNestedInput
+  expenseCategories?: Prisma.ExpenseCategoryUpdateManyWithoutOrganizationNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutOrganizationNestedInput
+  policies?: Prisma.PolicyUpdateManyWithoutOrganizationNestedInput
+  employeeCases?: Prisma.EmployeeCaseUpdateManyWithoutOrganizationNestedInput
+  approvalPolicyVersions?: Prisma.ApprovalPolicyVersionUpdateManyWithoutOrganizationNestedInput
+  jobClassifications?: Prisma.JobClassificationUpdateManyWithoutOrganizationNestedInput
+  relationshipTypes?: Prisma.RelationshipTypeUpdateManyWithoutOrganizationNestedInput
+  governanceRules?: Prisma.GovernanceRuleUpdateManyWithoutOrganizationNestedInput
+  signingAuthorities?: Prisma.SigningAuthorityUpdateManyWithoutOrganizationNestedInput
+  authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
+  coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
+  announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
+  employeeCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutOrganizationNestedInput
+  correspondenceTemplates?: Prisma.CorrespondenceTemplateUpdateManyWithoutOrganizationNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUpdateManyWithoutOrganizationNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUpdateManyWithoutOrganizationNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUpdateManyWithoutOrganizationNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutOrganizationNestedInput
+  employeeFileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutOrganizationNestedInput
+  employeeCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUpdateManyWithoutOrganizationNestedInput
+  storedFiles?: Prisma.StoredFileUpdateManyWithoutOrganizationNestedInput
+  employeeFilePacks?: Prisma.EmployeeFilePackUpdateManyWithoutOrganizationNestedInput
+  employeeLifecycleTemplates?: Prisma.EmployeeLifecycleTemplateUpdateManyWithoutOrganizationNestedInput
+  lifecycleDocuments?: Prisma.LifecycleDocumentUpdateManyWithoutOrganizationNestedInput
+  dutySignOffs?: Prisma.DutySignOffUpdateManyWithoutOrganizationNestedInput
+  employeeOnboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutOrganizationNestedInput
+  employeeOffboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutOrganizationNestedInput
+  nisEarningsClasses?: Prisma.NisEarningsClassUpdateManyWithoutOrganizationNestedInput
+  nisClassZRates?: Prisma.NisClassZRateUpdateManyWithoutOrganizationNestedInput
+  nisEligibilityConfigs?: Prisma.NisEligibilityConfigUpdateManyWithoutOrganizationNestedInput
+  payeTaxConfigs?: Prisma.PayeTaxConfigUpdateManyWithoutOrganizationNestedInput
+  healthSurchargeConfigs?: Prisma.HealthSurchargeConfigUpdateManyWithoutOrganizationNestedInput
+  gratuityPolicies?: Prisma.GratuityPolicyUpdateManyWithoutOrganizationNestedInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutOrganizationNestedInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutOrganizationNestedInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutOrganizationNestedInput
+  employeeTd1Revisions?: Prisma.EmployeeTd1RevisionUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutOrganizationNestedInput
+  employeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutOrganizationNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutOrganizationNestedInput
+  td4Certificates?: Prisma.Td4CertificateUpdateManyWithoutOrganizationNestedInput
+  td4EmployerFilings?: Prisma.Td4EmployerFilingUpdateManyWithoutOrganizationNestedInput
+  employeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutOrganizationNestedInput
+  employeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutOrganizationNestedInput
+  employeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutOrganizationNestedInput
+  employeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutOrganizationNestedInput
+  payrollPeriods?: Prisma.PayrollPeriodUpdateManyWithoutOrganizationNestedInput
+  payRuns?: Prisma.PayRunUpdateManyWithoutOrganizationNestedInput
+  payslips?: Prisma.PayslipUpdateManyWithoutOrganizationNestedInput
+  payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutOrganizationNestedInput
+  payrollComponentDefinitions?: Prisma.PayrollComponentDefinitionUpdateManyWithoutOrganizationNestedInput
+  employeePayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutOrganizationNestedInput
+  employeeBankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutOrganizationNestedInput
+  employeePayrollAllocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutOrganizationNestedInput
+  payrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutOrganizationNestedInput
+  achPaymentBatches?: Prisma.AchPaymentBatchUpdateManyWithoutOrganizationNestedInput
+  bankExportProfiles?: Prisma.BankExportProfileUpdateManyWithoutOrganizationNestedInput
+  statutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutOrganizationNestedInput
+  auditEvents?: Prisma.AuditEventUpdateManyWithoutOrganizationNestedInput
+  emailDeliveries?: Prisma.EmailDeliveryUpdateManyWithoutOrganizationNestedInput
+  assets?: Prisma.AssetUpdateManyWithoutOrganizationNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutOrganizationNestedInput
+  assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutOrganizationNestedInput
+  assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutOrganizationNestedInput
+  assetVerificationCampaigns?: Prisma.AssetVerificationCampaignUpdateManyWithoutOrganizationNestedInput
+  assetVerificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutOrganizationNestedInput
+  employeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutOrganizationNestedInput
+  employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUpdateManyWithoutOrganizationNestedInput
+  appraisalTemplates?: Prisma.AppraisalTemplateUpdateManyWithoutOrganizationNestedInput
+  appraisalRounds?: Prisma.AppraisalRoundUpdateManyWithoutOrganizationNestedInput
+  positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutOrganizationNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutOrganizationNestedInput
+  assetManagementGroups?: Prisma.AssetManagementGroupUpdateManyWithoutOrganizationNestedInput
+  assetCategoryDefinitions?: Prisma.AssetCategoryDefinitionUpdateManyWithoutOrganizationNestedInput
+  assetClassifications?: Prisma.AssetClassificationUpdateManyWithoutOrganizationNestedInput
+  finalPays?: Prisma.FinalPayUpdateManyWithoutOrganizationNestedInput
+  kindNotes?: Prisma.KindNoteUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutOrgChangeSetsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  shortName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  defaultTimeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  dateFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  firstDayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  departments?: Prisma.DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
+  employees?: Prisma.EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutOrganizationNestedInput
+  businessUnits?: Prisma.BusinessUnitUncheckedUpdateManyWithoutOrganizationNestedInput
+  locations?: Prisma.LocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  referenceDataSets?: Prisma.ReferenceDataSetUncheckedUpdateManyWithoutOrganizationNestedInput
+  featureControls?: Prisma.FeatureControlUncheckedUpdateManyWithoutOrganizationNestedInput
+  domainSettings?: Prisma.DomainSettingUncheckedUpdateManyWithoutOrganizationNestedInput
+  numberingSequences?: Prisma.NumberingSequenceUncheckedUpdateManyWithoutOrganizationNestedInput
+  allowanceCategories?: Prisma.AllowanceCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  allowanceCategoryTaxRevisions?: Prisma.AllowanceCategoryTaxRevisionUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentModels?: Prisma.EmploymentModelUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentFieldDefinitions?: Prisma.EmploymentFieldDefinitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentConfigVersions?: Prisma.EmploymentConfigVersionUncheckedUpdateManyWithoutOrganizationNestedInput
+  employmentRegisterUserViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutOrganizationNestedInput
+  numberingSchemeVersions?: Prisma.NumberingSchemeVersionUncheckedUpdateManyWithoutOrganizationNestedInput
+  numberingCounters?: Prisma.NumberingCounterUncheckedUpdateManyWithoutOrganizationNestedInput
+  numberIssuances?: Prisma.NumberIssuanceUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryReferenceTypes?: Prisma.RegistryReferenceTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryDestinations?: Prisma.RegistryDestinationUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryCategories?: Prisma.RegistryCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryRecordActivities?: Prisma.RegistryRecordActivityUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryLinks?: Prisma.RegistryLinkUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryCorrespondence?: Prisma.RegistryCorrespondenceUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryMeetings?: Prisma.RegistryMeetingUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryDecisions?: Prisma.RegistryDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryActions?: Prisma.RegistryActionUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryRequisitions?: Prisma.RegistryRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryImportBatches?: Prisma.RegistryImportBatchUncheckedUpdateManyWithoutOrganizationNestedInput
+  registrySavedViews?: Prisma.RegistrySavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryExpenditures?: Prisma.RegistryExpenditureUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryDocumentTemplates?: Prisma.RegistryDocumentTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryApiKeys?: Prisma.RegistryApiKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  registryApprovalSteps?: Prisma.RegistryApprovalStepUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveTypes?: Prisma.LeaveTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveDocumentKinds?: Prisma.LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationNestedInput
+  sickPayClasses?: Prisma.SickPayClassUncheckedUpdateManyWithoutOrganizationNestedInput
+  collectiveAgreements?: Prisma.CollectiveAgreementUncheckedUpdateManyWithoutOrganizationNestedInput
+  sickPolicies?: Prisma.SickPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  sickCases?: Prisma.SickCaseUncheckedUpdateManyWithoutOrganizationNestedInput
+  sickCaseDecisions?: Prisma.SickCaseDecisionUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveEntitlementRules?: Prisma.LeaveEntitlementRuleUncheckedUpdateManyWithoutOrganizationNestedInput
+  organizationHolidays?: Prisma.OrganizationHolidayUncheckedUpdateManyWithoutOrganizationNestedInput
+  leaveWorkflowProfiles?: Prisma.LeaveWorkflowProfileUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowDefinitions?: Prisma.WorkflowDefinitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowInstances?: Prisma.WorkflowInstanceUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowDelegations?: Prisma.WorkflowDelegationUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowApproverOverrides?: Prisma.WorkflowApproverOverrideUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowBackupApprovers?: Prisma.WorkflowBackupApproverUncheckedUpdateManyWithoutOrganizationNestedInput
+  expenseCategories?: Prisma.ExpenseCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutOrganizationNestedInput
+  policies?: Prisma.PolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  employeeCases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutOrganizationNestedInput
+  approvalPolicyVersions?: Prisma.ApprovalPolicyVersionUncheckedUpdateManyWithoutOrganizationNestedInput
+  jobClassifications?: Prisma.JobClassificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  relationshipTypes?: Prisma.RelationshipTypeUncheckedUpdateManyWithoutOrganizationNestedInput
+  governanceRules?: Prisma.GovernanceRuleUncheckedUpdateManyWithoutOrganizationNestedInput
+  signingAuthorities?: Prisma.SigningAuthorityUncheckedUpdateManyWithoutOrganizationNestedInput
+  authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
+  coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -83855,6 +85020,7 @@ export type OrganizationCreateWithoutGovernanceOutboxInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
   employeeCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutOrganizationInput
@@ -84009,6 +85175,7 @@ export type OrganizationUncheckedCreateWithoutGovernanceOutboxInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
   employeeCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutOrganizationInput
@@ -84179,6 +85346,7 @@ export type OrganizationUpdateWithoutGovernanceOutboxInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
   employeeCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutOrganizationNestedInput
@@ -84333,6 +85501,7 @@ export type OrganizationUncheckedUpdateWithoutGovernanceOutboxInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
   employeeCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -84486,6 +85655,7 @@ export type OrganizationCreateWithoutSickPayClassesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -84640,6 +85810,7 @@ export type OrganizationUncheckedCreateWithoutSickPayClassesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -84810,6 +85981,7 @@ export type OrganizationUpdateWithoutSickPayClassesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -84964,6 +86136,7 @@ export type OrganizationUncheckedUpdateWithoutSickPayClassesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -85118,6 +86291,7 @@ export type OrganizationCreateWithoutCollectiveAgreementsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -85272,6 +86446,7 @@ export type OrganizationUncheckedCreateWithoutCollectiveAgreementsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -85442,6 +86617,7 @@ export type OrganizationUpdateWithoutCollectiveAgreementsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -85596,6 +86772,7 @@ export type OrganizationUncheckedUpdateWithoutCollectiveAgreementsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -85750,6 +86927,7 @@ export type OrganizationCreateWithoutSickPoliciesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -85904,6 +87082,7 @@ export type OrganizationUncheckedCreateWithoutSickPoliciesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -86074,6 +87253,7 @@ export type OrganizationUpdateWithoutSickPoliciesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -86228,6 +87408,7 @@ export type OrganizationUncheckedUpdateWithoutSickPoliciesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -86382,6 +87563,7 @@ export type OrganizationCreateWithoutSickCasesInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -86536,6 +87718,7 @@ export type OrganizationUncheckedCreateWithoutSickCasesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -86706,6 +87889,7 @@ export type OrganizationUpdateWithoutSickCasesInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -86860,6 +88044,7 @@ export type OrganizationUncheckedUpdateWithoutSickCasesInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -87014,6 +88199,7 @@ export type OrganizationCreateWithoutSickCaseDecisionsInput = {
   authorityGroups?: Prisma.AuthorityGroupCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutOrganizationInput
@@ -87168,6 +88354,7 @@ export type OrganizationUncheckedCreateWithoutSickCaseDecisionsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedCreateNestedManyWithoutOrganizationInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedCreateNestedManyWithoutOrganizationInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedCreateNestedManyWithoutOrganizationInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedCreateNestedManyWithoutOrganizationInput
   announcements?: Prisma.AnnouncementUncheckedCreateNestedManyWithoutOrganizationInput
   leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutOrganizationInput
@@ -87338,6 +88525,7 @@ export type OrganizationUpdateWithoutSickCaseDecisionsInput = {
   authorityGroups?: Prisma.AuthorityGroupUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutOrganizationNestedInput
@@ -87492,6 +88680,7 @@ export type OrganizationUncheckedUpdateWithoutSickCaseDecisionsInput = {
   authorityGroups?: Prisma.AuthorityGroupUncheckedUpdateManyWithoutOrganizationNestedInput
   coverageRequirements?: Prisma.AuthorityCoverageRequirementUncheckedUpdateManyWithoutOrganizationNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  orgChangeSets?: Prisma.OrgChangeSetUncheckedUpdateManyWithoutOrganizationNestedInput
   governanceOutbox?: Prisma.GovernanceOutboxUncheckedUpdateManyWithoutOrganizationNestedInput
   announcements?: Prisma.AnnouncementUncheckedUpdateManyWithoutOrganizationNestedInput
   leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -87633,6 +88822,7 @@ export type OrganizationCountOutputType = {
   authorityGroups: number
   coverageRequirements: number
   workflowTemplates: number
+  orgChangeSets: number
   governanceOutbox: number
   announcements: number
   leaveRequests: number
@@ -87769,6 +88959,7 @@ export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   authorityGroups?: boolean | OrganizationCountOutputTypeCountAuthorityGroupsArgs
   coverageRequirements?: boolean | OrganizationCountOutputTypeCountCoverageRequirementsArgs
   workflowTemplates?: boolean | OrganizationCountOutputTypeCountWorkflowTemplatesArgs
+  orgChangeSets?: boolean | OrganizationCountOutputTypeCountOrgChangeSetsArgs
   governanceOutbox?: boolean | OrganizationCountOutputTypeCountGovernanceOutboxArgs
   announcements?: boolean | OrganizationCountOutputTypeCountAnnouncementsArgs
   leaveRequests?: boolean | OrganizationCountOutputTypeCountLeaveRequestsArgs
@@ -88302,6 +89493,13 @@ export type OrganizationCountOutputTypeCountCoverageRequirementsArgs<ExtArgs ext
  */
 export type OrganizationCountOutputTypeCountWorkflowTemplatesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.WorkflowTemplateWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountOrgChangeSetsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OrgChangeSetWhereInput
 }
 
 /**
@@ -88866,6 +90064,7 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   authorityGroups?: boolean | Prisma.Organization$authorityGroupsArgs<ExtArgs>
   coverageRequirements?: boolean | Prisma.Organization$coverageRequirementsArgs<ExtArgs>
   workflowTemplates?: boolean | Prisma.Organization$workflowTemplatesArgs<ExtArgs>
+  orgChangeSets?: boolean | Prisma.Organization$orgChangeSetsArgs<ExtArgs>
   governanceOutbox?: boolean | Prisma.Organization$governanceOutboxArgs<ExtArgs>
   announcements?: boolean | Prisma.Organization$announcementsArgs<ExtArgs>
   leaveRequests?: boolean | Prisma.Organization$leaveRequestsArgs<ExtArgs>
@@ -89070,6 +90269,7 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   authorityGroups?: boolean | Prisma.Organization$authorityGroupsArgs<ExtArgs>
   coverageRequirements?: boolean | Prisma.Organization$coverageRequirementsArgs<ExtArgs>
   workflowTemplates?: boolean | Prisma.Organization$workflowTemplatesArgs<ExtArgs>
+  orgChangeSets?: boolean | Prisma.Organization$orgChangeSetsArgs<ExtArgs>
   governanceOutbox?: boolean | Prisma.Organization$governanceOutboxArgs<ExtArgs>
   announcements?: boolean | Prisma.Organization$announcementsArgs<ExtArgs>
   leaveRequests?: boolean | Prisma.Organization$leaveRequestsArgs<ExtArgs>
@@ -89211,6 +90411,7 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     authorityGroups: Prisma.$AuthorityGroupPayload<ExtArgs>[]
     coverageRequirements: Prisma.$AuthorityCoverageRequirementPayload<ExtArgs>[]
     workflowTemplates: Prisma.$WorkflowTemplatePayload<ExtArgs>[]
+    orgChangeSets: Prisma.$OrgChangeSetPayload<ExtArgs>[]
     governanceOutbox: Prisma.$GovernanceOutboxPayload<ExtArgs>[]
     announcements: Prisma.$AnnouncementPayload<ExtArgs>[]
     leaveRequests: Prisma.$LeaveRequestPayload<ExtArgs>[]
@@ -89759,6 +90960,7 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   authorityGroups<T extends Prisma.Organization$authorityGroupsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$authorityGroupsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuthorityGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   coverageRequirements<T extends Prisma.Organization$coverageRequirementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$coverageRequirementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuthorityCoverageRequirementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   workflowTemplates<T extends Prisma.Organization$workflowTemplatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$workflowTemplatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkflowTemplatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  orgChangeSets<T extends Prisma.Organization$orgChangeSetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$orgChangeSetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrgChangeSetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   governanceOutbox<T extends Prisma.Organization$governanceOutboxArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$governanceOutboxArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GovernanceOutboxPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   announcements<T extends Prisma.Organization$announcementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$announcementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AnnouncementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   leaveRequests<T extends Prisma.Organization$leaveRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$leaveRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -91825,6 +93027,30 @@ export type Organization$workflowTemplatesArgs<ExtArgs extends runtime.Types.Ext
   take?: number
   skip?: number
   distinct?: Prisma.WorkflowTemplateScalarFieldEnum | Prisma.WorkflowTemplateScalarFieldEnum[]
+}
+
+/**
+ * Organization.orgChangeSets
+ */
+export type Organization$orgChangeSetsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OrgChangeSet
+   */
+  select?: Prisma.OrgChangeSetSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OrgChangeSet
+   */
+  omit?: Prisma.OrgChangeSetOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrgChangeSetInclude<ExtArgs> | null
+  where?: Prisma.OrgChangeSetWhereInput
+  orderBy?: Prisma.OrgChangeSetOrderByWithRelationInput | Prisma.OrgChangeSetOrderByWithRelationInput[]
+  cursor?: Prisma.OrgChangeSetWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OrgChangeSetScalarFieldEnum | Prisma.OrgChangeSetScalarFieldEnum[]
 }
 
 /**

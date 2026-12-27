@@ -34,6 +34,8 @@ import {
   type InboxCounts,
   type InboxItem,
 } from "@/src/modules/communication/inbox/lib/inbox-types";
+import { listWaitingChangeSets } from "@/src/modules/governance/data/change-sets";
+import { changeSetHref } from "@/src/modules/governance/lib/change-set";
 import { listWaitingJobChanges } from "@/src/modules/hr/data/get-job-changes";
 import { listDutyTodos } from "@/src/modules/hr/data/get-duty-sign-offs";
 import { DUTY_TITLE, dutyName } from "@/src/modules/hr/lib/duty-sign-off";
@@ -654,6 +656,24 @@ async function finalPayItems(organizationId: string, reader: Parameters<typeof l
 }
 
 /** A change of position to approve, or one that could not take effect. */
+async function reportingChangeItems(organizationId: string, user: { id: string }, permissions: readonly string[]): Promise<InboxItem[]> {
+  if (!permissions.includes("people.manage")) return [];
+  return (await listWaitingChangeSets(organizationId, { userId: user.id })).map((c) => ({
+    key: `structure:${c.id}:${c.stopped ? "STOPPED" : "SUBMITTED"}`,
+    type: "structure" as const,
+    tab: c.waitingOnOthers ? ("waiting" as const) : ("todo" as const),
+    title: c.title,
+    subtitle: `${c.count} ${c.count === 1 ? "position" : "positions"} · from ${formatDisplayDate(c.on)}`,
+    at: c.at.toISOString(),
+    href: changeSetHref(c.id),
+    urgency: c.stopped || c.on <= todayIsoDate() ? ("high" as const) : ("medium" as const),
+    badge: c.stopped ? { label: "Could not take effect", tone: "destructive" as const } : c.waitingOnOthers ? { label: "With HR", tone: "secondary" as const } : { label: "Approve", tone: "warning" as const },
+    unread: true,
+    canMarkDone: false,
+    ref: { changeSetId: c.id },
+  }));
+}
+
 async function jobChangeItems(organizationId: string, user: { id: string; employeeId: string | null }, permissions: readonly string[]): Promise<InboxItem[]> {
   if (!permissions.includes("people.manage")) return [];
   return (await listWaitingJobChanges(organizationId, { userId: user.id, employeeId: user.employeeId })).map((c) => ({
@@ -839,6 +859,7 @@ async function loadInbox({ todoOnly = false } = {}): Promise<InboxData> {
     salaryItems(organizationId, permissions),
     capabilities ? finalPayItems(organizationId, capabilities) : [],
     jobChangeItems(organizationId, user, permissions),
+    reportingChangeItems(organizationId, user, permissions),
     probationReviewItems(organizationId, user.id),
     capabilities ? dutyItems(organizationId, capabilities) : [],
   ]);

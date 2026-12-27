@@ -102,12 +102,20 @@ Additive only. No existing row is updated or deleted.
 | Step | Change | Going back |
 |---|---|---|
 | 1 | No table. `signing_authorities.holderType` also accepts `ACTING` (one check constraint) | Put the old check back; existing rows are untouched |
-| 2 | `hr.position_line_history` (written by a trigger, so no writer can miss it), `core.org_change_sets`, `core.org_change_items` | Drop the trigger, then the tables |
+| 2 | `hr.reporting_line_history` (positions' lines and people's own lines, written by a trigger, so no writer can miss it), `core.org_change_sets`, `core.org_change_items` | Drop the two triggers and their function, then the tables. The steps are at the top of the migration |
 | 4 | New `WorkflowStepAction` values; review columns on `approval_policy_versions` | Values stay unused; finish requests that use them first |
 | 6 | Appraisal types, reviewers, rating revisions, appeals | Go back to the earlier process, as with leave |
 | 7 | Notification choices per event | Drop the table |
 
 Each migration runs on a throwaway database, then on the anonymised staging copy, before any release. New permissions or default rows must also go into `core.add_organization_defaults`, or new installs miss them.
+
+### Step 2 as built (27 December 2026, not released)
+
+- Only the replaced line is stored. The line in force stays on the position or assignment. History starts on the day the migration runs; nothing earlier is made up, and the chart says so.
+- A set of changes is checked as a whole, on its own day, on top of anything already agreed for before then. It takes effect all together or not at all. One that no longer fits stays scheduled, says why, tells the people who agreed it, and is tried again every 15 minutes.
+- The second approval is off by default, so today's behaviour is kept. It covers positions' lines. One person's own line, set from their approval path, still changes at once.
+- Live routing never reads planned or past lines. Only the chart, the route check for another day and the job-change preview do.
+- Not covered: who held each position on another day. The chart shows today's holders and says so.
 
 ## 7. Risks
 

@@ -18,10 +18,11 @@ Officers without any of these can still open **Authority**. They see only their 
 
 ## The pages
 
-The structure has one page, **People → Organisation**, with three tabs:
+The structure has one page, **People → Organisation**, with four tabs:
 
-- **Chart**: people, positions or departments. With governance access it also shows each kind of relationship, who can sign now and earlier dates. Click a person for their details and approval path, or a position to open it. Choosing a new manager opens a review of every approval route that would change. Nothing saves before that review, and a circle is refused. A large chart opens on the person most people sit under; **Fit** shows all of it. Print and download are behind the arrow.
+- **Chart**: people, positions or departments. With governance access it also shows each kind of relationship, who can sign now. **As on** shows another day: reporting lines as they were, or as agreed changes will make them. Click a person for their details and approval path, or a position to open it. Choosing a new manager opens a review of every approval route that would change. Nothing saves before that review, and a circle is refused. A large chart opens on the person most people sit under; **Fit** shows all of it. Print and download are behind the arrow.
 - **Departments and positions**: add and edit both, and job classifications. Open a position to assign people and to set its manager, job description, classification, location and extra holders. Several positions may share a title; each needs its own code (AO-001, AO-002). A position that a rule, authority, group, workflow or signature uses cannot be deleted. Deactivate it instead.
+- **Changes** (needs `people.manage`): prepare changes to several positions together, see the effect and choose the first day. See below.
 - **Needs attention**: missing managers, empty positions, reporting circles, clashing rules and people without a backup approver.
 
 Anyone with the staff directory can open it. They see who reports to whom, and nothing about signing, sign-ins or cover. Board members are not shown. A change here checks waiting requests again at once.
@@ -89,6 +90,18 @@ Cover passes on **signing only**: chosen actions, chosen kinds of request, chose
 3. Choose who signs for them. Suggestions are only suggestions; nothing is granted until you press **Give signing authority**.
 
 Cover never exceeds the officer's own authority, cannot be passed on unless you allow it, and ends on its last day. If the leave is extended, the gap is reported; cover is not stretched.
+
+## Planning reporting changes
+
+1. Start a draft in **People → Organisation → Changes**, or choose a new manager on the chart and press **Add to a draft**. Only the person who started a draft can change it. Others can copy it.
+2. Set the first day, then press **See the effect**. It lists every leave approval route that would change. Circles, positions not in use and a second plan for the same position are refused.
+3. Schedule it, or send it for approval. Nothing moves before its day. It can be cancelled until then.
+
+To require a second person, turn on **A second person approves them** in **Approval policy**. The person who prepared a change, and anyone whose own position it moves, cannot approve it. If nobody else can, the person who prepared it may, and the record says so. While this is on, positions' reporting lines cannot be changed directly. One person's own line, set from their approval path, still can.
+
+If a change no longer fits on its day, none of it is made. It says why, and appears in **Needs you**.
+
+A position's panel lists who it reported to before. History starts on the day this was installed.
 
 ## Acting officers
 

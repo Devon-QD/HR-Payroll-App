@@ -2,19 +2,20 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, BriefcaseBusiness, Building2, ListTree, Network, Plus, ShieldCheck, UserX, type LucideIcon } from "lucide-react";
+import { AlertTriangle, ArrowRightLeft, BriefcaseBusiness, Building2, ListTree, Network, Plus, ShieldCheck, UserX, type LucideIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Drawer } from "@/src/components/app/overlays/drawer";
 import { HubMetricGrid, HubMetricTile } from "@/src/components/layout/hub-ui";
 import { PageShell } from "@/src/components/layout/page-shell";
-import { changeReportingLine } from "@/src/modules/governance/actions/workspace";
-import { ImpactDialog } from "@/src/modules/governance/components/impact-dialog";
+import { ChangeSets } from "@/src/modules/governance/components/change-sets";
+import { LineChangeDialog } from "@/src/modules/governance/components/line-change-dialog";
+import { LineHistory } from "@/src/modules/governance/components/line-history";
 import { OrganisationChart } from "@/src/modules/governance/components/organisation-chart";
 import { PositionExtras } from "@/src/modules/governance/components/position-extras";
 import { StructureWorkspace } from "@/src/modules/governance/components/structure-workspace";
-import { useChange } from "@/src/modules/governance/components/use-change";
+import type { ChangeSetView, LineHistoryRow } from "@/src/modules/governance/data/change-sets";
 import type { Workspace } from "@/src/modules/governance/data/workspace";
 import { ApprovalPathDialog } from "@/src/modules/hr/components/approval-path-dialog";
 import { AttachEmployeeToPositionDialog } from "@/src/modules/hr/components/attach-employee-to-position-dialog";
@@ -42,8 +43,12 @@ export type PeopleOrganizationWorkspaceProps = {
   canEditRelationships: boolean;
   /** Leave runs on the published workflows. */
   governed: boolean;
-  historical: boolean;
-  initial: { tab: OrganizationTab; view: string; focus: string | null; position: string | null; department: string | null };
+  day: "past" | "today" | "future";
+  /** Planned reporting changes. Empty for someone who may not change the structure. */
+  changeSets: ChangeSetView[];
+  /** Earlier lines of the position that is open. */
+  lineHistory: { positionId: string | null; rows: LineHistoryRow[] };
+  initial: { tab: OrganizationTab; view: string; focus: string | null; position: string | null; department: string | null; change: string | null };
   hierarchyHealth: OrganizationHierarchyHealth;
   coverDirectory: CoverDirectory;
   leaveRoutingPreview: LeaveRoutingPreview | null;
@@ -54,15 +59,15 @@ export type PeopleOrganizationWorkspaceProps = {
 const TABS: { value: OrganizationTab; label: string; icon: LucideIcon }[] = [
   { value: "chart", label: "Chart", icon: Network },
   { value: "structure", label: "Departments and positions", icon: ListTree },
+  { value: "changes", label: "Changes", icon: ArrowRightLeft },
   { value: "attention", label: "Needs attention", icon: AlertTriangle },
 ];
 
 type PositionForm = { departmentId?: string; positionId?: string };
 
 /** The one page for the structure: the chart, the departments and positions, and what needs fixing. */
-export function PeopleOrganizationWorkspace({ workspace: w, departments, chartData, canManage, seesGovernance, canEditRelationships, governed, historical, initial, hierarchyHealth, coverDirectory, leaveRoutingPreview, jobDescriptions }: PeopleOrganizationWorkspaceProps) {
+export function PeopleOrganizationWorkspace({ workspace: w, departments, chartData, canManage, seesGovernance, canEditRelationships, governed, day, changeSets, lineHistory, initial, hierarchyHealth, coverDirectory, leaveRoutingPreview, jobDescriptions }: PeopleOrganizationWorkspaceProps) {
   const router = useRouter();
-  const change = useChange();
   const positions = useMemo(() => flattenOrganizationPositions(chartData), [chartData]);
   const [tab, setTab] = useState<OrganizationTab>(initial.tab);
   const [view, setView] = useState(initial.view);
@@ -82,7 +87,8 @@ export function PeopleOrganizationWorkspace({ workspace: w, departments, chartDa
   }
   function chooseTab(next: OrganizationTab) {
     setTab(next);
-    address({ tab: next === "chart" ? null : next, focus: null });
+    // Only the chart shows another day; everything else works on today's structure.
+    address({ tab: next === "chart" ? null : next, focus: null, change: null, ...(next === "chart" ? {} : { asOf: null }) });
   }
   function openPosition(id: string) {
     // A Board seat, or one in a department not in use, has only its own page.
@@ -111,7 +117,8 @@ export function PeopleOrganizationWorkspace({ workspace: w, departments, chartDa
   const pathPosition = pathTarget ? positions.get(pathTarget.positionId) : undefined;
   const pathHolder = pathPosition?.holders.find((h) => h.assignmentId === pathTarget?.assignmentId);
   const moving = line ? w.positions.find((p) => p.id === line.positionId) : undefined;
-  const boss = line?.managerId ? w.positions.find((p) => p.id === line.managerId) : undefined;
+  const drafts = changeSets.filter((c) => c.mine && c.status === "DRAFT").map((c) => ({ id: c.id, title: c.title }));
+  const openChanges = changeSets.filter((c) => c.status === "DRAFT" || c.status === "SUBMITTED" || c.status === "SCHEDULED").length;
 
   const withoutCover = useMemo(() => peopleWithoutBackup(positions, coverDirectory), [positions, coverDirectory]);
   // Board seats sit outside the reporting structure: not "needs attention".
@@ -154,7 +161,7 @@ export function PeopleOrganizationWorkspace({ workspace: w, departments, chartDa
       />
 
       <div role="tablist" aria-label="Organisation views" className="inline-flex max-w-full flex-wrap gap-1 self-start rounded-lg border border-border/70 bg-muted/30 p-1">
-        {TABS.map(({ value, label, icon: Icon }) => (
+        {TABS.filter((t) => t.value !== "changes" || canManage).map(({ value, label, icon: Icon }) => (
           <button
             key={value}
             type="button"
@@ -166,6 +173,7 @@ export function PeopleOrganizationWorkspace({ workspace: w, departments, chartDa
           >
             <Icon className="size-3.5 shrink-0 opacity-70" />
             {label}
+            {value === "changes" && openChanges ? <span className="rounded-full bg-tint px-1.5 text-xs text-primary tabular-nums">{openChanges}</span> : null}
             {value === "attention" && attentionCount ? <span className="rounded-full bg-warning/15 px-1.5 text-xs text-warning-ink tabular-nums">{attentionCount}</span> : null}
           </button>
         ))}
@@ -181,11 +189,16 @@ export function PeopleOrganizationWorkspace({ workspace: w, departments, chartDa
             seesGovernance={seesGovernance}
             initialView={view}
             focus={initial.focus}
-            historical={historical}
+            day={day}
+            drafts={drafts}
             openPosition={openPosition}
             openPath={openPath}
             viewChanged={setView}
           />
+        </div>
+      ) : tab === "changes" ? (
+        <div role="tabpanel" aria-label="Changes">
+          <ChangeSets workspace={w} sets={changeSets} focus={initial.change} />
         </div>
       ) : (
         <HubMetricGrid columns={5}>
@@ -226,8 +239,8 @@ export function PeopleOrganizationWorkspace({ workspace: w, departments, chartDa
             governed={governed}
             leaveRoutingPreview={leaveRoutingPreview}
             jobDescription={jobDescriptions[open.id] ?? null}
-            extras={<PositionExtras key={open.id} workspace={w} positionId={open.id} canEdit={canManage && !historical} />}
-            onReviewLine={(managerId) => { change.clear(); setLine({ positionId: open.id, managerId }); }}
+            extras={<><PositionExtras key={open.id} workspace={w} positionId={open.id} canEdit={canManage && day === "today"} /><LineHistory rows={lineHistory.positionId === open.id ? lineHistory.rows : null} planned={w.planned.filter((p) => p.positionIds.includes(open.id))} canManage={canManage} /></>}
+            onReviewLine={(managerId) => { setLine({ positionId: open.id, managerId }); }}
             onAssign={() => { setAssignId(open.id); closePosition(); }}
             onEditPosition={() => setPositionForm({ positionId: open.id })}
             onDeleted={closePosition}
@@ -237,17 +250,7 @@ export function PeopleOrganizationWorkspace({ workspace: w, departments, chartDa
         ) : null}
       </Drawer>
 
-      {line && moving ? (
-        <ImpactDialog
-          title={`Change who ${moving.title}${moving.code ? ` (${moving.code})` : ""} reports to`}
-          summary={`The position will report to ${boss?.title ?? "nobody"}.${moving.holderIds.length > 1 ? ` ${moving.holderIds.length} people hold it. Anyone with their own reporting line keeps it.` : ""}`}
-          change={{ kind: "REPORTING", positionId: moving.id, reportsToPositionId: line.managerId }}
-          pending={change.pending}
-          error={change.error}
-          onClose={() => setLine(null)}
-          onConfirm={() => change.run(() => changeReportingLine({ positionId: moving.id, reportsToPositionId: line.managerId, updatedAt: moving.updatedAt }), () => setLine(null))}
-        />
-      ) : null}
+      {line && moving ? <LineChangeDialog workspace={w} positionId={moving.id} managerId={line.managerId} drafts={drafts} onClose={() => setLine(null)} onDone={() => setLine(null)} /> : null}
 
       {pathPosition && pathHolder ? (
         <ApprovalPathDialog key={pathHolder.assignmentId} open onOpenChange={(next) => { if (!next) setPathTarget(null); }} position={pathPosition} holder={pathHolder} positions={positions} directory={coverDirectory} canManage={canManage} governed={governed} />
