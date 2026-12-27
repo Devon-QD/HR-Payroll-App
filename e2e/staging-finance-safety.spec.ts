@@ -58,10 +58,12 @@ test("pay runs name each step, and a rate save lists the open runs it recalculat
   try {
     const people = page.getByTestId("who-did-what").first();
     await expect(people).toContainText("Created by", { timeout: SETTLE });
-    await expect(people).toContainText("Not approved yet");
+    // Who can approve is named; nobody has yet.
+    await expect(people).toContainText(/Approve \(later\)|Not approved yet/);
+    await expect(people).toContainText("Not posted yet");
     // Pay engine: the person who prepared the run sees why they can't
     // approve it, instead of an Approve button that would fail.
-    await expect(page.getByText("Waiting for someone else to approve")).toBeVisible();
+    await expect(page.getByText(/You prepared this run, so .+ can approve it/)).toBeVisible();
     // Pay engine step 4: the run has one problem list (or says there is none).
     await expect(page.getByTestId("pay-run-problems")).toBeVisible();
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/finance-safety-run.png`, fullPage: true });
