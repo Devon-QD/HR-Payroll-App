@@ -62,6 +62,8 @@ test("the studio is readable in dark mode", async ({ page }) => {
   await page.goto("/people/leave/studio?section=payroll");
   await expect(page.getByTestId("leave-policy-studio-list")).toBeVisible({ timeout: SETTLE });
   await page.evaluate(() => document.documentElement.classList.add("dark"));
+  // Colours fade to the new mode: take the picture once they have settled.
+  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished.catch(() => null))));
   await picture(page, "dark");
 });
 
