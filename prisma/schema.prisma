@@ -862,6 +862,7 @@ model Organization {
   finalPays FinalPay[]
   kindNotes KindNote[]
   appraisalAppeals AppraisalAppeal[]
+  policySources PolicySource[]
 
   @@index([status])
   @@map("organizations")
@@ -2094,6 +2095,7 @@ model LeaveType {
   linkedLeaveType LeaveType?     @relation("LeaveTypeLink", fields: [linkedLeaveTypeId], references: [id], onDelete: Restrict)
   linkedFrom      LeaveType[]    @relation("LeaveTypeLink")
   linkedRequests  LeaveRequest[] @relation("LeaveRequestLinkedType")
+  policySourceLinks PolicySourceLink[]
 
   @@unique([organizationId, code])
   @@unique([organizationId, name])
@@ -11474,6 +11476,7 @@ model SickPolicyVersion {
   scopes SickPolicyScope[]
   stages SickPolicyStage[]
   cases  SickCase[]
+  sourceLinks PolicySourceLink[]
 
   @@unique([policyId, version])
   @@index([status, effectiveFrom])
@@ -11955,6 +11958,7 @@ model EmploymentProfileVersion {
   profile EmploymentProfile         @relation(fields: [profileId], references: [id], onDelete: Cascade)
   leave   EmploymentProfileLeave[]
   amounts EmploymentProfileAmount[]
+  sourceLinks PolicySourceLink[]
 
   @@unique([profileId, version])
   @@unique([profileId, effectiveFrom])
@@ -12008,10 +12012,16 @@ model EmploymentProfileAmount {
   leaveType         LeaveType                @relation(fields: [leaveTypeId], references: [id], onDelete: Restrict)
   jobClassification JobClassification?       @relation(fields: [jobClassificationId], references: [id], onDelete: Restrict)
   balances          EmployeeLeaveBalance[]
+  /// Where the number comes from; null = not said. A draft that cites a
+  /// source nobody has checked can't be activated.
+  sourceId          String?
+  sourceClause      String?
+  source            PolicySource?            @relation(fields: [sourceId], references: [id], onDelete: Restrict)
 
   @@index([versionId])
   @@index([leaveTypeId])
   @@index([jobClassificationId])
+  @@index([sourceId])
   @@map("employment_profile_amounts")
   @@schema("hr")
 }
@@ -12036,5 +12046,92 @@ model EmployeeProfileAssignment {
   @@index([employeeId, startsOn])
   @@index([profileId])
   @@map("employee_profile_assignments")
+  @@schema("hr")
+}
+
+enum PolicySourceKind {
+  ACT
+  REGULATION
+  CIRCULAR
+  CABINET_MINUTE
+  COLLECTIVE_AGREEMENT
+  EMPLOYMENT_CONTRACT
+  INTERNAL_POLICY
+  EXCEPTION
+  OTHER
+
+  @@schema("hr")
+}
+
+enum PolicySourceStatus {
+  /// Nobody in HR has confirmed what it says or that it still applies.
+  NEEDS_REVIEW
+  VERIFIED
+  /// A Bill, or something withdrawn: kept for reference only.
+  NOT_IN_FORCE
+
+  @@schema("hr")
+}
+
+/// An Act, circular, agreement or decision that leave rules rely on.
+model PolicySource {
+  id               String             @id @default(cuid())
+  organizationId   String
+  kind             PolicySourceKind
+  title            String
+  referenceNumber  String?
+  issuingAuthority String?
+  /// The staff it is for, in words.
+  appliesTo        String?
+  issuedOn         DateTime?          @db.Date
+  effectiveFrom    DateTime?          @db.Date
+  /// Expired or superseded on this day.
+  endsOn           DateTime?          @db.Date
+  link             String?
+  notes            String?
+  status           PolicySourceStatus @default(NEEDS_REVIEW)
+  checkedByUserId  String?
+  checkedAt        DateTime?
+  fileStorageKey   String?
+  fileName         String?
+  fileMimeType     String?
+  fileSize         Int?
+  isArchived       Boolean            @default(false)
+  createdByUserId  String?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  organization Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  links        PolicySourceLink[]
+  amounts      EmploymentProfileAmount[]
+
+  @@index([organizationId, isArchived])
+  @@map("policy_sources")
+  @@schema("hr")
+}
+
+/// One rule that relies on a source: exactly one of the three (CHECK in the migration).
+model PolicySourceLink {
+  id                  String   @id @default(cuid())
+  sourceId            String
+  leaveTypeId         String?
+  profileVersionId    String?
+  sickPolicyVersionId String?
+  clause              String?
+  createdByUserId     String?
+  createdAt           DateTime @default(now())
+
+  source            PolicySource              @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+  leaveType         LeaveType?                @relation(fields: [leaveTypeId], references: [id], onDelete: Cascade)
+  profileVersion    EmploymentProfileVersion? @relation(fields: [profileVersionId], references: [id], onDelete: Cascade)
+  sickPolicyVersion SickPolicyVersion?        @relation(fields: [sickPolicyVersionId], references: [id], onDelete: Cascade)
+
+  @@unique([sourceId, leaveTypeId])
+  @@unique([sourceId, profileVersionId])
+  @@unique([sourceId, sickPolicyVersionId])
+  @@index([leaveTypeId])
+  @@index([profileVersionId])
+  @@index([sickPolicyVersionId])
+  @@map("policy_source_links")
   @@schema("hr")
 }

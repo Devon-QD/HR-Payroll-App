@@ -18,6 +18,9 @@ export type ProfileAmount = {
   jobClassificationId: string | null;
   prorateFirstYear: boolean;
   prorateFinalYear: boolean;
+  /** The document the number comes from, and where in it. */
+  sourceId?: string | null;
+  sourceClause?: string | null;
 };
 
 export const PROFILE_AMOUNT_LIMITS = { days: 366, serviceMonths: 1200, salary: 999_999_999, rows: 200 } as const;

@@ -13,8 +13,10 @@ import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { getProfileJobClasses, getProfileLeaveTypes } from "@/src/modules/hr/data/get-employment-profiles";
 import { toProfileAmount } from "@/src/modules/hr/data/get-leave-terms";
+import { getCitableSources } from "@/src/modules/hr/data/get-policy-sources";
 import { checkProfileLeave, PROFILE_LIMITS, planAssignment, versionOn, type ProfileLeaveRow } from "@/src/modules/hr/lib/employment-profile";
 import { checkProfileAmounts, PROFILE_AMOUNT_LIMITS, type ProfileAmount } from "@/src/modules/hr/lib/profile-amount";
+import { POLICY_SOURCE_LIMITS, sourceProblem } from "@/src/modules/hr/lib/policy-source";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { liveEmploymentContractWhere } from "@/src/modules/hr/services/expire-ended-employment-contracts";
 import { applyProfileBalances, ProfileBalancesChanged } from "@/src/modules/hr/services/profile-balances";
@@ -224,6 +226,8 @@ function readAmounts(raw: string): Omit<ProfileAmount, "id">[] | null | undefine
     jobClassificationId: typeof item?.jobClassificationId === "string" && item.jobClassificationId ? item.jobClassificationId : null,
     prorateFirstYear: item?.prorateFirstYear !== false,
     prorateFinalYear: item?.prorateFinalYear !== false,
+    sourceId: typeof item?.sourceId === "string" && item.sourceId ? item.sourceId : null,
+    sourceClause: typeof item?.sourceClause === "string" && item.sourceClause.trim() ? item.sourceClause.trim().slice(0, POLICY_SOURCE_LIMITS.clause) : null,
   }));
   return rows.some((row) => !row.leaveTypeId || Object.values(row).some((value) => Number.isNaN(value))) ? null : rows;
 }
@@ -246,6 +250,10 @@ export async function saveEmploymentProfileDraft(_previous: EmploymentProfileSta
   if (amounts) {
     const problems = checkProfileAmounts(amounts.map((row, index) => ({ ...row, id: String(index) })), types, await getProfileJobClasses(ctx.organizationId));
     if (problems.length > 0) return fail(problems.join(" "));
+    if (amounts.some((row) => row.sourceId)) {
+      const sources = new Set((await getCitableSources(ctx.organizationId)).map((row) => row.id));
+      if (amounts.some((row) => row.sourceId && !sources.has(row.sourceId))) return fail("One of the sources no longer exists. Refresh the page.");
+    }
   }
   const metadata = await getAuditRequestMetadata(formData);
   return attempt(async () => {
@@ -280,7 +288,7 @@ export async function newEmploymentProfileDraft(_previous: EmploymentProfileStat
       await lockAdvisoryXact(tx, "employment-profile", profileId);
       const profile = await tx.employmentProfile.findFirst({
         where: { id: profileId, organizationId: ctx.organizationId },
-        select: { name: true, isArchived: true, versions: { orderBy: { version: "desc" }, include: { leave: true, amounts: { orderBy: { sortOrder: "asc" } } } } },
+        select: { name: true, isArchived: true, versions: { orderBy: { version: "desc" }, include: { leave: true, amounts: { orderBy: { sortOrder: "asc" } }, sourceLinks: true } } },
       });
       if (!profile) throw new Refused(GONE);
       if (profile.isArchived) throw new Refused("This profile is archived. Bring it back first.");
@@ -294,6 +302,7 @@ export async function newEmploymentProfileDraft(_previous: EmploymentProfileStat
           createdByUserId: ctx.userId,
           leave: { create: (from?.leave ?? []).map(({ leaveTypeId, isOffered, displayName, helpText, sortOrder }) => ({ leaveTypeId, isOffered, displayName, helpText, sortOrder })) },
           amounts: { create: (from?.amounts ?? []).map(({ id: _id, versionId: _versionId, ...row }) => row) },
+          sourceLinks: { create: (from?.sourceLinks ?? []).map(({ sourceId, clause }) => ({ sourceId, clause, createdByUserId: ctx.userId })) },
         },
         select: { id: true },
       });
@@ -343,11 +352,14 @@ export async function activateEmploymentProfileVersion(_previous: EmploymentProf
       const owner = await tx.employmentProfileVersion.findFirst({ where: { id: versionId, profile: { organizationId: ctx.organizationId } }, select: { profileId: true } });
       if (!owner) throw new Refused("We couldn't find this draft. It may have been discarded. Refresh the page.");
       await lockAdvisoryXact(tx, "employment-profile", owner.profileId);
-      const version = await tx.employmentProfileVersion.findUniqueOrThrow({ where: { id: versionId }, include: { leave: true, amounts: { orderBy: { sortOrder: "asc" } }, profile: { select: { name: true, isArchived: true } } } });
+      const version = await tx.employmentProfileVersion.findUniqueOrThrow({ where: { id: versionId }, include: { leave: true, amounts: { orderBy: { sortOrder: "asc" }, include: { source: true } }, sourceLinks: { include: { source: true } }, profile: { select: { name: true, isArchived: true } } } });
       if (version.status !== "DRAFT") throw new Refused("This version is no longer a draft. Refresh the page.");
       if (version.profile.isArchived) throw new Refused("This profile is archived. Bring it back first.");
       const amounts = version.amounts.map(toProfileAmount);
-      const problems = [...checkProfileLeave(version.leave, types), ...checkProfileAmounts(amounts, types, jobClasses)];
+      const cited = [...version.amounts.flatMap((row) => row.source ?? []), ...version.sourceLinks.map((row) => row.source)].map((row) =>
+        sourceProblem({ id: row.id, title: row.title, status: row.status, effectiveFrom: row.effectiveFrom && iso(row.effectiveFrom), endsOn: row.endsOn && iso(row.endsOn) }, iso(from)),
+      );
+      const problems = [...checkProfileLeave(version.leave, types), ...checkProfileAmounts(amounts, types, jobClasses), ...new Set(cited.flatMap((problem) => problem ?? []))];
       if (problems.length > 0) throw new Refused(`Not ready yet: ${problems.join(" ")}`);
       const later = await tx.employmentProfileVersion.findFirst({ where: { profileId: version.profileId, status: "ACTIVATED", effectiveFrom: { gte: from } }, orderBy: { effectiveFrom: "desc" }, select: { version: true, effectiveFrom: true } });
       if (later) throw new Refused(`Version ${later.version} already starts on ${formatDisplayDate(iso(later.effectiveFrom!))}. A new version must start after it.`);

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, CircleAlert, Save } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -18,6 +19,7 @@ import { ProfileImpactList } from "@/src/modules/hr/components/employment-profil
 import { emptyAmount, ProfileAmountRows, readAmountDraft, toAmountDraft, type AmountDraft } from "@/src/modules/hr/components/profile-amount-rows";
 import type { ProfileJobClass, ProfileLeaveType } from "@/src/modules/hr/data/get-employment-profiles";
 import { checkProfileLeave, PROFILE_LIMITS, profileImpact, type ProfileLeaveRow, type ProfilePersonLeave } from "@/src/modules/hr/lib/employment-profile";
+import { sourceProblem, type CitedSource } from "@/src/modules/hr/lib/policy-source";
 import { checkProfileAmounts, type ProfileAmount } from "@/src/modules/hr/lib/profile-amount";
 
 const idle: EmploymentProfileState = { status: "idle", message: "" };
@@ -40,6 +42,8 @@ export function EmploymentProfileVersionEditor({
   initial,
   initialAmounts,
   jobClasses,
+  sources,
+  versionSourceIds,
   leaveTypes,
   people,
   today,
@@ -49,6 +53,9 @@ export function EmploymentProfileVersionEditor({
   initial: ProfileLeaveRow[];
   initialAmounts: ProfileAmount[];
   jobClasses: ProfileJobClass[];
+  sources: CitedSource[];
+  /** Sources the whole version relies on. */
+  versionSourceIds: string[];
   leaveTypes: ProfileLeaveType[];
   /** People under the profile now or later. */
   people: ProfilePersonLeave[];
@@ -76,6 +83,11 @@ export function EmploymentProfileVersionEditor({
   const days = amounts.filter((row) => counted.has(row.leaveTypeId)).map(readAmountDraft);
   const dayProblems = checkProfileAmounts(days, leaveTypes, jobClasses);
   const problems = [...checkProfileLeave(rows, leaveTypes), ...dayProblems];
+  const cited = new Set([...versionSourceIds, ...days.flatMap((row) => row.sourceId ?? [])]);
+  const unready = sources.flatMap((source) => {
+    const problem = cited.has(source.id) ? sourceProblem(source, effectiveFrom || today) : null;
+    return problem ? [{ id: source.id, problem }] : [];
+  });
   const impact = profileImpact(people, new Set(rows.filter((row) => row.isOffered).map((row) => row.leaveTypeId)));
 
   const change = (index: number, values: Partial<ProfileLeaveRow>) => setRows((list) => list.map((row, at) => (at === index ? { ...row, ...values } : row)));
@@ -136,6 +148,7 @@ export function EmploymentProfileVersionEditor({
                   amounts={amounts}
                   leaveTypeId={row.leaveTypeId}
                   jobClasses={jobClasses}
+                  sources={sources}
                   disabled={busy}
                   onAdd={() => setAmounts((list) => [...list, emptyAmount(row.leaveTypeId)])}
                   onChange={(key, values) => setAmounts((list) => list.map((item) => (item.key === key ? { ...item, ...values } : item)))}
@@ -156,6 +169,20 @@ export function EmploymentProfileVersionEditor({
             </li>
           ))}
         </ul>
+      ) : null}
+
+      {unready.length > 0 ? (
+        <div className="space-y-1 rounded-lg border border-border bg-muted/40 p-4 text-sm" data-testid="profile-unchecked-sources">
+          <p className="font-medium">You can save this draft, but not activate it yet</p>
+          <ul className="list-disc space-y-1 pl-5">
+            {unready.map((row) => (
+              <li key={row.id}>
+                {row.problem}{" "}
+                <Link href={`/people/leave/sources/${row.id}`} className="text-primary hover:underline">Open it</Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : null}
 
       <ProfileImpactList impact={impact} typeName={typeName} peopleCount={people.length} />
@@ -214,7 +241,7 @@ export function EmploymentProfileVersionEditor({
           <input type="checkbox" name="reviewed" className="size-4" disabled={busy || dirty} required />
           I have checked the leave offered and who it affects
         </label>
-        <Button type="submit" size="sm" disabled={busy || dirty || problems.length > 0}>
+        <Button type="submit" size="sm" disabled={busy || dirty || problems.length > 0 || unready.length > 0}>
           Activate version {version}
         </Button>
       </form>

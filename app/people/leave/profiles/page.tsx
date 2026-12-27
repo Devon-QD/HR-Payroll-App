@@ -7,6 +7,7 @@ import { formatDisplayDate } from "@/src/lib/format";
 import { todayIsoDate } from "@/src/lib/today";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { CreateEmploymentProfileForm } from "@/src/modules/hr/components/employment-profile-forms";
+import { ProfileTemplateForm } from "@/src/modules/hr/components/policy-source-forms";
 import { getEmploymentProfileList } from "@/src/modules/hr/data/get-employment-profiles";
 import { requireLeaveManageAccess } from "@/src/modules/hr/data/require-people-access";
 import { profileVersionState } from "@/src/modules/hr/lib/employment-profile";
@@ -59,6 +60,9 @@ export default async function EmploymentProfilesPage() {
         )}
         <div className="border-t border-border pt-4">
           <CreateEmploymentProfileForm />
+        </div>
+        <div className="border-t border-border pt-4">
+          <ProfileTemplateForm taken={profiles.map((profile) => profile.name.toLowerCase())} />
         </div>
         <p className="text-sm text-muted-foreground">
           A profile does not change anyone&apos;s employment type, contract, pay or leave balance. How each leave works is set in{" "}

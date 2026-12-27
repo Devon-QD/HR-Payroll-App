@@ -65,6 +65,7 @@ const STATIC_SEGMENT_LABELS: Record<string, string> = {
   structure: "Organization",
   governance: "Governance",
   studio: "Workflow Studio",
+  sources: "Policy sources",
   "team-documents": "Team documents",
   training: "Training",
   types: "Types",
@@ -114,6 +115,7 @@ const ENTITY_LABEL_BY_PARENT: Record<string, string> = {
   duty: "Duty forms",
   renew: "Add new copy",
   policies: "Policy",
+  sources: "Source",
   cases: "Case",
   qualifications: "Qualification",
   /** Messages → a help request (/messages/r/<id>). */

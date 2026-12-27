@@ -5,6 +5,7 @@ import { Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { ProfileJobClass } from "@/src/modules/hr/data/get-employment-profiles";
+import { POLICY_SOURCE_LIMITS, POLICY_SOURCE_STATUS_LABELS, type CitedSource } from "@/src/modules/hr/lib/policy-source";
 import type { ProfileAmount } from "@/src/modules/hr/lib/profile-amount";
 
 /** One amount as typed. */
@@ -18,6 +19,8 @@ export type AmountDraft = {
   salaryTo: string;
   jobClassificationId: string;
   prorate: boolean;
+  sourceId: string;
+  sourceClause: string;
 };
 
 const words = (value: number | null) => (value == null ? "" : String(value));
@@ -33,13 +36,15 @@ export function toAmountDraft(row: ProfileAmount): AmountDraft {
     salaryTo: words(row.maximumSalary),
     jobClassificationId: row.jobClassificationId ?? "",
     prorate: row.prorateFirstYear,
+    sourceId: row.sourceId ?? "",
+    sourceClause: row.sourceClause ?? "",
   };
 }
 
 let made = 0;
 export function emptyAmount(leaveTypeId: string): AmountDraft {
   made += 1;
-  return { key: `new-${made}`, leaveTypeId, days: "", serviceFrom: "", serviceTo: "", salaryFrom: "", salaryTo: "", jobClassificationId: "", prorate: true };
+  return { key: `new-${made}`, leaveTypeId, days: "", serviceFrom: "", serviceTo: "", salaryFrom: "", salaryTo: "", jobClassificationId: "", prorate: true, sourceId: "", sourceClause: "" };
 }
 
 /** Empty days are not zero: they read as not a number, and the check says so. */
@@ -56,6 +61,8 @@ export function readAmountDraft(row: AmountDraft): ProfileAmount {
     jobClassificationId: row.jobClassificationId || null,
     prorateFirstYear: row.prorate,
     prorateFinalYear: row.prorate,
+    sourceId: row.sourceId || null,
+    sourceClause: row.sourceId ? row.sourceClause || null : null,
   };
 }
 
@@ -65,6 +72,7 @@ export function ProfileAmountRows({
   leaveTypeId,
   amounts,
   jobClasses,
+  sources,
   disabled,
   onAdd,
   onChange,
@@ -74,6 +82,7 @@ export function ProfileAmountRows({
   leaveTypeId: string;
   amounts: readonly AmountDraft[];
   jobClasses: readonly ProfileJobClass[];
+  sources: readonly CitedSource[];
   disabled: boolean;
   onAdd: () => void;
   onChange: (key: string, values: Partial<AmountDraft>) => void;
@@ -133,6 +142,36 @@ export function ProfileAmountRows({
           <Button type="button" size="icon-sm" variant="ghost" aria-label={`Remove this amount for ${leaveName}`} disabled={disabled} onClick={() => onRemove(row.key)}>
             <X />
           </Button>
+          {sources.length > 0 ? (
+            <div className="flex w-full flex-wrap gap-2">
+              <label className="grid min-w-0 max-w-full gap-1 text-xs text-muted-foreground">
+                Where the number comes from
+                <select
+                  className="h-9 w-80 max-w-full rounded-md border border-input bg-background px-2 text-sm text-foreground"
+                  aria-label={`${leaveName}: where the number comes from`}
+                  value={row.sourceId}
+                  disabled={disabled}
+                  onChange={(event) => onChange(row.key, { sourceId: event.target.value })}
+                >
+                  <option value="">Not said</option>
+                  {sources
+                    .filter((item) => !item.isArchived || item.id === row.sourceId)
+                    .map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.title}
+                        {item.status === "VERIFIED" ? "" : ` (${POLICY_SOURCE_STATUS_LABELS[item.status].toLowerCase()})`}
+                      </option>
+                    ))}
+                </select>
+              </label>
+              {row.sourceId ? (
+                <label className="grid min-w-0 flex-1 gap-1 text-xs text-muted-foreground">
+                  Clause or page (optional)
+                  <Input className="min-w-40" maxLength={POLICY_SOURCE_LIMITS.clause} aria-label={`${leaveName}: clause or page`} value={row.sourceClause} disabled={disabled} onChange={(event) => onChange(row.key, { sourceClause: event.target.value })} />
+                </label>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       ))}
       <Button type="button" size="sm" variant="outline" disabled={disabled} onClick={onAdd} aria-label={`Set days a year for ${leaveName}`}>

@@ -361,6 +361,7 @@ export type SickPolicyVersionWhereInput = {
   scopes?: Prisma.SickPolicyScopeListRelationFilter
   stages?: Prisma.SickPolicyStageListRelationFilter
   cases?: Prisma.SickCaseListRelationFilter
+  sourceLinks?: Prisma.PolicySourceLinkListRelationFilter
 }
 
 export type SickPolicyVersionOrderByWithRelationInput = {
@@ -389,6 +390,7 @@ export type SickPolicyVersionOrderByWithRelationInput = {
   scopes?: Prisma.SickPolicyScopeOrderByRelationAggregateInput
   stages?: Prisma.SickPolicyStageOrderByRelationAggregateInput
   cases?: Prisma.SickCaseOrderByRelationAggregateInput
+  sourceLinks?: Prisma.PolicySourceLinkOrderByRelationAggregateInput
 }
 
 export type SickPolicyVersionWhereUniqueInput = Prisma.AtLeast<{
@@ -421,6 +423,7 @@ export type SickPolicyVersionWhereUniqueInput = Prisma.AtLeast<{
   scopes?: Prisma.SickPolicyScopeListRelationFilter
   stages?: Prisma.SickPolicyStageListRelationFilter
   cases?: Prisma.SickCaseListRelationFilter
+  sourceLinks?: Prisma.PolicySourceLinkListRelationFilter
 }, "id" | "policyId_version">
 
 export type SickPolicyVersionOrderByWithAggregationInput = {
@@ -504,6 +507,7 @@ export type SickPolicyVersionCreateInput = {
   scopes?: Prisma.SickPolicyScopeCreateNestedManyWithoutVersionInput
   stages?: Prisma.SickPolicyStageCreateNestedManyWithoutVersionInput
   cases?: Prisma.SickCaseCreateNestedManyWithoutPolicyVersionInput
+  sourceLinks?: Prisma.PolicySourceLinkCreateNestedManyWithoutSickPolicyVersionInput
 }
 
 export type SickPolicyVersionUncheckedCreateInput = {
@@ -531,6 +535,7 @@ export type SickPolicyVersionUncheckedCreateInput = {
   scopes?: Prisma.SickPolicyScopeUncheckedCreateNestedManyWithoutVersionInput
   stages?: Prisma.SickPolicyStageUncheckedCreateNestedManyWithoutVersionInput
   cases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutPolicyVersionInput
+  sourceLinks?: Prisma.PolicySourceLinkUncheckedCreateNestedManyWithoutSickPolicyVersionInput
 }
 
 export type SickPolicyVersionUpdateInput = {
@@ -558,6 +563,7 @@ export type SickPolicyVersionUpdateInput = {
   scopes?: Prisma.SickPolicyScopeUpdateManyWithoutVersionNestedInput
   stages?: Prisma.SickPolicyStageUpdateManyWithoutVersionNestedInput
   cases?: Prisma.SickCaseUpdateManyWithoutPolicyVersionNestedInput
+  sourceLinks?: Prisma.PolicySourceLinkUpdateManyWithoutSickPolicyVersionNestedInput
 }
 
 export type SickPolicyVersionUncheckedUpdateInput = {
@@ -585,6 +591,7 @@ export type SickPolicyVersionUncheckedUpdateInput = {
   scopes?: Prisma.SickPolicyScopeUncheckedUpdateManyWithoutVersionNestedInput
   stages?: Prisma.SickPolicyStageUncheckedUpdateManyWithoutVersionNestedInput
   cases?: Prisma.SickCaseUncheckedUpdateManyWithoutPolicyVersionNestedInput
+  sourceLinks?: Prisma.PolicySourceLinkUncheckedUpdateManyWithoutSickPolicyVersionNestedInput
 }
 
 export type SickPolicyVersionCreateManyInput = {
@@ -764,6 +771,11 @@ export type SickPolicyVersionScalarRelationFilter = {
   isNot?: Prisma.SickPolicyVersionWhereInput
 }
 
+export type SickPolicyVersionNullableScalarRelationFilter = {
+  is?: Prisma.SickPolicyVersionWhereInput | null
+  isNot?: Prisma.SickPolicyVersionWhereInput | null
+}
+
 export type SickPolicyVersionCreateNestedManyWithoutPolicyInput = {
   create?: Prisma.XOR<Prisma.SickPolicyVersionCreateWithoutPolicyInput, Prisma.SickPolicyVersionUncheckedCreateWithoutPolicyInput> | Prisma.SickPolicyVersionCreateWithoutPolicyInput[] | Prisma.SickPolicyVersionUncheckedCreateWithoutPolicyInput[]
   connectOrCreate?: Prisma.SickPolicyVersionCreateOrConnectWithoutPolicyInput | Prisma.SickPolicyVersionCreateOrConnectWithoutPolicyInput[]
@@ -869,6 +881,22 @@ export type SickPolicyVersionUpdateOneRequiredWithoutCasesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.SickPolicyVersionUpdateToOneWithWhereWithoutCasesInput, Prisma.SickPolicyVersionUpdateWithoutCasesInput>, Prisma.SickPolicyVersionUncheckedUpdateWithoutCasesInput>
 }
 
+export type SickPolicyVersionCreateNestedOneWithoutSourceLinksInput = {
+  create?: Prisma.XOR<Prisma.SickPolicyVersionCreateWithoutSourceLinksInput, Prisma.SickPolicyVersionUncheckedCreateWithoutSourceLinksInput>
+  connectOrCreate?: Prisma.SickPolicyVersionCreateOrConnectWithoutSourceLinksInput
+  connect?: Prisma.SickPolicyVersionWhereUniqueInput
+}
+
+export type SickPolicyVersionUpdateOneWithoutSourceLinksNestedInput = {
+  create?: Prisma.XOR<Prisma.SickPolicyVersionCreateWithoutSourceLinksInput, Prisma.SickPolicyVersionUncheckedCreateWithoutSourceLinksInput>
+  connectOrCreate?: Prisma.SickPolicyVersionCreateOrConnectWithoutSourceLinksInput
+  upsert?: Prisma.SickPolicyVersionUpsertWithoutSourceLinksInput
+  disconnect?: Prisma.SickPolicyVersionWhereInput | boolean
+  delete?: Prisma.SickPolicyVersionWhereInput | boolean
+  connect?: Prisma.SickPolicyVersionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SickPolicyVersionUpdateToOneWithWhereWithoutSourceLinksInput, Prisma.SickPolicyVersionUpdateWithoutSourceLinksInput>, Prisma.SickPolicyVersionUncheckedUpdateWithoutSourceLinksInput>
+}
+
 export type SickPolicyVersionCreateWithoutPolicyInput = {
   id?: string
   version: number
@@ -893,6 +921,7 @@ export type SickPolicyVersionCreateWithoutPolicyInput = {
   scopes?: Prisma.SickPolicyScopeCreateNestedManyWithoutVersionInput
   stages?: Prisma.SickPolicyStageCreateNestedManyWithoutVersionInput
   cases?: Prisma.SickCaseCreateNestedManyWithoutPolicyVersionInput
+  sourceLinks?: Prisma.PolicySourceLinkCreateNestedManyWithoutSickPolicyVersionInput
 }
 
 export type SickPolicyVersionUncheckedCreateWithoutPolicyInput = {
@@ -919,6 +948,7 @@ export type SickPolicyVersionUncheckedCreateWithoutPolicyInput = {
   scopes?: Prisma.SickPolicyScopeUncheckedCreateNestedManyWithoutVersionInput
   stages?: Prisma.SickPolicyStageUncheckedCreateNestedManyWithoutVersionInput
   cases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutPolicyVersionInput
+  sourceLinks?: Prisma.PolicySourceLinkUncheckedCreateNestedManyWithoutSickPolicyVersionInput
 }
 
 export type SickPolicyVersionCreateOrConnectWithoutPolicyInput = {
@@ -998,6 +1028,7 @@ export type SickPolicyVersionCreateWithoutScopesInput = {
   policy: Prisma.SickPolicyCreateNestedOneWithoutVersionsInput
   stages?: Prisma.SickPolicyStageCreateNestedManyWithoutVersionInput
   cases?: Prisma.SickCaseCreateNestedManyWithoutPolicyVersionInput
+  sourceLinks?: Prisma.PolicySourceLinkCreateNestedManyWithoutSickPolicyVersionInput
 }
 
 export type SickPolicyVersionUncheckedCreateWithoutScopesInput = {
@@ -1024,6 +1055,7 @@ export type SickPolicyVersionUncheckedCreateWithoutScopesInput = {
   updatedAt?: Date | string
   stages?: Prisma.SickPolicyStageUncheckedCreateNestedManyWithoutVersionInput
   cases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutPolicyVersionInput
+  sourceLinks?: Prisma.PolicySourceLinkUncheckedCreateNestedManyWithoutSickPolicyVersionInput
 }
 
 export type SickPolicyVersionCreateOrConnectWithoutScopesInput = {
@@ -1066,6 +1098,7 @@ export type SickPolicyVersionUpdateWithoutScopesInput = {
   policy?: Prisma.SickPolicyUpdateOneRequiredWithoutVersionsNestedInput
   stages?: Prisma.SickPolicyStageUpdateManyWithoutVersionNestedInput
   cases?: Prisma.SickCaseUpdateManyWithoutPolicyVersionNestedInput
+  sourceLinks?: Prisma.PolicySourceLinkUpdateManyWithoutSickPolicyVersionNestedInput
 }
 
 export type SickPolicyVersionUncheckedUpdateWithoutScopesInput = {
@@ -1092,6 +1125,7 @@ export type SickPolicyVersionUncheckedUpdateWithoutScopesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   stages?: Prisma.SickPolicyStageUncheckedUpdateManyWithoutVersionNestedInput
   cases?: Prisma.SickCaseUncheckedUpdateManyWithoutPolicyVersionNestedInput
+  sourceLinks?: Prisma.PolicySourceLinkUncheckedUpdateManyWithoutSickPolicyVersionNestedInput
 }
 
 export type SickPolicyVersionCreateWithoutStagesInput = {
@@ -1118,6 +1152,7 @@ export type SickPolicyVersionCreateWithoutStagesInput = {
   policy: Prisma.SickPolicyCreateNestedOneWithoutVersionsInput
   scopes?: Prisma.SickPolicyScopeCreateNestedManyWithoutVersionInput
   cases?: Prisma.SickCaseCreateNestedManyWithoutPolicyVersionInput
+  sourceLinks?: Prisma.PolicySourceLinkCreateNestedManyWithoutSickPolicyVersionInput
 }
 
 export type SickPolicyVersionUncheckedCreateWithoutStagesInput = {
@@ -1144,6 +1179,7 @@ export type SickPolicyVersionUncheckedCreateWithoutStagesInput = {
   updatedAt?: Date | string
   scopes?: Prisma.SickPolicyScopeUncheckedCreateNestedManyWithoutVersionInput
   cases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutPolicyVersionInput
+  sourceLinks?: Prisma.PolicySourceLinkUncheckedCreateNestedManyWithoutSickPolicyVersionInput
 }
 
 export type SickPolicyVersionCreateOrConnectWithoutStagesInput = {
@@ -1186,6 +1222,7 @@ export type SickPolicyVersionUpdateWithoutStagesInput = {
   policy?: Prisma.SickPolicyUpdateOneRequiredWithoutVersionsNestedInput
   scopes?: Prisma.SickPolicyScopeUpdateManyWithoutVersionNestedInput
   cases?: Prisma.SickCaseUpdateManyWithoutPolicyVersionNestedInput
+  sourceLinks?: Prisma.PolicySourceLinkUpdateManyWithoutSickPolicyVersionNestedInput
 }
 
 export type SickPolicyVersionUncheckedUpdateWithoutStagesInput = {
@@ -1212,6 +1249,7 @@ export type SickPolicyVersionUncheckedUpdateWithoutStagesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   scopes?: Prisma.SickPolicyScopeUncheckedUpdateManyWithoutVersionNestedInput
   cases?: Prisma.SickCaseUncheckedUpdateManyWithoutPolicyVersionNestedInput
+  sourceLinks?: Prisma.PolicySourceLinkUncheckedUpdateManyWithoutSickPolicyVersionNestedInput
 }
 
 export type SickPolicyVersionCreateWithoutCasesInput = {
@@ -1238,6 +1276,7 @@ export type SickPolicyVersionCreateWithoutCasesInput = {
   policy: Prisma.SickPolicyCreateNestedOneWithoutVersionsInput
   scopes?: Prisma.SickPolicyScopeCreateNestedManyWithoutVersionInput
   stages?: Prisma.SickPolicyStageCreateNestedManyWithoutVersionInput
+  sourceLinks?: Prisma.PolicySourceLinkCreateNestedManyWithoutSickPolicyVersionInput
 }
 
 export type SickPolicyVersionUncheckedCreateWithoutCasesInput = {
@@ -1264,6 +1303,7 @@ export type SickPolicyVersionUncheckedCreateWithoutCasesInput = {
   updatedAt?: Date | string
   scopes?: Prisma.SickPolicyScopeUncheckedCreateNestedManyWithoutVersionInput
   stages?: Prisma.SickPolicyStageUncheckedCreateNestedManyWithoutVersionInput
+  sourceLinks?: Prisma.PolicySourceLinkUncheckedCreateNestedManyWithoutSickPolicyVersionInput
 }
 
 export type SickPolicyVersionCreateOrConnectWithoutCasesInput = {
@@ -1306,6 +1346,7 @@ export type SickPolicyVersionUpdateWithoutCasesInput = {
   policy?: Prisma.SickPolicyUpdateOneRequiredWithoutVersionsNestedInput
   scopes?: Prisma.SickPolicyScopeUpdateManyWithoutVersionNestedInput
   stages?: Prisma.SickPolicyStageUpdateManyWithoutVersionNestedInput
+  sourceLinks?: Prisma.PolicySourceLinkUpdateManyWithoutSickPolicyVersionNestedInput
 }
 
 export type SickPolicyVersionUncheckedUpdateWithoutCasesInput = {
@@ -1332,6 +1373,131 @@ export type SickPolicyVersionUncheckedUpdateWithoutCasesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   scopes?: Prisma.SickPolicyScopeUncheckedUpdateManyWithoutVersionNestedInput
   stages?: Prisma.SickPolicyStageUncheckedUpdateManyWithoutVersionNestedInput
+  sourceLinks?: Prisma.PolicySourceLinkUncheckedUpdateManyWithoutSickPolicyVersionNestedInput
+}
+
+export type SickPolicyVersionCreateWithoutSourceLinksInput = {
+  id?: string
+  version: number
+  status?: $Enums.SickPolicyVersionStatus
+  rank?: number
+  model?: $Enums.SickPolicyModel
+  counting?: $Enums.SickPolicyCounting
+  windowMonths?: number | null
+  minimumServiceMonths?: number | null
+  maxPeriodDays?: number | null
+  allowedPayClassIds?: Prisma.SickPolicyVersionCreateallowedPayClassIdsInput | string[]
+  officerMayChange?: boolean
+  allowsExceptions?: boolean
+  changeNote?: string | null
+  origin?: string | null
+  effectiveFrom?: Date | string | null
+  createdByUserId?: string | null
+  activatedByUserId?: string | null
+  activatedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  policy: Prisma.SickPolicyCreateNestedOneWithoutVersionsInput
+  scopes?: Prisma.SickPolicyScopeCreateNestedManyWithoutVersionInput
+  stages?: Prisma.SickPolicyStageCreateNestedManyWithoutVersionInput
+  cases?: Prisma.SickCaseCreateNestedManyWithoutPolicyVersionInput
+}
+
+export type SickPolicyVersionUncheckedCreateWithoutSourceLinksInput = {
+  id?: string
+  policyId: string
+  version: number
+  status?: $Enums.SickPolicyVersionStatus
+  rank?: number
+  model?: $Enums.SickPolicyModel
+  counting?: $Enums.SickPolicyCounting
+  windowMonths?: number | null
+  minimumServiceMonths?: number | null
+  maxPeriodDays?: number | null
+  allowedPayClassIds?: Prisma.SickPolicyVersionCreateallowedPayClassIdsInput | string[]
+  officerMayChange?: boolean
+  allowsExceptions?: boolean
+  changeNote?: string | null
+  origin?: string | null
+  effectiveFrom?: Date | string | null
+  createdByUserId?: string | null
+  activatedByUserId?: string | null
+  activatedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  scopes?: Prisma.SickPolicyScopeUncheckedCreateNestedManyWithoutVersionInput
+  stages?: Prisma.SickPolicyStageUncheckedCreateNestedManyWithoutVersionInput
+  cases?: Prisma.SickCaseUncheckedCreateNestedManyWithoutPolicyVersionInput
+}
+
+export type SickPolicyVersionCreateOrConnectWithoutSourceLinksInput = {
+  where: Prisma.SickPolicyVersionWhereUniqueInput
+  create: Prisma.XOR<Prisma.SickPolicyVersionCreateWithoutSourceLinksInput, Prisma.SickPolicyVersionUncheckedCreateWithoutSourceLinksInput>
+}
+
+export type SickPolicyVersionUpsertWithoutSourceLinksInput = {
+  update: Prisma.XOR<Prisma.SickPolicyVersionUpdateWithoutSourceLinksInput, Prisma.SickPolicyVersionUncheckedUpdateWithoutSourceLinksInput>
+  create: Prisma.XOR<Prisma.SickPolicyVersionCreateWithoutSourceLinksInput, Prisma.SickPolicyVersionUncheckedCreateWithoutSourceLinksInput>
+  where?: Prisma.SickPolicyVersionWhereInput
+}
+
+export type SickPolicyVersionUpdateToOneWithWhereWithoutSourceLinksInput = {
+  where?: Prisma.SickPolicyVersionWhereInput
+  data: Prisma.XOR<Prisma.SickPolicyVersionUpdateWithoutSourceLinksInput, Prisma.SickPolicyVersionUncheckedUpdateWithoutSourceLinksInput>
+}
+
+export type SickPolicyVersionUpdateWithoutSourceLinksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumSickPolicyVersionStatusFieldUpdateOperationsInput | $Enums.SickPolicyVersionStatus
+  rank?: Prisma.IntFieldUpdateOperationsInput | number
+  model?: Prisma.EnumSickPolicyModelFieldUpdateOperationsInput | $Enums.SickPolicyModel
+  counting?: Prisma.EnumSickPolicyCountingFieldUpdateOperationsInput | $Enums.SickPolicyCounting
+  windowMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  minimumServiceMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxPeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  allowedPayClassIds?: Prisma.SickPolicyVersionUpdateallowedPayClassIdsInput | string[]
+  officerMayChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowsExceptions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  changeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  origin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  policy?: Prisma.SickPolicyUpdateOneRequiredWithoutVersionsNestedInput
+  scopes?: Prisma.SickPolicyScopeUpdateManyWithoutVersionNestedInput
+  stages?: Prisma.SickPolicyStageUpdateManyWithoutVersionNestedInput
+  cases?: Prisma.SickCaseUpdateManyWithoutPolicyVersionNestedInput
+}
+
+export type SickPolicyVersionUncheckedUpdateWithoutSourceLinksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  policyId?: Prisma.StringFieldUpdateOperationsInput | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumSickPolicyVersionStatusFieldUpdateOperationsInput | $Enums.SickPolicyVersionStatus
+  rank?: Prisma.IntFieldUpdateOperationsInput | number
+  model?: Prisma.EnumSickPolicyModelFieldUpdateOperationsInput | $Enums.SickPolicyModel
+  counting?: Prisma.EnumSickPolicyCountingFieldUpdateOperationsInput | $Enums.SickPolicyCounting
+  windowMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  minimumServiceMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxPeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  allowedPayClassIds?: Prisma.SickPolicyVersionUpdateallowedPayClassIdsInput | string[]
+  officerMayChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowsExceptions?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  changeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  origin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  scopes?: Prisma.SickPolicyScopeUncheckedUpdateManyWithoutVersionNestedInput
+  stages?: Prisma.SickPolicyStageUncheckedUpdateManyWithoutVersionNestedInput
+  cases?: Prisma.SickCaseUncheckedUpdateManyWithoutPolicyVersionNestedInput
 }
 
 export type SickPolicyVersionCreateManyPolicyInput = {
@@ -1381,6 +1547,7 @@ export type SickPolicyVersionUpdateWithoutPolicyInput = {
   scopes?: Prisma.SickPolicyScopeUpdateManyWithoutVersionNestedInput
   stages?: Prisma.SickPolicyStageUpdateManyWithoutVersionNestedInput
   cases?: Prisma.SickCaseUpdateManyWithoutPolicyVersionNestedInput
+  sourceLinks?: Prisma.PolicySourceLinkUpdateManyWithoutSickPolicyVersionNestedInput
 }
 
 export type SickPolicyVersionUncheckedUpdateWithoutPolicyInput = {
@@ -1407,6 +1574,7 @@ export type SickPolicyVersionUncheckedUpdateWithoutPolicyInput = {
   scopes?: Prisma.SickPolicyScopeUncheckedUpdateManyWithoutVersionNestedInput
   stages?: Prisma.SickPolicyStageUncheckedUpdateManyWithoutVersionNestedInput
   cases?: Prisma.SickCaseUncheckedUpdateManyWithoutPolicyVersionNestedInput
+  sourceLinks?: Prisma.PolicySourceLinkUncheckedUpdateManyWithoutSickPolicyVersionNestedInput
 }
 
 export type SickPolicyVersionUncheckedUpdateManyWithoutPolicyInput = {
@@ -1441,12 +1609,14 @@ export type SickPolicyVersionCountOutputType = {
   scopes: number
   stages: number
   cases: number
+  sourceLinks: number
 }
 
 export type SickPolicyVersionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   scopes?: boolean | SickPolicyVersionCountOutputTypeCountScopesArgs
   stages?: boolean | SickPolicyVersionCountOutputTypeCountStagesArgs
   cases?: boolean | SickPolicyVersionCountOutputTypeCountCasesArgs
+  sourceLinks?: boolean | SickPolicyVersionCountOutputTypeCountSourceLinksArgs
 }
 
 /**
@@ -1480,6 +1650,13 @@ export type SickPolicyVersionCountOutputTypeCountCasesArgs<ExtArgs extends runti
   where?: Prisma.SickCaseWhereInput
 }
 
+/**
+ * SickPolicyVersionCountOutputType without action
+ */
+export type SickPolicyVersionCountOutputTypeCountSourceLinksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PolicySourceLinkWhereInput
+}
+
 
 export type SickPolicyVersionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1507,6 +1684,7 @@ export type SickPolicyVersionSelect<ExtArgs extends runtime.Types.Extensions.Int
   scopes?: boolean | Prisma.SickPolicyVersion$scopesArgs<ExtArgs>
   stages?: boolean | Prisma.SickPolicyVersion$stagesArgs<ExtArgs>
   cases?: boolean | Prisma.SickPolicyVersion$casesArgs<ExtArgs>
+  sourceLinks?: boolean | Prisma.SickPolicyVersion$sourceLinksArgs<ExtArgs>
   _count?: boolean | Prisma.SickPolicyVersionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["sickPolicyVersion"]>
 
@@ -1590,6 +1768,7 @@ export type SickPolicyVersionInclude<ExtArgs extends runtime.Types.Extensions.In
   scopes?: boolean | Prisma.SickPolicyVersion$scopesArgs<ExtArgs>
   stages?: boolean | Prisma.SickPolicyVersion$stagesArgs<ExtArgs>
   cases?: boolean | Prisma.SickPolicyVersion$casesArgs<ExtArgs>
+  sourceLinks?: boolean | Prisma.SickPolicyVersion$sourceLinksArgs<ExtArgs>
   _count?: boolean | Prisma.SickPolicyVersionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type SickPolicyVersionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1606,6 +1785,7 @@ export type $SickPolicyVersionPayload<ExtArgs extends runtime.Types.Extensions.I
     scopes: Prisma.$SickPolicyScopePayload<ExtArgs>[]
     stages: Prisma.$SickPolicyStagePayload<ExtArgs>[]
     cases: Prisma.$SickCasePayload<ExtArgs>[]
+    sourceLinks: Prisma.$PolicySourceLinkPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2053,6 +2233,7 @@ export interface Prisma__SickPolicyVersionClient<T, Null = never, ExtArgs extend
   scopes<T extends Prisma.SickPolicyVersion$scopesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SickPolicyVersion$scopesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SickPolicyScopePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   stages<T extends Prisma.SickPolicyVersion$stagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SickPolicyVersion$stagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SickPolicyStagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   cases<T extends Prisma.SickPolicyVersion$casesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SickPolicyVersion$casesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SickCasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  sourceLinks<T extends Prisma.SickPolicyVersion$sourceLinksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SickPolicyVersion$sourceLinksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PolicySourceLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2573,6 +2754,30 @@ export type SickPolicyVersion$casesArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.SickCaseScalarFieldEnum | Prisma.SickCaseScalarFieldEnum[]
+}
+
+/**
+ * SickPolicyVersion.sourceLinks
+ */
+export type SickPolicyVersion$sourceLinksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PolicySourceLink
+   */
+  select?: Prisma.PolicySourceLinkSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PolicySourceLink
+   */
+  omit?: Prisma.PolicySourceLinkOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PolicySourceLinkInclude<ExtArgs> | null
+  where?: Prisma.PolicySourceLinkWhereInput
+  orderBy?: Prisma.PolicySourceLinkOrderByWithRelationInput | Prisma.PolicySourceLinkOrderByWithRelationInput[]
+  cursor?: Prisma.PolicySourceLinkWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PolicySourceLinkScalarFieldEnum | Prisma.PolicySourceLinkScalarFieldEnum[]
 }
 
 /**

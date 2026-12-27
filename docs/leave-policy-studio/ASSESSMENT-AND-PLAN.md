@@ -172,3 +172,11 @@ Links:
 - Used by entitlement rules, profile days, monthly accrual and the minimum service of sick leave policies. Not by severance (Pay rules) or the anniversary leave year.
 - `LeaveType.carryIntoRenewal`, with `services/contract-renewal.ts` deciding by dates whether the next contract is a renewal. The year-end job, the staff preview, the loss warnings and the payout all ask it.
 - With no earlier contract on file, service starts at the first contract, not at an older hire date: nothing is assumed.
+
+## 5f. Step 6 as built (v0.276.0)
+
+- `hr.policy_sources` holds the register: kind, title, reference, issuer, staff, dates, link or document, notes and status (needs HR review, checked, not in force). Changing anything but the notes puts a checked source back to review.
+- `hr.policy_source_links` says which leave type, profile version or sick policy version relies on a source. `employment_profile_amounts.sourceId` and `sourceClause` say where one number of days comes from. Neither changes a rule.
+- A profile version can't be activated while a source it cites needs review, is not in force, or does not cover its first day. Versions that cite nothing work as before.
+- Templates are data in `src/modules/hr/lib/policy-templates.ts`; no leave rule reads them. Only the contract template has numbers, all from the 2006 circular. The other eight have none.
+- The 2006 circular also gives compassionate, maternity and personal leave. Those are in the source's notes, not set up: they depend on leave types and rules HR chooses.

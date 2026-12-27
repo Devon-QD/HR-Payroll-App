@@ -1959,3 +1959,27 @@ export const EmploymentProfileVersionStatus = {
 } as const
 
 export type EmploymentProfileVersionStatus = (typeof EmploymentProfileVersionStatus)[keyof typeof EmploymentProfileVersionStatus]
+
+
+export const PolicySourceKind = {
+  ACT: 'ACT',
+  REGULATION: 'REGULATION',
+  CIRCULAR: 'CIRCULAR',
+  CABINET_MINUTE: 'CABINET_MINUTE',
+  COLLECTIVE_AGREEMENT: 'COLLECTIVE_AGREEMENT',
+  EMPLOYMENT_CONTRACT: 'EMPLOYMENT_CONTRACT',
+  INTERNAL_POLICY: 'INTERNAL_POLICY',
+  EXCEPTION: 'EXCEPTION',
+  OTHER: 'OTHER'
+} as const
+
+export type PolicySourceKind = (typeof PolicySourceKind)[keyof typeof PolicySourceKind]
+
+
+export const PolicySourceStatus = {
+  NEEDS_REVIEW: 'NEEDS_REVIEW',
+  VERIFIED: 'VERIFIED',
+  NOT_IN_FORCE: 'NOT_IN_FORCE'
+} as const
+
+export type PolicySourceStatus = (typeof PolicySourceStatus)[keyof typeof PolicySourceStatus]

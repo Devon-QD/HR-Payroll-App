@@ -19,6 +19,8 @@ export type ProfileVersionRecord = {
   activatedByName: string | null;
   leave: ProfileLeaveRow[];
   amounts: ProfileAmount[];
+  /** Sources the whole version relies on, besides those on its days. */
+  sources: { sourceId: string; clause: string | null }[];
 };
 
 export type ProfileListItem = {
@@ -93,6 +95,7 @@ export async function getEmploymentProfile(organizationId: string, id: string) {
           activatedByUserId: true,
           leave: { orderBy: { sortOrder: "asc" }, select: { leaveTypeId: true, isOffered: true, displayName: true, helpText: true, sortOrder: true } },
           amounts: { orderBy: { sortOrder: "asc" }, select: profileAmountSelect },
+          sourceLinks: { orderBy: { createdAt: "asc" }, select: { sourceId: true, clause: true } },
         },
       },
     },
@@ -107,9 +110,10 @@ export async function getEmploymentProfile(organizationId: string, id: string) {
     description: row.description,
     isArchived: row.isArchived,
     versions: row.versions.map(
-      ({ activatedByUserId, ...version }): ProfileVersionRecord => ({
+      ({ activatedByUserId, sourceLinks, ...version }): ProfileVersionRecord => ({
         ...version,
         amounts: version.amounts.map(toProfileAmount),
+        sources: sourceLinks,
         effectiveFrom: version.effectiveFrom ? iso(version.effectiveFrom) : null,
         activatedAt: version.activatedAt?.toISOString() ?? null,
         activatedByName: activatedByUserId ? (nameOf.get(activatedByUserId) ?? null) : null,

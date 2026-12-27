@@ -3587,6 +3587,40 @@ export type EnumEmploymentProfileVersionStatusWithAggregatesFilter<$PrismaModel 
   _max?: Prisma.NestedEnumEmploymentProfileVersionStatusFilter<$PrismaModel>
 }
 
+export type EnumPolicySourceKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.PolicySourceKind | Prisma.EnumPolicySourceKindFieldRefInput<$PrismaModel>
+  in?: $Enums.PolicySourceKind[] | Prisma.ListEnumPolicySourceKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PolicySourceKind[] | Prisma.ListEnumPolicySourceKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPolicySourceKindFilter<$PrismaModel> | $Enums.PolicySourceKind
+}
+
+export type EnumPolicySourceStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.PolicySourceStatus | Prisma.EnumPolicySourceStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PolicySourceStatus[] | Prisma.ListEnumPolicySourceStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PolicySourceStatus[] | Prisma.ListEnumPolicySourceStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPolicySourceStatusFilter<$PrismaModel> | $Enums.PolicySourceStatus
+}
+
+export type EnumPolicySourceKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PolicySourceKind | Prisma.EnumPolicySourceKindFieldRefInput<$PrismaModel>
+  in?: $Enums.PolicySourceKind[] | Prisma.ListEnumPolicySourceKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PolicySourceKind[] | Prisma.ListEnumPolicySourceKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPolicySourceKindWithAggregatesFilter<$PrismaModel> | $Enums.PolicySourceKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPolicySourceKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPolicySourceKindFilter<$PrismaModel>
+}
+
+export type EnumPolicySourceStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PolicySourceStatus | Prisma.EnumPolicySourceStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PolicySourceStatus[] | Prisma.ListEnumPolicySourceStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PolicySourceStatus[] | Prisma.ListEnumPolicySourceStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPolicySourceStatusWithAggregatesFilter<$PrismaModel> | $Enums.PolicySourceStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPolicySourceStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPolicySourceStatusFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -7117,6 +7151,40 @@ export type NestedEnumEmploymentProfileVersionStatusWithAggregatesFilter<$Prisma
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumEmploymentProfileVersionStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumEmploymentProfileVersionStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumPolicySourceKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.PolicySourceKind | Prisma.EnumPolicySourceKindFieldRefInput<$PrismaModel>
+  in?: $Enums.PolicySourceKind[] | Prisma.ListEnumPolicySourceKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PolicySourceKind[] | Prisma.ListEnumPolicySourceKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPolicySourceKindFilter<$PrismaModel> | $Enums.PolicySourceKind
+}
+
+export type NestedEnumPolicySourceStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.PolicySourceStatus | Prisma.EnumPolicySourceStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PolicySourceStatus[] | Prisma.ListEnumPolicySourceStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PolicySourceStatus[] | Prisma.ListEnumPolicySourceStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPolicySourceStatusFilter<$PrismaModel> | $Enums.PolicySourceStatus
+}
+
+export type NestedEnumPolicySourceKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PolicySourceKind | Prisma.EnumPolicySourceKindFieldRefInput<$PrismaModel>
+  in?: $Enums.PolicySourceKind[] | Prisma.ListEnumPolicySourceKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PolicySourceKind[] | Prisma.ListEnumPolicySourceKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPolicySourceKindWithAggregatesFilter<$PrismaModel> | $Enums.PolicySourceKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPolicySourceKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPolicySourceKindFilter<$PrismaModel>
+}
+
+export type NestedEnumPolicySourceStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PolicySourceStatus | Prisma.EnumPolicySourceStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PolicySourceStatus[] | Prisma.ListEnumPolicySourceStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PolicySourceStatus[] | Prisma.ListEnumPolicySourceStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPolicySourceStatusWithAggregatesFilter<$PrismaModel> | $Enums.PolicySourceStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPolicySourceStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPolicySourceStatusFilter<$PrismaModel>
 }
 
 

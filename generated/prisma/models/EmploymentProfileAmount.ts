@@ -59,6 +59,8 @@ export type EmploymentProfileAmountMinAggregateOutputType = {
   prorateFirstYear: boolean | null
   prorateFinalYear: boolean | null
   sortOrder: number | null
+  sourceId: string | null
+  sourceClause: string | null
 }
 
 export type EmploymentProfileAmountMaxAggregateOutputType = {
@@ -74,6 +76,8 @@ export type EmploymentProfileAmountMaxAggregateOutputType = {
   prorateFirstYear: boolean | null
   prorateFinalYear: boolean | null
   sortOrder: number | null
+  sourceId: string | null
+  sourceClause: string | null
 }
 
 export type EmploymentProfileAmountCountAggregateOutputType = {
@@ -89,6 +93,8 @@ export type EmploymentProfileAmountCountAggregateOutputType = {
   prorateFirstYear: number
   prorateFinalYear: number
   sortOrder: number
+  sourceId: number
+  sourceClause: number
   _all: number
 }
 
@@ -124,6 +130,8 @@ export type EmploymentProfileAmountMinAggregateInputType = {
   prorateFirstYear?: true
   prorateFinalYear?: true
   sortOrder?: true
+  sourceId?: true
+  sourceClause?: true
 }
 
 export type EmploymentProfileAmountMaxAggregateInputType = {
@@ -139,6 +147,8 @@ export type EmploymentProfileAmountMaxAggregateInputType = {
   prorateFirstYear?: true
   prorateFinalYear?: true
   sortOrder?: true
+  sourceId?: true
+  sourceClause?: true
 }
 
 export type EmploymentProfileAmountCountAggregateInputType = {
@@ -154,6 +164,8 @@ export type EmploymentProfileAmountCountAggregateInputType = {
   prorateFirstYear?: true
   prorateFinalYear?: true
   sortOrder?: true
+  sourceId?: true
+  sourceClause?: true
   _all?: true
 }
 
@@ -256,6 +268,8 @@ export type EmploymentProfileAmountGroupByOutputType = {
   prorateFirstYear: boolean
   prorateFinalYear: boolean
   sortOrder: number
+  sourceId: string | null
+  sourceClause: string | null
   _count: EmploymentProfileAmountCountAggregateOutputType | null
   _avg: EmploymentProfileAmountAvgAggregateOutputType | null
   _sum: EmploymentProfileAmountSumAggregateOutputType | null
@@ -294,10 +308,13 @@ export type EmploymentProfileAmountWhereInput = {
   prorateFirstYear?: Prisma.BoolFilter<"EmploymentProfileAmount"> | boolean
   prorateFinalYear?: Prisma.BoolFilter<"EmploymentProfileAmount"> | boolean
   sortOrder?: Prisma.IntFilter<"EmploymentProfileAmount"> | number
+  sourceId?: Prisma.StringNullableFilter<"EmploymentProfileAmount"> | string | null
+  sourceClause?: Prisma.StringNullableFilter<"EmploymentProfileAmount"> | string | null
   version?: Prisma.XOR<Prisma.EmploymentProfileVersionScalarRelationFilter, Prisma.EmploymentProfileVersionWhereInput>
   leaveType?: Prisma.XOR<Prisma.LeaveTypeScalarRelationFilter, Prisma.LeaveTypeWhereInput>
   jobClassification?: Prisma.XOR<Prisma.JobClassificationNullableScalarRelationFilter, Prisma.JobClassificationWhereInput> | null
   balances?: Prisma.EmployeeLeaveBalanceListRelationFilter
+  source?: Prisma.XOR<Prisma.PolicySourceNullableScalarRelationFilter, Prisma.PolicySourceWhereInput> | null
 }
 
 export type EmploymentProfileAmountOrderByWithRelationInput = {
@@ -313,10 +330,13 @@ export type EmploymentProfileAmountOrderByWithRelationInput = {
   prorateFirstYear?: Prisma.SortOrder
   prorateFinalYear?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  sourceId?: Prisma.SortOrderInput | Prisma.SortOrder
+  sourceClause?: Prisma.SortOrderInput | Prisma.SortOrder
   version?: Prisma.EmploymentProfileVersionOrderByWithRelationInput
   leaveType?: Prisma.LeaveTypeOrderByWithRelationInput
   jobClassification?: Prisma.JobClassificationOrderByWithRelationInput
   balances?: Prisma.EmployeeLeaveBalanceOrderByRelationAggregateInput
+  source?: Prisma.PolicySourceOrderByWithRelationInput
 }
 
 export type EmploymentProfileAmountWhereUniqueInput = Prisma.AtLeast<{
@@ -335,10 +355,13 @@ export type EmploymentProfileAmountWhereUniqueInput = Prisma.AtLeast<{
   prorateFirstYear?: Prisma.BoolFilter<"EmploymentProfileAmount"> | boolean
   prorateFinalYear?: Prisma.BoolFilter<"EmploymentProfileAmount"> | boolean
   sortOrder?: Prisma.IntFilter<"EmploymentProfileAmount"> | number
+  sourceId?: Prisma.StringNullableFilter<"EmploymentProfileAmount"> | string | null
+  sourceClause?: Prisma.StringNullableFilter<"EmploymentProfileAmount"> | string | null
   version?: Prisma.XOR<Prisma.EmploymentProfileVersionScalarRelationFilter, Prisma.EmploymentProfileVersionWhereInput>
   leaveType?: Prisma.XOR<Prisma.LeaveTypeScalarRelationFilter, Prisma.LeaveTypeWhereInput>
   jobClassification?: Prisma.XOR<Prisma.JobClassificationNullableScalarRelationFilter, Prisma.JobClassificationWhereInput> | null
   balances?: Prisma.EmployeeLeaveBalanceListRelationFilter
+  source?: Prisma.XOR<Prisma.PolicySourceNullableScalarRelationFilter, Prisma.PolicySourceWhereInput> | null
 }, "id">
 
 export type EmploymentProfileAmountOrderByWithAggregationInput = {
@@ -354,6 +377,8 @@ export type EmploymentProfileAmountOrderByWithAggregationInput = {
   prorateFirstYear?: Prisma.SortOrder
   prorateFinalYear?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  sourceId?: Prisma.SortOrderInput | Prisma.SortOrder
+  sourceClause?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.EmploymentProfileAmountCountOrderByAggregateInput
   _avg?: Prisma.EmploymentProfileAmountAvgOrderByAggregateInput
   _max?: Prisma.EmploymentProfileAmountMaxOrderByAggregateInput
@@ -377,6 +402,8 @@ export type EmploymentProfileAmountScalarWhereWithAggregatesInput = {
   prorateFirstYear?: Prisma.BoolWithAggregatesFilter<"EmploymentProfileAmount"> | boolean
   prorateFinalYear?: Prisma.BoolWithAggregatesFilter<"EmploymentProfileAmount"> | boolean
   sortOrder?: Prisma.IntWithAggregatesFilter<"EmploymentProfileAmount"> | number
+  sourceId?: Prisma.StringNullableWithAggregatesFilter<"EmploymentProfileAmount"> | string | null
+  sourceClause?: Prisma.StringNullableWithAggregatesFilter<"EmploymentProfileAmount"> | string | null
 }
 
 export type EmploymentProfileAmountCreateInput = {
@@ -389,10 +416,12 @@ export type EmploymentProfileAmountCreateInput = {
   prorateFirstYear?: boolean
   prorateFinalYear?: boolean
   sortOrder?: number
+  sourceClause?: string | null
   version: Prisma.EmploymentProfileVersionCreateNestedOneWithoutAmountsInput
   leaveType: Prisma.LeaveTypeCreateNestedOneWithoutProfileAmountsInput
   jobClassification?: Prisma.JobClassificationCreateNestedOneWithoutProfileAmountsInput
   balances?: Prisma.EmployeeLeaveBalanceCreateNestedManyWithoutProfileAmountInput
+  source?: Prisma.PolicySourceCreateNestedOneWithoutAmountsInput
 }
 
 export type EmploymentProfileAmountUncheckedCreateInput = {
@@ -408,6 +437,8 @@ export type EmploymentProfileAmountUncheckedCreateInput = {
   prorateFirstYear?: boolean
   prorateFinalYear?: boolean
   sortOrder?: number
+  sourceId?: string | null
+  sourceClause?: string | null
   balances?: Prisma.EmployeeLeaveBalanceUncheckedCreateNestedManyWithoutProfileAmountInput
 }
 
@@ -421,10 +452,12 @@ export type EmploymentProfileAmountUpdateInput = {
   prorateFirstYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   prorateFinalYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  sourceClause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.EmploymentProfileVersionUpdateOneRequiredWithoutAmountsNestedInput
   leaveType?: Prisma.LeaveTypeUpdateOneRequiredWithoutProfileAmountsNestedInput
   jobClassification?: Prisma.JobClassificationUpdateOneWithoutProfileAmountsNestedInput
   balances?: Prisma.EmployeeLeaveBalanceUpdateManyWithoutProfileAmountNestedInput
+  source?: Prisma.PolicySourceUpdateOneWithoutAmountsNestedInput
 }
 
 export type EmploymentProfileAmountUncheckedUpdateInput = {
@@ -440,6 +473,8 @@ export type EmploymentProfileAmountUncheckedUpdateInput = {
   prorateFirstYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   prorateFinalYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  sourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceClause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balances?: Prisma.EmployeeLeaveBalanceUncheckedUpdateManyWithoutProfileAmountNestedInput
 }
 
@@ -456,6 +491,8 @@ export type EmploymentProfileAmountCreateManyInput = {
   prorateFirstYear?: boolean
   prorateFinalYear?: boolean
   sortOrder?: number
+  sourceId?: string | null
+  sourceClause?: string | null
 }
 
 export type EmploymentProfileAmountUpdateManyMutationInput = {
@@ -468,6 +505,7 @@ export type EmploymentProfileAmountUpdateManyMutationInput = {
   prorateFirstYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   prorateFinalYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  sourceClause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type EmploymentProfileAmountUncheckedUpdateManyInput = {
@@ -483,6 +521,8 @@ export type EmploymentProfileAmountUncheckedUpdateManyInput = {
   prorateFirstYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   prorateFinalYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  sourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceClause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type EmploymentProfileAmountListRelationFilter = {
@@ -513,6 +553,8 @@ export type EmploymentProfileAmountCountOrderByAggregateInput = {
   prorateFirstYear?: Prisma.SortOrder
   prorateFinalYear?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  sourceId?: Prisma.SortOrder
+  sourceClause?: Prisma.SortOrder
 }
 
 export type EmploymentProfileAmountAvgOrderByAggregateInput = {
@@ -537,6 +579,8 @@ export type EmploymentProfileAmountMaxOrderByAggregateInput = {
   prorateFirstYear?: Prisma.SortOrder
   prorateFinalYear?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  sourceId?: Prisma.SortOrder
+  sourceClause?: Prisma.SortOrder
 }
 
 export type EmploymentProfileAmountMinOrderByAggregateInput = {
@@ -552,6 +596,8 @@ export type EmploymentProfileAmountMinOrderByAggregateInput = {
   prorateFirstYear?: Prisma.SortOrder
   prorateFinalYear?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  sourceId?: Prisma.SortOrder
+  sourceClause?: Prisma.SortOrder
 }
 
 export type EmploymentProfileAmountSumOrderByAggregateInput = {
@@ -705,6 +751,48 @@ export type EmploymentProfileAmountUncheckedUpdateManyWithoutVersionNestedInput 
   deleteMany?: Prisma.EmploymentProfileAmountScalarWhereInput | Prisma.EmploymentProfileAmountScalarWhereInput[]
 }
 
+export type EmploymentProfileAmountCreateNestedManyWithoutSourceInput = {
+  create?: Prisma.XOR<Prisma.EmploymentProfileAmountCreateWithoutSourceInput, Prisma.EmploymentProfileAmountUncheckedCreateWithoutSourceInput> | Prisma.EmploymentProfileAmountCreateWithoutSourceInput[] | Prisma.EmploymentProfileAmountUncheckedCreateWithoutSourceInput[]
+  connectOrCreate?: Prisma.EmploymentProfileAmountCreateOrConnectWithoutSourceInput | Prisma.EmploymentProfileAmountCreateOrConnectWithoutSourceInput[]
+  createMany?: Prisma.EmploymentProfileAmountCreateManySourceInputEnvelope
+  connect?: Prisma.EmploymentProfileAmountWhereUniqueInput | Prisma.EmploymentProfileAmountWhereUniqueInput[]
+}
+
+export type EmploymentProfileAmountUncheckedCreateNestedManyWithoutSourceInput = {
+  create?: Prisma.XOR<Prisma.EmploymentProfileAmountCreateWithoutSourceInput, Prisma.EmploymentProfileAmountUncheckedCreateWithoutSourceInput> | Prisma.EmploymentProfileAmountCreateWithoutSourceInput[] | Prisma.EmploymentProfileAmountUncheckedCreateWithoutSourceInput[]
+  connectOrCreate?: Prisma.EmploymentProfileAmountCreateOrConnectWithoutSourceInput | Prisma.EmploymentProfileAmountCreateOrConnectWithoutSourceInput[]
+  createMany?: Prisma.EmploymentProfileAmountCreateManySourceInputEnvelope
+  connect?: Prisma.EmploymentProfileAmountWhereUniqueInput | Prisma.EmploymentProfileAmountWhereUniqueInput[]
+}
+
+export type EmploymentProfileAmountUpdateManyWithoutSourceNestedInput = {
+  create?: Prisma.XOR<Prisma.EmploymentProfileAmountCreateWithoutSourceInput, Prisma.EmploymentProfileAmountUncheckedCreateWithoutSourceInput> | Prisma.EmploymentProfileAmountCreateWithoutSourceInput[] | Prisma.EmploymentProfileAmountUncheckedCreateWithoutSourceInput[]
+  connectOrCreate?: Prisma.EmploymentProfileAmountCreateOrConnectWithoutSourceInput | Prisma.EmploymentProfileAmountCreateOrConnectWithoutSourceInput[]
+  upsert?: Prisma.EmploymentProfileAmountUpsertWithWhereUniqueWithoutSourceInput | Prisma.EmploymentProfileAmountUpsertWithWhereUniqueWithoutSourceInput[]
+  createMany?: Prisma.EmploymentProfileAmountCreateManySourceInputEnvelope
+  set?: Prisma.EmploymentProfileAmountWhereUniqueInput | Prisma.EmploymentProfileAmountWhereUniqueInput[]
+  disconnect?: Prisma.EmploymentProfileAmountWhereUniqueInput | Prisma.EmploymentProfileAmountWhereUniqueInput[]
+  delete?: Prisma.EmploymentProfileAmountWhereUniqueInput | Prisma.EmploymentProfileAmountWhereUniqueInput[]
+  connect?: Prisma.EmploymentProfileAmountWhereUniqueInput | Prisma.EmploymentProfileAmountWhereUniqueInput[]
+  update?: Prisma.EmploymentProfileAmountUpdateWithWhereUniqueWithoutSourceInput | Prisma.EmploymentProfileAmountUpdateWithWhereUniqueWithoutSourceInput[]
+  updateMany?: Prisma.EmploymentProfileAmountUpdateManyWithWhereWithoutSourceInput | Prisma.EmploymentProfileAmountUpdateManyWithWhereWithoutSourceInput[]
+  deleteMany?: Prisma.EmploymentProfileAmountScalarWhereInput | Prisma.EmploymentProfileAmountScalarWhereInput[]
+}
+
+export type EmploymentProfileAmountUncheckedUpdateManyWithoutSourceNestedInput = {
+  create?: Prisma.XOR<Prisma.EmploymentProfileAmountCreateWithoutSourceInput, Prisma.EmploymentProfileAmountUncheckedCreateWithoutSourceInput> | Prisma.EmploymentProfileAmountCreateWithoutSourceInput[] | Prisma.EmploymentProfileAmountUncheckedCreateWithoutSourceInput[]
+  connectOrCreate?: Prisma.EmploymentProfileAmountCreateOrConnectWithoutSourceInput | Prisma.EmploymentProfileAmountCreateOrConnectWithoutSourceInput[]
+  upsert?: Prisma.EmploymentProfileAmountUpsertWithWhereUniqueWithoutSourceInput | Prisma.EmploymentProfileAmountUpsertWithWhereUniqueWithoutSourceInput[]
+  createMany?: Prisma.EmploymentProfileAmountCreateManySourceInputEnvelope
+  set?: Prisma.EmploymentProfileAmountWhereUniqueInput | Prisma.EmploymentProfileAmountWhereUniqueInput[]
+  disconnect?: Prisma.EmploymentProfileAmountWhereUniqueInput | Prisma.EmploymentProfileAmountWhereUniqueInput[]
+  delete?: Prisma.EmploymentProfileAmountWhereUniqueInput | Prisma.EmploymentProfileAmountWhereUniqueInput[]
+  connect?: Prisma.EmploymentProfileAmountWhereUniqueInput | Prisma.EmploymentProfileAmountWhereUniqueInput[]
+  update?: Prisma.EmploymentProfileAmountUpdateWithWhereUniqueWithoutSourceInput | Prisma.EmploymentProfileAmountUpdateWithWhereUniqueWithoutSourceInput[]
+  updateMany?: Prisma.EmploymentProfileAmountUpdateManyWithWhereWithoutSourceInput | Prisma.EmploymentProfileAmountUpdateManyWithWhereWithoutSourceInput[]
+  deleteMany?: Prisma.EmploymentProfileAmountScalarWhereInput | Prisma.EmploymentProfileAmountScalarWhereInput[]
+}
+
 export type EmploymentProfileAmountCreateWithoutLeaveTypeInput = {
   id?: string
   daysPerYear: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -715,9 +803,11 @@ export type EmploymentProfileAmountCreateWithoutLeaveTypeInput = {
   prorateFirstYear?: boolean
   prorateFinalYear?: boolean
   sortOrder?: number
+  sourceClause?: string | null
   version: Prisma.EmploymentProfileVersionCreateNestedOneWithoutAmountsInput
   jobClassification?: Prisma.JobClassificationCreateNestedOneWithoutProfileAmountsInput
   balances?: Prisma.EmployeeLeaveBalanceCreateNestedManyWithoutProfileAmountInput
+  source?: Prisma.PolicySourceCreateNestedOneWithoutAmountsInput
 }
 
 export type EmploymentProfileAmountUncheckedCreateWithoutLeaveTypeInput = {
@@ -732,6 +822,8 @@ export type EmploymentProfileAmountUncheckedCreateWithoutLeaveTypeInput = {
   prorateFirstYear?: boolean
   prorateFinalYear?: boolean
   sortOrder?: number
+  sourceId?: string | null
+  sourceClause?: string | null
   balances?: Prisma.EmployeeLeaveBalanceUncheckedCreateNestedManyWithoutProfileAmountInput
 }
 
@@ -777,6 +869,8 @@ export type EmploymentProfileAmountScalarWhereInput = {
   prorateFirstYear?: Prisma.BoolFilter<"EmploymentProfileAmount"> | boolean
   prorateFinalYear?: Prisma.BoolFilter<"EmploymentProfileAmount"> | boolean
   sortOrder?: Prisma.IntFilter<"EmploymentProfileAmount"> | number
+  sourceId?: Prisma.StringNullableFilter<"EmploymentProfileAmount"> | string | null
+  sourceClause?: Prisma.StringNullableFilter<"EmploymentProfileAmount"> | string | null
 }
 
 export type EmploymentProfileAmountCreateWithoutBalancesInput = {
@@ -789,9 +883,11 @@ export type EmploymentProfileAmountCreateWithoutBalancesInput = {
   prorateFirstYear?: boolean
   prorateFinalYear?: boolean
   sortOrder?: number
+  sourceClause?: string | null
   version: Prisma.EmploymentProfileVersionCreateNestedOneWithoutAmountsInput
   leaveType: Prisma.LeaveTypeCreateNestedOneWithoutProfileAmountsInput
   jobClassification?: Prisma.JobClassificationCreateNestedOneWithoutProfileAmountsInput
+  source?: Prisma.PolicySourceCreateNestedOneWithoutAmountsInput
 }
 
 export type EmploymentProfileAmountUncheckedCreateWithoutBalancesInput = {
@@ -807,6 +903,8 @@ export type EmploymentProfileAmountUncheckedCreateWithoutBalancesInput = {
   prorateFirstYear?: boolean
   prorateFinalYear?: boolean
   sortOrder?: number
+  sourceId?: string | null
+  sourceClause?: string | null
 }
 
 export type EmploymentProfileAmountCreateOrConnectWithoutBalancesInput = {
@@ -835,9 +933,11 @@ export type EmploymentProfileAmountUpdateWithoutBalancesInput = {
   prorateFirstYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   prorateFinalYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  sourceClause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.EmploymentProfileVersionUpdateOneRequiredWithoutAmountsNestedInput
   leaveType?: Prisma.LeaveTypeUpdateOneRequiredWithoutProfileAmountsNestedInput
   jobClassification?: Prisma.JobClassificationUpdateOneWithoutProfileAmountsNestedInput
+  source?: Prisma.PolicySourceUpdateOneWithoutAmountsNestedInput
 }
 
 export type EmploymentProfileAmountUncheckedUpdateWithoutBalancesInput = {
@@ -853,6 +953,8 @@ export type EmploymentProfileAmountUncheckedUpdateWithoutBalancesInput = {
   prorateFirstYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   prorateFinalYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  sourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceClause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type EmploymentProfileAmountCreateWithoutJobClassificationInput = {
@@ -865,9 +967,11 @@ export type EmploymentProfileAmountCreateWithoutJobClassificationInput = {
   prorateFirstYear?: boolean
   prorateFinalYear?: boolean
   sortOrder?: number
+  sourceClause?: string | null
   version: Prisma.EmploymentProfileVersionCreateNestedOneWithoutAmountsInput
   leaveType: Prisma.LeaveTypeCreateNestedOneWithoutProfileAmountsInput
   balances?: Prisma.EmployeeLeaveBalanceCreateNestedManyWithoutProfileAmountInput
+  source?: Prisma.PolicySourceCreateNestedOneWithoutAmountsInput
 }
 
 export type EmploymentProfileAmountUncheckedCreateWithoutJobClassificationInput = {
@@ -882,6 +986,8 @@ export type EmploymentProfileAmountUncheckedCreateWithoutJobClassificationInput 
   prorateFirstYear?: boolean
   prorateFinalYear?: boolean
   sortOrder?: number
+  sourceId?: string | null
+  sourceClause?: string | null
   balances?: Prisma.EmployeeLeaveBalanceUncheckedCreateNestedManyWithoutProfileAmountInput
 }
 
@@ -921,9 +1027,11 @@ export type EmploymentProfileAmountCreateWithoutVersionInput = {
   prorateFirstYear?: boolean
   prorateFinalYear?: boolean
   sortOrder?: number
+  sourceClause?: string | null
   leaveType: Prisma.LeaveTypeCreateNestedOneWithoutProfileAmountsInput
   jobClassification?: Prisma.JobClassificationCreateNestedOneWithoutProfileAmountsInput
   balances?: Prisma.EmployeeLeaveBalanceCreateNestedManyWithoutProfileAmountInput
+  source?: Prisma.PolicySourceCreateNestedOneWithoutAmountsInput
 }
 
 export type EmploymentProfileAmountUncheckedCreateWithoutVersionInput = {
@@ -938,6 +1046,8 @@ export type EmploymentProfileAmountUncheckedCreateWithoutVersionInput = {
   prorateFirstYear?: boolean
   prorateFinalYear?: boolean
   sortOrder?: number
+  sourceId?: string | null
+  sourceClause?: string | null
   balances?: Prisma.EmployeeLeaveBalanceUncheckedCreateNestedManyWithoutProfileAmountInput
 }
 
@@ -967,6 +1077,66 @@ export type EmploymentProfileAmountUpdateManyWithWhereWithoutVersionInput = {
   data: Prisma.XOR<Prisma.EmploymentProfileAmountUpdateManyMutationInput, Prisma.EmploymentProfileAmountUncheckedUpdateManyWithoutVersionInput>
 }
 
+export type EmploymentProfileAmountCreateWithoutSourceInput = {
+  id?: string
+  daysPerYear: runtime.Decimal | runtime.DecimalJsLike | number | string
+  minimumServiceMonths?: number
+  maximumServiceMonths?: number | null
+  minimumSalary?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maximumSalary?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  prorateFirstYear?: boolean
+  prorateFinalYear?: boolean
+  sortOrder?: number
+  sourceClause?: string | null
+  version: Prisma.EmploymentProfileVersionCreateNestedOneWithoutAmountsInput
+  leaveType: Prisma.LeaveTypeCreateNestedOneWithoutProfileAmountsInput
+  jobClassification?: Prisma.JobClassificationCreateNestedOneWithoutProfileAmountsInput
+  balances?: Prisma.EmployeeLeaveBalanceCreateNestedManyWithoutProfileAmountInput
+}
+
+export type EmploymentProfileAmountUncheckedCreateWithoutSourceInput = {
+  id?: string
+  versionId: string
+  leaveTypeId: string
+  daysPerYear: runtime.Decimal | runtime.DecimalJsLike | number | string
+  minimumServiceMonths?: number
+  maximumServiceMonths?: number | null
+  minimumSalary?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maximumSalary?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  jobClassificationId?: string | null
+  prorateFirstYear?: boolean
+  prorateFinalYear?: boolean
+  sortOrder?: number
+  sourceClause?: string | null
+  balances?: Prisma.EmployeeLeaveBalanceUncheckedCreateNestedManyWithoutProfileAmountInput
+}
+
+export type EmploymentProfileAmountCreateOrConnectWithoutSourceInput = {
+  where: Prisma.EmploymentProfileAmountWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmploymentProfileAmountCreateWithoutSourceInput, Prisma.EmploymentProfileAmountUncheckedCreateWithoutSourceInput>
+}
+
+export type EmploymentProfileAmountCreateManySourceInputEnvelope = {
+  data: Prisma.EmploymentProfileAmountCreateManySourceInput | Prisma.EmploymentProfileAmountCreateManySourceInput[]
+  skipDuplicates?: boolean
+}
+
+export type EmploymentProfileAmountUpsertWithWhereUniqueWithoutSourceInput = {
+  where: Prisma.EmploymentProfileAmountWhereUniqueInput
+  update: Prisma.XOR<Prisma.EmploymentProfileAmountUpdateWithoutSourceInput, Prisma.EmploymentProfileAmountUncheckedUpdateWithoutSourceInput>
+  create: Prisma.XOR<Prisma.EmploymentProfileAmountCreateWithoutSourceInput, Prisma.EmploymentProfileAmountUncheckedCreateWithoutSourceInput>
+}
+
+export type EmploymentProfileAmountUpdateWithWhereUniqueWithoutSourceInput = {
+  where: Prisma.EmploymentProfileAmountWhereUniqueInput
+  data: Prisma.XOR<Prisma.EmploymentProfileAmountUpdateWithoutSourceInput, Prisma.EmploymentProfileAmountUncheckedUpdateWithoutSourceInput>
+}
+
+export type EmploymentProfileAmountUpdateManyWithWhereWithoutSourceInput = {
+  where: Prisma.EmploymentProfileAmountScalarWhereInput
+  data: Prisma.XOR<Prisma.EmploymentProfileAmountUpdateManyMutationInput, Prisma.EmploymentProfileAmountUncheckedUpdateManyWithoutSourceInput>
+}
+
 export type EmploymentProfileAmountCreateManyLeaveTypeInput = {
   id?: string
   versionId: string
@@ -979,6 +1149,8 @@ export type EmploymentProfileAmountCreateManyLeaveTypeInput = {
   prorateFirstYear?: boolean
   prorateFinalYear?: boolean
   sortOrder?: number
+  sourceId?: string | null
+  sourceClause?: string | null
 }
 
 export type EmploymentProfileAmountUpdateWithoutLeaveTypeInput = {
@@ -991,9 +1163,11 @@ export type EmploymentProfileAmountUpdateWithoutLeaveTypeInput = {
   prorateFirstYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   prorateFinalYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  sourceClause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.EmploymentProfileVersionUpdateOneRequiredWithoutAmountsNestedInput
   jobClassification?: Prisma.JobClassificationUpdateOneWithoutProfileAmountsNestedInput
   balances?: Prisma.EmployeeLeaveBalanceUpdateManyWithoutProfileAmountNestedInput
+  source?: Prisma.PolicySourceUpdateOneWithoutAmountsNestedInput
 }
 
 export type EmploymentProfileAmountUncheckedUpdateWithoutLeaveTypeInput = {
@@ -1008,6 +1182,8 @@ export type EmploymentProfileAmountUncheckedUpdateWithoutLeaveTypeInput = {
   prorateFirstYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   prorateFinalYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  sourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceClause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balances?: Prisma.EmployeeLeaveBalanceUncheckedUpdateManyWithoutProfileAmountNestedInput
 }
 
@@ -1023,6 +1199,8 @@ export type EmploymentProfileAmountUncheckedUpdateManyWithoutLeaveTypeInput = {
   prorateFirstYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   prorateFinalYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  sourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceClause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type EmploymentProfileAmountCreateManyJobClassificationInput = {
@@ -1037,6 +1215,8 @@ export type EmploymentProfileAmountCreateManyJobClassificationInput = {
   prorateFirstYear?: boolean
   prorateFinalYear?: boolean
   sortOrder?: number
+  sourceId?: string | null
+  sourceClause?: string | null
 }
 
 export type EmploymentProfileAmountUpdateWithoutJobClassificationInput = {
@@ -1049,9 +1229,11 @@ export type EmploymentProfileAmountUpdateWithoutJobClassificationInput = {
   prorateFirstYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   prorateFinalYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  sourceClause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.EmploymentProfileVersionUpdateOneRequiredWithoutAmountsNestedInput
   leaveType?: Prisma.LeaveTypeUpdateOneRequiredWithoutProfileAmountsNestedInput
   balances?: Prisma.EmployeeLeaveBalanceUpdateManyWithoutProfileAmountNestedInput
+  source?: Prisma.PolicySourceUpdateOneWithoutAmountsNestedInput
 }
 
 export type EmploymentProfileAmountUncheckedUpdateWithoutJobClassificationInput = {
@@ -1066,6 +1248,8 @@ export type EmploymentProfileAmountUncheckedUpdateWithoutJobClassificationInput 
   prorateFirstYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   prorateFinalYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  sourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceClause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balances?: Prisma.EmployeeLeaveBalanceUncheckedUpdateManyWithoutProfileAmountNestedInput
 }
 
@@ -1081,6 +1265,8 @@ export type EmploymentProfileAmountUncheckedUpdateManyWithoutJobClassificationIn
   prorateFirstYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   prorateFinalYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  sourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceClause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type EmploymentProfileAmountCreateManyVersionInput = {
@@ -1095,6 +1281,8 @@ export type EmploymentProfileAmountCreateManyVersionInput = {
   prorateFirstYear?: boolean
   prorateFinalYear?: boolean
   sortOrder?: number
+  sourceId?: string | null
+  sourceClause?: string | null
 }
 
 export type EmploymentProfileAmountUpdateWithoutVersionInput = {
@@ -1107,9 +1295,11 @@ export type EmploymentProfileAmountUpdateWithoutVersionInput = {
   prorateFirstYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   prorateFinalYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  sourceClause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveType?: Prisma.LeaveTypeUpdateOneRequiredWithoutProfileAmountsNestedInput
   jobClassification?: Prisma.JobClassificationUpdateOneWithoutProfileAmountsNestedInput
   balances?: Prisma.EmployeeLeaveBalanceUpdateManyWithoutProfileAmountNestedInput
+  source?: Prisma.PolicySourceUpdateOneWithoutAmountsNestedInput
 }
 
 export type EmploymentProfileAmountUncheckedUpdateWithoutVersionInput = {
@@ -1124,6 +1314,8 @@ export type EmploymentProfileAmountUncheckedUpdateWithoutVersionInput = {
   prorateFirstYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   prorateFinalYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  sourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceClause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   balances?: Prisma.EmployeeLeaveBalanceUncheckedUpdateManyWithoutProfileAmountNestedInput
 }
 
@@ -1139,6 +1331,74 @@ export type EmploymentProfileAmountUncheckedUpdateManyWithoutVersionInput = {
   prorateFirstYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   prorateFinalYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  sourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceClause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type EmploymentProfileAmountCreateManySourceInput = {
+  id?: string
+  versionId: string
+  leaveTypeId: string
+  daysPerYear: runtime.Decimal | runtime.DecimalJsLike | number | string
+  minimumServiceMonths?: number
+  maximumServiceMonths?: number | null
+  minimumSalary?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maximumSalary?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  jobClassificationId?: string | null
+  prorateFirstYear?: boolean
+  prorateFinalYear?: boolean
+  sortOrder?: number
+  sourceClause?: string | null
+}
+
+export type EmploymentProfileAmountUpdateWithoutSourceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  daysPerYear?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  minimumServiceMonths?: Prisma.IntFieldUpdateOperationsInput | number
+  maximumServiceMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  minimumSalary?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maximumSalary?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  prorateFirstYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  prorateFinalYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  sourceClause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  version?: Prisma.EmploymentProfileVersionUpdateOneRequiredWithoutAmountsNestedInput
+  leaveType?: Prisma.LeaveTypeUpdateOneRequiredWithoutProfileAmountsNestedInput
+  jobClassification?: Prisma.JobClassificationUpdateOneWithoutProfileAmountsNestedInput
+  balances?: Prisma.EmployeeLeaveBalanceUpdateManyWithoutProfileAmountNestedInput
+}
+
+export type EmploymentProfileAmountUncheckedUpdateWithoutSourceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  versionId?: Prisma.StringFieldUpdateOperationsInput | string
+  leaveTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  daysPerYear?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  minimumServiceMonths?: Prisma.IntFieldUpdateOperationsInput | number
+  maximumServiceMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  minimumSalary?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maximumSalary?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  jobClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prorateFirstYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  prorateFinalYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  sourceClause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  balances?: Prisma.EmployeeLeaveBalanceUncheckedUpdateManyWithoutProfileAmountNestedInput
+}
+
+export type EmploymentProfileAmountUncheckedUpdateManyWithoutSourceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  versionId?: Prisma.StringFieldUpdateOperationsInput | string
+  leaveTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  daysPerYear?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  minimumServiceMonths?: Prisma.IntFieldUpdateOperationsInput | number
+  maximumServiceMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  minimumSalary?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maximumSalary?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  jobClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prorateFirstYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  prorateFinalYear?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  sourceClause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -1185,10 +1445,13 @@ export type EmploymentProfileAmountSelect<ExtArgs extends runtime.Types.Extensio
   prorateFirstYear?: boolean
   prorateFinalYear?: boolean
   sortOrder?: boolean
+  sourceId?: boolean
+  sourceClause?: boolean
   version?: boolean | Prisma.EmploymentProfileVersionDefaultArgs<ExtArgs>
   leaveType?: boolean | Prisma.LeaveTypeDefaultArgs<ExtArgs>
   jobClassification?: boolean | Prisma.EmploymentProfileAmount$jobClassificationArgs<ExtArgs>
   balances?: boolean | Prisma.EmploymentProfileAmount$balancesArgs<ExtArgs>
+  source?: boolean | Prisma.EmploymentProfileAmount$sourceArgs<ExtArgs>
   _count?: boolean | Prisma.EmploymentProfileAmountCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["employmentProfileAmount"]>
 
@@ -1205,9 +1468,12 @@ export type EmploymentProfileAmountSelectCreateManyAndReturn<ExtArgs extends run
   prorateFirstYear?: boolean
   prorateFinalYear?: boolean
   sortOrder?: boolean
+  sourceId?: boolean
+  sourceClause?: boolean
   version?: boolean | Prisma.EmploymentProfileVersionDefaultArgs<ExtArgs>
   leaveType?: boolean | Prisma.LeaveTypeDefaultArgs<ExtArgs>
   jobClassification?: boolean | Prisma.EmploymentProfileAmount$jobClassificationArgs<ExtArgs>
+  source?: boolean | Prisma.EmploymentProfileAmount$sourceArgs<ExtArgs>
 }, ExtArgs["result"]["employmentProfileAmount"]>
 
 export type EmploymentProfileAmountSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1223,9 +1489,12 @@ export type EmploymentProfileAmountSelectUpdateManyAndReturn<ExtArgs extends run
   prorateFirstYear?: boolean
   prorateFinalYear?: boolean
   sortOrder?: boolean
+  sourceId?: boolean
+  sourceClause?: boolean
   version?: boolean | Prisma.EmploymentProfileVersionDefaultArgs<ExtArgs>
   leaveType?: boolean | Prisma.LeaveTypeDefaultArgs<ExtArgs>
   jobClassification?: boolean | Prisma.EmploymentProfileAmount$jobClassificationArgs<ExtArgs>
+  source?: boolean | Prisma.EmploymentProfileAmount$sourceArgs<ExtArgs>
 }, ExtArgs["result"]["employmentProfileAmount"]>
 
 export type EmploymentProfileAmountSelectScalar = {
@@ -1241,25 +1510,30 @@ export type EmploymentProfileAmountSelectScalar = {
   prorateFirstYear?: boolean
   prorateFinalYear?: boolean
   sortOrder?: boolean
+  sourceId?: boolean
+  sourceClause?: boolean
 }
 
-export type EmploymentProfileAmountOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "versionId" | "leaveTypeId" | "daysPerYear" | "minimumServiceMonths" | "maximumServiceMonths" | "minimumSalary" | "maximumSalary" | "jobClassificationId" | "prorateFirstYear" | "prorateFinalYear" | "sortOrder", ExtArgs["result"]["employmentProfileAmount"]>
+export type EmploymentProfileAmountOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "versionId" | "leaveTypeId" | "daysPerYear" | "minimumServiceMonths" | "maximumServiceMonths" | "minimumSalary" | "maximumSalary" | "jobClassificationId" | "prorateFirstYear" | "prorateFinalYear" | "sortOrder" | "sourceId" | "sourceClause", ExtArgs["result"]["employmentProfileAmount"]>
 export type EmploymentProfileAmountInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   version?: boolean | Prisma.EmploymentProfileVersionDefaultArgs<ExtArgs>
   leaveType?: boolean | Prisma.LeaveTypeDefaultArgs<ExtArgs>
   jobClassification?: boolean | Prisma.EmploymentProfileAmount$jobClassificationArgs<ExtArgs>
   balances?: boolean | Prisma.EmploymentProfileAmount$balancesArgs<ExtArgs>
+  source?: boolean | Prisma.EmploymentProfileAmount$sourceArgs<ExtArgs>
   _count?: boolean | Prisma.EmploymentProfileAmountCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type EmploymentProfileAmountIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   version?: boolean | Prisma.EmploymentProfileVersionDefaultArgs<ExtArgs>
   leaveType?: boolean | Prisma.LeaveTypeDefaultArgs<ExtArgs>
   jobClassification?: boolean | Prisma.EmploymentProfileAmount$jobClassificationArgs<ExtArgs>
+  source?: boolean | Prisma.EmploymentProfileAmount$sourceArgs<ExtArgs>
 }
 export type EmploymentProfileAmountIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   version?: boolean | Prisma.EmploymentProfileVersionDefaultArgs<ExtArgs>
   leaveType?: boolean | Prisma.LeaveTypeDefaultArgs<ExtArgs>
   jobClassification?: boolean | Prisma.EmploymentProfileAmount$jobClassificationArgs<ExtArgs>
+  source?: boolean | Prisma.EmploymentProfileAmount$sourceArgs<ExtArgs>
 }
 
 export type $EmploymentProfileAmountPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1269,6 +1543,7 @@ export type $EmploymentProfileAmountPayload<ExtArgs extends runtime.Types.Extens
     leaveType: Prisma.$LeaveTypePayload<ExtArgs>
     jobClassification: Prisma.$JobClassificationPayload<ExtArgs> | null
     balances: Prisma.$EmployeeLeaveBalancePayload<ExtArgs>[]
+    source: Prisma.$PolicySourcePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1292,6 +1567,12 @@ export type $EmploymentProfileAmountPayload<ExtArgs extends runtime.Types.Extens
     prorateFirstYear: boolean
     prorateFinalYear: boolean
     sortOrder: number
+    /**
+     * Where the number comes from; null = not said. A draft that cites a
+     * source nobody has checked can't be activated.
+     */
+    sourceId: string | null
+    sourceClause: string | null
   }, ExtArgs["result"]["employmentProfileAmount"]>
   composites: {}
 }
@@ -1690,6 +1971,7 @@ export interface Prisma__EmploymentProfileAmountClient<T, Null = never, ExtArgs 
   leaveType<T extends Prisma.LeaveTypeDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveTypeDefaultArgs<ExtArgs>>): Prisma.Prisma__LeaveTypeClient<runtime.Types.Result.GetResult<Prisma.$LeaveTypePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   jobClassification<T extends Prisma.EmploymentProfileAmount$jobClassificationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmploymentProfileAmount$jobClassificationArgs<ExtArgs>>): Prisma.Prisma__JobClassificationClient<runtime.Types.Result.GetResult<Prisma.$JobClassificationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   balances<T extends Prisma.EmploymentProfileAmount$balancesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmploymentProfileAmount$balancesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeLeaveBalancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  source<T extends Prisma.EmploymentProfileAmount$sourceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmploymentProfileAmount$sourceArgs<ExtArgs>>): Prisma.Prisma__PolicySourceClient<runtime.Types.Result.GetResult<Prisma.$PolicySourcePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1731,6 +2013,8 @@ export interface EmploymentProfileAmountFieldRefs {
   readonly prorateFirstYear: Prisma.FieldRef<"EmploymentProfileAmount", 'Boolean'>
   readonly prorateFinalYear: Prisma.FieldRef<"EmploymentProfileAmount", 'Boolean'>
   readonly sortOrder: Prisma.FieldRef<"EmploymentProfileAmount", 'Int'>
+  readonly sourceId: Prisma.FieldRef<"EmploymentProfileAmount", 'String'>
+  readonly sourceClause: Prisma.FieldRef<"EmploymentProfileAmount", 'String'>
 }
     
 
@@ -2172,6 +2456,25 @@ export type EmploymentProfileAmount$balancesArgs<ExtArgs extends runtime.Types.E
   take?: number
   skip?: number
   distinct?: Prisma.EmployeeLeaveBalanceScalarFieldEnum | Prisma.EmployeeLeaveBalanceScalarFieldEnum[]
+}
+
+/**
+ * EmploymentProfileAmount.source
+ */
+export type EmploymentProfileAmount$sourceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PolicySource
+   */
+  select?: Prisma.PolicySourceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PolicySource
+   */
+  omit?: Prisma.PolicySourceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PolicySourceInclude<ExtArgs> | null
+  where?: Prisma.PolicySourceWhereInput
 }
 
 /**

@@ -1733,3 +1733,13 @@ export type EmploymentProfileAmount = Prisma.EmploymentProfileAmountModel
  * person (trigger in the migration). Nobody has one until HR gives it.
  */
 export type EmployeeProfileAssignment = Prisma.EmployeeProfileAssignmentModel
+/**
+ * Model PolicySource
+ * An Act, circular, agreement or decision that leave rules rely on.
+ */
+export type PolicySource = Prisma.PolicySourceModel
+/**
+ * Model PolicySourceLink
+ * One rule that relies on a source: exactly one of the three (CHECK in the migration).
+ */
+export type PolicySourceLink = Prisma.PolicySourceLinkModel

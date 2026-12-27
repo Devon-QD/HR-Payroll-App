@@ -21,6 +21,8 @@ export const profileAmountSelect = {
   jobClassificationId: true,
   prorateFirstYear: true,
   prorateFinalYear: true,
+  sourceId: true,
+  sourceClause: true,
 } as const satisfies Prisma.EmploymentProfileAmountSelect;
 
 export function toProfileAmount(row: Pick<EmploymentProfileAmount, keyof typeof profileAmountSelect>): ProfileAmount {

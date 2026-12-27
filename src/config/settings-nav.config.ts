@@ -252,6 +252,14 @@ export const settingsGroups: readonly SettingsGroup[] = [
         anyOf: LEAVE_MANAGE,
       },
       {
+        label: "Policy sources",
+        description:
+          "The Acts, circulars and agreements your leave rules rely on, and whether HR has checked them.",
+        href: "/people/leave/sources",
+        icon: BookOpenCheck,
+        anyOf: LEAVE_MANAGE,
+      },
+      {
         label: "Leave documents",
         description:
           "The documents leave types can ask for, such as a medical certificate.",

@@ -13,6 +13,7 @@ import { EmploymentProfilePeople } from "@/src/modules/hr/components/employment-
 import { EmploymentProfileVersionEditor } from "@/src/modules/hr/components/employment-profile-version-editor";
 import { ProfileBalanceChanges } from "@/src/modules/hr/components/profile-balance-changes";
 import { getEmploymentProfile, getProfileJobClasses, getProfileLeaveTypes, getProfilePeople } from "@/src/modules/hr/data/get-employment-profiles";
+import { getCitableSources } from "@/src/modules/hr/data/get-policy-sources";
 import { requireLeaveManageAccess } from "@/src/modules/hr/data/require-people-access";
 import { describeProfileAmount } from "@/src/modules/hr/lib/profile-amount";
 import { planProfileBalances } from "@/src/modules/hr/services/profile-balances";
@@ -29,7 +30,8 @@ export default async function EmploymentProfilePage({ params }: { params: Promis
   const profile = await getEmploymentProfile(organizationId, profileId);
   if (!profile) return <NotFoundState />;
   const today = todayIsoDate();
-  const [leaveTypes, people, jobClasses] = await Promise.all([getProfileLeaveTypes(organizationId), getProfilePeople(organizationId, today), getProfileJobClasses(organizationId)]);
+  const [leaveTypes, people, jobClasses, sources] = await Promise.all([getProfileLeaveTypes(organizationId), getProfilePeople(organizationId, today), getProfileJobClasses(organizationId), getCitableSources(organizationId)]);
+  const sourceTitle = new Map(sources.map((row) => [row.id, row.title]));
   const jobClassName = new Map(jobClasses.map((row) => [row.id, row.name]));
   const typeName = new Map(leaveTypes.map((type) => [type.id, type.name]));
   const draft = profile.versions.find((version) => version.status === "DRAFT");
@@ -54,7 +56,7 @@ export default async function EmploymentProfilePage({ params }: { params: Promis
         </section>
 
         {draft ? (
-          <EmploymentProfileVersionEditor key={draft.id} versionId={draft.id} version={draft.version} initial={draft.leave} initialAmounts={draft.amounts} jobClasses={jobClasses} leaveTypes={leaveTypes} people={under} today={today} />
+          <EmploymentProfileVersionEditor key={draft.id} versionId={draft.id} version={draft.version} initial={draft.leave} initialAmounts={draft.amounts} jobClasses={jobClasses} sources={sources} versionSourceIds={draft.sources.map((row) => row.sourceId)} leaveTypes={leaveTypes} people={under} today={today} />
         ) : profile.isArchived ? null : (
           <NewEmploymentProfileDraftButton profileId={profile.id} label={history.length > 0 ? "Start a new version" : "Start a draft"} />
         )}
@@ -108,9 +110,23 @@ export default async function EmploymentProfilePage({ params }: { params: Promis
                           {version.amounts.map((row) => (
                             <li key={row.id}>
                               {typeName.get(row.leaveTypeId) ?? "A removed leave type"}: {describeProfileAmount(row, row.jobClassificationId ? jobClassName.get(row.jobClassificationId) : null)}
+                              {row.sourceId ? <> · <Link href={`/people/leave/sources/${row.sourceId}`} className="text-primary hover:underline">{sourceTitle.get(row.sourceId)}</Link>{row.sourceClause ? ` (${row.sourceClause})` : ""}</> : null}
                             </li>
                           ))}
                         </ul>
+                      ) : null}
+                      {version.sources.length > 0 ? (
+                        <p className="text-muted-foreground">
+                          Relies on{" "}
+                          {version.sources.map((row, index) => (
+                            <span key={row.sourceId}>
+                              {index > 0 ? ", " : ""}
+                              <Link href={`/people/leave/sources/${row.sourceId}`} className="text-primary hover:underline">{sourceTitle.get(row.sourceId)}</Link>
+                              {row.clause ? ` (${row.clause})` : ""}
+                            </span>
+                          ))}
+                          .
+                        </p>
                       ) : null}
                       {version.activatedByName ? <p className="text-muted-foreground">Activated by {version.activatedByName}.</p> : null}
                       {version.changeNote ? <p className="text-muted-foreground">Note: {version.changeNote}</p> : null}

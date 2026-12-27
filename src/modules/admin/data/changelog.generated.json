@@ -1,5 +1,40 @@
 [
   {
+    "version": "v0.276.0",
+    "title": "The documents behind leave rules",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "For HR and leave administrators"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Policy sources.** Settings → Policy sources lists the Acts, regulations, circulars and agreements your leave rules rely on, with dates, a link or the document, and whether HR has checked it.",
+                "children": []
+              },
+              {
+                "text": "**Where a number comes from.** Each number of days on an employment profile can name its source and clause. A source shows every rule that relies on it.",
+                "children": []
+              },
+              {
+                "text": "**Trinidad and Tobago templates.** Start a draft profile for contract, permanent, temporary, daily-rated, teaching, protective, health, Tobago House of Assembly or statutory staff.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-27",
+    "live": false
+  },
+  {
     "version": "v0.275.0",
     "title": "Contracts that follow each other",
     "sections": [

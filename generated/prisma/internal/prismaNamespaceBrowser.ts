@@ -347,7 +347,9 @@ export const ModelName = {
   EmploymentProfileVersion: 'EmploymentProfileVersion',
   EmploymentProfileLeave: 'EmploymentProfileLeave',
   EmploymentProfileAmount: 'EmploymentProfileAmount',
-  EmployeeProfileAssignment: 'EmployeeProfileAssignment'
+  EmployeeProfileAssignment: 'EmployeeProfileAssignment',
+  PolicySource: 'PolicySource',
+  PolicySourceLink: 'PolicySourceLink'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -6511,7 +6513,9 @@ export const EmploymentProfileAmountScalarFieldEnum = {
   jobClassificationId: 'jobClassificationId',
   prorateFirstYear: 'prorateFirstYear',
   prorateFinalYear: 'prorateFinalYear',
-  sortOrder: 'sortOrder'
+  sortOrder: 'sortOrder',
+  sourceId: 'sourceId',
+  sourceClause: 'sourceClause'
 } as const
 
 export type EmploymentProfileAmountScalarFieldEnum = (typeof EmploymentProfileAmountScalarFieldEnum)[keyof typeof EmploymentProfileAmountScalarFieldEnum]
@@ -6530,6 +6534,49 @@ export const EmployeeProfileAssignmentScalarFieldEnum = {
 } as const
 
 export type EmployeeProfileAssignmentScalarFieldEnum = (typeof EmployeeProfileAssignmentScalarFieldEnum)[keyof typeof EmployeeProfileAssignmentScalarFieldEnum]
+
+
+export const PolicySourceScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  kind: 'kind',
+  title: 'title',
+  referenceNumber: 'referenceNumber',
+  issuingAuthority: 'issuingAuthority',
+  appliesTo: 'appliesTo',
+  issuedOn: 'issuedOn',
+  effectiveFrom: 'effectiveFrom',
+  endsOn: 'endsOn',
+  link: 'link',
+  notes: 'notes',
+  status: 'status',
+  checkedByUserId: 'checkedByUserId',
+  checkedAt: 'checkedAt',
+  fileStorageKey: 'fileStorageKey',
+  fileName: 'fileName',
+  fileMimeType: 'fileMimeType',
+  fileSize: 'fileSize',
+  isArchived: 'isArchived',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PolicySourceScalarFieldEnum = (typeof PolicySourceScalarFieldEnum)[keyof typeof PolicySourceScalarFieldEnum]
+
+
+export const PolicySourceLinkScalarFieldEnum = {
+  id: 'id',
+  sourceId: 'sourceId',
+  leaveTypeId: 'leaveTypeId',
+  profileVersionId: 'profileVersionId',
+  sickPolicyVersionId: 'sickPolicyVersionId',
+  clause: 'clause',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type PolicySourceLinkScalarFieldEnum = (typeof PolicySourceLinkScalarFieldEnum)[keyof typeof PolicySourceLinkScalarFieldEnum]
 
 
 export const SortOrder = {

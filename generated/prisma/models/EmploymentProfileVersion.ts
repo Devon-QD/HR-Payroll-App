@@ -268,6 +268,7 @@ export type EmploymentProfileVersionWhereInput = {
   profile?: Prisma.XOR<Prisma.EmploymentProfileScalarRelationFilter, Prisma.EmploymentProfileWhereInput>
   leave?: Prisma.EmploymentProfileLeaveListRelationFilter
   amounts?: Prisma.EmploymentProfileAmountListRelationFilter
+  sourceLinks?: Prisma.PolicySourceLinkListRelationFilter
 }
 
 export type EmploymentProfileVersionOrderByWithRelationInput = {
@@ -285,6 +286,7 @@ export type EmploymentProfileVersionOrderByWithRelationInput = {
   profile?: Prisma.EmploymentProfileOrderByWithRelationInput
   leave?: Prisma.EmploymentProfileLeaveOrderByRelationAggregateInput
   amounts?: Prisma.EmploymentProfileAmountOrderByRelationAggregateInput
+  sourceLinks?: Prisma.PolicySourceLinkOrderByRelationAggregateInput
 }
 
 export type EmploymentProfileVersionWhereUniqueInput = Prisma.AtLeast<{
@@ -307,6 +309,7 @@ export type EmploymentProfileVersionWhereUniqueInput = Prisma.AtLeast<{
   profile?: Prisma.XOR<Prisma.EmploymentProfileScalarRelationFilter, Prisma.EmploymentProfileWhereInput>
   leave?: Prisma.EmploymentProfileLeaveListRelationFilter
   amounts?: Prisma.EmploymentProfileAmountListRelationFilter
+  sourceLinks?: Prisma.PolicySourceLinkListRelationFilter
 }, "id" | "profileId_version" | "profileId_effectiveFrom">
 
 export type EmploymentProfileVersionOrderByWithAggregationInput = {
@@ -359,6 +362,7 @@ export type EmploymentProfileVersionCreateInput = {
   profile: Prisma.EmploymentProfileCreateNestedOneWithoutVersionsInput
   leave?: Prisma.EmploymentProfileLeaveCreateNestedManyWithoutVersionInput
   amounts?: Prisma.EmploymentProfileAmountCreateNestedManyWithoutVersionInput
+  sourceLinks?: Prisma.PolicySourceLinkCreateNestedManyWithoutProfileVersionInput
 }
 
 export type EmploymentProfileVersionUncheckedCreateInput = {
@@ -375,6 +379,7 @@ export type EmploymentProfileVersionUncheckedCreateInput = {
   updatedAt?: Date | string
   leave?: Prisma.EmploymentProfileLeaveUncheckedCreateNestedManyWithoutVersionInput
   amounts?: Prisma.EmploymentProfileAmountUncheckedCreateNestedManyWithoutVersionInput
+  sourceLinks?: Prisma.PolicySourceLinkUncheckedCreateNestedManyWithoutProfileVersionInput
 }
 
 export type EmploymentProfileVersionUpdateInput = {
@@ -391,6 +396,7 @@ export type EmploymentProfileVersionUpdateInput = {
   profile?: Prisma.EmploymentProfileUpdateOneRequiredWithoutVersionsNestedInput
   leave?: Prisma.EmploymentProfileLeaveUpdateManyWithoutVersionNestedInput
   amounts?: Prisma.EmploymentProfileAmountUpdateManyWithoutVersionNestedInput
+  sourceLinks?: Prisma.PolicySourceLinkUpdateManyWithoutProfileVersionNestedInput
 }
 
 export type EmploymentProfileVersionUncheckedUpdateInput = {
@@ -407,6 +413,7 @@ export type EmploymentProfileVersionUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   leave?: Prisma.EmploymentProfileLeaveUncheckedUpdateManyWithoutVersionNestedInput
   amounts?: Prisma.EmploymentProfileAmountUncheckedUpdateManyWithoutVersionNestedInput
+  sourceLinks?: Prisma.PolicySourceLinkUncheckedUpdateManyWithoutProfileVersionNestedInput
 }
 
 export type EmploymentProfileVersionCreateManyInput = {
@@ -525,6 +532,11 @@ export type EmploymentProfileVersionScalarRelationFilter = {
   isNot?: Prisma.EmploymentProfileVersionWhereInput
 }
 
+export type EmploymentProfileVersionNullableScalarRelationFilter = {
+  is?: Prisma.EmploymentProfileVersionWhereInput | null
+  isNot?: Prisma.EmploymentProfileVersionWhereInput | null
+}
+
 export type EmploymentProfileVersionCreateNestedManyWithoutProfileInput = {
   create?: Prisma.XOR<Prisma.EmploymentProfileVersionCreateWithoutProfileInput, Prisma.EmploymentProfileVersionUncheckedCreateWithoutProfileInput> | Prisma.EmploymentProfileVersionCreateWithoutProfileInput[] | Prisma.EmploymentProfileVersionUncheckedCreateWithoutProfileInput[]
   connectOrCreate?: Prisma.EmploymentProfileVersionCreateOrConnectWithoutProfileInput | Prisma.EmploymentProfileVersionCreateOrConnectWithoutProfileInput[]
@@ -599,6 +611,22 @@ export type EmploymentProfileVersionUpdateOneRequiredWithoutAmountsNestedInput =
   update?: Prisma.XOR<Prisma.XOR<Prisma.EmploymentProfileVersionUpdateToOneWithWhereWithoutAmountsInput, Prisma.EmploymentProfileVersionUpdateWithoutAmountsInput>, Prisma.EmploymentProfileVersionUncheckedUpdateWithoutAmountsInput>
 }
 
+export type EmploymentProfileVersionCreateNestedOneWithoutSourceLinksInput = {
+  create?: Prisma.XOR<Prisma.EmploymentProfileVersionCreateWithoutSourceLinksInput, Prisma.EmploymentProfileVersionUncheckedCreateWithoutSourceLinksInput>
+  connectOrCreate?: Prisma.EmploymentProfileVersionCreateOrConnectWithoutSourceLinksInput
+  connect?: Prisma.EmploymentProfileVersionWhereUniqueInput
+}
+
+export type EmploymentProfileVersionUpdateOneWithoutSourceLinksNestedInput = {
+  create?: Prisma.XOR<Prisma.EmploymentProfileVersionCreateWithoutSourceLinksInput, Prisma.EmploymentProfileVersionUncheckedCreateWithoutSourceLinksInput>
+  connectOrCreate?: Prisma.EmploymentProfileVersionCreateOrConnectWithoutSourceLinksInput
+  upsert?: Prisma.EmploymentProfileVersionUpsertWithoutSourceLinksInput
+  disconnect?: Prisma.EmploymentProfileVersionWhereInput | boolean
+  delete?: Prisma.EmploymentProfileVersionWhereInput | boolean
+  connect?: Prisma.EmploymentProfileVersionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EmploymentProfileVersionUpdateToOneWithWhereWithoutSourceLinksInput, Prisma.EmploymentProfileVersionUpdateWithoutSourceLinksInput>, Prisma.EmploymentProfileVersionUncheckedUpdateWithoutSourceLinksInput>
+}
+
 export type EmploymentProfileVersionCreateWithoutProfileInput = {
   id?: string
   version: number
@@ -612,6 +640,7 @@ export type EmploymentProfileVersionCreateWithoutProfileInput = {
   updatedAt?: Date | string
   leave?: Prisma.EmploymentProfileLeaveCreateNestedManyWithoutVersionInput
   amounts?: Prisma.EmploymentProfileAmountCreateNestedManyWithoutVersionInput
+  sourceLinks?: Prisma.PolicySourceLinkCreateNestedManyWithoutProfileVersionInput
 }
 
 export type EmploymentProfileVersionUncheckedCreateWithoutProfileInput = {
@@ -627,6 +656,7 @@ export type EmploymentProfileVersionUncheckedCreateWithoutProfileInput = {
   updatedAt?: Date | string
   leave?: Prisma.EmploymentProfileLeaveUncheckedCreateNestedManyWithoutVersionInput
   amounts?: Prisma.EmploymentProfileAmountUncheckedCreateNestedManyWithoutVersionInput
+  sourceLinks?: Prisma.PolicySourceLinkUncheckedCreateNestedManyWithoutProfileVersionInput
 }
 
 export type EmploymentProfileVersionCreateOrConnectWithoutProfileInput = {
@@ -685,6 +715,7 @@ export type EmploymentProfileVersionCreateWithoutLeaveInput = {
   updatedAt?: Date | string
   profile: Prisma.EmploymentProfileCreateNestedOneWithoutVersionsInput
   amounts?: Prisma.EmploymentProfileAmountCreateNestedManyWithoutVersionInput
+  sourceLinks?: Prisma.PolicySourceLinkCreateNestedManyWithoutProfileVersionInput
 }
 
 export type EmploymentProfileVersionUncheckedCreateWithoutLeaveInput = {
@@ -700,6 +731,7 @@ export type EmploymentProfileVersionUncheckedCreateWithoutLeaveInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   amounts?: Prisma.EmploymentProfileAmountUncheckedCreateNestedManyWithoutVersionInput
+  sourceLinks?: Prisma.PolicySourceLinkUncheckedCreateNestedManyWithoutProfileVersionInput
 }
 
 export type EmploymentProfileVersionCreateOrConnectWithoutLeaveInput = {
@@ -731,6 +763,7 @@ export type EmploymentProfileVersionUpdateWithoutLeaveInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   profile?: Prisma.EmploymentProfileUpdateOneRequiredWithoutVersionsNestedInput
   amounts?: Prisma.EmploymentProfileAmountUpdateManyWithoutVersionNestedInput
+  sourceLinks?: Prisma.PolicySourceLinkUpdateManyWithoutProfileVersionNestedInput
 }
 
 export type EmploymentProfileVersionUncheckedUpdateWithoutLeaveInput = {
@@ -746,6 +779,7 @@ export type EmploymentProfileVersionUncheckedUpdateWithoutLeaveInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   amounts?: Prisma.EmploymentProfileAmountUncheckedUpdateManyWithoutVersionNestedInput
+  sourceLinks?: Prisma.PolicySourceLinkUncheckedUpdateManyWithoutProfileVersionNestedInput
 }
 
 export type EmploymentProfileVersionCreateWithoutAmountsInput = {
@@ -761,6 +795,7 @@ export type EmploymentProfileVersionCreateWithoutAmountsInput = {
   updatedAt?: Date | string
   profile: Prisma.EmploymentProfileCreateNestedOneWithoutVersionsInput
   leave?: Prisma.EmploymentProfileLeaveCreateNestedManyWithoutVersionInput
+  sourceLinks?: Prisma.PolicySourceLinkCreateNestedManyWithoutProfileVersionInput
 }
 
 export type EmploymentProfileVersionUncheckedCreateWithoutAmountsInput = {
@@ -776,6 +811,7 @@ export type EmploymentProfileVersionUncheckedCreateWithoutAmountsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   leave?: Prisma.EmploymentProfileLeaveUncheckedCreateNestedManyWithoutVersionInput
+  sourceLinks?: Prisma.PolicySourceLinkUncheckedCreateNestedManyWithoutProfileVersionInput
 }
 
 export type EmploymentProfileVersionCreateOrConnectWithoutAmountsInput = {
@@ -807,6 +843,7 @@ export type EmploymentProfileVersionUpdateWithoutAmountsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   profile?: Prisma.EmploymentProfileUpdateOneRequiredWithoutVersionsNestedInput
   leave?: Prisma.EmploymentProfileLeaveUpdateManyWithoutVersionNestedInput
+  sourceLinks?: Prisma.PolicySourceLinkUpdateManyWithoutProfileVersionNestedInput
 }
 
 export type EmploymentProfileVersionUncheckedUpdateWithoutAmountsInput = {
@@ -822,6 +859,87 @@ export type EmploymentProfileVersionUncheckedUpdateWithoutAmountsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   leave?: Prisma.EmploymentProfileLeaveUncheckedUpdateManyWithoutVersionNestedInput
+  sourceLinks?: Prisma.PolicySourceLinkUncheckedUpdateManyWithoutProfileVersionNestedInput
+}
+
+export type EmploymentProfileVersionCreateWithoutSourceLinksInput = {
+  id?: string
+  version: number
+  status?: $Enums.EmploymentProfileVersionStatus
+  changeNote?: string | null
+  effectiveFrom?: Date | string | null
+  createdByUserId?: string | null
+  activatedByUserId?: string | null
+  activatedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  profile: Prisma.EmploymentProfileCreateNestedOneWithoutVersionsInput
+  leave?: Prisma.EmploymentProfileLeaveCreateNestedManyWithoutVersionInput
+  amounts?: Prisma.EmploymentProfileAmountCreateNestedManyWithoutVersionInput
+}
+
+export type EmploymentProfileVersionUncheckedCreateWithoutSourceLinksInput = {
+  id?: string
+  profileId: string
+  version: number
+  status?: $Enums.EmploymentProfileVersionStatus
+  changeNote?: string | null
+  effectiveFrom?: Date | string | null
+  createdByUserId?: string | null
+  activatedByUserId?: string | null
+  activatedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  leave?: Prisma.EmploymentProfileLeaveUncheckedCreateNestedManyWithoutVersionInput
+  amounts?: Prisma.EmploymentProfileAmountUncheckedCreateNestedManyWithoutVersionInput
+}
+
+export type EmploymentProfileVersionCreateOrConnectWithoutSourceLinksInput = {
+  where: Prisma.EmploymentProfileVersionWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmploymentProfileVersionCreateWithoutSourceLinksInput, Prisma.EmploymentProfileVersionUncheckedCreateWithoutSourceLinksInput>
+}
+
+export type EmploymentProfileVersionUpsertWithoutSourceLinksInput = {
+  update: Prisma.XOR<Prisma.EmploymentProfileVersionUpdateWithoutSourceLinksInput, Prisma.EmploymentProfileVersionUncheckedUpdateWithoutSourceLinksInput>
+  create: Prisma.XOR<Prisma.EmploymentProfileVersionCreateWithoutSourceLinksInput, Prisma.EmploymentProfileVersionUncheckedCreateWithoutSourceLinksInput>
+  where?: Prisma.EmploymentProfileVersionWhereInput
+}
+
+export type EmploymentProfileVersionUpdateToOneWithWhereWithoutSourceLinksInput = {
+  where?: Prisma.EmploymentProfileVersionWhereInput
+  data: Prisma.XOR<Prisma.EmploymentProfileVersionUpdateWithoutSourceLinksInput, Prisma.EmploymentProfileVersionUncheckedUpdateWithoutSourceLinksInput>
+}
+
+export type EmploymentProfileVersionUpdateWithoutSourceLinksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumEmploymentProfileVersionStatusFieldUpdateOperationsInput | $Enums.EmploymentProfileVersionStatus
+  changeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  profile?: Prisma.EmploymentProfileUpdateOneRequiredWithoutVersionsNestedInput
+  leave?: Prisma.EmploymentProfileLeaveUpdateManyWithoutVersionNestedInput
+  amounts?: Prisma.EmploymentProfileAmountUpdateManyWithoutVersionNestedInput
+}
+
+export type EmploymentProfileVersionUncheckedUpdateWithoutSourceLinksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  profileId?: Prisma.StringFieldUpdateOperationsInput | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumEmploymentProfileVersionStatusFieldUpdateOperationsInput | $Enums.EmploymentProfileVersionStatus
+  changeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  leave?: Prisma.EmploymentProfileLeaveUncheckedUpdateManyWithoutVersionNestedInput
+  amounts?: Prisma.EmploymentProfileAmountUncheckedUpdateManyWithoutVersionNestedInput
 }
 
 export type EmploymentProfileVersionCreateManyProfileInput = {
@@ -850,6 +968,7 @@ export type EmploymentProfileVersionUpdateWithoutProfileInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   leave?: Prisma.EmploymentProfileLeaveUpdateManyWithoutVersionNestedInput
   amounts?: Prisma.EmploymentProfileAmountUpdateManyWithoutVersionNestedInput
+  sourceLinks?: Prisma.PolicySourceLinkUpdateManyWithoutProfileVersionNestedInput
 }
 
 export type EmploymentProfileVersionUncheckedUpdateWithoutProfileInput = {
@@ -865,6 +984,7 @@ export type EmploymentProfileVersionUncheckedUpdateWithoutProfileInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   leave?: Prisma.EmploymentProfileLeaveUncheckedUpdateManyWithoutVersionNestedInput
   amounts?: Prisma.EmploymentProfileAmountUncheckedUpdateManyWithoutVersionNestedInput
+  sourceLinks?: Prisma.PolicySourceLinkUncheckedUpdateManyWithoutProfileVersionNestedInput
 }
 
 export type EmploymentProfileVersionUncheckedUpdateManyWithoutProfileInput = {
@@ -888,11 +1008,13 @@ export type EmploymentProfileVersionUncheckedUpdateManyWithoutProfileInput = {
 export type EmploymentProfileVersionCountOutputType = {
   leave: number
   amounts: number
+  sourceLinks: number
 }
 
 export type EmploymentProfileVersionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   leave?: boolean | EmploymentProfileVersionCountOutputTypeCountLeaveArgs
   amounts?: boolean | EmploymentProfileVersionCountOutputTypeCountAmountsArgs
+  sourceLinks?: boolean | EmploymentProfileVersionCountOutputTypeCountSourceLinksArgs
 }
 
 /**
@@ -919,6 +1041,13 @@ export type EmploymentProfileVersionCountOutputTypeCountAmountsArgs<ExtArgs exte
   where?: Prisma.EmploymentProfileAmountWhereInput
 }
 
+/**
+ * EmploymentProfileVersionCountOutputType without action
+ */
+export type EmploymentProfileVersionCountOutputTypeCountSourceLinksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PolicySourceLinkWhereInput
+}
+
 
 export type EmploymentProfileVersionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -935,6 +1064,7 @@ export type EmploymentProfileVersionSelect<ExtArgs extends runtime.Types.Extensi
   profile?: boolean | Prisma.EmploymentProfileDefaultArgs<ExtArgs>
   leave?: boolean | Prisma.EmploymentProfileVersion$leaveArgs<ExtArgs>
   amounts?: boolean | Prisma.EmploymentProfileVersion$amountsArgs<ExtArgs>
+  sourceLinks?: boolean | Prisma.EmploymentProfileVersion$sourceLinksArgs<ExtArgs>
   _count?: boolean | Prisma.EmploymentProfileVersionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["employmentProfileVersion"]>
 
@@ -987,6 +1117,7 @@ export type EmploymentProfileVersionInclude<ExtArgs extends runtime.Types.Extens
   profile?: boolean | Prisma.EmploymentProfileDefaultArgs<ExtArgs>
   leave?: boolean | Prisma.EmploymentProfileVersion$leaveArgs<ExtArgs>
   amounts?: boolean | Prisma.EmploymentProfileVersion$amountsArgs<ExtArgs>
+  sourceLinks?: boolean | Prisma.EmploymentProfileVersion$sourceLinksArgs<ExtArgs>
   _count?: boolean | Prisma.EmploymentProfileVersionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type EmploymentProfileVersionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1002,6 +1133,7 @@ export type $EmploymentProfileVersionPayload<ExtArgs extends runtime.Types.Exten
     profile: Prisma.$EmploymentProfilePayload<ExtArgs>
     leave: Prisma.$EmploymentProfileLeavePayload<ExtArgs>[]
     amounts: Prisma.$EmploymentProfileAmountPayload<ExtArgs>[]
+    sourceLinks: Prisma.$PolicySourceLinkPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1412,6 +1544,7 @@ export interface Prisma__EmploymentProfileVersionClient<T, Null = never, ExtArgs
   profile<T extends Prisma.EmploymentProfileDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmploymentProfileDefaultArgs<ExtArgs>>): Prisma.Prisma__EmploymentProfileClient<runtime.Types.Result.GetResult<Prisma.$EmploymentProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   leave<T extends Prisma.EmploymentProfileVersion$leaveArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmploymentProfileVersion$leaveArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmploymentProfileLeavePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   amounts<T extends Prisma.EmploymentProfileVersion$amountsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmploymentProfileVersion$amountsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmploymentProfileAmountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  sourceLinks<T extends Prisma.EmploymentProfileVersion$sourceLinksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmploymentProfileVersion$sourceLinksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PolicySourceLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1898,6 +2031,30 @@ export type EmploymentProfileVersion$amountsArgs<ExtArgs extends runtime.Types.E
   take?: number
   skip?: number
   distinct?: Prisma.EmploymentProfileAmountScalarFieldEnum | Prisma.EmploymentProfileAmountScalarFieldEnum[]
+}
+
+/**
+ * EmploymentProfileVersion.sourceLinks
+ */
+export type EmploymentProfileVersion$sourceLinksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PolicySourceLink
+   */
+  select?: Prisma.PolicySourceLinkSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PolicySourceLink
+   */
+  omit?: Prisma.PolicySourceLinkOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PolicySourceLinkInclude<ExtArgs> | null
+  where?: Prisma.PolicySourceLinkWhereInput
+  orderBy?: Prisma.PolicySourceLinkOrderByWithRelationInput | Prisma.PolicySourceLinkOrderByWithRelationInput[]
+  cursor?: Prisma.PolicySourceLinkWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PolicySourceLinkScalarFieldEnum | Prisma.PolicySourceLinkScalarFieldEnum[]
 }
 
 /**
