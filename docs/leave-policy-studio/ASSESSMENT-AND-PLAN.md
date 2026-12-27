@@ -66,7 +66,7 @@ Each step is its own release, with its own additive migration and tests.
 
 Sick leave recommendations (brief 7) already exist as sick policies and cases. Step 3 adds the profile as something a sick policy can cover; step 8 adds the occupational-injury review route.
 
-Step 8 waits for Workflow Studio step 4. Until then this branch leaves `src/modules/governance/**` alone, except for the leave name in `leave-subject.ts` and `leave-change-subject.ts` (display only).
+Workflow Studio step 4 (a route per leave type) is live in v0.272.0, so step 8 can go ahead. Before v0.272.0 this branch leaves `src/modules/governance/**` alone, except for the leave name in `leave-subject.ts` and `leave-change-subject.ts` (display only).
 
 ## 5. Step 1 design
 
