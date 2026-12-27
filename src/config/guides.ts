@@ -156,6 +156,17 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
     anyOf: ["leave.approve"],
     topics: [
       {
+        id: "rate-appraisal",
+        title: "Do an appraisal for someone in your team",
+        steps: [
+          "Open the appraisal from your To do. The six steps at the top show where it is and who acts next.",
+          "Rate each line. Your draft saves as you go, and the employee sees nothing until you both submit.",
+          "When both ratings are in, talk through any gap of 2 or more, then set the final ratings.",
+          "The employee accepts them or raises one query. Then you both sign, HR checks it and it is approved.",
+        ],
+        link: { label: "To do", href: "/notifications" },
+      },
+      {
         id: "team",
         title: "Your team",
         steps: [

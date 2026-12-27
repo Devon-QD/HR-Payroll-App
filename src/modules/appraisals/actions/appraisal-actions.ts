@@ -53,6 +53,8 @@ export type AppraisalFormState = {
   message: string;
   fieldErrors?: Record<string, string>;
   id?: string;
+  /** After a draft save: the new version, for the next save from the same page. */
+  updatedAt?: string;
 };
 
 const fail = (message: string, fieldErrors?: Record<string, string>): AppraisalFormState => ({ status: "error", message, fieldErrors });
@@ -557,11 +559,12 @@ export async function saveAppraisalRatings(_previous: AppraisalFormState, formDa
   };
 
   if (!submit) {
+    const savedAt = new Date();
     try {
       await prisma.$transaction(async (tx) => {
         await writeRatings(tx);
         // Touch the row so a stale tab is told someone saved since.
-        const touched = await tx.performanceAppraisal.updateMany({ where: { id: step.appraisalId, stage: "RATING", updatedAt: step.updatedAt }, data: { updatedAt: new Date() } });
+        const touched = await tx.performanceAppraisal.updateMany({ where: { id: step.appraisalId, stage: "RATING", updatedAt: step.updatedAt }, data: { updatedAt: savedAt } });
         if (touched.count !== 1) throw new Conflict();
       });
     } catch (error) {
@@ -569,7 +572,7 @@ export async function saveAppraisalRatings(_previous: AppraisalFormState, formDa
       throw error;
     }
     refresh(step.appraisalId);
-    return ok("Draft saved. Nobody else can see it until you submit.");
+    return { ...ok("Draft saved. Nobody else can see it until you submit."), updatedAt: savedAt.toISOString() };
   }
 
   const result = await runStep(step, { type: side === "employee" ? "EMPLOYEE_SUBMITTED" : "SUPERVISOR_SUBMITTED" }, async (tx, stage) => {
@@ -657,10 +660,11 @@ export async function finaliseAppraisal(_previous: AppraisalFormState, formData:
   };
 
   if (!submit) {
+    const savedAt = new Date();
     try {
       await prisma.$transaction(async (tx) => {
         await writeFinals(tx);
-        const touched = await tx.performanceAppraisal.updateMany({ where: { id: step.appraisalId, stage: "FINALISING", updatedAt: step.updatedAt }, data: texts });
+        const touched = await tx.performanceAppraisal.updateMany({ where: { id: step.appraisalId, stage: "FINALISING", updatedAt: step.updatedAt }, data: { ...texts, updatedAt: savedAt } });
         if (touched.count !== 1) throw new Conflict();
       });
     } catch (error) {
@@ -668,7 +672,7 @@ export async function finaliseAppraisal(_previous: AppraisalFormState, formData:
       throw error;
     }
     refresh(step.appraisalId);
-    return ok("Draft saved. The employee sees the final ratings only when you submit.");
+    return { ...ok("Draft saved. The employee sees the final ratings only when you submit."), updatedAt: savedAt.toISOString() };
   }
 
   const errors = validateFinalRatings(finals);

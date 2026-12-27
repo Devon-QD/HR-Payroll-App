@@ -3,7 +3,8 @@
 import { DEFAULT_HOURS_PER_DAY, type PayBasis } from "@/src/modules/payroll/lib/pay-basis";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FileSignature, Plus, Save } from "lucide-react";
+import { flushSync } from "react-dom";
+import { ArrowRight, FileSignature, Plus, Save } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -61,6 +62,8 @@ import {
   DepartmentStructureDialog,
   PositionStructureDialog,
 } from "@/src/modules/hr/components/organization-structure-dialogs";
+import { ContractCheck, ContractFormPart, ContractStepBar } from "@/src/modules/hr/components/contract-form-steps";
+import { contractSteps, stepForField, type ContractStep } from "@/src/modules/hr/lib/contract-form-steps";
 import {
   ContractAllowanceEditor,
   type ContractAllowanceInput,
@@ -335,7 +338,36 @@ export function EmploymentContractForm({
     if (saveIntentInputRef.current) {
       saveIntentInputRef.current.value = intent;
     }
+    if (!complete()) return;
     formRef.current?.requestSubmit();
+  }
+
+  // --- one part at a time
+  const steps = contractSteps(isInPlaceEdit);
+  const [step, setStep] = useState<ContractStep>("job");
+  const showStep = (next: ContractStep) => {
+    setStep(next);
+    window.scrollTo({ top: 0 });
+  };
+  /**
+   * Opens the part with the first box that is not right and points at it.
+   * The browser can't point at a box that is out of sight.
+   */
+  function complete(within?: ContractStep): boolean {
+    const scope = within ? formRef.current?.querySelector(`[data-contract-step="${within}"]`) : formRef.current;
+    const bad = [...(scope?.querySelectorAll<HTMLInputElement>("input, select, textarea") ?? [])].find((box) => !box.checkValidity());
+    if (!bad) return true;
+    const part = bad.closest<HTMLElement>("[data-contract-step]")?.dataset.contractStep as ContractStep | undefined;
+    if (part) flushSync(() => setStep(part));
+    bad.reportValidity();
+    return false;
+  }
+  // Refused: open the part that holds the first problem.
+  const [shownState, setShownState] = useState(state);
+  if (state !== shownState) {
+    setShownState(state);
+    const refused = Object.keys(state.fieldErrors ?? {})[0];
+    if (refused) setStep(stepForField(refused));
   }
 
   const [departments, setDepartments] = useState(initialDepartments);
@@ -736,6 +768,7 @@ export function EmploymentContractForm({
     if (state.status === "conflict") {
       toast.warning(state.message);
     }
+    if (state.fieldErrors) window.scrollTo({ top: 0 });
   }, [state]);
 
   const employee = history.employee;
@@ -899,8 +932,8 @@ export function EmploymentContractForm({
 
       {isInPlaceEdit ? (
         <div className="border-y border-border/70 bg-muted/20 py-3 text-sm text-muted-foreground">
-          Changes update this contract record in place. Status, collection, and
-          signatures are preserved.
+          You are changing this contract itself. Its status, collection and
+          signatures stay as they are.
         </div>
       ) : null}
 
@@ -913,12 +946,9 @@ export function EmploymentContractForm({
         </div>
       ) : null}
 
-      <ContractAllowanceEditor
-        categories={allowanceCategories}
-        allowances={allowances}
-        onChange={setAllowances}
-      />
+      <ContractStepBar steps={steps} step={step} onStep={showStep} />
 
+      <ContractFormPart name="job" step={step}>
       <section>
         <div className="mb-4 flex items-center gap-2">
           <FileSignature className="size-4 text-muted-foreground" />
@@ -1152,7 +1182,7 @@ export function EmploymentContractForm({
                     : "Uses the employee’s current organizational assignment."
                   : isBoardMember
                     ? "Saving will assign this board role on activation."
-                    : "Saving will attach the employee to this position (same assignment path as Organization)."
+                    : "Saving moves the employee to this position."
                 : isBoardMember
                   ? "Choose Chairman, Deputy Chairman, Director — or add a new board role."
                   : "Choose the catalog position. The job title below starts as the position's title."}
@@ -1334,7 +1364,9 @@ export function EmploymentContractForm({
         state={employmentCapture}
         fieldErrors={state.fieldErrors}
       />
+      </ContractFormPart>
 
+      <ContractFormPart name="leave" step={step}>
       <ContractLeaveEntitlementSection
         description={
           !startDate ? (
@@ -1376,7 +1408,7 @@ export function EmploymentContractForm({
                   Include vacation leave
                 </span>
                 <span className="mt-0.5 block text-xs text-muted-foreground">
-                  Contract-wide fallback when year vacation cells are blank.
+                  Used for any year left empty below.
                 </span>
               </span>
             </label>
@@ -1406,10 +1438,10 @@ export function EmploymentContractForm({
                     {vacationRule
                       ? `For this contract period${
                           startDate && endDate
-                            ? ` (${startDate} → ${endDate})`
+                            ? ` (${formatDisplayDate(startDate)} to ${formatDisplayDate(endDate)})`
                             : ""
-                        }. Prefills from ${vacationRule.leaveTypeName} rules (${vacationRule.annualEntitlement} days/year${vacationRule.prorateFirstYear ? ", prorated" : ""}). You can override.`
-                      : "No active vacation entitlement rule found. Enter days for this contract, or leave blank to skip an override."}
+                        }. Filled in from the ${vacationRule.leaveTypeName} rules (${vacationRule.annualEntitlement} days a year${vacationRule.prorateFirstYear ? ", less for part of a year" : ""}). You can change it.`
+                      : "There is no vacation rule yet. Enter the days for this contract, or leave it empty."}
                   </FieldHint>
                 )}
               </div>
@@ -1446,7 +1478,7 @@ export function EmploymentContractForm({
                   Include sick leave
                 </span>
                 <span className="mt-0.5 block text-xs text-muted-foreground">
-                  Contract-wide fallback when year sick cells are blank.
+                  Used for any year left empty below.
                 </span>
               </span>
             </label>
@@ -1476,10 +1508,10 @@ export function EmploymentContractForm({
                     {sickRule
                       ? `For this contract period${
                           startDate && endDate
-                            ? ` (${startDate} → ${endDate})`
+                            ? ` (${formatDisplayDate(startDate)} to ${formatDisplayDate(endDate)})`
                             : ""
-                        }. Prefills from ${sickRule.leaveTypeName} rules (${sickRule.annualEntitlement} days/year${sickRule.prorateFirstYear ? ", prorated" : ""}). You can override.`
-                      : "No active sick entitlement rule found. Enter days for this contract, or leave blank to skip an override."}
+                        }. Filled in from the ${sickRule.leaveTypeName} rules (${sickRule.annualEntitlement} days a year${sickRule.prorateFirstYear ? ", less for part of a year" : ""}). You can change it.`
+                      : "There is no sick leave rule yet. Enter the days for this contract, or leave it empty."}
                   </FieldHint>
                 )}
               </div>
@@ -1554,12 +1586,14 @@ export function EmploymentContractForm({
           )}
         </div>
       </ContractLeaveEntitlementSection>
+      </ContractFormPart>
 
+      <ContractFormPart name="pay" step={step}>
       <section>
         <div className="mb-4 flex items-center gap-2">
           <FileSignature className="size-4 text-muted-foreground" />
           <h2 className="text-[0.9375rem] font-semibold text-heading">
-            Terms & compensation
+            Pay and terms
           </h2>
         </div>
 
@@ -2097,19 +2131,65 @@ export function EmploymentContractForm({
           )}
         </div>
       </section>
+
+      <ContractAllowanceEditor
+        categories={allowanceCategories}
+        allowances={allowances}
+        onChange={setAllowances}
+      />
+
+      </ContractFormPart>
+
+      {step === "check" ? (
+        <ContractCheck
+          onStep={showStep}
+          rows={[
+            { label: "Department", value: departments.find((department) => department.id === departmentId)?.name ?? "Not chosen", step: "job" },
+            { label: "Job title", value: manualJobTitle.trim() || selectedPosition?.title || "Not entered", step: "job" },
+            { label: "Starts", value: startDate ? formatDisplayDate(startDate) : "Not entered", step: "job" },
+            { label: "Ends", value: endDate ? formatDisplayDate(endDate) : "No end date", step: "job" },
+            { label: "Probation ends", value: probationEndDate ? formatDisplayDate(probationEndDate) : "No probation", step: "pay" },
+            {
+              label: payBasis === "SALARIED" ? "Base salary" : payBasis === "DAILY" ? "Rate per day" : "Rate per hour",
+              value: salaryUnknown ? "Not known yet" : baseSalary ? <MoneyAmount value={baseSalary} currency={currency} size="sm" /> : "Not entered",
+              step: "pay",
+            },
+            { label: "Allowances", value: allowances.length === 0 ? "None" : allowances.length === 1 ? "1 allowance" : `${allowances.length} allowances`, step: "pay" },
+            { label: "Gratuity", value: gratuityEligible ? `Yes, ${gratuityRate || Number(gratuityPolicy.defaultRatePercent)}%` : "No", step: "pay" },
+            { label: "Vacation leave", value: vacationLeaveEnabled ? (vacationLeaveDays ? `${vacationLeaveDays} days` : "As set for each year") : "Not included", step: "leave" },
+            { label: "Sick leave", value: sickLeaveEnabled ? (sickLeaveDays ? `${sickLeaveDays} days` : "As set for each year") : "Not included", step: "leave" },
+          ]}
+        />
+      ) : null}
       <FormSaveBar state={state} cancelHref={cancelHref}>
             {isInPlaceEdit ? (
               <Button
                 type="submit"
                 disabled={pending}
-                onClick={() => setSaveIntent("activate")}
+                onClick={(event) => {
+                  setSaveIntent("activate");
+                  if (!complete()) event.preventDefault();
+                }}
               >
                 <Save />
                 {pending ? "Saving…" : "Save changes"}
               </Button>
             ) : (
               <>
+                {step !== "check" ? (
                 <Button
+                  key="next"
+                  type="button"
+                  onClick={() => {
+                    if (complete(step)) showStep(steps[steps.indexOf(step) + 1] ?? "check");
+                  }}
+                >
+                  Next
+                  <ArrowRight />
+                </Button>
+                ) : (
+                <Button
+                  key="save"
                   type="button"
                   disabled={pending}
                   onClick={() => submitWithIntent("activate")}
@@ -2123,6 +2203,7 @@ export function EmploymentContractForm({
                         ? "Save & activate amendment"
                         : "Save & activate"}
                 </Button>
+                )}
                 <OverflowMenu
                   label="Contract form actions"
                   items={[

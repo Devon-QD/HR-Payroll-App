@@ -16,6 +16,9 @@ import {
 import { resolveLeaveDisplayColour } from "@/src/modules/hr/lib/leave-display-colour";
 import { liveEmploymentContractWhere } from "@/src/modules/hr/services/expire-ended-employment-contracts";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
+import { TEAM_AWAY_AHEAD_DAYS, teamAway, type TeamAway } from "@/src/modules/hr/lib/team-away";
+import { addIsoDays } from "@/src/modules/hr/lib/whos-out-live";
+import { todayIsoDate } from "@/src/lib/today";
 
 export type ManagerTeamReport = {
   employeeId: string;
@@ -65,6 +68,8 @@ export type ManagerTeamSpaceData = {
   reports: ManagerTeamReport[];
   pendingLeave: ManagerTeamPendingLeave[];
   attention: ManagerTeamAttention;
+  /** Approved leave today and in the next 30 days: names and dates only. */
+  away: TeamAway;
   canApproveLeave: boolean;
   canViewDirectory: boolean;
   /** The organisation's probation warning window (Settings → Employment setup). */
@@ -117,6 +122,7 @@ export const getManagerTeamSpace = cache(
           probationAttentionCount: 0,
           sharedLetterCount: 0,
         },
+        away: { today: [], soon: [] },
         canApproveLeave,
         canViewDirectory,
         probationWarningDays,
@@ -125,7 +131,8 @@ export const getManagerTeamSpace = cache(
 
     const reportIds = reports.map((report) => report.employeeId);
 
-    const [employees, contracts, pendingLeaveRows] = await Promise.all([
+    const today = todayIsoDate();
+    const [employees, contracts, pendingLeaveRows, awayRows] = await Promise.all([
       prisma.employee.findMany({
         where: { id: { in: reportIds }, ...staffOnlyEmployeeWhere() },
         select: {
@@ -187,7 +194,22 @@ export const getManagerTeamSpace = cache(
             },
           })
         : Promise.resolve([]),
+      prisma.leaveRequest.findMany({
+        where: {
+          employeeId: { in: reportIds },
+          // As the Team availability card on Home counts them.
+          status: { in: ["APPROVED", "RECEIVED"] },
+          startDate: { lte: new Date(`${addIsoDays(today, TEAM_AWAY_AHEAD_DAYS)}T00:00:00.000Z`) },
+          endDate: { gte: new Date(`${today}T00:00:00.000Z`) },
+        },
+        select: { employeeId: true, startDate: true, endDate: true },
+      }),
     ]);
+    const nameOf = new Map(reports.map((report) => [report.employeeId, report.displayName]));
+    const away = teamAway(
+      awayRows.map((row) => ({ employeeId: row.employeeId, name: nameOf.get(row.employeeId) ?? "", startDate: formatDate(row.startDate), endDate: formatDate(row.endDate) })),
+      today,
+    );
 
     const statusById = new Map(
       employees.map((row) => [row.id, row.employmentStatus]),
@@ -284,6 +306,7 @@ export const getManagerTeamSpace = cache(
         probationAttentionCount,
         sharedLetterCount,
       },
+      away,
       canApproveLeave,
       canViewDirectory,
       probationWarningDays,

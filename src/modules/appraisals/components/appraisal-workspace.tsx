@@ -12,7 +12,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { FieldError } from "@/src/components/ui/field";
 import { formatDisplayDate } from "@/src/lib/format";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { useAutosave, type AutosaveResult } from "@/src/lib/use-autosave";
 import { useUnsavedFormWarning } from "@/src/lib/use-unsaved-changes";
+import { AutosaveNote } from "@/src/components/app/autosave-note";
+import { AppraisalRouteBar } from "@/src/modules/appraisals/components/appraisal-route-bar";
+import { appraisalRoute } from "@/src/modules/appraisals/lib/appraisal-route";
 import {
   answerAppraisalQuery,
   approveAppraisalAsGm,
@@ -57,18 +61,34 @@ function useStep(action: Action) {
   return { state, onSubmit, pending };
 }
 
-/** Long step forms warn before typed ratings and comments are lost. */
-function useUnsavedStep(state: AppraisalFormState) {
+/** The same save as Save draft, without the message. */
+function draftSaver(action: Action) {
+  return async (data: FormData): Promise<AutosaveResult> => {
+    data.set("intent", "save");
+    const result = await action(idle, data);
+    return result.status === "success" && result.updatedAt ? { ok: true, updatedAt: result.updatedAt } : { ok: false, message: result.message };
+  };
+}
+const saveRatingsDraft = draftSaver(saveAppraisalRatings);
+const saveFinalsDraft = draftSaver(finaliseAppraisal);
+
+/** A long step form: saves its draft as you go, and warns if something typed is not stored yet. */
+function useDraftStep(action: Action, saveDraft: (data: FormData) => Promise<AutosaveResult>) {
+  const step = useStep(action);
   const [formElement, setFormElement] = useState<HTMLFormElement | null>(null);
-  const unsavedDialog = useUnsavedFormWarning(formElement, state.status === "success" ? state : null);
-  return { setFormElement, unsavedDialog };
+  const autosave = useAutosave(formElement, saveDraft);
+  // A new object after each full save, by hand or by itself.
+  const saved = useMemo(() => ({ state: step.state, key: autosave.cleanKey }), [step.state, autosave.cleanKey]);
+  const unsavedDialog = useUnsavedFormWarning(formElement, step.state.status === "success" || (step.state.status === "idle" && autosave.cleanKey > 0) ? saved : null);
+  return { ...step, onSubmit: autosave.waitFor(step.onSubmit), setFormElement, unsavedDialog, autosave };
 }
 
-function Hidden({ detail }: { detail: AppraisalDetail }) {
+function Hidden({ detail, savedAt }: { detail: AppraisalDetail; savedAt?: string | null }) {
   return (
     <>
       <input type="hidden" name="appraisalId" value={detail.id} />
-      <input type="hidden" name="updatedAt" value={detail.updatedAt} />
+      {/* The page may still hold the version from before the last draft save. */}
+      <input type="hidden" name="updatedAt" value={savedAt && savedAt > detail.updatedAt ? savedAt : detail.updatedAt} />
     </>
   );
 }
@@ -107,8 +127,7 @@ const fmt = (v: number | null, places = 0) => (v == null ? "—" : places ? v.to
 type Draft = Record<string, { rating: number | null; comment: string }>;
 
 function RatingForm({ detail, side }: { detail: AppraisalDetail; side: "employee" | "supervisor" }) {
-  const { state, onSubmit, pending } = useStep(saveAppraisalRatings);
-  const { setFormElement, unsavedDialog } = useUnsavedStep(state);
+  const { state, onSubmit, pending, setFormElement, unsavedDialog, autosave } = useDraftStep(saveAppraisalRatings, saveRatingsDraft);
   const [draft, setDraft] = useState<Draft>(() =>
     Object.fromEntries(
       detail.criteria.map((c) => [
@@ -131,7 +150,7 @@ function RatingForm({ detail, side }: { detail: AppraisalDetail; side: "employee
       </p>
       <form ref={setFormElement} onSubmit={onSubmit} className="space-y-6">
         {unsavedDialog}
-        <Hidden detail={detail} />
+        <Hidden detail={detail} savedAt={autosave.updatedAt} />
         <input type="hidden" name="side" value={side} />
         <input type="hidden" name="ratings" value={payload} />
         {sectionsOf(detail.criteria).map((section) => (
@@ -175,7 +194,7 @@ function RatingForm({ detail, side }: { detail: AppraisalDetail; side: "employee
         ))}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
           <p className="text-sm text-muted-foreground">
-            {answered} of {detail.criteria.length} answered
+            {answered} of {detail.criteria.length} answered · <AutosaveNote status={autosave.status} />
           </p>
           <div className="flex flex-wrap gap-2">
             <Button type="submit" name="intent" value="save" variant="outline" disabled={pending}>
@@ -394,8 +413,7 @@ function finalsPayload(finals: Record<string, string>): string {
 }
 
 function FinaliseForm({ detail }: { detail: AppraisalDetail }) {
-  const { state, onSubmit, pending } = useStep(finaliseAppraisal);
-  const { setFormElement, unsavedDialog } = useUnsavedStep(state);
+  const { state, onSubmit, pending, setFormElement, unsavedDialog, autosave } = useDraftStep(finaliseAppraisal, saveFinalsDraft);
   const [finals, setFinals] = useState(() => initialFinals(detail));
   const overall = useMemo(() => liveOverall(detail, finals), [detail, finals]);
   const errorCount = Object.keys(state.fieldErrors ?? {}).filter((k) => detail.criteria.some((c) => c.id === k)).length;
@@ -406,7 +424,7 @@ function FinaliseForm({ detail }: { detail: AppraisalDetail }) {
       </p>
       <form ref={setFormElement} onSubmit={onSubmit} className="space-y-4">
         {unsavedDialog}
-        <Hidden detail={detail} />
+        <Hidden detail={detail} savedAt={autosave.updatedAt} />
         <input type="hidden" name="finals" value={finalsPayload(finals)} />
         <ComparisonTable detail={{ ...detail, visibility: { ...detail.visibility, finalRatings: true } }} finals={finals} onFinal={(id, v) => setFinals((f) => ({ ...f, [id]: v }))} />
         {errorCount ? <FieldError>{errorCount} final rating(s) need fixing: 1.0 to 5.0, one decimal.</FieldError> : null}
@@ -417,7 +435,8 @@ function FinaliseForm({ detail }: { detail: AppraisalDetail }) {
         <TextBlock name="supervisorComments" label="Overall comments" defaultValue={detail.supervisorComments ?? ""} error={state.fieldErrors?.supervisorComments} />
         <TextBlock name="developmentPlan" label="Development plan (optional)" defaultValue={detail.developmentPlan ?? ""} />
         <TextBlock name="nextPeriodGoals" label="Goals for the next period (optional)" defaultValue={detail.nextPeriodGoals ?? ""} />
-        <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
+          <p className="mr-auto text-sm"><AutosaveNote status={autosave.status} /></p>
           <Button type="submit" name="intent" value="save" variant="outline" disabled={pending}>
             Save draft
           </Button>
@@ -778,8 +797,19 @@ export function AppraisalWorkspace({ detail }: { detail: AppraisalDetail }) {
   const rating = a.includes("SELF_RATE") ? "employee" : a.includes("SUPERVISOR_RATE") ? "supervisor" : null;
   // While rating, the rater's own form replaces the table.
   const showTable = anyVisible && !rating && !a.includes("FINALISE") && !a.includes("ANSWER_QUERY") && detail.stage !== "RATING";
+  const route = appraisalRoute(
+    {
+      stage: detail.stage,
+      employeeSubmitted: detail.employeeSubmittedAt != null,
+      supervisorSubmitted: detail.supervisorSubmittedAt != null,
+      employeeSigned: detail.employeeSigned != null,
+      supervisorSigned: detail.supervisorSigned != null,
+    },
+    { employee: detail.employee.name, supervisor: detail.supervisor?.name ?? null },
+  );
   return (
     <div className="space-y-5">
+      {route ? <AppraisalRouteBar steps={route} /> : null}
       {detail.stage === "RATING" && !rating ? (
         <p className="rounded-lg bg-muted/40 p-3 text-sm text-muted-foreground" data-testid="appraisal-blind-note">
           Ratings are blind: they are shown side by side once both the employee and the supervisor have submitted.

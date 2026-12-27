@@ -127,7 +127,10 @@ test("a contract says how its rate is paid: month, day or hour", async ({ page }
   const href = (await link.getAttribute("href"))!.split(/[?#]/)[0]!.split("/").slice(0, 6).join("/");
   await page.goto(`${href}/edit`);
   const basis = page.getByTestId("contract-pay-basis");
-  await expect(basis).toBeVisible({ timeout: SETTLE });
+  await expect(async () => {
+    await page.getByRole("button", { name: "Pay and terms" }).click();
+    await expect(basis).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: SETTLE });
   await expect(basis.locator("option")).toHaveText(["By the month (salary)", "By the day", "By the hour"]);
   // The form answers once the page has finished loading: pick again until it does.
   await expect(async () => {

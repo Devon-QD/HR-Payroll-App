@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { CalendarOff } from "lucide-react";
+
 import { Badge } from "@/components/ui/badge";
 import {
   HubAttentionStrip,
@@ -12,6 +14,8 @@ import {
 import { DataTable } from "@/src/components/app/collection";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { leaveStatusBadgeVariant } from "@/src/config/ui-colors";
+import { CalmCard } from "@/src/components/record/detail";
+import type { TeamAwayRow } from "@/src/modules/hr/lib/team-away";
 import type { ManagerTeamSpaceData } from "@/src/modules/hr/data/get-manager-team-space";
 import { formatDisplayDate } from "@/src/lib/format";
 
@@ -20,6 +24,53 @@ function label(value: string): string {
     .replaceAll("_", " ")
     .toLowerCase()
     .replace(/\b\w/g, (character) => character.toUpperCase());
+}
+
+/** Rows of coming leave before the rest are left to the calendar. */
+const MAX_SOON = 5;
+const dates = (row: TeamAwayRow) =>
+  row.startDate === row.endDate ? formatDisplayDate(row.startDate) : `${formatDisplayDate(row.startDate)} to ${formatDisplayDate(row.endDate)}`;
+
+/** Who is away today, and who will be: names and dates, never the kind of leave. */
+function TeamAwayCard({ away, calendar }: { away: ManagerTeamSpaceData["away"]; calendar: boolean }) {
+  const more = away.soon.length - MAX_SOON;
+  return (
+    <CalmCard icon={CalendarOff} title="Who is away" action={calendar ? { label: "Leave calendar", href: "/people/leave/calendar" } : undefined} data-testid="team-away">
+      <div className="grid gap-5 text-sm sm:grid-cols-2">
+        <div>
+          <h3 className="font-medium text-muted-foreground">Today</h3>
+          {away.today.length === 0 ? (
+            <p className="mt-1.5">Everyone is in.</p>
+          ) : (
+            <ul className="mt-1.5 space-y-1.5">
+              {away.today.map((row) => (
+                <li key={row.employeeId}>
+                  <span className="font-medium">{row.name}</span>
+                  <span className="text-muted-foreground"> · until {formatDisplayDate(row.endDate)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <div>
+          <h3 className="font-medium text-muted-foreground">Next 30 days</h3>
+          {away.soon.length === 0 ? (
+            <p className="mt-1.5">Nobody has leave booked.</p>
+          ) : (
+            <ul className="mt-1.5 space-y-1.5">
+              {away.soon.slice(0, MAX_SOON).map((row) => (
+                <li key={`${row.employeeId}-${row.startDate}`}>
+                  <span className="font-medium">{row.name}</span>
+                  <span className="text-muted-foreground"> · {dates(row)}</span>
+                </li>
+              ))}
+              {more > 0 ? <li className="text-muted-foreground">and {more} more</li> : null}
+            </ul>
+          )}
+        </div>
+      </div>
+    </CalmCard>
+  );
 }
 
 type ManagerTeamSpaceProps = {
@@ -36,7 +87,8 @@ export function ManagerTeamSpace({
   data,
   overflowItems = [],
 }: ManagerTeamSpaceProps) {
-  const { reports, pendingLeave, attention, canApproveLeave, probationWarningDays } = data;
+  const { reports, pendingLeave, attention, away, canApproveLeave, probationWarningDays } = data;
+  const awayUntil = new Map(away.today.map((row) => [row.employeeId, row.endDate]));
 
   const probationAttention = reports.filter((report) => {
     if (
@@ -88,6 +140,8 @@ export function ManagerTeamSpace({
           ) : null}
         </HubAttentionStrip>
       ) : null}
+
+      <TeamAwayCard away={away} calendar={canApproveLeave} />
 
       {probationAttention.length > 0 ? (
         <section id="probation" aria-labelledby="team-probation-heading">
@@ -269,7 +323,11 @@ export function ManagerTeamSpace({
               card: "badges",
               cell: (report) => (
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant="outline">{label(report.employmentStatus)}</Badge>
+                  {awayUntil.has(report.employeeId) ? (
+                    <Badge variant="info">Away until {formatDisplayDate(awayUntil.get(report.employeeId)!)}</Badge>
+                  ) : (
+                    <Badge variant="outline">{label(report.employmentStatus)}</Badge>
+                  )}
                   {report.probationLabel &&
                   (report.probationPhase === "active" ||
                     report.probationPhase === "upcoming") ? (

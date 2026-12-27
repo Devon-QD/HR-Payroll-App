@@ -36,6 +36,7 @@ import {
 } from "@/src/modules/hr/actions/manage-employee-lifecycle";
 import { loadOffboardingStartAssets } from "@/src/modules/hr/actions/load-offboarding-start-assets";
 import { EXIT_REASONS } from "@/src/modules/hr/lib/exit-reasons";
+import { leaverDatesProblem } from "@/src/modules/hr/lib/leaver-dates";
 import { employeeLifecycleHref } from "@/src/modules/hr/lib/employee-lifecycle-href";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 import { UnsavedFormGuard } from "@/src/components/layout/form-save-bar";
@@ -131,7 +132,9 @@ function OffboardingStartForm({
 }) {
   const formId = useId();
   const [reasonCode, setReasonCode] = useState<string>("RESIGNATION");
+  const [notice, setNotice] = useState("");
   const [lastDay, setLastDay] = useState("");
+  const [endsOn, setEndsOn] = useState("");
   const [loginCloses, setLoginCloses] = useState("LAST_DAY");
   const [state, formAction, pending] = useKeepValuesFormAction(
     startEmployeeOffboarding,
@@ -191,39 +194,43 @@ function OffboardingStartForm({
             </select>
           </div>
           <div>
-            <FieldLabel htmlFor={`${formId}-lastWorkingDate`}>
-              Last working day
-            </FieldLabel>
-            <Input
-              id={`${formId}-lastWorkingDate`}
-              name="lastWorkingDate"
-              type="date"
-              className="mt-2"
-              value={lastDay}
-              onChange={(event) => setLastDay(event.target.value)}
-            />
-          </div>
-          <div>
-            <FieldLabel htmlFor={`${formId}-noticeDate`}>
-              Notice given on
-            </FieldLabel>
+            <FieldLabel htmlFor={`${formId}-noticeDate`}>Notice given on</FieldLabel>
             <Input
               id={`${formId}-noticeDate`}
               name="noticeDate"
               type="date"
               className="mt-2"
+              aria-describedby={`${formId}-noticeDate-hint`}
+              value={notice}
+              onChange={(event) => setNotice(event.target.value)}
             />
+            <FieldHint id={`${formId}-noticeDate-hint`}>The day they, or you, gave notice.</FieldHint>
           </div>
           <div>
-            <FieldLabel htmlFor={`${formId}-separationDate`}>
-              Employment ends on
-            </FieldLabel>
+            <FieldLabel htmlFor={`${formId}-lastWorkingDate`}>Last working day</FieldLabel>
+            <Input
+              id={`${formId}-lastWorkingDate`}
+              name="lastWorkingDate"
+              type="date"
+              className="mt-2"
+              aria-describedby={`${formId}-lastWorkingDate-hint`}
+              value={lastDay}
+              onChange={(event) => setLastDay(event.target.value)}
+            />
+            <FieldHint id={`${formId}-lastWorkingDate-hint`}>The last day they come to work.</FieldHint>
+          </div>
+          <div>
+            <FieldLabel htmlFor={`${formId}-separationDate`}>Employment ends on</FieldLabel>
             <Input
               id={`${formId}-separationDate`}
               name="separationDate"
               type="date"
               className="mt-2"
+              aria-describedby={`${formId}-separationDate-hint`}
+              value={endsOn}
+              onChange={(event) => setEndsOn(event.target.value)}
             />
+            <FieldHint id={`${formId}-separationDate-hint`}>Often the same day. Later if they are on leave until the end. Kept for the record: pay follows the contract.</FieldHint>
           </div>
           <div>
             <FieldLabel htmlFor={`${formId}-loginCloses`}>
@@ -275,6 +282,11 @@ function OffboardingStartForm({
             </div>
           ) : null}
         </div>
+        {leaverDatesProblem({ notice, lastDay, endsOn }) ? (
+          <p role="status" className="text-sm text-warning-ink" data-testid="leaver-dates-check">
+            {leaverDatesProblem({ notice, lastDay, endsOn })}
+          </p>
+        ) : null}
         <FieldHint>
           {loginCloses === "LAST_DAY" && !lastDay
             ? "Enter their last working day, or choose another time for their login to close."

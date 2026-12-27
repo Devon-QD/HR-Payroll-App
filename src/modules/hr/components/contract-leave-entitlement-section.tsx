@@ -8,7 +8,7 @@ export function ContractLeaveEntitlementSection({
   description?: React.ReactNode;
 }) {
   return (
-    <section className="space-y-5 border-t border-border pt-8">
+    <section className="space-y-5">
       <div>
         <div className="mb-1 flex items-center gap-2">
           <CalendarRange className="size-4 text-muted-foreground" />
@@ -17,10 +17,8 @@ export function ContractLeaveEntitlementSection({
           </h2>
         </div>
         <p className="text-xs text-muted-foreground">
-          Contract-wide overrides apply when per-year cells are blank. Each
-          anniversary year can set vacation, personal (a slice taken from
-          vacation — not extra days), additional vacation, and sick. Filled
-          year rows feed contract leave balances on save.
+          The days for the whole contract come first. To give a year its own
+          days, fill in that year below. Leave balances follow when you save.
         </p>
         {description ? (
           <div className="mt-2 text-xs text-muted-foreground">{description}</div>
@@ -41,8 +39,8 @@ export function ContractLeaveMilestoneFields({
       <div>
         <p className="text-sm font-medium">Suggestions (optional)</p>
         <p className="mt-1 text-xs text-muted-foreground">
-          Milestone values appear as placeholders on year rows only. Nothing is
-          saved until you enter a figure on that year.
+          Shown in light grey on the years they apply to. Nothing is saved until
+          you enter the days on that year.
         </p>
       </div>
       {children}
