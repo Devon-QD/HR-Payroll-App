@@ -2,6 +2,7 @@ import "server-only";
 
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { getPrivateLeaveTypeIds, PRIVATE_LEAVE_TYPE } from "@/src/modules/hr/data/leave-event-access";
 import { clampPage, totalPagesFor } from "@/src/lib/collection-url";
 import { todayIsoDate } from "@/src/lib/today";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
@@ -28,13 +29,15 @@ const rowSelect = {
   endDate: true,
   requestedQuantity: true,
   status: true,
+  leaveTypeId: true,
   leaveType: { select: { name: true, category: true } },
   employee: { select: { id: true, firstName: true, lastName: true, preferredName: true, employeeNumber: true } },
 } as const;
 
 type Row = Prisma.LeaveRequestGetPayload<{ select: typeof rowSelect }>;
 
-function toRow(row: Row) {
+function toRow(row: Row, hiddenTypes: ReadonlySet<string>) {
+  const leaveType = hiddenTypes.has(row.leaveTypeId) ? PRIVATE_LEAVE_TYPE : row.leaveType;
   return {
     id: row.id,
     requestNumber: row.requestNumber,
@@ -42,8 +45,8 @@ function toRow(row: Row) {
     endDate: iso(row.endDate),
     days: Number(row.requestedQuantity),
     status: row.status,
-    leaveTypeName: row.leaveType.name,
-    leaveTypeCategory: row.leaveType.category,
+    leaveTypeName: leaveType.name,
+    leaveTypeCategory: leaveType.category,
     employeeId: row.employee.id,
     employeeNumber: row.employee.employeeNumber,
     employeeName: `${row.employee.preferredName ?? row.employee.firstName} ${row.employee.lastName}`,
@@ -72,6 +75,11 @@ export async function getLeaveHub(filters: LeaveListFilters) {
   const [capabilities, organizationId] = await Promise.all([getUserCapabilities(), requireSessionOrganizationId()]);
   if (!capabilities?.canAny("leave.approve", "leave.manage", "people.directory.view")) {
     throw new Error("You don't have access to manage leave requests. Ask an administrator if you need it.");
+  }
+  // Leave given for an event: only HR sees which it is, or can filter and sort by it.
+  const hiddenTypes: ReadonlySet<string> = capabilities.can("leave.manage") ? new Set() : await getPrivateLeaveTypeIds(organizationId);
+  if (hiddenTypes.size > 0 && (hiddenTypes.has(filters.typeId ?? "") || filters.sort === "type")) {
+    filters = { ...filters, typeId: hiddenTypes.has(filters.typeId ?? "") ? null : filters.typeId, sort: filters.sort === "type" ? "start" : filters.sort };
   }
   const today = todayIsoDate();
   const everyone: Prisma.LeaveRequestWhereInput = { organizationId, employee: staffOnlyEmployeeWhere() };
@@ -113,7 +121,7 @@ export async function getLeaveHub(filters: LeaveListFilters) {
     prisma.leaveRequest.count({ where: listWhere }),
     prisma.leaveRequest.count({ where: { ...everyone, status: { in: [...LEAVE_STATUS_FILTERS.waiting.statuses] } } }),
     prisma.leaveRequest.aggregate({ where: everyone, _min: { startDate: true }, _max: { endDate: true } }),
-    prisma.leaveType.findMany({ where: { organizationId }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    prisma.leaveType.findMany({ where: { organizationId, id: { notIn: [...hiddenTypes] } }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
   ]);
 
   const page = clampPage(filters.page, totalPagesFor(total, LEAVE_LIST_PAGE_SIZE));
@@ -130,7 +138,7 @@ export async function getLeaveHub(filters: LeaveListFilters) {
   ]);
   const off = new Set(holidays);
   const away = (row: Row): LeaveHubAway => {
-    const entry = toRow(row);
+    const entry = toRow(row, hiddenTypes);
     return { ...entry, backOn: nextWorkingDay(entry.endDate, off) };
   };
 
@@ -143,7 +151,7 @@ export async function getLeaveHub(filters: LeaveListFilters) {
     awayNext: next.map(away),
     /** Requests waiting on anyone. */
     waitingCount: waiting,
-    requests: requests.map(toRow),
+    requests: requests.map((row) => toRow(row, hiddenTypes)),
     total,
     page,
     totalPages: totalPagesFor(total, LEAVE_LIST_PAGE_SIZE),

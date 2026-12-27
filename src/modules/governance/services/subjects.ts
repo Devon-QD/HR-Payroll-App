@@ -23,6 +23,8 @@ export type SubjectInfo = {
   facts: Facts;
   /** "Vacation leave LR-20261214-0001" */
   label: string;
+  /** For people who are only told of it, when the usual words give away something private. */
+  othersLabel?: string;
   /** "Ana One · 4 Jan 2027 to 8 Jan 2027 · 5 days" */
   detail: string;
   employeeName: string;

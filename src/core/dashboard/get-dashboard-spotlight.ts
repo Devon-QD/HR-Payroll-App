@@ -15,6 +15,7 @@ import {
   TIMELINE_DAYS,
 } from "@/src/core/dashboard/number-graphs";
 import { resolveLeaveDisplayColour } from "@/src/modules/hr/lib/leave-display-colour";
+import { getPrivateLeaveTypeIds, PRIVATE_LEAVE_TYPE } from "@/src/modules/hr/data/leave-event-access";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
@@ -133,6 +134,7 @@ export async function getDashboardSpotlight(
               employeeId: true,
               startDate: true,
               endDate: true,
+              leaveTypeId: true,
               leaveType: { select: { name: true, code: true, category: true, colour: true } },
               employee: { select: { firstName: true, lastName: true, preferredName: true } },
             },
@@ -234,14 +236,19 @@ export async function getDashboardSpotlight(
   }
 
   if (canSeeLeave) {
-    const leave = (leaveRows ?? []).map((row) => ({
-      employeeId: row.employeeId,
-      name: personName(row.employee),
-      startDate: iso(row.startDate),
-      endDate: iso(row.endDate),
-      leaveType: row.leaveType.name,
-      colour: leaveColour(row.leaveType),
-    }));
+    // Leave given for an event reads only "Leave" to anyone but HR.
+    const hiddenTypes = (await getUserCapabilities())?.can("leave.manage") ? new Set<string>() : await getPrivateLeaveTypeIds(organizationId);
+    const leave = (leaveRows ?? []).map((row) => {
+      const type = hiddenTypes.has(row.leaveTypeId) ? PRIVATE_LEAVE_TYPE : row.leaveType;
+      return {
+        employeeId: row.employeeId,
+        name: personName(row.employee),
+        startDate: iso(row.startDate),
+        endDate: iso(row.endDate),
+        leaveType: type.name,
+        colour: leaveColour(type),
+      };
+    });
     const booked = awayInWeek(leave, weekStart);
     const pending = dashboard.pendingLeaveCount;
     const only = dashboard.pendingLeaveForMe[0];

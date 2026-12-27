@@ -2,9 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import {
-  KeyRound,
   Pencil,
-  ShieldCheck,
   UsersRound,
 } from "lucide-react";
 
@@ -13,13 +11,12 @@ import { Button } from "@/components/ui/button";
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import {
   HubEmptyState,
-  HubMetricGrid,
-  HubMetricTile,
 } from "@/src/components/layout/hub-ui";
 import {
   activeStateBadgeVariant,
   recordStatusBadgeVariant,
 } from "@/src/config/ui-colors";
+import { RoleExplanationView } from "@/src/modules/admin/components/role-explanation-view";
 import { RoleActions } from "@/src/modules/admin/components/role-actions";
 import { getRoleProfile } from "@/src/modules/admin/data/get-access-administration";
 import {
@@ -28,6 +25,7 @@ import {
   permissionGroupLabel,
   type PermissionGroupKey,
 } from "@/src/modules/admin/lib/permission-groups";
+import { roleExplanation } from "@/src/modules/admin/lib/role-explanations";
 import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 
@@ -50,10 +48,6 @@ function label(value: string): string {
     .replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
-function dateTime(value: Date): string {
-  return value.toISOString().replace("T", " ").slice(0, 19);
-}
-
 export default async function RolePage({ params }: RolePageProps) {
   const capabilities = await getUserCapabilities();
   if (!capabilities) redirect("/login");
@@ -69,6 +63,7 @@ export default async function RolePage({ params }: RolePageProps) {
     (assignment) =>
       assignment.status === "ACTIVE" || assignment.status === "PENDING",
   );
+  const explanation = roleExplanation(role.code);
 
   const groupedPermissions = (() => {
     const groups = new Map<
@@ -99,14 +94,14 @@ export default async function RolePage({ params }: RolePageProps) {
           code={role.code}
           title={role.name}
           section="Role"
-          description={role.description || "Security role identity, permissions and user assignments."}
+          description={explanation?.summary ?? role.description ?? undefined}
           status={
             <div className="flex flex-wrap gap-2">
               <Badge variant={activeStateBadgeVariant(role.isActive)}>
-                {role.isActive ? "Active" : "Inactive"}
+                {role.isActive ? "In use" : "Old role"}
               </Badge>
               <Badge variant="outline">
-                {role.isSystem ? "System role" : "Custom role"}
+                {role.isSystem ? "Built in" : "Your own role"}
               </Badge>
             </div>
           }
@@ -134,44 +129,83 @@ export default async function RolePage({ params }: RolePageProps) {
         >
 
       
-        {role.isSystem ? (
+        {!role.isActive ? (
           <p className="text-sm text-muted-foreground">
-            Built-in system role — not editable or deletable. Duplicate as a custom
-            role to customize permissions.
+            This role is switched off. It gives nobody access and is kept for
+            history only.
           </p>
         ) : null}
 
-
-        <HubMetricGrid columns={4}>
-          <HubMetricTile
-            label="Permissions"
-            value={role.permissions.length}
-            icon={KeyRound}
-          />
-          <HubMetricTile
-            label="User assignments"
-            value={role.assignments.length}
-            icon={UsersRound}
-          />
-          <HubMetricTile
-            label="Created"
-            value={dateTime(role.createdAt)}
-            icon={ShieldCheck}
-          />
-          <HubMetricTile
-            label="Last updated"
-            value={dateTime(role.updatedAt)}
-            icon={ShieldCheck}
-          />
-        </HubMetricGrid>
+        {explanation ? (
+          <RoleExplanationView explanation={explanation} className="max-w-4xl" />
+        ) : null}
 
         <section>
           <div className="mb-4 flex items-center gap-2">
-            <KeyRound className="size-4 text-muted-foreground" />
+            <UsersRound className="size-4 text-muted-foreground" />
             <h2 className="text-[0.9375rem] font-semibold text-heading">
-              Permissions
+              {role.isActive ? "Who has this role" : "Who used to have it"}
             </h2>
           </div>
+
+          {activeAssignments.length === 0 ? (
+            <div className="space-y-3">
+              <p className="text-sm text-muted-foreground">
+                Nobody has this role.
+              </p>
+              {role.isActive ? (
+                <p className="text-sm text-muted-foreground">
+                  To give it to someone, open their account under{" "}
+                  <Link
+                    href="/administration/access"
+                    className="font-medium text-foreground hover:underline"
+                  >
+                    Users and roles
+                  </Link>{" "}
+                  and choose Assign a role.
+                </p>
+              ) : null}
+            </div>
+          ) : (
+            <div className="divide-y divide-border/70">
+              {activeAssignments.map((assignment) => (
+                <Link
+                  key={assignment.id}
+                  href={`/administration/access/users/${assignment.user.id}`}
+                  className="flex items-center justify-between gap-4 py-4 hover:bg-muted/20"
+                >
+                  <div>
+                    <p className="text-sm font-medium">
+                      {assignment.user.firstName} {assignment.user.lastName}
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {assignment.user.email}
+                    </p>
+                  </div>
+
+                  {!assignment.user.isActive ? (
+                    <Badge variant="outline">Account closed</Badge>
+                  ) : role.isActive ? (
+                    <Badge variant={recordStatusBadgeVariant(assignment.status)}>
+                      {label(assignment.status)}
+                    </Badge>
+                  ) : null}
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <details className="border-t border-border pt-4" open={role.isActive && !explanation}>
+          <summary className="cursor-pointer text-sm font-medium">
+            Every permission in this role ({role.permissions.length})
+          </summary>
+          <p className="mt-2 mb-5 text-sm text-muted-foreground">
+            The full technical list.
+            {role.isSystem
+              ? " Built-in roles can't be changed. To make your own version, duplicate this one from the menu."
+              : ""}
+          </p>
 
           {role.permissions.length === 0 ? (
             <HubEmptyState message="No permissions are assigned to this role." />
@@ -205,58 +239,7 @@ export default async function RolePage({ params }: RolePageProps) {
               ))}
             </div>
           )}
-        </section>
-
-        <section>
-          <div className="mb-4 flex items-center gap-2">
-            <UsersRound className="size-4 text-muted-foreground" />
-            <h2 className="text-[0.9375rem] font-semibold text-heading">
-              Assigned users
-            </h2>
-          </div>
-
-          {role.assignments.length === 0 ? (
-            <div className="space-y-3">
-              <p className="text-sm text-muted-foreground">
-                This role is not assigned to any users.
-              </p>
-              <p className="text-sm text-muted-foreground">
-                To grant this role, open a user under{" "}
-                <Link
-                  href="/administration/access"
-                  className="font-medium text-foreground hover:underline"
-                >
-                  Users and Roles
-                </Link>{" "}
-                and use Assign a role (built-in and custom roles appear in the
-                picker).
-              </p>
-            </div>
-          ) : (
-            <div className="divide-y divide-border/70">
-              {role.assignments.map((assignment) => (
-                <Link
-                  key={assignment.id}
-                  href={`/administration/access/users/${assignment.user.id}`}
-                  className="flex items-center justify-between gap-4 py-4 hover:bg-muted/20"
-                >
-                  <div>
-                    <p className="text-sm font-medium">
-                      {assignment.user.firstName} {assignment.user.lastName}
-                    </p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {assignment.user.email}
-                    </p>
-                  </div>
-
-                  <Badge variant={recordStatusBadgeVariant(assignment.status)}>
-                    {label(assignment.status)}
-                  </Badge>
-                </Link>
-              ))}
-            </div>
-          )}
-        </section>
+        </details>
       </SettingsSectionChrome>
     </>
   );

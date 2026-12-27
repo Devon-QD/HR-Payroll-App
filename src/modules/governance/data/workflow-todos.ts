@@ -6,6 +6,7 @@
 import { prisma } from "@/lib/prisma";
 import { requestCache } from "@/src/lib/request-memo";
 import { formatDisplayDate } from "@/src/lib/format";
+import { leaveRequestTypeName } from "@/src/modules/hr/lib/employment-profile";
 import { listExceptions, mayWorkExceptions } from "@/src/modules/governance/data/exceptions";
 
 export type WorkflowTodo = { key: string; kind: "RETURNED" | "HELD" | "FOLLOW_UP"; title: string; detail: string; href: string; at: string; dueOn: string | null };
@@ -26,7 +27,7 @@ export const listWorkflowTodos = requestCache(async (userId: string, organizatio
   ]);
   const stuck = held.filter((r) => r.kind === "HELD");
   return [
-    ...returned.map((r): WorkflowTodo => ({ key: `returned:${r.id}`, kind: "RETURNED", title: `Correct your ${r.leaveType.name}`, detail: `${formatDisplayDate(r.startDate)} to ${formatDisplayDate(r.endDate)} was sent back to you`, href: `/people/leave/${r.id}`, at: r.updatedAt.toISOString(), dueOn: r.startDate.toISOString().slice(0, 10) })),
+    ...returned.map((r): WorkflowTodo => ({ key: `returned:${r.id}`, kind: "RETURNED", title: `Correct your ${leaveRequestTypeName(r)}`, detail: `${formatDisplayDate(r.startDate)} to ${formatDisplayDate(r.endDate)} was sent back to you`, href: `/people/leave/${r.id}`, at: r.updatedAt.toISOString(), dueOn: r.startDate.toISOString().slice(0, 10) })),
     // One line however many there are, so a wide change cannot bury everything else.
     ...(stuck.length ? [{ key: `held:${stuck.map((r) => r.key).sort().at(-1)}:${stuck.length}`, kind: "HELD" as const, title: stuck.length === 1 ? `Nobody can sign ${stuck[0]!.employeeName}'s request` : `${stuck.length} requests nobody can sign`, detail: stuck.length === 1 ? `${stuck[0]!.label} is on hold at "${stuck[0]!.stageName}"` : "On hold until an officer is chosen", href: "/governance/exceptions", at: stuck[0]!.since, dueOn: null }] : []),
     ...followUps.map((f): WorkflowTodo => ({ key: `follow-up:${f.id}`, kind: "FOLLOW_UP", title: `Follow up with ${f.appraisal.employee.firstName} ${f.appraisal.employee.lastName}`, detail: f.title, href: `/appraisals/${f.appraisalId}`, at: f.dueOn.toISOString(), dueOn: f.dueOn.toISOString().slice(0, 10) })),
@@ -36,7 +37,7 @@ export const listWorkflowTodos = requestCache(async (userId: string, organizatio
 async function returnedLeave(organizationId: string, employeeId: string, now: Date) {
   const rows = await prisma.leaveRequest.findMany({
     where: { organizationId, employeeId, status: "RETURNED", updatedAt: { gte: new Date(now.getTime() - RETURNED_DAYS * 86_400_000) } },
-    orderBy: { updatedAt: "desc" }, take: 10, select: { id: true, startDate: true, endDate: true, updatedAt: true, leaveType: { select: { name: true } } },
+    orderBy: { updatedAt: "desc" }, take: 10, select: { id: true, startDate: true, endDate: true, updatedAt: true, leaveTypeLabel: true, leaveType: { select: { name: true } } },
   });
   if (!rows.length) return [];
   const corrected = await prisma.workflowInstance.findMany({ where: { organizationId, resubmissionOfSubjectId: { in: rows.map((r) => r.id) } }, select: { resubmissionOfSubjectId: true } });

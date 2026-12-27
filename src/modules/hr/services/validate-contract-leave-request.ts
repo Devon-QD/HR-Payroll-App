@@ -24,6 +24,8 @@ import {
   findContractVacationLeaveBalance,
   resolveVacationLeaveTypeId,
 } from "@/src/modules/hr/services/apply-vacation-slice-movement";
+import { resolveLeaveEvent, type CheckedLeaveEvent } from "@/src/modules/hr/services/leave-event";
+import type { LeaveEventAnswer } from "@/src/modules/hr/lib/leave-event";
 import { openLeaveYearForDate } from "@/src/modules/hr/services/rolling-leave-cycles";
 
 
@@ -68,6 +70,8 @@ export type ValidatedContractLeaveRequest = {
     extendedFrom: Date | null;
     openCaseVersionId: string | null;
   } | null;
+  /** Leave given for an event: private, saved apart from the request. Null: none asked. */
+  event: CheckedLeaveEvent | null;
 };
 
 type ContractLeaveYearRow = {
@@ -229,6 +233,8 @@ export async function validateContractLeaveRequest({
   givesBack = null,
   approved = null,
   requestId = null,
+  event: eventAnswer,
+  pastRecord = false,
 }: {
   employeeId: string;
   contractId: string;
@@ -259,6 +265,10 @@ export async function validateContractLeaveRequest({
   approved?: { startDate: Date; endDate: Date } | null;
   /** Changing an existing request: it is left out of its own leave history. */
   requestId?: string | null;
+  /** What the leave is for, where the leave type asks (leave given for an event). */
+  event?: LeaveEventAnswer | null;
+  /** HR is recording leave already approved on paper. */
+  pastRecord?: boolean;
 }): Promise<ValidatedContractLeaveRequest> {
   const shortens = shortensApprovedLeave({ startDate, endDate }, approved);
 
@@ -383,17 +393,34 @@ export async function validateContractLeaveRequest({
     );
   }
 
+  const event = await resolveLeaveEvent({
+    employeeId,
+    contractId,
+    leaveTypeId,
+    startDate,
+    endDate,
+    quantity: Number(calculation.requestedQuantity.toString()),
+    requestId,
+    answer: eventAnswer,
+    pastRecord,
+    shortens,
+  });
+
   // Leave dated in a later leave/contract year of this contract: that year's
   // balances are opened now (only missing rows; audited) so it can be booked.
   await openLeaveYearForDate(contractId, startDate, { actorUserId });
 
-  const balance = await findLeaveBalanceForDates({
-    contractId,
-    leaveTypeId,
-    contractStart: contract.startDate,
-    contractEnd: contract.endDate,
-    startDate,
-  });
+  // Leave without a balance never draws on one, even if an old one is still
+  // there. A request that already took days from one keeps giving them back.
+  const balance = leaveType.requiresBalance || givesBack?.leaveBalanceId
+    ? await findLeaveBalanceForDates({
+        contractId,
+        leaveTypeId,
+        contractStart: contract.startDate,
+        contractEnd: contract.endDate,
+        startDate,
+      })
+    : null;
 
   const sameBalance =
     balance != null && givesBack?.leaveBalanceId === balance.id;
@@ -468,6 +495,7 @@ export async function validateContractLeaveRequest({
     leaveYear: balance ? { start: balance.cycleStart, end: balance.cycleEnd } : null,
     available: balance && available ? Number(available.toString()) : null,
     requiresBalance: leaveType.requiresBalance,
+    eventNeedsDocument: event?.kind.needsDocument ?? false,
   });
   if (sickPlan?.extended) evaluation.sick = sickPlan.extended.evaluation;
 
@@ -594,5 +622,6 @@ export async function validateContractLeaveRequest({
           openCaseVersionId: sickPlan.extended?.openCaseVersionId ?? null,
         }
       : null,
+    event,
   };
 }

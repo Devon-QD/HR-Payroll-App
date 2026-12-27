@@ -8,6 +8,7 @@ const balance = (over: Record<string, unknown> = {}) => ({
   leaveTypeCategory: "VACATION",
   cycleStart: "2026-01-12T00:00:00.000Z",
   availableBalance: "10",
+  requiresBalance: true,
   allowsNegativeBalance: false,
   ...over,
 });
@@ -41,6 +42,12 @@ describe("forecastLeave", () => {
       "2026-12-24",
     );
     expect(allowed.balanceForecast?.shortfall).toBe(false);
+  });
+
+  it("forecasts no balance for leave that has none", () => {
+    const f = forecastLeave(data({ balances: [balance({ requiresBalance: false, availableBalance: "0" })] }), "bal-vac", "2026-12-21", "2026-12-22");
+    expect(f.workingDays).toBe(2);
+    expect(f.balanceForecast).toBeNull();
   });
 
   it("uses a later year's own allowance when the dates fall in it", () => {

@@ -1,5 +1,6 @@
 import { NotificationSeverity, Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { leaveRequestTypeName } from "@/src/modules/hr/lib/employment-profile";
 import { todayIsoDate } from "@/src/lib/today";
 import { findUsersWithPermission } from "@/src/modules/hr/data/find-users-with-permission";
 import { leaveDocumentNoticeDue, leaveDocumentStatus } from "@/src/modules/hr/lib/leave-document-rules";
@@ -38,6 +39,7 @@ export async function notifyLeaveDocumentReminders(options: { today?: string } =
       submittedAt: true,
       createdAt: true,
       evaluation: true,
+      leaveTypeLabel: true,
       leaveType: { select: { name: true } },
       employee: {
         select: {
@@ -71,7 +73,7 @@ export async function notifyLeaveDocumentReminders(options: { today?: string } =
     if (!due) continue;
 
     const what = documents.documentKinds.join(", ") || "Supporting document";
-    const leave = `${request.leaveType.name}${request.requestNumber ? ` ${request.requestNumber}` : ""} (${iso(request.startDate)} to ${iso(request.endDate)})`;
+    const leave = `${leaveRequestTypeName(request)}${request.requestNumber ? ` ${request.requestNumber}` : ""} (${iso(request.startDate)} to ${iso(request.endDate)})`;
     const dueText = new Date(`${documents.dueOn}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
     const person = request.employee.user?.isActive ? request.employee.user : null;
     const name = `${request.employee.firstName} ${request.employee.lastName}`.trim();

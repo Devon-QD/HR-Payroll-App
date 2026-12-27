@@ -49,6 +49,8 @@ export type RoleMigrationData = {
   missingCatalogueRoles: string[];
   retirement: RoleMigrationRetirementRow[];
   activeSuperAdministratorCount: number;
+  /** False once Super Administrator is retired: nothing to say about it. */
+  superAdministratorInUse: boolean;
   /** Why the viewer cannot assign Super Administrator, or null. */
   superAdministratorDeniedReason: string | null;
 };
@@ -180,6 +182,9 @@ export async function getRoleMigrationData(input: {
     missingCatalogueRoles,
     retirement,
     activeSuperAdministratorCount,
+    superAdministratorInUse: Boolean(
+      roleByCode.get(SUPER_ADMINISTRATOR_ROLE_CODE)?.isActive,
+    ),
     superAdministratorDeniedReason: roleByCode.get(SUPER_ADMINISTRATOR_ROLE_CODE)
       ? superAdministratorChangeDeniedReason({
           actor: input.actor,

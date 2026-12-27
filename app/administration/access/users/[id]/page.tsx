@@ -89,7 +89,8 @@ export default async function UserAccountPage({
 
   const activeAssignments = user.assignments.filter(
     (assignment) =>
-      assignment.status === "ACTIVE" || assignment.status === "PENDING",
+      assignment.roleIsActive &&
+      (assignment.status === "ACTIVE" || assignment.status === "PENDING"),
   );
 
   return (
@@ -264,9 +265,11 @@ export default async function UserAccountPage({
                         >
                           {assignment.roleName}
                         </Link>
-                        <p className="mt-1 font-mono text-xs text-muted-foreground">
-                          {assignment.roleCode}
-                        </p>
+                        {!assignment.roleIsActive ? (
+                          <p className="mt-0.5 text-xs text-muted-foreground">
+                            Old role: gives no access
+                          </p>
+                        ) : null}
                       </td>
 
                       <td data-label="Status" className="px-3 py-3">

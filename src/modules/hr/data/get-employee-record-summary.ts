@@ -1,7 +1,10 @@
 import { cache } from "react";
 
 import { prisma } from "@/lib/prisma";
+import { todayIsoDate } from "@/src/lib/today";
+import { getProfileAssignments } from "@/src/modules/hr/data/get-leave-terms";
 import { getProfilePhotoSrc } from "@/src/modules/hr/data/profile-photo";
+import { leaveTermsOn } from "@/src/modules/hr/lib/employment-profile";
 import { profilePhotoMaxUploadBytes } from "@/src/modules/hr/lib/profile-photo";
 import {
   getSelfServiceProfileExtras,
@@ -11,6 +14,9 @@ import { VACATION_LEAVE_TYPE_CODE } from "@/src/modules/hr/lib/vacation-forfeitu
 
 /** Request-cached: chrome and the Overview body share one load. */
 export const getCachedProfileExtras = cache(getSelfServiceProfileExtras);
+
+/** `label` is the name the person's employment profile gives this leave, if any. */
+type LeaveFact = { available: number; entitlement: number; label: string | null };
 
 export type EmployeeRecordSummary = {
   id: string;
@@ -25,8 +31,8 @@ export type EmployeeRecordSummary = {
   /** Largest photo upload (server setting), for the photo cropper. */
   photoMaxUploadBytes: number;
   supervisor: SelfServiceSupervisorSummary | null;
-  vacation: { available: number; entitlement: number } | null;
-  sick: { available: number; entitlement: number } | null;
+  vacation: LeaveFact | null;
+  sick: LeaveFact | null;
 };
 
 function isSickBalance(row: { leaveTypeCode: string; leaveTypeName: string }) {
@@ -45,7 +51,7 @@ export const getEmployeeRecordSummary = cache(
     includeLeave: boolean,
   ): Promise<EmployeeRecordSummary | null> => {
     // The row, photo and extras need only the id: load them together.
-    const [employee, photoSrc, extras] = await Promise.all([
+    const [employee, photoSrc, extras, profileAssignments] = await Promise.all([
       prisma.employee.findUnique({
         where: { id: employeeId },
         select: {
@@ -61,6 +67,7 @@ export const getEmployeeRecordSummary = cache(
       }),
       getProfilePhotoSrc(employeeId),
       getCachedProfileExtras(employeeId),
+      includeLeave ? getProfileAssignments(employeeId) : [],
     ]);
     if (!employee) return null;
 
@@ -74,6 +81,8 @@ export const getEmployeeRecordSummary = cache(
       ? extras.leaveBalances.find(isSickBalance)
       : undefined;
 
+    const offered = leaveTermsOn(profileAssignments, todayIsoDate())?.offered;
+
     return {
       ...employee,
       photoSrc,
@@ -83,12 +92,14 @@ export const getEmployeeRecordSummary = cache(
         ? {
             available: Number(vacationRow.availableBalance),
             entitlement: Number(vacationRow.entitlement),
+            label: offered?.get(vacationRow.leaveTypeId)?.displayName ?? null,
           }
         : null,
       sick: sickRow
         ? {
             available: Number(sickRow.availableBalance),
             entitlement: Number(sickRow.entitlement),
+            label: offered?.get(sickRow.leaveTypeId)?.displayName ?? null,
           }
         : null,
     };

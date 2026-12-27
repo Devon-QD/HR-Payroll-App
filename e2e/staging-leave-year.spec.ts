@@ -77,7 +77,7 @@ test("check: a permanent employee gets a calendar-year balance and sees the year
   const response = await page.goto("/me/leave/new");
   expect(response?.status()).toBeLessThan(400);
   await expect(
-    page.getByText("No leave balances available").filter({ visible: true }),
+    page.getByText("No leave to choose from").filter({ visible: true }),
   ).toHaveCount(0);
 
   await page.goto("/me/leave");

@@ -18,6 +18,8 @@ export type ReportExportColumn = {
   currency?: string;
   /** Excel only: whole numbers without decimals, in a mixed column. */
   plainWhole?: boolean;
+  /** Excel only: percentages out of 100, with a small bar behind each. */
+  bar?: boolean;
   /** Excel only: read a real number where the CSV has formatted wording. */
   excel?: { key: string; kind: ReportExportColumnKind };
 };
@@ -43,8 +45,10 @@ export type ReportExportTable = {
   groups?: Record<string, string>;
   /** Columns to total when the report has no totals row of its own. */
   sumColumns?: string[];
-  /** Totals to repeat at the top right. */
+  /** Totals to repeat on the tiles above the table. */
   summary?: string[];
+  /** What the rows are, for the count tile: "Records" unless given; null for no count. */
+  countLabel?: string | null;
   /** The report's main result, in bold. */
   emphasis?: string;
   emptyMessage?: string;

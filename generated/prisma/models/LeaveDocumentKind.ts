@@ -243,6 +243,7 @@ export type LeaveDocumentKindWhereInput = {
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   rules?: Prisma.LeaveDocumentRuleListRelationFilter
   sickCaseDocuments?: Prisma.SickCaseDocumentListRelationFilter
+  eventKinds?: Prisma.LeaveEventKindListRelationFilter
 }
 
 export type LeaveDocumentKindOrderByWithRelationInput = {
@@ -257,6 +258,7 @@ export type LeaveDocumentKindOrderByWithRelationInput = {
   organization?: Prisma.OrganizationOrderByWithRelationInput
   rules?: Prisma.LeaveDocumentRuleOrderByRelationAggregateInput
   sickCaseDocuments?: Prisma.SickCaseDocumentOrderByRelationAggregateInput
+  eventKinds?: Prisma.LeaveEventKindOrderByRelationAggregateInput
 }
 
 export type LeaveDocumentKindWhereUniqueInput = Prisma.AtLeast<{
@@ -275,6 +277,7 @@ export type LeaveDocumentKindWhereUniqueInput = Prisma.AtLeast<{
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   rules?: Prisma.LeaveDocumentRuleListRelationFilter
   sickCaseDocuments?: Prisma.SickCaseDocumentListRelationFilter
+  eventKinds?: Prisma.LeaveEventKindListRelationFilter
 }, "id" | "organizationId_name">
 
 export type LeaveDocumentKindOrderByWithAggregationInput = {
@@ -318,6 +321,7 @@ export type LeaveDocumentKindCreateInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveDocumentKindsInput
   rules?: Prisma.LeaveDocumentRuleCreateNestedManyWithoutDocumentKindInput
   sickCaseDocuments?: Prisma.SickCaseDocumentCreateNestedManyWithoutKindInput
+  eventKinds?: Prisma.LeaveEventKindCreateNestedManyWithoutDocumentKindInput
 }
 
 export type LeaveDocumentKindUncheckedCreateInput = {
@@ -331,6 +335,7 @@ export type LeaveDocumentKindUncheckedCreateInput = {
   updatedAt?: Date | string
   rules?: Prisma.LeaveDocumentRuleUncheckedCreateNestedManyWithoutDocumentKindInput
   sickCaseDocuments?: Prisma.SickCaseDocumentUncheckedCreateNestedManyWithoutKindInput
+  eventKinds?: Prisma.LeaveEventKindUncheckedCreateNestedManyWithoutDocumentKindInput
 }
 
 export type LeaveDocumentKindUpdateInput = {
@@ -344,6 +349,7 @@ export type LeaveDocumentKindUpdateInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveDocumentKindsNestedInput
   rules?: Prisma.LeaveDocumentRuleUpdateManyWithoutDocumentKindNestedInput
   sickCaseDocuments?: Prisma.SickCaseDocumentUpdateManyWithoutKindNestedInput
+  eventKinds?: Prisma.LeaveEventKindUpdateManyWithoutDocumentKindNestedInput
 }
 
 export type LeaveDocumentKindUncheckedUpdateInput = {
@@ -357,6 +363,7 @@ export type LeaveDocumentKindUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   rules?: Prisma.LeaveDocumentRuleUncheckedUpdateManyWithoutDocumentKindNestedInput
   sickCaseDocuments?: Prisma.SickCaseDocumentUncheckedUpdateManyWithoutKindNestedInput
+  eventKinds?: Prisma.LeaveEventKindUncheckedUpdateManyWithoutDocumentKindNestedInput
 }
 
 export type LeaveDocumentKindCreateManyInput = {
@@ -526,6 +533,22 @@ export type LeaveDocumentKindUpdateOneWithoutSickCaseDocumentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.LeaveDocumentKindUpdateToOneWithWhereWithoutSickCaseDocumentsInput, Prisma.LeaveDocumentKindUpdateWithoutSickCaseDocumentsInput>, Prisma.LeaveDocumentKindUncheckedUpdateWithoutSickCaseDocumentsInput>
 }
 
+export type LeaveDocumentKindCreateNestedOneWithoutEventKindsInput = {
+  create?: Prisma.XOR<Prisma.LeaveDocumentKindCreateWithoutEventKindsInput, Prisma.LeaveDocumentKindUncheckedCreateWithoutEventKindsInput>
+  connectOrCreate?: Prisma.LeaveDocumentKindCreateOrConnectWithoutEventKindsInput
+  connect?: Prisma.LeaveDocumentKindWhereUniqueInput
+}
+
+export type LeaveDocumentKindUpdateOneWithoutEventKindsNestedInput = {
+  create?: Prisma.XOR<Prisma.LeaveDocumentKindCreateWithoutEventKindsInput, Prisma.LeaveDocumentKindUncheckedCreateWithoutEventKindsInput>
+  connectOrCreate?: Prisma.LeaveDocumentKindCreateOrConnectWithoutEventKindsInput
+  upsert?: Prisma.LeaveDocumentKindUpsertWithoutEventKindsInput
+  disconnect?: Prisma.LeaveDocumentKindWhereInput | boolean
+  delete?: Prisma.LeaveDocumentKindWhereInput | boolean
+  connect?: Prisma.LeaveDocumentKindWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LeaveDocumentKindUpdateToOneWithWhereWithoutEventKindsInput, Prisma.LeaveDocumentKindUpdateWithoutEventKindsInput>, Prisma.LeaveDocumentKindUncheckedUpdateWithoutEventKindsInput>
+}
+
 export type LeaveDocumentKindCreateWithoutOrganizationInput = {
   id?: string
   name: string
@@ -536,6 +559,7 @@ export type LeaveDocumentKindCreateWithoutOrganizationInput = {
   updatedAt?: Date | string
   rules?: Prisma.LeaveDocumentRuleCreateNestedManyWithoutDocumentKindInput
   sickCaseDocuments?: Prisma.SickCaseDocumentCreateNestedManyWithoutKindInput
+  eventKinds?: Prisma.LeaveEventKindCreateNestedManyWithoutDocumentKindInput
 }
 
 export type LeaveDocumentKindUncheckedCreateWithoutOrganizationInput = {
@@ -548,6 +572,7 @@ export type LeaveDocumentKindUncheckedCreateWithoutOrganizationInput = {
   updatedAt?: Date | string
   rules?: Prisma.LeaveDocumentRuleUncheckedCreateNestedManyWithoutDocumentKindInput
   sickCaseDocuments?: Prisma.SickCaseDocumentUncheckedCreateNestedManyWithoutKindInput
+  eventKinds?: Prisma.LeaveEventKindUncheckedCreateNestedManyWithoutDocumentKindInput
 }
 
 export type LeaveDocumentKindCreateOrConnectWithoutOrganizationInput = {
@@ -600,6 +625,7 @@ export type LeaveDocumentKindCreateWithoutRulesInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveDocumentKindsInput
   sickCaseDocuments?: Prisma.SickCaseDocumentCreateNestedManyWithoutKindInput
+  eventKinds?: Prisma.LeaveEventKindCreateNestedManyWithoutDocumentKindInput
 }
 
 export type LeaveDocumentKindUncheckedCreateWithoutRulesInput = {
@@ -612,6 +638,7 @@ export type LeaveDocumentKindUncheckedCreateWithoutRulesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   sickCaseDocuments?: Prisma.SickCaseDocumentUncheckedCreateNestedManyWithoutKindInput
+  eventKinds?: Prisma.LeaveEventKindUncheckedCreateNestedManyWithoutDocumentKindInput
 }
 
 export type LeaveDocumentKindCreateOrConnectWithoutRulesInput = {
@@ -640,6 +667,7 @@ export type LeaveDocumentKindUpdateWithoutRulesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveDocumentKindsNestedInput
   sickCaseDocuments?: Prisma.SickCaseDocumentUpdateManyWithoutKindNestedInput
+  eventKinds?: Prisma.LeaveEventKindUpdateManyWithoutDocumentKindNestedInput
 }
 
 export type LeaveDocumentKindUncheckedUpdateWithoutRulesInput = {
@@ -652,6 +680,7 @@ export type LeaveDocumentKindUncheckedUpdateWithoutRulesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sickCaseDocuments?: Prisma.SickCaseDocumentUncheckedUpdateManyWithoutKindNestedInput
+  eventKinds?: Prisma.LeaveEventKindUncheckedUpdateManyWithoutDocumentKindNestedInput
 }
 
 export type LeaveDocumentKindCreateWithoutSickCaseDocumentsInput = {
@@ -664,6 +693,7 @@ export type LeaveDocumentKindCreateWithoutSickCaseDocumentsInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveDocumentKindsInput
   rules?: Prisma.LeaveDocumentRuleCreateNestedManyWithoutDocumentKindInput
+  eventKinds?: Prisma.LeaveEventKindCreateNestedManyWithoutDocumentKindInput
 }
 
 export type LeaveDocumentKindUncheckedCreateWithoutSickCaseDocumentsInput = {
@@ -676,6 +706,7 @@ export type LeaveDocumentKindUncheckedCreateWithoutSickCaseDocumentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   rules?: Prisma.LeaveDocumentRuleUncheckedCreateNestedManyWithoutDocumentKindInput
+  eventKinds?: Prisma.LeaveEventKindUncheckedCreateNestedManyWithoutDocumentKindInput
 }
 
 export type LeaveDocumentKindCreateOrConnectWithoutSickCaseDocumentsInput = {
@@ -704,6 +735,7 @@ export type LeaveDocumentKindUpdateWithoutSickCaseDocumentsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveDocumentKindsNestedInput
   rules?: Prisma.LeaveDocumentRuleUpdateManyWithoutDocumentKindNestedInput
+  eventKinds?: Prisma.LeaveEventKindUpdateManyWithoutDocumentKindNestedInput
 }
 
 export type LeaveDocumentKindUncheckedUpdateWithoutSickCaseDocumentsInput = {
@@ -716,6 +748,75 @@ export type LeaveDocumentKindUncheckedUpdateWithoutSickCaseDocumentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   rules?: Prisma.LeaveDocumentRuleUncheckedUpdateManyWithoutDocumentKindNestedInput
+  eventKinds?: Prisma.LeaveEventKindUncheckedUpdateManyWithoutDocumentKindNestedInput
+}
+
+export type LeaveDocumentKindCreateWithoutEventKindsInput = {
+  id?: string
+  name: string
+  description?: string | null
+  sortOrder?: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutLeaveDocumentKindsInput
+  rules?: Prisma.LeaveDocumentRuleCreateNestedManyWithoutDocumentKindInput
+  sickCaseDocuments?: Prisma.SickCaseDocumentCreateNestedManyWithoutKindInput
+}
+
+export type LeaveDocumentKindUncheckedCreateWithoutEventKindsInput = {
+  id?: string
+  organizationId: string
+  name: string
+  description?: string | null
+  sortOrder?: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  rules?: Prisma.LeaveDocumentRuleUncheckedCreateNestedManyWithoutDocumentKindInput
+  sickCaseDocuments?: Prisma.SickCaseDocumentUncheckedCreateNestedManyWithoutKindInput
+}
+
+export type LeaveDocumentKindCreateOrConnectWithoutEventKindsInput = {
+  where: Prisma.LeaveDocumentKindWhereUniqueInput
+  create: Prisma.XOR<Prisma.LeaveDocumentKindCreateWithoutEventKindsInput, Prisma.LeaveDocumentKindUncheckedCreateWithoutEventKindsInput>
+}
+
+export type LeaveDocumentKindUpsertWithoutEventKindsInput = {
+  update: Prisma.XOR<Prisma.LeaveDocumentKindUpdateWithoutEventKindsInput, Prisma.LeaveDocumentKindUncheckedUpdateWithoutEventKindsInput>
+  create: Prisma.XOR<Prisma.LeaveDocumentKindCreateWithoutEventKindsInput, Prisma.LeaveDocumentKindUncheckedCreateWithoutEventKindsInput>
+  where?: Prisma.LeaveDocumentKindWhereInput
+}
+
+export type LeaveDocumentKindUpdateToOneWithWhereWithoutEventKindsInput = {
+  where?: Prisma.LeaveDocumentKindWhereInput
+  data: Prisma.XOR<Prisma.LeaveDocumentKindUpdateWithoutEventKindsInput, Prisma.LeaveDocumentKindUncheckedUpdateWithoutEventKindsInput>
+}
+
+export type LeaveDocumentKindUpdateWithoutEventKindsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveDocumentKindsNestedInput
+  rules?: Prisma.LeaveDocumentRuleUpdateManyWithoutDocumentKindNestedInput
+  sickCaseDocuments?: Prisma.SickCaseDocumentUpdateManyWithoutKindNestedInput
+}
+
+export type LeaveDocumentKindUncheckedUpdateWithoutEventKindsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  rules?: Prisma.LeaveDocumentRuleUncheckedUpdateManyWithoutDocumentKindNestedInput
+  sickCaseDocuments?: Prisma.SickCaseDocumentUncheckedUpdateManyWithoutKindNestedInput
 }
 
 export type LeaveDocumentKindCreateManyOrganizationInput = {
@@ -738,6 +839,7 @@ export type LeaveDocumentKindUpdateWithoutOrganizationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   rules?: Prisma.LeaveDocumentRuleUpdateManyWithoutDocumentKindNestedInput
   sickCaseDocuments?: Prisma.SickCaseDocumentUpdateManyWithoutKindNestedInput
+  eventKinds?: Prisma.LeaveEventKindUpdateManyWithoutDocumentKindNestedInput
 }
 
 export type LeaveDocumentKindUncheckedUpdateWithoutOrganizationInput = {
@@ -750,6 +852,7 @@ export type LeaveDocumentKindUncheckedUpdateWithoutOrganizationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   rules?: Prisma.LeaveDocumentRuleUncheckedUpdateManyWithoutDocumentKindNestedInput
   sickCaseDocuments?: Prisma.SickCaseDocumentUncheckedUpdateManyWithoutKindNestedInput
+  eventKinds?: Prisma.LeaveEventKindUncheckedUpdateManyWithoutDocumentKindNestedInput
 }
 
 export type LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationInput = {
@@ -770,11 +873,13 @@ export type LeaveDocumentKindUncheckedUpdateManyWithoutOrganizationInput = {
 export type LeaveDocumentKindCountOutputType = {
   rules: number
   sickCaseDocuments: number
+  eventKinds: number
 }
 
 export type LeaveDocumentKindCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   rules?: boolean | LeaveDocumentKindCountOutputTypeCountRulesArgs
   sickCaseDocuments?: boolean | LeaveDocumentKindCountOutputTypeCountSickCaseDocumentsArgs
+  eventKinds?: boolean | LeaveDocumentKindCountOutputTypeCountEventKindsArgs
 }
 
 /**
@@ -801,6 +906,13 @@ export type LeaveDocumentKindCountOutputTypeCountSickCaseDocumentsArgs<ExtArgs e
   where?: Prisma.SickCaseDocumentWhereInput
 }
 
+/**
+ * LeaveDocumentKindCountOutputType without action
+ */
+export type LeaveDocumentKindCountOutputTypeCountEventKindsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LeaveEventKindWhereInput
+}
+
 
 export type LeaveDocumentKindSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -814,6 +926,7 @@ export type LeaveDocumentKindSelect<ExtArgs extends runtime.Types.Extensions.Int
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   rules?: boolean | Prisma.LeaveDocumentKind$rulesArgs<ExtArgs>
   sickCaseDocuments?: boolean | Prisma.LeaveDocumentKind$sickCaseDocumentsArgs<ExtArgs>
+  eventKinds?: boolean | Prisma.LeaveDocumentKind$eventKindsArgs<ExtArgs>
   _count?: boolean | Prisma.LeaveDocumentKindCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["leaveDocumentKind"]>
 
@@ -857,6 +970,7 @@ export type LeaveDocumentKindInclude<ExtArgs extends runtime.Types.Extensions.In
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   rules?: boolean | Prisma.LeaveDocumentKind$rulesArgs<ExtArgs>
   sickCaseDocuments?: boolean | Prisma.LeaveDocumentKind$sickCaseDocumentsArgs<ExtArgs>
+  eventKinds?: boolean | Prisma.LeaveDocumentKind$eventKindsArgs<ExtArgs>
   _count?: boolean | Prisma.LeaveDocumentKindCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type LeaveDocumentKindIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -872,6 +986,7 @@ export type $LeaveDocumentKindPayload<ExtArgs extends runtime.Types.Extensions.I
     organization: Prisma.$OrganizationPayload<ExtArgs>
     rules: Prisma.$LeaveDocumentRulePayload<ExtArgs>[]
     sickCaseDocuments: Prisma.$SickCaseDocumentPayload<ExtArgs>[]
+    eventKinds: Prisma.$LeaveEventKindPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1279,6 +1394,7 @@ export interface Prisma__LeaveDocumentKindClient<T, Null = never, ExtArgs extend
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   rules<T extends Prisma.LeaveDocumentKind$rulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveDocumentKind$rulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveDocumentRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sickCaseDocuments<T extends Prisma.LeaveDocumentKind$sickCaseDocumentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveDocumentKind$sickCaseDocumentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SickCaseDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  eventKinds<T extends Prisma.LeaveDocumentKind$eventKindsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveDocumentKind$eventKindsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveEventKindPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1762,6 +1878,30 @@ export type LeaveDocumentKind$sickCaseDocumentsArgs<ExtArgs extends runtime.Type
   take?: number
   skip?: number
   distinct?: Prisma.SickCaseDocumentScalarFieldEnum | Prisma.SickCaseDocumentScalarFieldEnum[]
+}
+
+/**
+ * LeaveDocumentKind.eventKinds
+ */
+export type LeaveDocumentKind$eventKindsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LeaveEventKind
+   */
+  select?: Prisma.LeaveEventKindSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LeaveEventKind
+   */
+  omit?: Prisma.LeaveEventKindOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LeaveEventKindInclude<ExtArgs> | null
+  where?: Prisma.LeaveEventKindWhereInput
+  orderBy?: Prisma.LeaveEventKindOrderByWithRelationInput | Prisma.LeaveEventKindOrderByWithRelationInput[]
+  cursor?: Prisma.LeaveEventKindWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LeaveEventKindScalarFieldEnum | Prisma.LeaveEventKindScalarFieldEnum[]
 }
 
 /**

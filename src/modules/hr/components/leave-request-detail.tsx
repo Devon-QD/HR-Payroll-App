@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { leaveEventLine } from "@/src/modules/hr/lib/leave-event";
 import { SickLeaveRequestCard } from "@/src/modules/hr/components/sick-leave-request-card";
 import Link from "next/link";
 import {
@@ -691,6 +692,21 @@ export function LeaveRequestDetailView({
                   : "On file"
               }
             />
+          ) : null}
+          {request.event ? (
+            <DetailItem
+              label="For (private)"
+              span="full"
+              value={
+                <span data-testid="leave-event-detail">
+                  {leaveEventLine(request.event)}
+                  {request.event.documentName ? <span className="block text-muted-foreground">Document: {request.event.documentName}</span> : null}
+                  {request.event.note ? <span className="block whitespace-pre-wrap font-normal">{request.event.note}</span> : null}
+                </span>
+              }
+            />
+          ) : request.eventHidden ? (
+            <DetailItem label="For" span="full" value={<span data-testid="leave-event-hidden">Private. HR has the details and the documents.</span>} />
           ) : null}
           {request.shortNoticeReason ? (
             <DetailItem

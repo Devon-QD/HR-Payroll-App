@@ -1,0 +1,68 @@
+import type { Prisma } from "@/generated/prisma/client";
+import { prisma } from "@/lib/prisma";
+import { formatDisplayDate } from "@/src/lib/format";
+import { leaveTermsOn, type ProfileAssignmentInUse } from "@/src/modules/hr/lib/employment-profile";
+
+type Db = Prisma.TransactionClient | typeof prisma;
+
+function iso(value: Date): string {
+  return value.toISOString().slice(0, 10);
+}
+
+/** A person's profile assignments with the activated versions of each. Empty: no profile. */
+export async function getProfileAssignments(employeeId: string, db: Db = prisma): Promise<ProfileAssignmentInUse[]> {
+  const rows = await db.employeeProfileAssignment.findMany({
+    where: { employeeId },
+    orderBy: { startsOn: "asc" },
+    select: {
+      profileId: true,
+      startsOn: true,
+      endsOn: true,
+      profile: {
+        select: {
+          name: true,
+          versions: {
+            where: { status: "ACTIVATED", effectiveFrom: { not: null } },
+            select: {
+              id: true,
+              version: true,
+              effectiveFrom: true,
+              leave: { select: { leaveTypeId: true, isOffered: true, displayName: true, helpText: true, sortOrder: true } },
+            },
+          },
+        },
+      },
+    },
+  });
+  return rows.map((row) => ({
+    profileId: row.profileId,
+    profileName: row.profile.name,
+    startsOn: iso(row.startsOn),
+    endsOn: row.endsOn ? iso(row.endsOn) : null,
+    versions: row.profile.versions.map((version) => ({
+      id: version.id,
+      version: version.version,
+      effectiveFrom: iso(version.effectiveFrom!),
+      leave: version.leave,
+    })),
+  }));
+}
+
+/**
+ * Whether a person may ask for a leave type with this first day, and what it
+ * is called for them. The one server check: the form only hides the rest.
+ */
+export async function checkLeaveOffered(
+  input: { employeeId: string; leaveTypeId: string; startDate: Date },
+  db: Db = prisma,
+): Promise<{ offered: true; label: string | null } | { offered: false; message: string }> {
+  const on = iso(input.startDate);
+  const terms = leaveTermsOn(await getProfileAssignments(input.employeeId, db), on);
+  if (!terms) return { offered: true, label: null };
+  const row = terms.offered.get(input.leaveTypeId);
+  if (row) return { offered: true, label: row.displayName };
+  return {
+    offered: false,
+    message: `This leave isn't part of the "${terms.profileName}" employment terms on ${formatDisplayDate(on)}. Choose another leave type, or ask HR to check the employment profile.`,
+  };
+}

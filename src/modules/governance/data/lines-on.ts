@@ -6,7 +6,7 @@ import type { LineDates } from "@/src/modules/governance/lib/assignments";
 import type { OrgSnapshot } from "@/src/modules/governance/lib/model";
 
 type Db = Prisma.TransactionClient | typeof prisma;
-export const LINE_HISTORY_MIGRATION = "20270330090000_reporting_history_and_changes";
+export const LINE_HISTORY_MIGRATION = "20270405090000_reporting_history_and_changes";
 
 /** Agreed changes still to come. One that is stuck is left out until it is sorted out. */
 export async function scheduledChanges(organizationId: string, db: Db = prisma, exceptId?: string) {

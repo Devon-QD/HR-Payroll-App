@@ -1,11 +1,14 @@
 import { prisma } from "@/lib/prisma";
 import { governedLeaveAccess } from "@/src/modules/governance/data/my-tasks";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
+import { getStoredLeaveEvent } from "@/src/modules/hr/data/leave-event-access";
+import { maySeeLeaveEvent } from "@/src/modules/hr/lib/leave-event";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 
 /**
  * Owner, assigned approver (supervisor), or leave.manage may access
- * leave request attachments.
+ * leave request attachments. For leave given for an event the approver may
+ * only when HR lets approvers see the details.
  */
 export async function canAccessLeaveRequestAttachments(
   leaveRequestId: string,
@@ -35,6 +38,17 @@ export async function canAccessLeaveRequestAttachments(
 
   const capabilities = await getUserCapabilities();
   const canManageLeave = capabilities?.can("leave.manage") ?? false;
+
+  const event = await getStoredLeaveEvent(leaveRequestId);
+  if (
+    event &&
+    !maySeeLeaveEvent(
+      { isOwner: request.employeeId === user.employeeId, isFiler: request.createdByUserId === user.id, canManageLeave, isOnRoute: true },
+      event.approversSeeDetails,
+    )
+  ) {
+    return false;
+  }
 
   return (
     canManageLeave ||

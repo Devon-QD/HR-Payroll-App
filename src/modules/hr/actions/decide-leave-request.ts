@@ -1,5 +1,6 @@
 "use server";
 
+import { leaveRequestTypeName } from "@/src/modules/hr/lib/employment-profile";
 import { balanceQuantity } from "@/src/modules/hr/services/leave-balance-quantity";
 import { leaveDocumentHold } from "@/src/modules/hr/services/leave-document-hold";
 import { revalidatePath } from "next/cache";
@@ -809,7 +810,7 @@ export async function decideLeaveRequest(
       leaveRequestId: request.id,
       organizationId: request.organizationId,
       employeeDisplayName,
-      leaveTypeName: request.leaveType.name,
+      leaveTypeName: leaveRequestTypeName(request),
       requestNumber: request.requestNumber,
       startDate: request.startDate,
       endDate: request.endDate,
@@ -859,7 +860,7 @@ export async function decideLeaveRequest(
         try {
           await createSystemNotification({
             title: "Leave approved by manager",
-            message: `Your ${request.leaveType.name} request (${request.requestNumber ?? "leave request"}) was approved by your manager and is awaiting HR confirmation.`,
+            message: `Your ${leaveRequestTypeName(request)} request (${request.requestNumber ?? "leave request"}) was approved by your manager and is awaiting HR confirmation.`,
             severity: NotificationSeverity.INFORMATION,
             moduleKey: "hr",
             actionUrl: `/people/leave/${request.id}`,
@@ -925,7 +926,7 @@ export async function decideLeaveRequest(
         try {
           await createSystemNotification({
             title: "Leave approved by manager",
-            message: `Your ${request.leaveType.name} request (${request.requestNumber ?? "leave request"}) was approved by your manager and is awaiting final approval.`,
+            message: `Your ${leaveRequestTypeName(request)} request (${request.requestNumber ?? "leave request"}) was approved by your manager and is awaiting final approval.`,
             severity: NotificationSeverity.INFORMATION,
             moduleKey: "hr",
             actionUrl: `/people/leave/${request.id}`,
@@ -975,7 +976,7 @@ export async function decideLeaveRequest(
     await notifyLeavePipelineTerminalOutcome({
       outcome: approved ? "APPROVED" : "REJECTED",
       leaveRequestId: request.id,
-      leaveTypeName: request.leaveType.name,
+      leaveTypeName: leaveRequestTypeName(request),
       leaveTypeCategory: request.leaveType.category,
       requestNumber: request.requestNumber,
       startDate: request.startDate,

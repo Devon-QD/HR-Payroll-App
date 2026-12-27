@@ -1,4 +1,5 @@
 import {
+  CORPORATE_TILE_INTEGER_FORMAT,
   applyCorporateColumnWidths,
   applyCorporatePageSetup,
   corporatePalette,
@@ -57,6 +58,11 @@ const text = <Row>(
   maxWidth: number,
 ): CorporateColumn<Row> => ({ header, kind: "text", value, minWidth, maxWidth });
 
+const employeeNumber = <Row>(
+  value: (row: Row) => string,
+  minWidth: number,
+): CorporateColumn<Row> => ({ ...text("Emp. no.", value, minWidth, 16), quiet: true });
+
 const money = <Row>(
   header: string,
   value: (row: Row) => number,
@@ -95,12 +101,14 @@ function buildReportSheet<Row>(
     title: string;
     groups: CorporateColumnGroup<Row>[];
     rows: Row[];
-    /** First column of the reference and summary block. */
-    rightFromCol: number;
     /** Extra facts for the small line under the title. */
     facts: string[];
-    /** Summary label and the column whose total it shows. */
+    /** How many, on the first tile. */
+    count: { label: string; value: number };
+    /** Tile label and the column whose total it shows. */
     summary: Array<{ label: string; column: number }>;
+    /** Another count beside the first. */
+    secondCount?: { label: string; value: number };
     totalLabelCol: number | null;
     emptyMessage: string;
   },
@@ -114,15 +122,10 @@ function buildReportSheet<Row>(
   applyCorporateColumnWidths(sheet, columns, input.rows);
 
   const previewLabel = data.isPreview ? PREVIEW_LABEL : null;
-  // Header rows: optional preview bar, 2 name, rule, 3 title, spacer.
-  const tableStart = (previewLabel ? 1 : 0) + 8;
-  const totalsRow = corporateTotalsRow(tableStart, input.rows.length);
-
-  const nextRow = writeCorporateHeader(workbook, sheet, {
+  const tableStart = writeCorporateHeader(workbook, sheet, {
     branding,
     palette,
     columnCount: columns.length,
-    rightFromCol: input.rightFromCol,
     title: input.title,
     reference: data.runNumber,
     confidentiality: CONFIDENTIALITY,
@@ -130,23 +133,27 @@ function buildReportSheet<Row>(
       data.periodName,
       data.statusLabel,
       RUN_KIND_LABEL[data.runKind] ?? data.runKind,
-      `Currency: ${data.currency}`,
-    ].join(" · "),
+    ].join("  ·  "),
     details: [
       `Pay period ${formatPeriodDate(data.periodStart)} to ${formatPeriodDate(data.periodEnd)}`,
+      `Currency: ${data.currency}`,
       ...input.facts,
       generated,
-    ].join(" · "),
+    ],
     previewLabel,
-    summary: input.summary.map(({ label, column }) => ({
-      label,
-      formula: `${xlsxColumnLetter(column)}${totalsRow}`,
-      result: columns[column - 1]!.total ?? 0,
-    })),
+    tiles: [
+      { ...input.count, numFmt: CORPORATE_TILE_INTEGER_FORMAT, optional: true },
+      ...(input.secondCount
+        ? [{ ...input.secondCount, numFmt: CORPORATE_TILE_INTEGER_FORMAT, optional: true }]
+        : []),
+      ...input.summary.map(({ label, column }) => ({
+        label,
+        value: columns[column - 1]!.total ?? 0,
+        formula: (start: number) =>
+          `${xlsxColumnLetter(column)}${corporateTotalsRow(start, input.rows.length)}`,
+      })),
+    ],
   });
-  if (nextRow !== tableStart) {
-    throw new Error(`${input.title}: header layout is out of step.`);
-  }
 
   const table = writeCorporateTable(sheet, {
     startRow: tableStart,
@@ -191,7 +198,7 @@ function buildRegisterSheet(workbook: Workbook, context: WorkbookContext) {
       {
         label: "Employee information",
         columns: [
-          text("Emp. no.", (row) => row.employeeNumber, 9, 16),
+          employeeNumber((row) => row.employeeNumber, 12),
           text("Employee", (row) => row.employeeName, 20, 28),
           text("Department", (row) => row.departmentName ?? "", 14, 22),
           text("Job title", (row) => row.jobTitle ?? "", 14, 24),
@@ -217,11 +224,8 @@ function buildRegisterSheet(workbook: Workbook, context: WorkbookContext) {
       },
       { label: "Net pay", columns: [amount("Net salary", "netPay", true)] },
     ],
-    rightFromCol: 8,
-    facts: [
-      `${people(data.includedCount)} included`,
-      `${data.excludedCount} excluded`,
-    ],
+    facts: [`${people(data.excludedCount)} excluded`],
+    count: { label: "Employees", value: data.includedCount },
     summary: [
       { label: "Gross payroll", column: 7 },
       { label: "Total deductions", column: 12 },
@@ -275,10 +279,10 @@ function buildNisSheet(workbook: Workbook, context: WorkbookContext) {
       {
         label: "Employee information",
         columns: [
-          text("Emp. no.", (row) => row.employeeNumber, 9, 16),
+          employeeNumber((row) => row.employeeNumber, 12),
           text("Employee", (row) => row.employeeName, 18, 24),
           text("Period", (row) => row.periodLabel ?? "", 10, 17),
-          text("Position", (row) => row.jobTitle ?? "", 10, 20),
+          text("Position", (row) => row.jobTitle ?? "", 10, 23),
         ],
       },
       {
@@ -324,8 +328,11 @@ function buildNisSheet(workbook: Workbook, context: WorkbookContext) {
         ],
       },
     ],
-    rightFromCol: 14,
-    facts: [`${people(new Set(data.nisRows.map((row) => row.employeeNumber)).size)}`],
+    facts: [],
+    count: {
+      label: "Employees",
+      value: new Set(data.nisRows.map((row) => row.employeeNumber)).size,
+    },
     summary: [
       { label: "Employee NIS", column: employeeCol },
       { label: "Employer NIS", column: employerCol },
@@ -339,7 +346,6 @@ function buildNisSheet(workbook: Workbook, context: WorkbookContext) {
 function buildBankSheet(workbook: Workbook, context: WorkbookContext) {
   const { data } = context;
   type Row = PaysheetBankExportRow;
-  const count = data.bankRows.length;
 
   return buildReportSheet<Row>(workbook, context, {
     sheetName: "Bank disbursement",
@@ -349,7 +355,7 @@ function buildBankSheet(workbook: Workbook, context: WorkbookContext) {
       {
         label: "Employee information",
         columns: [
-          text("Emp. no.", (row) => row.employeeNumber, 10, 16),
+          employeeNumber((row) => row.employeeNumber, 12),
           text("Employee", (row) => row.employeeName, 30, 36),
         ],
       },
@@ -377,11 +383,8 @@ function buildBankSheet(workbook: Workbook, context: WorkbookContext) {
         ],
       },
     ],
-    rightFromCol: 5,
-    facts: [
-      people(new Set(data.bankRows.map((row) => row.employeeNumber)).size),
-      `${count} ${count === 1 ? "payment" : "payments"}`,
-    ],
+    facts: [people(new Set(data.bankRows.map((row) => row.employeeNumber)).size)],
+    count: { label: "Payments", value: data.bankRows.length },
     summary: [{ label: "Total disbursement", column: 7 }],
     totalLabelCol: 2,
     emptyMessage: "No payments in this pay run.",
@@ -398,7 +401,7 @@ function buildExcludedSheet(workbook: Workbook, context: WorkbookContext) {
       {
         label: "Employee information",
         columns: [
-          text("Emp. no.", (row) => row.employeeNumber, 10, 16),
+          employeeNumber((row) => row.employeeNumber, 12),
           text("Employee", (row) => row.employeeName, 30, 36),
           text("Department", (row) => row.departmentName ?? "", 28, 34),
           text("Job title", (row) => row.jobTitle ?? "", 28, 34),
@@ -412,11 +415,9 @@ function buildExcludedSheet(workbook: Workbook, context: WorkbookContext) {
         ],
       },
     ],
-    rightFromCol: 6,
-    facts: [
-      `${people(data.excludedCount)} excluded`,
-      "Not part of the payroll totals",
-    ],
+    facts: ["Not part of the payroll totals"],
+    count: { label: "Excluded employees", value: data.excludedCount },
+    secondCount: { label: "Included employees", value: data.includedCount },
     summary: [],
     totalLabelCol: null,
     emptyMessage: "No employees were excluded from this pay run.",

@@ -3519,6 +3519,57 @@ export type EnumSickNisClaimStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumSickNisClaimStatusFilter<$PrismaModel>
 }
 
+export type EnumLeaveEventVersionStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveEventVersionStatus | Prisma.EnumLeaveEventVersionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LeaveEventVersionStatus[] | Prisma.ListEnumLeaveEventVersionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LeaveEventVersionStatus[] | Prisma.ListEnumLeaveEventVersionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLeaveEventVersionStatusFilter<$PrismaModel> | $Enums.LeaveEventVersionStatus
+}
+
+export type EnumLeaveEventVersionStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveEventVersionStatus | Prisma.EnumLeaveEventVersionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LeaveEventVersionStatus[] | Prisma.ListEnumLeaveEventVersionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LeaveEventVersionStatus[] | Prisma.ListEnumLeaveEventVersionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLeaveEventVersionStatusWithAggregatesFilter<$PrismaModel> | $Enums.LeaveEventVersionStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLeaveEventVersionStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLeaveEventVersionStatusFilter<$PrismaModel>
+}
+
+export type EnumLeaveEventPeriodNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveEventPeriod | Prisma.EnumLeaveEventPeriodFieldRefInput<$PrismaModel> | null
+  in?: $Enums.LeaveEventPeriod[] | Prisma.ListEnumLeaveEventPeriodFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.LeaveEventPeriod[] | Prisma.ListEnumLeaveEventPeriodFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumLeaveEventPeriodNullableFilter<$PrismaModel> | $Enums.LeaveEventPeriod | null
+}
+
+export type EnumLeaveEventPeriodNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveEventPeriod | Prisma.EnumLeaveEventPeriodFieldRefInput<$PrismaModel> | null
+  in?: $Enums.LeaveEventPeriod[] | Prisma.ListEnumLeaveEventPeriodFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.LeaveEventPeriod[] | Prisma.ListEnumLeaveEventPeriodFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumLeaveEventPeriodNullableWithAggregatesFilter<$PrismaModel> | $Enums.LeaveEventPeriod | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLeaveEventPeriodNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLeaveEventPeriodNullableFilter<$PrismaModel>
+}
+
+export type EnumEmploymentProfileVersionStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.EmploymentProfileVersionStatus | Prisma.EnumEmploymentProfileVersionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.EmploymentProfileVersionStatus[] | Prisma.ListEnumEmploymentProfileVersionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EmploymentProfileVersionStatus[] | Prisma.ListEnumEmploymentProfileVersionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEmploymentProfileVersionStatusFilter<$PrismaModel> | $Enums.EmploymentProfileVersionStatus
+}
+
+export type EnumEmploymentProfileVersionStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.EmploymentProfileVersionStatus | Prisma.EnumEmploymentProfileVersionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.EmploymentProfileVersionStatus[] | Prisma.ListEnumEmploymentProfileVersionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EmploymentProfileVersionStatus[] | Prisma.ListEnumEmploymentProfileVersionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEmploymentProfileVersionStatusWithAggregatesFilter<$PrismaModel> | $Enums.EmploymentProfileVersionStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumEmploymentProfileVersionStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumEmploymentProfileVersionStatusFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -6981,6 +7032,57 @@ export type NestedEnumSickNisClaimStatusWithAggregatesFilter<$PrismaModel = neve
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumSickNisClaimStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumSickNisClaimStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumLeaveEventVersionStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveEventVersionStatus | Prisma.EnumLeaveEventVersionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LeaveEventVersionStatus[] | Prisma.ListEnumLeaveEventVersionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LeaveEventVersionStatus[] | Prisma.ListEnumLeaveEventVersionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLeaveEventVersionStatusFilter<$PrismaModel> | $Enums.LeaveEventVersionStatus
+}
+
+export type NestedEnumLeaveEventVersionStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveEventVersionStatus | Prisma.EnumLeaveEventVersionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LeaveEventVersionStatus[] | Prisma.ListEnumLeaveEventVersionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LeaveEventVersionStatus[] | Prisma.ListEnumLeaveEventVersionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLeaveEventVersionStatusWithAggregatesFilter<$PrismaModel> | $Enums.LeaveEventVersionStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLeaveEventVersionStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLeaveEventVersionStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumLeaveEventPeriodNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveEventPeriod | Prisma.EnumLeaveEventPeriodFieldRefInput<$PrismaModel> | null
+  in?: $Enums.LeaveEventPeriod[] | Prisma.ListEnumLeaveEventPeriodFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.LeaveEventPeriod[] | Prisma.ListEnumLeaveEventPeriodFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumLeaveEventPeriodNullableFilter<$PrismaModel> | $Enums.LeaveEventPeriod | null
+}
+
+export type NestedEnumLeaveEventPeriodNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LeaveEventPeriod | Prisma.EnumLeaveEventPeriodFieldRefInput<$PrismaModel> | null
+  in?: $Enums.LeaveEventPeriod[] | Prisma.ListEnumLeaveEventPeriodFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.LeaveEventPeriod[] | Prisma.ListEnumLeaveEventPeriodFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumLeaveEventPeriodNullableWithAggregatesFilter<$PrismaModel> | $Enums.LeaveEventPeriod | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLeaveEventPeriodNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLeaveEventPeriodNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumEmploymentProfileVersionStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.EmploymentProfileVersionStatus | Prisma.EnumEmploymentProfileVersionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.EmploymentProfileVersionStatus[] | Prisma.ListEnumEmploymentProfileVersionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EmploymentProfileVersionStatus[] | Prisma.ListEnumEmploymentProfileVersionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEmploymentProfileVersionStatusFilter<$PrismaModel> | $Enums.EmploymentProfileVersionStatus
+}
+
+export type NestedEnumEmploymentProfileVersionStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.EmploymentProfileVersionStatus | Prisma.EnumEmploymentProfileVersionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.EmploymentProfileVersionStatus[] | Prisma.ListEnumEmploymentProfileVersionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EmploymentProfileVersionStatus[] | Prisma.ListEnumEmploymentProfileVersionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEmploymentProfileVersionStatusWithAggregatesFilter<$PrismaModel> | $Enums.EmploymentProfileVersionStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumEmploymentProfileVersionStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumEmploymentProfileVersionStatusFilter<$PrismaModel>
 }
 
 

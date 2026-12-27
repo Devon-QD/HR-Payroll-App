@@ -569,7 +569,8 @@ async function seedRoles(): Promise<void> {
       name: "HR Administrator",
       description: "Administration of Employees and workforce records.",
       isSystem: true,
-      isActive: true,
+      // Replaced by HR Officer: a new install starts with it switched off.
+      isActive: false,
     },
   });
 

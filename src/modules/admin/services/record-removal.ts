@@ -193,17 +193,23 @@ export const REMOVAL_KINDS: Record<RemovableKind, RemovalKind> = {
       return row ? { name: row.name, snapshot: row } : null;
     },
     blockers: async (_organizationId, id) => {
-      const [requests, balances, transactions] = await Promise.all([
+      const [requests, balances, transactions, profiles] = await Promise.all([
         prisma.leaveRequest.count({ where: { leaveTypeId: id } }),
         prisma.employeeLeaveBalance.count({ where: { leaveTypeId: id } }),
         prisma.leaveBalanceTransaction.count({ where: { leaveTypeId: id } }),
+        // Offered now or in the past; "not offered" rows go with the type.
+        prisma.employmentProfileLeave.count({ where: { leaveTypeId: id, isOffered: true, version: { status: { not: "DISCARDED" } } } }),
       ]);
-      return usedBy([...counted(requests, "leave request"), ...counted(balances, "leave balance"), ...counted(transactions, "balance entry", "balance entries")]).map(
+      return usedBy([...counted(requests, "leave request"), ...counted(balances, "leave balance"), ...counted(transactions, "balance entry", "balance entries"), ...counted(profiles, "employment profile version")]).map(
         (m) => `${m} Switch it off instead, or delete those first.`,
       );
     },
-    removes: async (_organizationId, id) => counted(await prisma.leaveEntitlementRule.count({ where: { leaveTypeId: id } }), "entitlement rule"),
+    removes: async (_organizationId, id) => [
+      ...counted(await prisma.leaveEntitlementRule.count({ where: { leaveTypeId: id } }), "entitlement rule"),
+      ...counted(await prisma.leaveEventVersion.count({ where: { leaveTypeId: id } }), "version of its events", "versions of its events"),
+    ],
     remove: async (tx, organizationId, id) => {
+      await tx.employmentProfileLeave.deleteMany({ where: { leaveTypeId: id, leaveType: { organizationId } } });
       await tx.leaveType.deleteMany({ where: { id, organizationId } });
       // Approval rules made only for this type end with it. They stay in the history.
       await tx.governanceRule.updateMany({ where: { organizationId, contextCode: leaveTypeCode(id), endedAt: null }, data: { endedAt: new Date() } });

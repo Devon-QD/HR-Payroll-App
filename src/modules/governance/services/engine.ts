@@ -114,8 +114,9 @@ const pass = (run: Run, stage: Stage) => { const since = run.state.since?.[stage
 function tellOthers(run: Run, stage: Stage, what: string) {
   if (!stage.alsoTell?.length) return;
   const { userIds, capabilityCodes } = toTell(run.org, stage.alsoTell, run.request);
+  const label = run.info.othersLabel ?? run.info.label;
   const base = {
-    topic: "EMPLOYEE_PROGRESS" as const, title: `For your information: ${run.info.label}`, message: `${run.info.employeeName}, ${run.info.label}, ${run.info.detail}. ${what} You don't need to do anything.`,
+    topic: "EMPLOYEE_PROGRESS" as const, title: `For your information: ${label}`, message: `${run.info.employeeName}, ${label}, ${run.info.detail}. ${what} You don't need to do anything.`,
     // Being told does not open the request itself.
     moduleKey: run.info.moduleKey, actionUrl: "/notifications", relatedType: run.instance.subjectType, relatedId: run.instance.subjectId, excludeUserIds: [run.info.employeeUserId, run.actorUserId].filter((id): id is string => id != null),
   };

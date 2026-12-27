@@ -90,7 +90,7 @@ export function LeaveApproverDecisionPanel({
             </dl>
           ) : (
             <p className="text-sm text-muted-foreground">
-              No leave balance linked — unpaid or non-balance leave.
+              This leave has no balance, so no days are taken from one.
             </p>
           )}
         </div>

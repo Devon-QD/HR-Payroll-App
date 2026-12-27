@@ -38,6 +38,8 @@ export function previewLeaveDocuments(input: {
   quantity: number;
   /** Balance before this request. */
   available: number | null;
+  /** The event chosen needs a document of its own. */
+  eventNeedsDocument?: boolean;
 }): LeaveEvaluation | null {
   const { balance } = input;
   if (!balance || !input.startDate || !input.endDate || input.endDate < input.startDate) return null;
@@ -54,9 +56,11 @@ export function previewLeaveDocuments(input: {
     history: input.context.history,
     gap: input.context.gap,
     holidays: new Set(input.context.holidays),
-    leaveYear: { start: balance.cycleStart.slice(0, 10), end: balance.cycleEnd.slice(0, 10) },
+    // Leave without a balance has no leave year of its own, as on the server.
+    leaveYear: balance.requiresBalance ? { start: balance.cycleStart.slice(0, 10), end: balance.cycleEnd.slice(0, 10) } : null,
     available: balance.requiresBalance ? input.available : null,
     requiresBalance: balance.requiresBalance,
+    eventNeedsDocument: input.eventNeedsDocument,
     today: input.context.today,
   });
 }

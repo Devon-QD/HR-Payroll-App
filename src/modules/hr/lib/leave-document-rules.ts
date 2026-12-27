@@ -113,6 +113,12 @@ export type LeaveEvaluationInput = {
   requiresBalance: boolean;
   /** yyyy-mm-dd the request is sent; sets when a missing document is due. */
   today?: string;
+  /**
+   * The event the leave is for needs a document, whatever the leave type's own
+   * rules say. The saved check names neither the event nor the document: more
+   * people read it than may know the event.
+   */
+  eventNeedsDocument?: boolean;
 };
 
 export type LeaveRuleCheck = {
@@ -179,6 +185,8 @@ export type SickLeaveEvaluation = {
 };
 
 export const ANY_DOCUMENT_LABEL = "Supporting document";
+/** Stands in for the event's own document, which only authorised people see named. */
+export const EVENT_DOCUMENT_LABEL = "Document for the event";
 
 const DAY_MS = 86_400_000;
 
@@ -369,9 +377,14 @@ export function evaluateLeaveApplication(input: LeaveEvaluationInput): LeaveEval
   });
 
   const met = checks.filter((check) => check.met);
-  const required =
+  const byRules =
     checks.length > 0 && (ruleSet.match === "ALL" ? met.length === checks.length : met.length > 0);
-  const reasons = required ? met : [];
+  const eventCheck: LeaveRuleCheck[] = input.eventNeedsDocument
+    ? [{ kind: "ALWAYS", met: true, text: "What this leave is for needs a document.", documentKindName: EVENT_DOCUMENT_LABEL }]
+    : [];
+  const required = byRules || eventCheck.length > 0;
+  const reasons = [...(byRules ? met : []), ...eventCheck];
+  checks.push(...eventCheck);
   const documentKinds = [...new Set(reasons.map((reason) => reason.documentKindName ?? ANY_DOCUMENT_LABEL))];
   const dueDays = ruleSet.documentDueDays ?? DEFAULT_DOCUMENT_DUE_DAYS;
   const dueOn = required && input.today ? addWorkingDays(input.today, dueDays, holidays) : null;

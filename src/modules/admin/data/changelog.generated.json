@@ -1,5 +1,235 @@
 [
   {
+    "version": "v0.271.0",
+    "title": "Leave for an event, and leave without a balance",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "For HR and leave administrators"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Leave without a balance.** Untick \"Uses a balance of days\" on a leave type, and people can request it with no days taken from any balance.",
+                "children": []
+              },
+              {
+                "text": "**Leave for an event.** Each leave type has an Events page, for leave given when something happens, such as a death in the family or a court summons. Set who it may concern, the days for each event, how often, when it may start and the document needed.",
+                "children": []
+              },
+              {
+                "text": "**Changes have a start date.** Each change is a new version, and earlier versions are kept. Requests keep what they were sent with.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "For staff"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Say what the leave is for, privately.** Where a leave asks for the event, only you, HR and anyone who sends the request for you can see it and its documents, unless HR lets the people deciding see them. The form tells you which.",
+                "children": []
+              },
+              {
+                "text": "**Colleagues see only \"Leave\".** The name of this kind of leave is not shown to them on the calendar, the leave list or Home.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-27",
+    "live": true
+  },
+  {
+    "version": "v0.270.0",
+    "title": "Employment profiles for leave",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "For HR and leave administrators"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Employment profiles.** Settings → Leave → Employment profiles sets which leave a group of staff is offered and what it is called.",
+                "children": []
+              },
+              {
+                "text": "**Changes have a start date.** Each change is a new version. Before you activate it, you see who holds days or requests in leave it would no longer offer.",
+                "children": []
+              },
+              {
+                "text": "**Give people a profile from a date, with a reason.** A person has one profile at a time. Nobody has one until you assign it.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "For staff with a profile"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Only your leave, under your names.** The request form, My leave and your requests show the leave your terms offer. Requests keep the name they were made under.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-27",
+    "live": true
+  },
+  {
+    "version": "v0.269.0",
+    "title": "One polished look for every Excel download",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "For everyone who downloads from the app"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**A new look for every Excel file.** Your logo stands beside a band in your own theme colour, with the title, period and reference on it.",
+                "children": []
+              },
+              {
+                "text": "**The main figures come first.** Tiles above the table show the totals, or how many records there are and what they cover.",
+                "children": []
+              },
+              {
+                "text": "**Easier to read.** Striped rows, clear dark headings, numbers in line with their headings, and a dash where an amount is zero.",
+                "children": []
+              },
+              {
+                "text": "**Small bars beside shares** in the stock consumption report.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "For payroll"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**The First Citizens worksheet matches.** The bank's fields and columns are in the same order as before, under a clear \"not a bank import file\" bar.",
+                "children": []
+              },
+              {
+                "text": "**The bank disbursement file has the new colours only.** Its headings and cells have not moved.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "For HR and payroll administrators"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Fill-in templates match too.** The hours and people templates keep their headings on the first row, so files you already filled in still upload. Their instruction sheets are easier to follow.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-27",
+    "live": true
+  },
+  {
+    "version": "v0.268.0",
+    "title": "Roles made simple",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "For administrators"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Every role says what it allows.** Settings → Users & roles → Roles shows who each role is for, who has it, and what it can and cannot do.",
+                "children": []
+              },
+              {
+                "text": "**See it before you give it.** Choose a role for someone and its explanation appears before you assign it.",
+                "children": []
+              },
+              {
+                "text": "**10 roles instead of 13.** Manager replaces Supervisor and Department Head. System Administrator now covers Super Administrator. Intake Clerk is no longer offered.",
+                "children": []
+              },
+              {
+                "text": "**Old roles are folded away** at the bottom of the list and kept for history.",
+                "children": []
+              },
+              {
+                "text": "**Replace old roles** is the new name for Role migration in Settings.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "For managers"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**The Manager role includes the staff directory, birthdays and work anniversaries.** Anyone who had only the Supervisor role now sees them too.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-27",
+    "live": true
+  },
+  {
     "version": "v0.267.0",
     "title": "Easier for staff and managers, small thanks, and the app on your phone",
     "sections": [

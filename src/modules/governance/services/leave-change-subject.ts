@@ -3,6 +3,7 @@
  * on its own workflow. Nothing on the leave request moves until the outcome.
  * A change applies the days that were signed, not days worked out again later.
  */
+import { leaveRequestTypeName } from "@/src/modules/hr/lib/employment-profile";
 import { balanceQuantity } from "@/src/modules/hr/services/leave-balance-quantity";
 import { Prisma } from "@/generated/prisma/client";
 import { formatDisplayDate } from "@/src/lib/format";
@@ -15,6 +16,7 @@ import { daysTaken, leaveRuleFacts } from "@/src/modules/governance/services/lea
 import { parseLeaveEvaluation } from "@/src/modules/hr/lib/leave-document-rules";
 import { applyLeaveDates } from "@/src/modules/hr/services/change-leave-dates";
 import { settleLeaveBalance } from "@/src/modules/hr/services/settle-leave-balance";
+import { leaveEventPastLimits } from "@/src/modules/hr/services/leave-event";
 import { refuseLeaveClashInTransaction } from "@/src/modules/hr/services/leave-day-clash";
 
 export const LEAVE_CHANGE = "LeaveChange";
@@ -44,7 +46,7 @@ const dates = (from: Date, to: Date) => `${formatDisplayDate(from)} to ${formatD
 const find = (tx: Tx, id: string) =>
   tx.leaveChangeRequest.findUnique({
     where: { id },
-    include: { leaveRequest: { include: { leaveType: { select: { name: true, category: true, isPaid: true } }, leaveBalance: { select: { id: true, availableBalance: true } }, employee: { select: { firstName: true, lastName: true, departmentId: true, user: { select: { id: true } } } }, _count: { select: { attachments: true } } } } },
+    include: { leaveRequest: { include: { leaveType: { select: { name: true, category: true, isPaid: true, eventVersions: { where: { status: "ACTIVATED" }, select: { id: true }, take: 1 } } }, leaveBalance: { select: { id: true, availableBalance: true } }, employee: { select: { firstName: true, lastName: true, departmentId: true, user: { select: { id: true } } } }, _count: { select: { attachments: true } } } } },
   });
 
 /** Another live request of the same person on these dates (under the person's leave-days lock). */
@@ -73,7 +75,8 @@ export const leaveChangeSubject: WorkflowSubject = {
       days,
       amount: null,
       facts: { leaveCategory: r.leaveType.category, leaveType: r.leaveTypeId, ...leaveRuleFacts(parseLeaveEvaluation((c.plan as ChangePlan | null)?.evaluation ?? r.evaluation), days), isPaid: r.leaveType.isPaid, hasDocument: r._count.attachments > 0 || r.physicalDocumentReceivedAt != null, belowMinimumStaffing: staffing.belowMinimum, noticeDays: dayNumber(from) - dayNumber(c.createdAt) },
-      label: `${CHANGE_LABEL[kind]}, ${r.leaveType.name} ${r.requestNumber ?? ""}`.trim(),
+      label: `${CHANGE_LABEL[kind]}, ${leaveRequestTypeName(r)} ${r.requestNumber ?? ""}`.trim(),
+      ...(r.leaveType.eventVersions.length ? { othersLabel: `${CHANGE_LABEL[kind]}, Leave ${r.requestNumber ?? ""}`.trim() } : {}),
       detail: kind === "DATES" ? `from ${dates(new Date((c.before as ChangeBefore).startDate), new Date((c.before as ChangeBefore).endDate))} to ${dates(from, to)} (${count})` : `${dates(from, to)} (${count})`,
       employeeName: `${r.employee.firstName} ${r.employee.lastName}`,
       employeeUserId: r.employee.user?.id ?? null,
@@ -104,6 +107,7 @@ export const leaveChangeSubject: WorkflowSubject = {
     if (c.kind !== "DATES") return null;
     const clash = await overlapping(tx, r.employeeId, r.id, c.newStartDate!, c.newEndDate!);
     if (clash) return clash;
+    if (await leaveEventPastLimits(tx, r, { startDate: c.newStartDate!, endDate: c.newEndDate!, quantity: Number(c.newQuantity) })) return "These dates are now more than this event allows, because of other leave since. Return it, or ask HR to check it.";
     const plan = c.plan as unknown as ChangePlan;
     const balance = plan.leaveBalanceId ? await tx.employeeLeaveBalance.findUnique({ where: { id: plan.leaveBalanceId }, select: { availableBalance: true } }) : null;
     if (plan.leaveBalanceId && !balance) return "The leave balance for these dates no longer exists.";
@@ -123,7 +127,7 @@ export const leaveChangeSubject: WorkflowSubject = {
     const closed = await tx.leaveChangeRequest.updateMany({ where: { id, status: "PENDING" }, data: { status: agreed ? "APPLIED" : outcome, closedAt: now } });
     if (closed.count !== 1) throw new Error("This change is no longer open.");
     const because = comment ? ` Reason: ${comment}` : "";
-    const what = `${r.leaveType.name} request ${r.requestNumber ?? ""}`.trim();
+    const what = `${leaveRequestTypeName(r)} request ${r.requestNumber ?? ""}`.trim();
     if (!agreed) {
       const verb = outcome === "REJECTED" ? "was not approved" : outcome === "RETURNED" ? "was sent back to you to correct" : "was withdrawn";
       return { title: `${CHANGE_LABEL[kind]}: ${outcome === "REJECTED" ? "not approved" : outcome === "RETURNED" ? "returned" : "withdrawn"}`, message: `Your request to ${kind === "CANCEL" ? "cancel" : kind === "DATES" ? "change the dates of" : "confirm your return from"} ${what} ${verb}. Your leave stays as it was.${because}`, severity: outcome === "CANCELLED" ? "INFORMATION" : "WARNING" };

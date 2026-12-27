@@ -32,6 +32,8 @@ export type LeaveClash = {
   endDate: Date | string;
   leaveTypeName: string;
   leaveTypeCategory: string | null;
+  /** Given for an event: its name is told only to the person. */
+  isPrivate?: boolean;
   /** The person's name, for when someone else is saving. */
   employeeName: string;
 };
@@ -59,5 +61,6 @@ export function leaveClashMessage(clash: LeaveClash, options: { self?: boolean }
   const fix = clash.requestNumber
     ? `Choose other dates, or change or cancel ${clash.requestNumber} first.`
     : "Choose other dates, or change or cancel that request first.";
-  return `${subject} ${clash.leaveTypeName} on these days: ${reference}, ${days} (${status}). Leave can't be recorded twice for the same day. ${fix}`;
+  const leave = clash.isPrivate && !options.self ? "leave" : clash.leaveTypeName;
+  return `${subject} ${leave} on these days: ${reference}, ${days} (${status}). Leave can't be recorded twice for the same day. ${fix}`;
 }

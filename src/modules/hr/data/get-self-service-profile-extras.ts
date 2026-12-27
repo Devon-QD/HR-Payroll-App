@@ -36,6 +36,7 @@ export type SelfServiceSupervisorSummary = {
 };
 
 export type SelfServiceLeaveBalanceSummary = {
+  leaveTypeId: string;
   leaveTypeName: string;
   leaveTypeCode: string;
   /** Contract-year entitlement when year rows exist; else ledger entitlement. */
@@ -237,6 +238,7 @@ export async function getSelfServiceProfileExtras(
       });
 
       return {
+        leaveTypeId: balance.leaveTypeId,
         leaveTypeName: balance.leaveType.name,
         leaveTypeCode: balance.leaveType.code,
         entitlement: yearScoped.entitlement,

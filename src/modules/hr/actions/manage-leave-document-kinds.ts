@@ -105,7 +105,7 @@ export async function deleteLeaveDocumentKind(_previous: LeaveDocumentKindState,
   const id = text(formData, "id");
   const kind = await prisma.leaveDocumentKind.findFirst({
     where: { id, organizationId: ctx.organizationId },
-    select: { name: true, description: true, rules: { select: { leaveType: { select: { name: true } } } } },
+    select: { name: true, description: true, rules: { select: { leaveType: { select: { name: true } } } }, eventKinds: { select: { version: { select: { leaveType: { select: { name: true } } } } } } },
   });
   if (!kind) return { status: "success", message: "Already deleted." };
   if (kind.rules.length > 0) {
@@ -114,6 +114,10 @@ export async function deleteLeaveDocumentKind(_previous: LeaveDocumentKindState,
       status: "error",
       message: `"${kind.name}" is asked for by ${types}. Change those document rules first, or untick "Offered" to stop it being chosen.`,
     };
+  }
+  if (kind.eventKinds.length > 0) {
+    const types = [...new Set(kind.eventKinds.map((row) => row.version.leaveType.name))].join(", ");
+    return { status: "error", message: `"${kind.name}" is asked for by the events of ${types}, and their history is kept. Untick "Offered" to stop it being chosen.` };
   }
   const metadata = await getAuditRequestMetadata(formData);
   await prisma.$transaction(async (tx) => {

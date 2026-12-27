@@ -21,7 +21,8 @@ import {
  *
  * ADDITIVE ONLY (owner rule: never overwrite existing data). Existing roles
  * keep their name, description and isActive (a retired legacy role is never
- * reactivated) and no grant is ever removed. A template's grants are written
+ * reactivated) and no grant is ever removed. Retired roles missing from the
+ * database are created switched off. A template's grants are written
  * when its role row is first created; role-catalogue (§2.4) templates also
  * receive any missing catalogue grants on later runs.
  */
@@ -73,7 +74,9 @@ async function ensureRole(
       name: template.name,
       description: template.description,
       isSystem: true,
-      isActive: true,
+      // A new install starts with the roles on offer only; the retired ones
+      // are there for restored history, switched off.
+      isActive: !template.legacy && !template.retired,
     },
     select: { id: true },
   })

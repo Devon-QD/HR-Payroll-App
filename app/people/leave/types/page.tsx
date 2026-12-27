@@ -92,7 +92,7 @@ export default async function LeaveTypesPage({
           icon={ShieldCheck}
         />
         <HubMetricTile
-          label="Requires balance"
+          label="With a balance"
           value={
             leaveTypes.filter((leaveType) => leaveType.requiresBalance).length
           }

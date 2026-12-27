@@ -8,7 +8,7 @@ import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabiliti
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 
 export const metadata: Metadata = {
-  title: "Role migration",
+  title: "Replace old roles",
 };
 
 export const dynamic = "force-dynamic";
@@ -34,8 +34,8 @@ export default async function RoleMigrationPage() {
 
   return (
     <SettingsSectionChrome
-      title="Role migration"
-      description="Move people onto the new role catalogue: approve added roles first, then retire legacy roles once nobody depends on them."
+      title="Replace old roles"
+      description="Give people the new roles first, then switch off the old ones once nobody depends on them."
     >
       <RoleMigrationReview data={data} />
     </SettingsSectionChrome>

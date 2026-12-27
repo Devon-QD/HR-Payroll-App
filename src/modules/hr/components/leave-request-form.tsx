@@ -22,6 +22,8 @@ import {
   type LeaveRequestRoutePreview,
 } from "@/src/modules/hr/actions/preview-leave-request-route";
 import type { NewLeaveRequestData } from "@/src/modules/hr/data/get-new-leave-request-data";
+import { EMPTY_LEAVE_EVENT, judgeLeaveEvent, LeaveEventFields, type LeaveEventDraft } from "@/src/modules/hr/components/leave-event-fields";
+import { leaveEventLine, leaveEventsOn } from "@/src/modules/hr/lib/leave-event";
 import { MePageHeader } from "@/src/modules/hr/components/me-page-header";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import { forecastLeave, nextWorkday, type LeaveYearWindowRow } from "@/src/modules/hr/lib/leave-forecast";
@@ -108,6 +110,8 @@ export type LeaveRequestCorrection = {
   /** Colleague covering while away; optional on older requests. */
   coverEmployeeId?: string | null;
   returnComment: string | null;
+  /** What the returned leave was for, when it was given for an event. */
+  event?: LeaveEventDraft | null;
 };
 
 export function LeaveRequestForm({
@@ -172,6 +176,7 @@ export function LeaveRequestForm({
   const [physicalDocumentNote, setPhysicalDocumentNote] = useState("");
   const [historicalRecord, setHistoricalRecord] = useState(false);
   const [shortNoticeReason, setShortNoticeReason] = useState("");
+  const [eventDraft, setEventDraft] = useState<LeaveEventDraft>(correction?.event ?? EMPTY_LEAVE_EVENT);
   // Today (UTC day) for the first-months personal-leave rule.
   const [todayIso] = useState(() => todayIsoDate());
   // First-months rule, "can no longer be taken": last day personal leave can be taken.
@@ -214,6 +219,34 @@ export function LeaveRequestForm({
   );
   const isSick = category === "SICK";
 
+  // Leave given for an event: what it asks, by the first day of leave.
+  const eventVersion = useMemo(
+    () => (selectedBalance ? leaveEventsOn(data.eventVersions[selectedBalance.leaveTypeId] ?? [], startDate || todayIso) : null),
+    [selectedBalance, data.eventVersions, startDate, todayIso],
+  );
+  const eventState = useMemo(
+    () =>
+      eventVersion && selectedBalance
+        ? judgeLeaveEvent({
+            version: eventVersion,
+            draft: eventDraft,
+            leaveTypeId: selectedBalance.leaveTypeId,
+            contractId: selectedBalance.contractId,
+            startDate,
+            endDate,
+            quantity: workingDays,
+            history: data.eventHistory,
+            pastRecord: historicalRecord,
+          })
+        : null,
+    [eventVersion, selectedBalance, eventDraft, startDate, endDate, workingDays, data.eventHistory, historicalRecord],
+  );
+  const eventKind = eventState?.kind ?? null;
+  const eventReady = eventState?.ready ?? true;
+  const eventNeedsDocument = eventKind?.needsDocument ?? false;
+  const eventRelationship = eventKind?.relationships.includes(eventDraft.relationship) ? eventDraft.relationship : "";
+  const eventDate = eventKind?.asksEventDate ? eventDraft.eventDate : "";
+
   // Leave rules: which document, why, and whether it must come now. The
   // server runs the same check again when the request is sent.
   const documentCheck = useMemo(
@@ -227,8 +260,9 @@ export function LeaveRequestForm({
             endDate,
             quantity: workingDays,
             available: Number(availableForDates),
+            eventNeedsDocument,
           }),
-    [historicalRecord, data.documentContext, selectedBalance, startDate, endDate, workingDays, availableForDates],
+    [historicalRecord, data.documentContext, selectedBalance, startDate, endDate, workingDays, availableForDates, eventNeedsDocument],
   );
   const documentNeeded = Boolean(documentCheck?.documents.required);
   // Only "must come with the request" makes the file required on the form.
@@ -360,6 +394,7 @@ export function LeaveRequestForm({
 
   const canSubmit =
     !noticeBlocks &&
+    eventReady &&
     !ownClashMessage &&
     data.balances.length > 0 &&
     Boolean(selectedBalance) &&
@@ -391,6 +426,7 @@ export function LeaveRequestForm({
         datesChosen &&
         !noticeBlocks &&
         !ownClashMessage &&
+        eventReady &&
         (workingDays > 0 || historicalRecord)
       : true;
   const backAtWork = datesChosen ? nextWorkday(endDate, data.holidayDates) : null;
@@ -498,6 +534,14 @@ export function LeaveRequestForm({
       {historicalRecord ? (
         <input type="hidden" name="historicalRecord" value="on" />
       ) : null}
+      {eventKind ? (
+        <>
+          <input type="hidden" name="eventKindId" value={eventKind.id} />
+          <input type="hidden" name="eventRelationship" value={eventRelationship} />
+          <input type="hidden" name="eventDate" value={eventDate} />
+          <input type="hidden" name="eventNote" value={eventDraft.note} />
+        </>
+      ) : null}
 
       <PageShell>
         {isOnBehalf ? (
@@ -555,7 +599,7 @@ export function LeaveRequestForm({
 
         {data.balances.length === 0 ? (
           <div className="py-12 text-center">
-            <p className="text-sm font-medium">No leave balances available</p>
+            <p className="text-sm font-medium">No leave to choose from</p>
             <p className="mt-1 text-xs text-muted-foreground">
               {!data.currentContract
                 ? isOnBehalf
@@ -665,9 +709,12 @@ export function LeaveRequestForm({
                             {balance.leaveTypeName}
                           </span>
                           <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
-                            {daysText(personalEffective ?? balance.availableBalance)} left
+                            {balance.requiresBalance ? `${daysText(personalEffective ?? balance.availableBalance)} left` : "No balance"}
                           </span>
                         </span>
+                        {selected && balance.leaveTypeHelp ? (
+                          <span className="mt-1 text-xs text-muted-foreground">{balance.leaveTypeHelp}</span>
+                        ) : null}
                         {selected && balance.yearScoped && balance.entitlement != null ? (
                           <span className="mt-1 text-xs text-muted-foreground">
                             {daysText(balance.entitlement)} this year
@@ -851,11 +898,23 @@ export function LeaveRequestForm({
                 ) : null}
                 {isSick ? (
                   <p className="text-xs text-muted-foreground">
-                    Sick leave counts Mon–Fri working days. A Friday–Monday span
+                    This leave counts Mon–Fri working days. A Friday–Monday span
                     also charges the weekend (4 days).
                   </p>
                 ) : null}
               </section>
+            ) : null}
+
+            {step === "dates" && eventVersion && eventState ? (
+              <LeaveEventFields
+                version={eventVersion}
+                draft={eventDraft}
+                state={eventState}
+                isOnBehalf={isOnBehalf}
+                optional={historicalRecord}
+                fieldErrors={state.fieldErrors}
+                onChange={(values) => setEventDraft((current) => ({ ...current, ...values }))}
+              />
             ) : null}
 
             {step === "dates" && selectedBalance && datesChosen ? (
@@ -880,7 +939,7 @@ export function LeaveRequestForm({
                         ? isSick
                           ? "This is more than the days left. It is allowed only where a sick leave policy covers you, and pay for the extra days waits for a decision."
                           : `This is more than the ${daysText(balanceForecast.available)} left.`
-                        : `${balanceForecast ? `${daysText(balanceForecast.after)} left after this.` : ""}${
+                        : `${balanceForecast ? `${daysText(balanceForecast.after)} left after this.` : selectedBalance.requiresBalance ? "" : "No days are taken from a balance."}${
                             backAtWork && !historicalRecord ? ` Back at work ${formatWeekday(backAtWork)}.` : ""
                           }`}
                   </p>
@@ -1012,6 +1071,12 @@ export function LeaveRequestForm({
                   </div>
                 ) : null}
 
+                {step === "details" && eventKind?.needsDocument ? (
+                  <p className="text-sm" data-testid="leave-event-document">
+                    For this event: {eventKind.documentKindName ?? "any supporting document"}.
+                  </p>
+                ) : null}
+
                 <div>
                   {step === "details" ? (
                     <label htmlFor="attachment" className="text-sm font-medium">
@@ -1118,6 +1183,11 @@ export function LeaveRequestForm({
                         onChange={(event) => setReason(event.target.value)}
                         placeholder="Optional reason for the absence"
                       />
+                      {eventVersion ? (
+                        <p className="mt-1.5 text-xs text-muted-foreground">
+                          The people deciding this request read the reason and the comment. Keep private details in the private note.
+                        </p>
+                      ) : null}
                     </div>
 
                     <div>
@@ -1241,6 +1311,14 @@ export function LeaveRequestForm({
                       {selectedBalance?.leaveTypeName}
                     </dd>
                   </div>
+                  {eventKind ? (
+                    <div data-testid="leave-event-review">
+                      <dt className="text-xs text-muted-foreground">For (private)</dt>
+                      <dd className="mt-1 font-medium">
+                        {leaveEventLine({ name: eventKind.name, relationship: eventRelationship || null, eventDate: eventDate || null })}
+                      </dd>
+                    </div>
+                  ) : null}
                   <div>
                     <dt className="text-xs text-muted-foreground">Dates</dt>
                     <dd className="mt-1 font-medium tabular-nums">
@@ -1290,7 +1368,9 @@ export function LeaveRequestForm({
                       <dd className="mt-1 font-medium tabular-nums">
                         {balanceForecast
                           ? formatQuantity(balanceForecast.after)
-                          : "—"}
+                          : selectedBalance?.requiresBalance === false
+                            ? "No balance used"
+                            : "—"}
                       </dd>
                     </div>
                   )}
@@ -1300,7 +1380,7 @@ export function LeaveRequestForm({
                       <dd className="mt-1 whitespace-pre-line font-medium">{reason}</dd>
                     </div>
                   ) : null}
-                  {selectedBalance && selectedBalance.documentRuleSet.rules.length > 0 ? (
+                  {selectedBalance && (selectedBalance.documentRuleSet.rules.length > 0 || eventNeedsDocument) ? (
                     <div className="sm:col-span-2">
                       <dt className="text-xs text-muted-foreground">
                         Supporting documentation

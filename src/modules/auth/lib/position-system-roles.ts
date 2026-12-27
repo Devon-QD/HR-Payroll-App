@@ -1,3 +1,5 @@
+import { legacyRoleCodes, retiredCatalogueRoleCodes } from "@/prisma/access-catalog";
+
 /**
  * Roles selectable on a Position as systemRoleCode.
  * Holders receive the role in addition to employee self-service.
@@ -32,7 +34,7 @@ export const POSITION_SYSTEM_ROLE_OPTIONS = [
     label: "HR & Payroll Administrator",
   },
   // Role catalogue §2.4 (administrator templates are blocklisted above).
-  { value: "SUPERVISOR", label: "Supervisor / Team Lead" },
+  { value: "SUPERVISOR", label: "Manager" },
   { value: "DEPARTMENT_MANAGER", label: "Manager / Department Head" },
   { value: "HR_OFFICER", label: "HR Officer" },
   { value: "INTAKE_CLERK", label: "Intake Clerk" },
@@ -42,6 +44,29 @@ export const POSITION_SYSTEM_ROLE_OPTIONS = [
   { value: "ASSET_OFFICER", label: "Asset Officer" },
   { value: "AUDITOR", label: "Auditor" },
 ] as const;
+
+/** Accepted when a position already has them, but no longer offered. */
+const RETIRED_CODES = new Set<string>([
+  ...legacyRoleCodes,
+  ...retiredCatalogueRoleCodes,
+]);
+
+/**
+ * What the position form offers: the roles in use, plus the one the position
+ * already has, so saving the form never drops it by accident.
+ */
+export function positionRoleChoices(
+  current: string | null | undefined,
+): { value: string; label: string }[] {
+  return POSITION_SYSTEM_ROLE_OPTIONS.filter(
+    (option) => !RETIRED_CODES.has(option.value) || option.value === current,
+  ).map((option) => ({
+    value: option.value,
+    label: RETIRED_CODES.has(option.value)
+      ? `${option.label} (old role)`
+      : option.label,
+  }));
+}
 
 export type PositionSystemRoleCode =
   (typeof POSITION_SYSTEM_ROLE_OPTIONS)[number]["value"];

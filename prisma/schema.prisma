@@ -754,6 +754,7 @@ model Organization {
   sickPayClasses        SickPayClass[]
   collectiveAgreements  CollectiveAgreement[]
   sickPolicies          SickPolicy[]
+  employmentProfiles    EmploymentProfile[]
   sickCases             SickCase[]
   sickCaseDecisions     SickCaseDecision[]
   leaveEntitlementRules LeaveEntitlementRule[]
@@ -1831,6 +1832,7 @@ model Employee {
   leaveRequests LeaveRequest[] @relation("LeaveRequestEmployee")
   leavePlanDrafts LeavePlanDraft[]
   leaveOverrides  LeaveOverride[]
+  profileAssignments EmployeeProfileAssignment[]
   absenceNotices AbsenceNotice[]
   /// Leave requests where this person covers the absent colleague.
   leaveCovers   LeaveRequest[] @relation("LeaveRequestCover")
@@ -2063,6 +2065,8 @@ model LeaveType {
   transactions     LeaveBalanceTransaction[]
   overrides        LeaveOverride[]
   documentRules    LeaveDocumentRule[]
+  profileLeave     EmploymentProfileLeave[]
+  eventVersions    LeaveEventVersion[]
 
   requests LeaveRequest[]
 
@@ -2268,6 +2272,9 @@ model LeaveRequest {
   withdrawnAt           DateTime?
   finalDecisionByUserId String?
   finalDecisionComment  String?
+  /// What the person's employment profile called this leave when it was asked
+  /// for. Null = the leave type's own name. Display only: rules use leaveTypeId.
+  leaveTypeLabel        String?
   /// Frozen category pipeline (version 1 JSON) from submit-time policy.
   pipelineSnapshot      Json?
   /// Days of a PERSONAL request that also reserve vacation. Null = separate-balance behavior.
@@ -2325,6 +2332,7 @@ model LeaveRequest {
   nisBenefitOffset NisBenefitOffset?
   sickCase         SickCase?             @relation(fields: [sickCaseId], references: [id], onDelete: SetNull)
   sickCaseEvents   SickCaseEvent[]
+  event            LeaveRequestEvent?
 
   @@unique([organizationId, requestNumber])
   @@index([organizationId, status, createdAt])
@@ -2652,6 +2660,7 @@ model LeaveDocumentKind {
   organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   rules        LeaveDocumentRule[]
   sickCaseDocuments SickCaseDocument[]
+  eventKinds        LeaveEventKind[]
 
   @@unique([organizationId, name])
   @@index([organizationId, isActive])
@@ -11731,3 +11740,201 @@ model SickNisClaim {
   @@schema("hr")
 }
 
+enum LeaveEventVersionStatus {
+  DRAFT
+  ACTIVATED
+  DISCARDED
+
+  @@schema("hr")
+}
+
+/// How often an event may be used: over which time events are counted.
+enum LeaveEventPeriod {
+  CALENDAR_YEAR
+  CONTRACT
+  LAST_MONTHS
+  EVER
+
+  @@schema("hr")
+}
+
+/// Leave given for an event (a death, a birth, a court summons), not from a
+/// yearly balance. A version is a draft, then in force from a day, and is
+/// never edited after. A type with an activated version is private: colleagues
+/// see only "Leave".
+model LeaveEventVersion {
+  id                  String                  @id @default(cuid())
+  leaveTypeId         String
+  version             Int
+  status              LeaveEventVersionStatus @default(DRAFT)
+  effectiveFrom       DateTime?               @db.Date
+  changeNote          String?
+  /// The people deciding a request may see its event and documents. False: HR only.
+  approversSeeDetails Boolean                 @default(false)
+  createdByUserId     String?
+  activatedByUserId   String?
+  activatedAt         DateTime?
+  createdAt           DateTime                @default(now())
+  updatedAt           DateTime                @updatedAt
+
+  leaveType LeaveType        @relation(fields: [leaveTypeId], references: [id], onDelete: Cascade)
+  kinds     LeaveEventKind[]
+
+  @@unique([leaveTypeId, version])
+  @@unique([leaveTypeId, effectiveFrom])
+  @@map("leave_event_versions")
+  @@schema("hr")
+}
+
+/// One qualifying event of a version and its limits. Null limit = none set.
+model LeaveEventKind {
+  id                     String            @id @default(cuid())
+  versionId              String
+  /// The same event across versions, so earlier leave for it still counts.
+  key                    String
+  name                   String
+  helpText               String?
+  /// Who it may concern ("Parent", "Spouse"). Empty = not asked.
+  relationships          String[]          @default([])
+  asksEventDate          Boolean           @default(true)
+  daysAllowed            Decimal?          @db.Decimal(7, 2)
+  dayBasis               LeaveDayBasis     @default(CHARGEABLE)
+  maxEvents              Int?
+  period                 LeaveEventPeriod?
+  periodMonths           Int?
+  /// The first day of leave may be at most this many days before / after the event.
+  startsWithinDaysBefore Int?
+  startsWithinDaysAfter  Int?
+  needsDocument          Boolean           @default(false)
+  /// Null = any supporting document.
+  documentKindId         String?
+  sortOrder              Int               @default(0)
+
+  version      LeaveEventVersion   @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  documentKind LeaveDocumentKind?  @relation(fields: [documentKindId], references: [id], onDelete: Restrict)
+  requests     LeaveRequestEvent[]
+
+  @@unique([versionId, key])
+  @@index([documentKindId])
+  @@map("leave_event_kinds")
+  @@schema("hr")
+}
+
+/// PRIVATE. The event behind one request. Kept apart from leave_requests so no
+/// list, report or audit entry carries it by accident; read it only through
+/// leave-event-access.ts (a person's own data download aside).
+model LeaveRequestEvent {
+  leaveRequestId String    @id
+  eventKindId    String
+  relationship   String?
+  eventDate      DateTime? @db.Date
+  note           String?
+  createdAt      DateTime  @default(now())
+
+  leaveRequest LeaveRequest   @relation(fields: [leaveRequestId], references: [id], onDelete: Cascade)
+  eventKind    LeaveEventKind @relation(fields: [eventKindId], references: [id], onDelete: Restrict)
+
+  @@index([eventKindId])
+  @@map("leave_request_events")
+  @@schema("hr")
+}
+
+/// Employment terms and conditions profile (Leave Policy Studio, step 1): the
+/// terms a group of people work under. Separate from employment type, contract
+/// type, acting status and pay basis, which it never changes.
+model EmploymentProfile {
+  id              String   @id @default(cuid())
+  organizationId  String
+  name            String
+  description     String?
+  /// Archived profiles cannot be given to anyone.
+  isArchived      Boolean  @default(false)
+  createdByUserId String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  organization Organization                @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  versions     EmploymentProfileVersion[]
+  assignments  EmployeeProfileAssignment[]
+
+  @@unique([organizationId, name])
+  @@map("employment_profiles")
+  @@schema("hr")
+}
+
+enum EmploymentProfileVersionStatus {
+  DRAFT
+  ACTIVATED
+  DISCARDED
+
+  @@schema("hr")
+}
+
+/// One set of terms, in force from a date. Never edited once activated.
+/// One draft per profile (partial unique index in the migration).
+model EmploymentProfileVersion {
+  id                String                         @id @default(cuid())
+  profileId         String
+  version           Int
+  status            EmploymentProfileVersionStatus @default(DRAFT)
+  changeNote        String?
+  effectiveFrom     DateTime?                      @db.Date
+  createdByUserId   String?
+  activatedByUserId String?
+  activatedAt       DateTime?
+  createdAt         DateTime                       @default(now())
+  updatedAt         DateTime                       @updatedAt
+
+  profile EmploymentProfile        @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  leave   EmploymentProfileLeave[]
+
+  @@unique([profileId, version])
+  @@unique([profileId, effectiveFrom])
+  @@map("employment_profile_versions")
+  @@schema("hr")
+}
+
+/// A leave type in one version: offered or not, and what it is called. A type
+/// with no row is not offered.
+model EmploymentProfileLeave {
+  id          String  @id @default(cuid())
+  versionId   String
+  leaveTypeId String
+  isOffered   Boolean @default(false)
+  /// Null = the leave type's own name.
+  displayName String?
+  /// Shown to the employee under the name.
+  helpText    String?
+  sortOrder   Int     @default(0)
+
+  version   EmploymentProfileVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  leaveType LeaveType                @relation(fields: [leaveTypeId], references: [id], onDelete: Restrict)
+
+  @@unique([versionId, leaveTypeId])
+  @@index([leaveTypeId])
+  @@map("employment_profile_leave")
+  @@schema("hr")
+}
+
+/// Which profile a person is under, by date. Dates never overlap for one
+/// person (trigger in the migration). Nobody has one until HR gives it.
+model EmployeeProfileAssignment {
+  id              String    @id @default(cuid())
+  employeeId      String
+  profileId       String
+  startsOn        DateTime  @db.Date
+  /// Last day; null = until changed.
+  endsOn          DateTime? @db.Date
+  reason          String?
+  createdByUserId String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  employee Employee          @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  profile  EmploymentProfile @relation(fields: [profileId], references: [id], onDelete: Restrict)
+
+  @@index([employeeId, startsOn])
+  @@index([profileId])
+  @@map("employee_profile_assignments")
+  @@schema("hr")
+}

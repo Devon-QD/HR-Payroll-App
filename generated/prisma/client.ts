@@ -1698,3 +1698,48 @@ export type SickPayCharge = Prisma.SickPayChargeModel
  * once. The estimate is for guidance only.
  */
 export type SickNisClaim = Prisma.SickNisClaimModel
+/**
+ * Model LeaveEventVersion
+ * Leave given for an event (a death, a birth, a court summons), not from a
+ * yearly balance. A version is a draft, then in force from a day, and is
+ * never edited after. A type with an activated version is private: colleagues
+ * see only "Leave".
+ */
+export type LeaveEventVersion = Prisma.LeaveEventVersionModel
+/**
+ * Model LeaveEventKind
+ * One qualifying event of a version and its limits. Null limit = none set.
+ */
+export type LeaveEventKind = Prisma.LeaveEventKindModel
+/**
+ * Model LeaveRequestEvent
+ * PRIVATE. The event behind one request. Kept apart from leave_requests so no
+ * list, report or audit entry carries it by accident; read it only through
+ * leave-event-access.ts (a person's own data download aside).
+ */
+export type LeaveRequestEvent = Prisma.LeaveRequestEventModel
+/**
+ * Model EmploymentProfile
+ * Employment terms and conditions profile (Leave Policy Studio, step 1): the
+ * terms a group of people work under. Separate from employment type, contract
+ * type, acting status and pay basis, which it never changes.
+ */
+export type EmploymentProfile = Prisma.EmploymentProfileModel
+/**
+ * Model EmploymentProfileVersion
+ * One set of terms, in force from a date. Never edited once activated.
+ * One draft per profile (partial unique index in the migration).
+ */
+export type EmploymentProfileVersion = Prisma.EmploymentProfileVersionModel
+/**
+ * Model EmploymentProfileLeave
+ * A leave type in one version: offered or not, and what it is called. A type
+ * with no row is not offered.
+ */
+export type EmploymentProfileLeave = Prisma.EmploymentProfileLeaveModel
+/**
+ * Model EmployeeProfileAssignment
+ * Which profile a person is under, by date. Dates never overlap for one
+ * person (trigger in the migration). Nobody has one until HR gives it.
+ */
+export type EmployeeProfileAssignment = Prisma.EmployeeProfileAssignmentModel

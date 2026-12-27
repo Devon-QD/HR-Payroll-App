@@ -4,6 +4,7 @@ import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabiliti
 import { stepUpRedirectForDownload } from "@/src/modules/auth/data/require-recent-mfa";
 import { loadPayRunDisbursementExport } from "@/src/modules/payroll/data/load-pay-run-disbursement-export";
 import { buildPayrollDisbursementXlsx } from "@/src/modules/payroll/lib/payroll-disbursement-export";
+import { getCorporateReportBranding } from "@/src/modules/reports/data/get-corporate-report-branding";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +36,9 @@ export async function GET(request: Request, { params }: RouteContext) {
     return Response.json(loaded.body, { status: loaded.status });
   }
 
-  const buffer = await buildPayrollDisbursementXlsx(loaded.rows);
+  const buffer = await buildPayrollDisbursementXlsx(loaded.rows, {
+    primaryColor: (await getCorporateReportBranding(loaded.run.organizationId)).primaryColor,
+  });
   const lineCount = loaded.rows.length;
 
   const metadata = await getAuditRequestMetadata();

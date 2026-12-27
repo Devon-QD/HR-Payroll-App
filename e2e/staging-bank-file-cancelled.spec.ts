@@ -93,8 +93,11 @@ test("a cancelled payment batch no longer offers its file, and every step says i
   await expect(page.locator("main").getByText("Cancelled", { exact: true }).filter({ visible: true }).first()).toBeVisible({ timeout: SETTLE });
 
   await page.goto(batch);
-  await button(page, "Batch actions").click();
-  await expect(page.getByRole("menuitem", { name: "Back to Payments" })).toBeVisible({ timeout: SETTLE });
+  // A click before the page is ready does nothing, so try again.
+  await expect(async () => {
+    await button(page, "Batch actions").click();
+    await expect(page.getByRole("menuitem", { name: "Back to Payments" })).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: SETTLE });
   for (const gone of ["Download file", "First Citizens worksheet", "Mark sent", "Generate file"]) await expect(page.getByRole("menuitem", { name: gone, exact: true })).toHaveCount(0);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/bank-file-cancelled.png` });
   for (const file of ["download", "fcb-worksheet"]) {

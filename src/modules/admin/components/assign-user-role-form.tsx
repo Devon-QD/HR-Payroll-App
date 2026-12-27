@@ -12,6 +12,11 @@ import {
   assignUserRole,
   type RoleAssignmentState,
 } from "@/src/modules/admin/actions/manage-user-role";
+import { RoleExplanationView } from "@/src/modules/admin/components/role-explanation-view";
+import {
+  roleExplanation,
+  sortRolesForPeople,
+} from "@/src/modules/admin/lib/role-explanations";
 import type { AssignableRole } from "@/src/modules/admin/data/get-user-access";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
@@ -53,7 +58,11 @@ export function AssignUserRoleForm({
   );
 
   const assigned = new Set(assignedRoleIds);
-  const availableRoles = roles.filter((role) => !assigned.has(role.id));
+  const availableRoles = sortRolesForPeople(
+    roles.filter((role) => !assigned.has(role.id)),
+  );
+  const chosen = availableRoles.find((role) => role.id === roleId);
+  const explanation = chosen ? roleExplanation(chosen.code) : null;
 
   useEffect(() => {
     if (assignmentState.status === "success") {
@@ -83,8 +92,8 @@ export function AssignUserRoleForm({
         </h2>
 
         <p className="mb-4 text-sm text-muted-foreground">
-          Grant built-in or custom roles to this account. New employees start
-          with self-service only; add broader access here.
+          Everyone starts with the Employee role. Choose a role to see what it
+          allows before you give it.
         </p>
 
         {roles.length === 0 ? (
@@ -113,12 +122,22 @@ export function AssignUserRoleForm({
                 <option value="">Select a role</option>
                 {availableRoles.map((role) => (
                   <option key={role.id} value={role.id}>
-                    {role.name} ({role.code})
-                    {role.isSystem ? " · System" : " · Custom"}
+                    {role.name}
+                    {role.isSystem ? "" : " (your own role)"}
                   </option>
                 ))}
               </select>
               <FieldError message={assignmentState.errors?.roleId} />
+              {chosen ? (
+                <div aria-live="polite" className="mt-4 border-l-2 border-primary/40 pl-4">
+                  <p className="text-sm font-medium">
+                    {explanation?.summary ?? chosen.description ?? "No explanation has been written for this role."}
+                  </p>
+                  {explanation ? (
+                    <RoleExplanationView explanation={explanation} className="mt-3" />
+                  ) : null}
+                </div>
+              ) : null}
             </div>
 
             <div className="md:col-span-2">

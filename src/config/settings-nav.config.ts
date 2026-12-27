@@ -20,6 +20,7 @@ import {
   Hash,
   Headset,
   HeartPulse,
+  IdCard,
   ImageIcon,
   Landmark,
   Layers,
@@ -237,9 +238,17 @@ export const settingsGroups: readonly SettingsGroup[] = [
       {
         label: "Leave types",
         description:
-          "Leave categories, balance rules, and supporting-document requirements.",
+          "Leave categories, balances, documents, and the events a leave is given for.",
         href: "/people/leave/types",
         icon: Layers,
+        anyOf: LEAVE_MANAGE,
+      },
+      {
+        label: "Employment profiles",
+        description:
+          "Which leave each group of staff is offered and what it is called, from a date, and who is in each group.",
+        href: "/people/leave/profiles",
+        icon: IdCard,
         anyOf: LEAVE_MANAGE,
       },
       {
@@ -630,9 +639,9 @@ export const settingsGroups: readonly SettingsGroup[] = [
         anyOf: ADMINISTRATION_VIEW,
       },
       {
-        label: "Role migration",
+        label: "Replace old roles",
         description:
-          "Review and approve new catalogue roles; retire legacy roles.",
+          "Move people off old roles, then switch those roles off.",
         href: "/administration/access/role-migration",
         icon: ArrowRightLeft,
         anyOf: ADMINISTRATION_VIEW,

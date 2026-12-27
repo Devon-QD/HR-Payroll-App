@@ -520,7 +520,7 @@ export function LeaveTypeForm({
           />
           <CheckboxField
             name="requiresBalance"
-            label="Requires balance"
+            label="Uses a balance of days"
             defaultChecked={leaveType?.requiresBalance ?? true}
           />
           <CheckboxField

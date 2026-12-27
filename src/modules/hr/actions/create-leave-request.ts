@@ -35,6 +35,7 @@ import {
   applyLeaveTakeDirect,
 } from "@/src/modules/hr/lib/leave-balance-math";
 import { leaveClashMessage } from "@/src/modules/hr/lib/leave-day-clash";
+import { LeaveEventError, refuseLeaveEventPastLimits } from "@/src/modules/hr/services/leave-event";
 import { findLeaveClash, refuseLeaveClashInTransaction } from "@/src/modules/hr/services/leave-day-clash";
 import {
   isLeaveOnBehalfTargetAllowed,
@@ -44,6 +45,8 @@ import {
   resolveLeaveRequestTargetEmployeeId,
 } from "@/src/modules/hr/lib/leave-request-mode";
 import { getLeaveOnBehalfScope } from "@/src/modules/hr/data/leave-on-behalf-scope";
+import { checkLeaveOffered } from "@/src/modules/hr/data/get-leave-terms";
+import { leaveRequestTypeName } from "@/src/modules/hr/lib/employment-profile";
 import { storeLeaveAttachmentFile } from "@/src/modules/hr/lib/store-leave-attachment";
 import { applyVacationSliceBalanceMovement } from "@/src/modules/hr/services/apply-vacation-slice-movement";
 import {
@@ -209,6 +212,13 @@ export async function createLeaveRequest(
   const employeeComment = nullableText(formData, "employeeComment");
   const historicalRecord = formData.get("historicalRecord") === "on";
   const resubmitOfLeaveRequestId = nullableText(formData, "resubmitOfLeaveRequestId");
+  // Leave given for an event: private, so it goes only to its own table.
+  const event = {
+    eventKindId: textValue(formData, "eventKindId"),
+    relationship: nullableText(formData, "eventRelationship"),
+    eventDate: nullableText(formData, "eventDate"),
+    note: nullableText(formData, "eventNote"),
+  };
 
   const fieldErrors: Record<string, string> = {};
 
@@ -281,6 +291,13 @@ export async function createLeaveRequest(
     };
   }
 
+  // The person's employment profile: is this leave part of their terms on the
+  // first day, and what is it called for them? Past leave already approved is
+  // recorded as it was, and a returned request keeps the leave it asked for.
+  const terms = await checkLeaveOffered({ employeeId: targetEmployee.id, leaveTypeId, startDate: startDate! });
+  let leaveTypeLabel = terms.offered ? terms.label : null;
+  let refusedByTerms = !terms.offered && !historicalRecord ? terms.message : null;
+
   // Correcting a request that was returned: it must be this employee's and
   // still in RETURNED. The returned request stays as it is (history); the
   // correction is a new request linked to it in the workflow engine.
@@ -292,7 +309,7 @@ export async function createLeaveRequest(
         employeeId: targetEmployee.id,
         status: LeaveRequestStatus.RETURNED,
       },
-      select: { id: true },
+      select: { id: true, leaveTypeId: true, leaveTypeLabel: true },
     });
     if (!returned || historicalRecord) {
       return {
@@ -300,7 +317,21 @@ export async function createLeaveRequest(
         message: "We couldn't find the request you're correcting. It may have been withdrawn — refresh the page.",
       };
     }
+    if (returned.leaveTypeId === leaveTypeId) {
+      refusedByTerms = null;
+      leaveTypeLabel = returned.leaveTypeLabel ?? leaveTypeLabel;
+    }
   }
+
+  if (refusedByTerms) {
+    return { status: "error", message: refusedByTerms, fieldErrors: { leaveTypeId: refusedByTerms } };
+  }
+
+  // A supervisor filing for someone isn't told about that person's earlier events.
+  const eventRefusal = (error: LeaveEventError) =>
+    error.revealsHistory && onBehalfScope && onBehalfScope.kind !== "all"
+      ? "This is more than this event allows for these dates. Ask HR to check it."
+      : error.message;
 
   let validated;
 
@@ -314,8 +345,14 @@ export async function createLeaveRequest(
       skipNotice: historicalRecord,
       shortNoticeReason: String(formData.get("shortNoticeReason") ?? ""),
       actorUserId: actorUser.id,
+      event,
+      pastRecord: historicalRecord,
     });
   } catch (error) {
+    if (error instanceof LeaveEventError) {
+      const message = eventRefusal(error);
+      return { status: "error", message, fieldErrors: { [error.field]: message } };
+    }
     if (error instanceof ShortNoticeReasonRequiredError) {
       return {
         status: "error",
@@ -589,6 +626,14 @@ export async function createLeaveRequest(
       if (clash) {
         throw new ConcurrentChangeError(clash);
       }
+      // Two requests for one event at the same moment: count again under the lock.
+      if (validated.event && !historicalRecord) {
+        await refuseLeaveEventPastLimits(
+          { employeeId: targetEmployee.id, contractId: validated.contractId, leaveTypeId: validated.leaveTypeId, startDate: startDate!, endDate: endDate!, quantity: Number(validated.requestedQuantity.toString()) },
+          validated.event,
+          transaction,
+        );
+      }
 
       const sequence =
         (await transaction.leaveRequest.count({
@@ -606,6 +651,7 @@ export async function createLeaveRequest(
           employeeId: targetEmployee.id,
           contractId: validated.contractId,
           leaveTypeId: validated.leaveTypeId,
+          leaveTypeLabel,
           leaveBalanceId: validated.leaveBalanceId,
           requestNumber,
           startDate: startDate!,
@@ -680,6 +726,13 @@ export async function createLeaveRequest(
           },
         },
       });
+
+      if (validated.event) {
+        const { eventKindId, relationship, eventDate, note } = validated.event.answer;
+        await transaction.leaveRequestEvent.create({
+          data: { leaveRequestId: created.id, eventKindId, relationship, eventDate: eventDate ? new Date(`${eventDate}T00:00:00.000Z`) : null, note },
+        });
+      }
 
       if (attachmentFile) {
         const stored = await storeLeaveAttachmentFile({
@@ -910,7 +963,7 @@ export async function createLeaveRequest(
         stepKind:
           firstStepNotify.stepKind === "acknowledge" ? "ACKNOWLEDGE" : "APPROVE",
         employeeDisplayName,
-        leaveTypeName: leaveRequest.leaveType.name,
+        leaveTypeName: leaveRequestTypeName(leaveRequest),
         requestNumber: leaveRequest.requestNumber,
         startDate: startDate!,
         endDate: endDate!,
@@ -946,6 +999,11 @@ export async function createLeaveRequest(
   } catch (error: unknown) {
     if (error instanceof Error && error.message === "NEXT_REDIRECT") {
       throw error;
+    }
+
+    if (error instanceof LeaveEventError) {
+      const message = eventRefusal(error);
+      return { status: "error", message, fieldErrors: { [error.field]: message } };
     }
 
     if (

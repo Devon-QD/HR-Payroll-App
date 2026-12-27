@@ -21,7 +21,7 @@ import {
 } from "@/src/modules/hr/lib/leave-calendar-grid";
 import { computeContractYearLeaveDisplay } from "@/src/modules/hr/lib/contract-year-leave-display";
 import type { CalendarEvent, CalendarEventKind } from "@/src/modules/hr/lib/calendar-events";
-import { LEAVE_COLOURS } from "@/src/modules/hr/lib/leave-colours";
+import { getPrivateLeaveTypeIds, PRIVATE_LEAVE_TYPE } from "@/src/modules/hr/data/leave-event-access";
 import { resolveLeaveDisplayColour } from "@/src/modules/hr/lib/leave-display-colour";
 import { notFound } from "next/navigation";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
@@ -43,6 +43,7 @@ export type LeaveCalendarEntry = {
   employeeName: string;
   departmentId: string | null;
   departmentName: string | null;
+  leaveTypeId: string;
   leaveTypeName: string;
   leaveTypeCode: string;
   leaveTypeCategory: string;
@@ -240,6 +241,7 @@ export async function getLeaveCalendar(input?: {
       startDate: true,
       endDate: true,
       // Intentionally omit reason / employeeComment / attachments (medical).
+      leaveTypeId: true,
       leaveType: {
         select: {
           name: true,
@@ -278,6 +280,7 @@ export async function getLeaveCalendar(input?: {
       employeeName: `${row.employee.firstName} ${row.employee.lastName}`,
       departmentId: row.employee.departmentId,
       departmentName: row.employee.department?.name ?? null,
+      leaveTypeId: row.leaveTypeId,
       leaveTypeName: row.leaveType.name,
       leaveTypeCode: row.leaveType.code,
       leaveTypeCategory: row.leaveType.category,
@@ -458,14 +461,22 @@ async function loadVisibilityDecision(
   });
 }
 
+/** Who is away and who covers, without saying what kind of leave. */
+function maskLeaveType(entry: LeaveCalendarEntry): LeaveCalendarEntry {
+  return {
+    ...entry,
+    leaveTypeId: "",
+    leaveTypeName: PRIVATE_LEAVE_TYPE.name,
+    leaveTypeCode: PRIVATE_LEAVE_TYPE.code,
+    leaveTypeCategory: PRIVATE_LEAVE_TYPE.category,
+    leaveTypeColour: PRIVATE_LEAVE_TYPE.colour,
+  };
+}
+
 /** Withhold everything but the name and dates. */
 function limitEntry(entry: LeaveCalendarEntry): LeaveCalendarEntry {
   return {
-    ...entry,
-    leaveTypeName: "Leave",
-    leaveTypeCode: "LEAVE",
-    leaveTypeCategory: "OTHER",
-    leaveTypeColour: LEAVE_COLOURS.other,
+    ...maskLeaveType(entry),
     decidedByName: null,
     coverEmployeeId: null,
     coverName: null,
@@ -632,8 +643,11 @@ export async function getLeaveCalendarBoard(input: {
   const decision = organizationId
     ? await loadVisibilityDecision(organizationId, access, visibility)
     : ({ everyone: true } as const);
+  const privateTypes = organizationId && !access.capabilities.can("leave.manage") ? await getPrivateLeaveTypeIds(organizationId) : null;
   const entries: LeaveCalendarEntry[] = [];
-  for (const entry of calendar.entries) {
+  for (const row of calendar.entries) {
+    // Leave given for an event reads only "Leave" to anyone but the person and HR.
+    const entry = privateTypes?.has(row.leaveTypeId) && row.employeeId !== access.myEmployeeId ? maskLeaveType(row) : row;
     const shown = entryVisibility(decision, entry, access.myEmployeeId, todayIso);
     if (shown === "full") entries.push(entry);
     else if (shown === "limited") entries.push(limitEntry(entry));
@@ -705,10 +719,12 @@ async function departmentLeave(input: { organizationId: string; departmentId: st
     },
     take,
     orderBy: { startDate: "asc" },
-    select: { id: true, employeeId: true, status: true, startDate: true, endDate: true, coverEmployeeId: true, leaveType: { select: { name: true } }, employee: { select: { firstName: true, lastName: true } } },
+    select: { id: true, employeeId: true, status: true, startDate: true, endDate: true, coverEmployeeId: true, leaveTypeId: true, leaveType: { select: { name: true } }, employee: { select: { firstName: true, lastName: true } } },
   });
+  // These are colleagues of the person asking, whoever reads it.
+  const privateTypes = await getPrivateLeaveTypeIds(input.organizationId);
   return rows.map((row) => ({
-    id: row.id, employeeId: row.employeeId, employeeName: `${row.employee.firstName} ${row.employee.lastName}`, leaveTypeName: row.leaveType.name,
+    id: row.id, employeeId: row.employeeId, employeeName: `${row.employee.firstName} ${row.employee.lastName}`, leaveTypeName: privateTypes.has(row.leaveTypeId) ? PRIVATE_LEAVE_TYPE.name : row.leaveType.name,
     startDate: isoDay(row.startDate), endDate: isoDay(row.endDate), status: row.status, coverEmployeeId: row.coverEmployeeId,
   }));
 }

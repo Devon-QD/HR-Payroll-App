@@ -1,7 +1,7 @@
 /**
  * Display grouping for the role permission picker.
  * Maps Permission.moduleKey (and a few self-service codes) into admin-facing
- * sections: Self-service, HR, Leave, Payroll, Admin.
+ * sections. A module missing here lands in Other; a test keeps that empty.
  */
 
 export type PermissionGroupKey =
@@ -9,6 +9,10 @@ export type PermissionGroupKey =
   | "hr"
   | "leave"
   | "payroll"
+  | "assets"
+  | "inventory"
+  | "registry"
+  | "communication"
   | "admin"
   | "other";
 
@@ -17,6 +21,10 @@ export const PERMISSION_GROUP_ORDER: PermissionGroupKey[] = [
   "hr",
   "leave",
   "payroll",
+  "assets",
+  "inventory",
+  "registry",
+  "communication",
   "admin",
   "other",
 ];
@@ -26,7 +34,11 @@ export const PERMISSION_GROUP_LABELS: Record<PermissionGroupKey, string> = {
   hr: "HR",
   leave: "Leave",
   payroll: "Payroll",
-  admin: "Admin",
+  assets: "Assets",
+  inventory: "Stock",
+  registry: "Registry",
+  communication: "Announcements and help requests",
+  admin: "Settings and accounts",
   other: "Other",
 };
 
@@ -34,6 +46,7 @@ const SELF_SERVICE_CODES = new Set([
   "notification.view_own",
   "people.profile.view_own",
   "leave.request",
+  "messages.use",
 ]);
 
 const MODULE_TO_GROUP: Record<string, PermissionGroupKey> = {
@@ -42,6 +55,10 @@ const MODULE_TO_GROUP: Record<string, PermissionGroupKey> = {
   contracts: "hr",
   documents: "hr",
   reports: "hr",
+  hr: "hr",
+  announcements: "communication",
+  desk: "communication",
+  registry: "registry",
   leave: "leave",
   payroll: "payroll",
   administration: "admin",
@@ -57,6 +74,11 @@ export function permissionGroupKey(input: {
   if (SELF_SERVICE_CODES.has(input.code)) {
     return "self-service";
   }
+
+  // Stock and medical permissions are stored under a wider module.
+  if (input.code.startsWith("inventory.")) return "inventory";
+  if (input.code.startsWith("assets.")) return "assets";
+  if (input.code.startsWith("leave.")) return "leave";
 
   return MODULE_TO_GROUP[input.moduleKey] ?? "other";
 }

@@ -108,6 +108,21 @@ describe("Super Administrator assignment (role catalogue §2.4)", () => {
     expect(grant(systemAdmin, 1)).toMatch(/super administrator/i);
   });
 
+  it("lets a system administrator take away the retired role, and nobody else", () => {
+    const takeAway = (a: UserCapabilities, roleIsRetired: boolean) =>
+      roleChangeDeniedReason({
+        actor: a,
+        targetUserId: "actor",
+        roleCode: "SUPER_ADMINISTRATOR",
+        rolePermissionCodes: [],
+        activeSuperAdministratorCount: Number.POSITIVE_INFINITY,
+        roleIsRetired,
+      });
+    expect(takeAway(systemAdmin, true)).toBeNull();
+    expect(takeAway(systemAdmin, false)).toMatch(/super administrator/i);
+    expect(takeAway(administrator, true)).toMatch(/super administrator/i);
+  });
+
   it("fails closed when the active count is unknown", () => {
     expect(grant(systemAdmin, undefined)).toMatch(/super administrator/i);
   });

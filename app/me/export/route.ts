@@ -40,7 +40,7 @@ export async function GET() {
     prisma.leaveRequest.findMany({
       where: { employeeId },
       orderBy: { startDate: "desc" },
-      select: { requestNumber: true, startDate: true, endDate: true, requestedQuantity: true, status: true, leaveType: { select: { name: true } } },
+      select: { requestNumber: true, startDate: true, endDate: true, requestedQuantity: true, status: true, leaveType: { select: { name: true } }, event: { select: { relationship: true, eventDate: true, note: true, eventKind: { select: { name: true } } } } },
     }),
     getEmployeePostedPayslipHistory(employeeId, { all: true }),
     prisma.assetAssignment.findMany({
@@ -92,6 +92,7 @@ export async function GET() {
     leave: leave.map((row) => ({
       number: row.requestNumber,
       type: row.leaveType.name,
+      event: row.event ? { for: row.event.eventKind.name, concerns: row.event.relationship, date: date(row.event.eventDate), note: row.event.note } : null,
       from: date(row.startDate),
       to: date(row.endDate),
       days: Number(row.requestedQuantity.toString()),

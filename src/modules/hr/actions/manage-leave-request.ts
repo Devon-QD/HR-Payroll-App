@@ -1,5 +1,6 @@
 "use server";
 
+import { leaveRequestTypeName } from "@/src/modules/hr/lib/employment-profile";
 import { balanceQuantity } from "@/src/modules/hr/services/leave-balance-quantity";
 import { assertSessionRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { revalidatePath } from "next/cache";
@@ -484,9 +485,9 @@ export async function withdrawLeaveRequest(
       if (!governed) await notifyApprovers({
         requestId: request.id,
         requestNumber: request.requestNumber,
-        leaveTypeName: request.leaveType.name,
+        leaveTypeName: leaveRequestTypeName(request),
         title: "Leave request withdrawn",
-        message: `${user.employee.firstName} ${user.employee.lastName} withdrew their ${request.leaveType.name} request (${request.requestNumber ?? "leave request"}).`,
+        message: `${user.employee.firstName} ${user.employee.lastName} withdrew their ${leaveRequestTypeName(request)} request (${request.requestNumber ?? "leave request"}).`,
         severity: NotificationSeverity.INFORMATION,
         recipients: request.approvalSteps
           .map((step) => step.approverUser)
@@ -757,11 +758,11 @@ export async function cancelLeaveRequest(
       if (!governed) await notifyApprovers({
         requestId: request.id,
         requestNumber: request.requestNumber,
-        leaveTypeName: request.leaveType.name,
+        leaveTypeName: leaveRequestTypeName(request),
         title: "Approved leave cancelled",
         message: byHr
-          ? `${actorName} (HR) cancelled the approved ${request.leaveType.name} request (${request.requestNumber ?? "leave request"}): ${comment}`
-          : `${actorName} cancelled their approved ${request.leaveType.name} request (${request.requestNumber ?? "leave request"}): ${comment}`,
+          ? `${actorName} (HR) cancelled the approved ${leaveRequestTypeName(request)} request (${request.requestNumber ?? "leave request"}): ${comment}`
+          : `${actorName} cancelled their approved ${leaveRequestTypeName(request)} request (${request.requestNumber ?? "leave request"}): ${comment}`,
         severity: NotificationSeverity.WARNING,
         // HR cancelling: the employee is told too, and HR is not told
         // about their own action.
@@ -945,7 +946,7 @@ export async function deleteLeaveRequest(
   const attachmentKeys = request.attachments.map((item) => item.storageKey);
   const requestNumber = request.requestNumber;
   const employeeUser = request.employee.user;
-  const leaveTypeName = request.leaveType.name;
+  const leaveTypeName = leaveRequestTypeName(request);
   const employeeDisplayName = `${request.employee.firstName} ${request.employee.lastName}`;
 
   try {

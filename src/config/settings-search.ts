@@ -20,6 +20,7 @@ export const SETTING_WORDS: Readonly<Record<string, string>> = {
   "/people/leave/visibility": "who's out, calendar, privacy, roles that see everyone",
   "/people/leave/cover": "minimum staff, too many away, clash",
   "/people/leave/duty": "resumption of duty, assumption of duty, return to work form",
+  "/people/leave/profiles": "employment terms and conditions, public officers, daily rated, leave names, who gets which leave",
   "/people/leave/sick-policies": "extended sick leave, NIS sickness benefit, medical board",
   "/people/leave/sick-pay-classes": "extended sick pay, half pay",
   "/people/leave/absence-patterns": "bradford score, frequent sickness",
