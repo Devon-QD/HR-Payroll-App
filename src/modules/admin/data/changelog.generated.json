@@ -1,5 +1,40 @@
 [
   {
+    "version": "v0.279.0",
+    "title": "Leave Policy Studio",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "For HR and leave administrators"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Leave Policy Studio.** Settings → Leave Policy Studio shows every leave setting in eight sections: employment profiles, leave catalogue, entitlements, rules and conditions, documentation, approval workflows, payroll treatment and policy history. Search a section, then open a setting to change it.",
+                "children": []
+              },
+              {
+                "text": "**Policy history.** Every version of your profiles, events and sick leave policies: when it started, who activated it and who checked it.",
+                "children": []
+              },
+              {
+                "text": "**Copy a profile.** Start a new employment profile from another one's leave and days. The copy is a draft and nobody is moved.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-27",
+    "live": false
+  },
+  {
     "version": "v0.278.0",
     "title": "Exceptions, second check and private medical details",
     "sections": [
