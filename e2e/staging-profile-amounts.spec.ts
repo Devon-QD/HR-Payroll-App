@@ -9,11 +9,12 @@ import { expect, test, type Page } from "playwright/test";
  */
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
 const EMPLOYEE = process.env.E2E_EMPLOYEE_EMAIL ?? "";
+const EMPLOYEE_ID = process.env.E2E_EMPLOYEE_ID ?? "";
 const EMPLOYEE_NAME = process.env.E2E_EMPLOYEE_NAME ?? "";
 const PASSWORD = process.env.E2E_PASSWORD ?? "";
 const SETTLE = 30_000;
 
-test.skip(!/:3443\b/.test(process.env.PLAYWRIGHT_BASE_URL ?? "") || !ADMIN || !EMPLOYEE || !PASSWORD, "staging only");
+test.skip(!/:3443\b/.test(process.env.PLAYWRIGHT_BASE_URL ?? "") || !ADMIN || !EMPLOYEE || !EMPLOYEE_ID || !PASSWORD, "staging only");
 test.use({ ignoreHTTPSErrors: true, actionTimeout: 30_000, viewport: { width: 1440, height: 900 } });
 test.setTimeout(240_000);
 
@@ -94,10 +95,11 @@ test("a profile gives days a year, and a balance changes only when HR applies it
   await expect(apply.getByRole("checkbox", { name: new RegExp(leave) })).toHaveCount(0, { timeout: SETTLE });
 
   // The contract form says where the days come from and leaves the box empty.
-  await page.goto(`/people/employees?q=${encodeURIComponent(EMPLOYEE_NAME)}`);
-  const href = await page.locator('main a[href^="/people/employees/"]').evaluateAll((links, name) => links.find((link) => link.textContent?.includes(name))?.getAttribute("href"), EMPLOYEE_NAME);
-  expect(href, "the employee's page").toBeTruthy();
-  await page.goto(`${href!.split("?")[0]}/contracts/new`);
+  await page.goto(`/people/employees/${EMPLOYEE_ID}/contracts/new`);
+  // The form opens on the hire date, before the profile: the leave type's rule fills the box.
+  await expect(page.locator('input[name="vacationLeaveDays"]')).not.toHaveValue("", { timeout: SETTLE });
+  await page.getByRole("radio", { name: "Specific date" }).check();
+  await page.locator("input#startDate").fill(new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10));
   await expect(page.locator('[data-contract-step="leave"]')).toContainText(`"${profile}" employment profile gives 23 days a year`, { timeout: SETTLE });
   await expect(page.locator('input[name="vacationLeaveDays"]')).toHaveValue("");
 
