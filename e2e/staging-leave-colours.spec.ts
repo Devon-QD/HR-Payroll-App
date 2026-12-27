@@ -24,6 +24,14 @@ test.beforeEach(async ({ page }) => {
 const setDark = (page: Page, dark: boolean) =>
   page.evaluate((on) => document.documentElement.classList.toggle("dark", on), dark);
 
+/** The app puts the saved light or dark choice back once it has loaded, so set it again for each try. */
+const inMode = (page: Page, dark: boolean, check: () => Promise<void>) =>
+  expect(async () => {
+    await setDark(page, dark);
+    await check();
+    expect(await page.evaluate(() => document.documentElement.classList.contains("dark")), "still in this mode").toBe(dark);
+  }).toPass({ timeout: 15_000 });
+
 /** A token as the browser paints it. */
 const painted = (page: Page, token: string) =>
   page.evaluate((name) => {
@@ -38,40 +46,42 @@ const background = (locator: ReturnType<Page["locator"]>) =>
   locator.evaluate((element) => getComputedStyle(element).backgroundColor);
 
 test("vacation has one colour on Home, Who's Out and the leave register", async ({ page }) => {
+  let light = "";
   for (const dark of [false, true]) {
     const name = dark ? "dark" : "light";
     await page.goto("/");
-    await setDark(page, dark);
-    const vacation = await painted(page, "--leave-vacation");
-    expect(vacation).toMatch(/^rgb/);
+    let vacation = "";
     const mark = page.getByTestId("dashboard-coming-up").locator("li", { hasText: "Vacation Leave" }).locator(".nx-leave-mark").first();
     const today = page.locator('.nx-graph[data-kind="week"] .nx-graph-column[data-when="today"] .nx-graph-person');
     await expect(today.first()).toBeAttached();
-    // Coming up lists only the nearest few dates, so vacation may not be among them.
-    if (await mark.count()) expect(await background(mark), `Coming up ${name}`).toBe(vacation);
-    expect(await today.evaluateAll((dots) => dots.map((dot) => getComputedStyle(dot).backgroundColor)), `graph ${name}`).toContain(vacation);
+    await inMode(page, dark, async () => {
+      vacation = await painted(page, "--leave-vacation");
+      expect(vacation).toMatch(/^rgb/);
+      // Coming up lists only the nearest few dates, so vacation may not be among them.
+      if (await mark.count()) expect(await background(mark), `Coming up ${name}`).toBe(vacation);
+      expect(await today.evaluateAll((dots) => dots.map((dot) => getComputedStyle(dot).backgroundColor)), `graph ${name}`).toContain(vacation);
+    });
+    // Light and dark are two different colours, so a page in the wrong mode can't pass.
+    if (dark) expect(vacation).not.toBe(light);
+    else light = vacation;
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/leave-colours-home-${name}.png`, fullPage: true, animations: "disabled" });
 
     await page.goto("/people/leave/calendar");
-    await setDark(page, dark);
     // The key under the calendar: a dot, then the leave type's name.
     const key = page.getByTestId("whos-out-live").locator("span.inline-flex", { hasText: /^Vacation Leave$/ }).filter({ visible: true }).last();
     await expect(key).toBeVisible();
-    const keyColours = await key.evaluate((element) =>
-      [element, ...element.querySelectorAll("*"), ...(element.parentElement?.children ?? [])].map((part) => getComputedStyle(part).backgroundColor),
-    );
-    expect(keyColours, `Who's Out ${name}`).toContain(vacation);
+    await inMode(page, dark, async () => {
+      const keyColours = await key.evaluate((element) =>
+        [element, ...element.querySelectorAll("*"), ...(element.parentElement?.children ?? [])].map((part) => getComputedStyle(part).backgroundColor),
+      );
+      expect(keyColours, `Who's Out ${name}`).toContain(vacation);
+    });
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/leave-colours-whos-out-${name}.png`, fullPage: true, animations: "disabled" });
 
     await page.goto("/reports/people/leave-register");
-    await setDark(page, dark);
     const chip = page.getByTestId("leave-register-filters").locator("label", { hasText: "Vacation Leave" }).locator("span").first();
     await expect(chip).toBeVisible();
-    // The app puts the saved light or dark choice back once it has loaded, so set it again if it did.
-    await expect(async () => {
-      await setDark(page, dark);
-      expect(await background(chip), `register ${name}`).toBe(vacation);
-    }).toPass({ timeout: 10_000 });
+    await inMode(page, dark, async () => expect(await background(chip), `register ${name}`).toBe(vacation));
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/leave-colours-register-${name}.png`, fullPage: true, animations: "disabled" });
   }
 });
