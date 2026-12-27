@@ -201,3 +201,38 @@ test("the Registry report and the Assets list download in the same style", async
     expect(workbook.worksheets[0]!.headerFooter.oddFooter, path).toMatch(/Generated .+ by \S+/);
   }
 });
+
+test("templates and the bank file keep their headings on row 1", async ({ page }) => {
+  test.setTimeout(120_000);
+  await signIn(page);
+  const open = async (path: string) => {
+    const response = await page.request.get(path, { timeout: 60_000 });
+    expect(response.status(), path).toBe(200);
+    const bytes = await response.body();
+    if (OUT) {
+      mkdirSync(`${OUT}/reports`, { recursive: true });
+      const name = /filename="([^"]+)"/.exec(response.headers()["content-disposition"] ?? "")?.[1] ?? "file.xlsx";
+      writeFileSync(`${OUT}/reports/${name}`, bytes);
+    }
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(bytes as unknown as Parameters<typeof workbook.xlsx.load>[0]);
+    return workbook;
+  };
+
+  for (const [path, heading] of [
+    ["/payroll/hours/template?month=2027-01", "Employee number"],
+    ["/people/employees/import/template", "First name"],
+  ] as const) {
+    const workbook = await open(path);
+    // Uploads read the first sheet, starting at its first row.
+    expect(workbook.worksheets[0]!.getRow(1).getCell(1).value, path).toBe(heading);
+    expect(workbook.getWorksheet("How to fill it in")!.getImages().length, path).toBe(1);
+  }
+
+  await page.goto("/payroll/runs");
+  const run = await page.locator('a[href^="/payroll/runs/c"]').first().getAttribute("href");
+  const id = run!.split(/[?#]/)[0]!.split("/")[3]!;
+  const bank = await open(`/payroll/runs/${id}/bank-export-xlsx`);
+  expect(bank.getWorksheet("Disbursements")!.getRow(1).getCell(1).value).toBe("schemaVersion");
+  expect(bank.getWorksheet("Summary")!.getRow(2).getCell(1).value).toBe("schemaVersion");
+});

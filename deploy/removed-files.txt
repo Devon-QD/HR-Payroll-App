@@ -88,6 +88,7 @@ src/components/settings/brand-accent-field.tsx
 src/components/settings/hsv-color-picker.tsx
 src/components/settings/settings-rail.tsx
 src/core/dashboard/placeholder-data.ts
+src/lib/xlsx-typography.ts
 src/modules/admin/actions/clear-demo-data.ts
 src/modules/admin/actions/save-business-unit.ts
 src/modules/admin/actions/save-feature-controls.ts
