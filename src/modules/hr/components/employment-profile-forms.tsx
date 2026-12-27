@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { useConfirm } from "@/src/components/app/overlays/confirm-dialog";
 import { useToastAction, useToastFormAction } from "@/src/lib/use-toast-action";
 import {
+  copyEmploymentProfile,
   createEmploymentProfile,
   deleteEmploymentProfile,
   newEmploymentProfileDraft,
@@ -96,6 +97,28 @@ export function EmploymentProfileDetailsForm({
 }
 
 /** Start a new draft copied from the latest activated version. */
+/** A new profile starting from this one's leave and days. */
+export function CopyEmploymentProfileForm({ profileId, name }: { profileId: string; name: string }) {
+  const router = useRouter();
+  const [onSubmit, busy] = useToastFormAction(copyEmploymentProfile, idle, (result) => {
+    if (result.profileId) router.push(`/people/leave/profiles/${result.profileId}`);
+  });
+  return (
+    <form onSubmit={onSubmit} className="flex flex-wrap items-end gap-3" data-testid="employment-profile-copy">
+      <input type="hidden" name="profileId" value={profileId} />
+      <label className="grid gap-1.5 text-sm">
+        <span className="text-muted-foreground">Name of the copy</span>
+        <Input name="name" defaultValue={`${name} copy`.slice(0, PROFILE_LIMITS.name)} maxLength={PROFILE_LIMITS.name} required className="w-64" disabled={busy} />
+      </label>
+      <Button type="submit" size="sm" variant="outline" disabled={busy}>
+        <Plus />
+        Copy this profile
+      </Button>
+      <span className="text-xs text-muted-foreground">Copies its leave and days as a draft. Nobody is moved.</span>
+    </form>
+  );
+}
+
 export function NewEmploymentProfileDraftButton({ profileId, label }: { profileId: string; label: string }) {
   const router = useRouter();
   const [run, busy] = useToastAction(newEmploymentProfileDraft, idle, () => router.refresh());

@@ -13,6 +13,7 @@ export const SETTING_WORDS: Readonly<Record<string, string>> = {
   "/people/documents/templates": "job letter, reference letter, contract wording",
   "/people/lifecycle/templates": "onboarding, offboarding, exit, checklist, new starter, leaver",
   "/appraisals/templates": "performance review, rating, score, questions",
+  "/people/leave/studio": "leave policy, policies, entitlements, policy history, versions, payroll treatment, leave catalogue",
   "/people/leave/types": "carry over, entitlement, days a year, half day, negative balance, paid leave, unpaid leave, pay while on leave, pay out unused leave, medical certificate",
   "/people/leave/rules": "carry over, use it or lose it, forfeiture, expiry of leave, notice, short notice, first months, personal leave, weekend between leave days, vacation wait",
   "/people/leave/year": "contract year, calendar year, anniversary, leave reset, part years",

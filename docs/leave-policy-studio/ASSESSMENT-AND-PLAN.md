@@ -126,6 +126,12 @@ Staging check 2026-12-27: `e2e/staging-leave-events.spec.ts` passed, with the le
 - **Work injury.** `hr.leave_injury_reports`, apart from the request, so officers never load it. HR records an answer; pay, days and leave type stay as they are. Workflow Studio can use "Sick leave reported as a possible work injury" as a condition.
 - **Sick documents.** A Leave rules setting keeps them between the employee and HR. On by default for officers, as before.
 
+## 5i. Step 9 as built (v0.279.0)
+
+- `/people/leave/studio` reads the settings that exist and links to the page that edits each one. It has no tables and no forms of its own.
+- One section loads at a time. Approval routes come from the governance engine's own list, only for people who may view approvals.
+- Copying a profile creates a new draft profile with the same leave, days and sources.
+
 ## 6. Rolling back
 
 A step can be switched off by ending its assignments: without a profile the app behaves as before. The new tables are not read by payroll.

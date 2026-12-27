@@ -8,7 +8,7 @@ import { SettingsSectionChrome } from "@/src/components/settings/settings-sectio
 import { formatDisplayDate } from "@/src/lib/format";
 import { todayIsoDate } from "@/src/lib/today";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
-import { EmploymentProfileDetailsForm, NewEmploymentProfileDraftButton } from "@/src/modules/hr/components/employment-profile-forms";
+import { CopyEmploymentProfileForm, EmploymentProfileDetailsForm, NewEmploymentProfileDraftButton } from "@/src/modules/hr/components/employment-profile-forms";
 import { EmploymentProfilePeople } from "@/src/modules/hr/components/employment-profile-people";
 import { EmploymentProfileVersionEditor } from "@/src/modules/hr/components/employment-profile-version-editor";
 import { ProfileBalanceChanges } from "@/src/modules/hr/components/profile-balance-changes";
@@ -57,6 +57,9 @@ export default async function EmploymentProfilePage({ params }: { params: Promis
         </p>
         <section className="rounded-xl border border-border bg-card p-5">
           <EmploymentProfileDetailsForm profile={profile} canDelete={activated.length === 0} />
+          <div className="mt-4 border-t border-border pt-4">
+            <CopyEmploymentProfileForm profileId={profile.id} name={profile.name} />
+          </div>
         </section>
 
         {check ? <PolicyCheckPanel check={check} /> : null}

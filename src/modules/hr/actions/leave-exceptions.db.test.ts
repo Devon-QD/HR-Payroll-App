@@ -142,6 +142,22 @@ describe.skipIf(!url)("leave exceptions and checks (database)", () => {
     expect((await activate(version.id)).status).toBe("success");
   });
 
+  it("copies a profile as a draft with nobody under it", async () => {
+    const version = await draft();
+    const amounts = JSON.stringify([]);
+    const leave = JSON.stringify([{ leaveTypeId: vacation, isOffered: true, displayName: "Annual leave", helpText: null }]);
+    await profiles.saveEmploymentProfileDraft(idle, form({ versionId: version.id, leave, amounts }));
+    const copy = (name: string) => profiles.copyEmploymentProfile(idle, form({ profileId: version.profileId, name }));
+    expect((await copy("officers")).message).toContain("already a profile");
+    const made = await copy("Senior officers");
+    expect(made.status).toBe("success");
+    const row = await prisma.employmentProfile.findUniqueOrThrow({ where: { id: made.profileId! }, include: { versions: { include: { leave: true } }, assignments: true } });
+    expect(row).toMatchObject({ assignments: [], versions: [{ version: 1, status: "DRAFT", effectiveFrom: null, leave: [{ leaveTypeId: vacation, displayName: "Annual leave" }] }] });
+    const other = await makeDbOrg(prisma);
+    signedIn.organizationId = other.organizationId;
+    expect((await copy("Taken from elsewhere")).status).toBe("error");
+  });
+
   it("shows an injury report to the person and HR only, and the words only with the medical permission", async () => {
     const request = await o.leave("ao1");
     await prisma.leaveInjuryReport.create({ data: { leaveRequestId: request.id, details: "Fell on the stairs", reportedByUserId: o.user.ao1 } });

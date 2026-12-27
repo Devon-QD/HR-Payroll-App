@@ -286,6 +286,48 @@ export async function saveEmploymentProfileDraft(_previous: EmploymentProfileSta
   });
 }
 
+/** A new profile with a draft copied from another one: its leave, days and sources. Nobody is put under it. */
+export async function copyEmploymentProfile(_previous: EmploymentProfileState, formData: FormData): Promise<EmploymentProfileState> {
+  const ctx = await context();
+  if ("error" in ctx) return fail(ctx.error ?? NO_ORG);
+  const details = readDetails(formData);
+  if (typeof details === "string") return fail(details);
+  if (await nameTaken(ctx.organizationId, details.name)) return fail(`There is already a profile called "${details.name}".`);
+  const metadata = await getAuditRequestMetadata(formData);
+  return attempt(async () => {
+    const created = await prisma.$transaction(async (tx) => {
+      const source = await tx.employmentProfile.findFirst({
+        where: { id: text(formData, "profileId"), organizationId: ctx.organizationId },
+        select: { name: true, versions: { where: { status: { not: "DISCARDED" } }, orderBy: { version: "desc" }, include: { leave: true, amounts: { orderBy: { sortOrder: "asc" } }, sourceLinks: true } } },
+      });
+      if (!source) throw new Refused(GONE);
+      const from = source.versions.find((version) => version.status === "ACTIVATED") ?? source.versions[0];
+      if (!from) throw new Refused(`"${source.name}" has no version to copy.`);
+      const profile = await tx.employmentProfile.create({
+        data: {
+          organizationId: ctx.organizationId,
+          ...details,
+          createdByUserId: ctx.userId,
+          versions: {
+            create: {
+              version: 1,
+              createdByUserId: ctx.userId,
+              leave: { create: from.leave.map(({ leaveTypeId, isOffered, displayName, helpText, sortOrder }) => ({ leaveTypeId, isOffered, displayName, helpText, sortOrder })) },
+              amounts: { create: from.amounts.map(({ id: _id, versionId: _versionId, ...row }) => row) },
+              sourceLinks: { create: from.sourceLinks.map(({ sourceId, clause }) => ({ sourceId, clause, createdByUserId: ctx.userId })) },
+            },
+          },
+        },
+        select: { id: true },
+      });
+      await recordAuditEvent(tx, { userId: ctx.userId, organizationId: ctx.organizationId, moduleKey: "hr", action: "CREATE", entityType: "EmploymentProfile", entityId: profile.id, description: `Added the employment profile "${details.name}" (draft), copied from "${source.name}" version ${from.version}.`, newValues: details, ...metadata });
+      return profile;
+    });
+    revalidate(created.id);
+    return done(`"${details.name}" added as a draft copy.`, created.id);
+  });
+}
+
 /** A new draft copied from the latest activated version. */
 export async function newEmploymentProfileDraft(_previous: EmploymentProfileState, formData: FormData): Promise<EmploymentProfileState> {
   const ctx = await context();

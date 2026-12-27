@@ -108,7 +108,7 @@ const REGISTRY_SETTINGS = ["registry.manage", "registry.numbering.manage"] as co
 const PEOPLE_MANAGE = ["people.manage"] as const;
 const ASSETS_MANAGE = ["assets.manage"] as const;
 /** Same as the guard on the governance pages. */
-const GOVERNANCE_VIEW = [
+export const GOVERNANCE_VIEW = [
   "governance.view",
   "governance.manage",
   "governance.authority.manage",
@@ -235,6 +235,14 @@ export const settingsGroups: readonly SettingsGroup[] = [
     label: "Leave",
     description: "Leave categories, the leave year, holidays and who sees whose leave.",
     items: [
+      {
+        label: "Leave Policy Studio",
+        description:
+          "Every leave setting in one place: profiles, days, rules, documents, approvals, pay and history.",
+        href: "/people/leave/studio",
+        icon: BookMarked,
+        anyOf: LEAVE_MANAGE,
+      },
       {
         label: "Leave types",
         description:
