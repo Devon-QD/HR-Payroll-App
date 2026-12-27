@@ -36,7 +36,7 @@ export async function signIn(browser: Browser, who: string, password: string, pr
   const page = await (await browser.newContext()).newPage();
   page.setDefaultTimeout(process.env.CI ? 60_000 : 30_000);
   page.on("pageerror", (e) => problems.push(`${who} ${page.url()}: ${e.message}`));
-  page.on("console", (m) => { if (m.type() === "error") problems.push(`${who} ${page.url()}: ${m.text().slice(0, 300)}`); });
+  page.on("console", (m) => { if (m.type() === "error") problems.push(`${who} ${page.url()}: ${m.text().slice(0, 3000)}`); });
   await page.goto("/login");
   await page.locator('input[name="email"]').first().fill(`${who}@example.test`);
   await page.locator('input[type="password"]').first().fill(password);

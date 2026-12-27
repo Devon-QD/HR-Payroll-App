@@ -1,5 +1,96 @@
 [
   {
+    "version": "v0.272.0",
+    "title": "Workflow Studio, reporting lines and appraisals",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "For everyone"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**See where your request is.** Your own leave and appraisal pages now show who has it, the steps done, what you still need to do, and the outcome.",
+                "children": []
+              },
+              {
+                "text": "**Your notification choices count for approvals too.** Reminders and progress notices follow what you chose under Notifications. New work and final decisions always show in the app.",
+                "children": []
+              },
+              {
+                "text": "**More in Needs you.** Leave sent back to you, and your own appraisal when it is waiting for you.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "For managers and officers"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Who else is away.** When you decide on leave, you see who in the department is away on those days and the staffing it leaves.",
+                "children": []
+              },
+              {
+                "text": "**Fewer, clearer notices.** Several reminders come as one. You are warned before a deadline, told when a request moves to someone else, and told when temporary signing authority starts or is about to end.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "For HR and administrators"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Organisation has more tabs.** See everyone's assignments, change many reporting lines together from a day you choose, check who would sign for a person, and read the history of each line.",
+                "children": []
+              },
+              {
+                "text": "**Acting officers sign only with authority.** Give it with limits, dates and the person who authorised it. It ends when the acting appointment ends.",
+                "children": []
+              },
+              {
+                "text": "**A clearer Workflow Studio.** Workflows are filed by leave, appraisals and other requests, with the drawing and settings side by side, and a list in order on a phone. Set a route for each leave type, add conditions, ask the employee to take part, and send a request back to an earlier stage.",
+                "children": []
+              },
+              {
+                "text": "**Check before publishing.** See whose route would change. You can also ask for a second person to approve each version.",
+                "children": []
+              },
+              {
+                "text": "**Requests that are stuck.** Organisation → Exceptions lists requests nobody can sign, with a way to name an officer.",
+                "children": []
+              },
+              {
+                "text": "**Appraisals can use a workflow.** Reviewers, final ratings, the employee's answer, signatures and appeals. It stays off until you switch it on in Approval policy.",
+                "children": []
+              },
+              {
+                "text": "**Choose the notices.** Approval policy → Notices sets which are sent in the app and by email.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-27",
+    "live": false
+  },
+  {
     "version": "v0.271.0",
     "title": "Leave for an event, and leave without a balance",
     "sections": [
