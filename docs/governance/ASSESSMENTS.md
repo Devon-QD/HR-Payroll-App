@@ -16,6 +16,8 @@ Measured on 13 December 2026 on the shared build host, against a throwaway Postg
 | Review a chart move, every route before and after | 113 ms | 161 ms |
 | Recheck every open request (15-minute job) | 7.1 s | 7.2 s |
 
+Measured again on 27 December 2026 for v0.272.0, same size: starting a request 45 ms, signing 54 ms, a waiting list 2 ms, a chart move 220 ms and the 15-minute recheck 7.9 s. New work: stuck or late requests 3 ms, Needs you 4 ms, reminders and warnings 21 ms.
+
 On an anonymised copy of the live data (24 employees), comparing all 56 routes takes about 0.5 s and the migrations about 1 s.
 
 - The organisation is read in one batch of queries, then everything is worked out in memory. Queries do not grow with the number of people.

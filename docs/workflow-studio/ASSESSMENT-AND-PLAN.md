@@ -181,6 +181,15 @@ Each migration runs on a throwaway database, then on the anonymised staging copy
 - **Going back.** Nothing in the database changes. Older code ignores the new setting.
 - Not covered: notice wording cannot be edited, and permanent signing authorities do not warn before they end.
 
+### Step 8 as checked (27 December 2026, in v0.272.0)
+
+- **Load.** 1,000 fictional people and 200 open requests: a waiting list 2 ms, starting a request 45 ms, signing 54 ms, the new lists 3 to 4 ms, reminders 21 ms, the 15-minute recheck 7.9 s. Figures are in `docs/governance/ASSESSMENTS.md`.
+- **Migrations.** Run on a copy of the anonymised staging data. Every row of all 288 existing tables is the same before and after. Seven new tables, all empty.
+- **Routes.** 11,088 combinations of person, kind of leave, length and one person away give the same officers with v0.271.0 and this version.
+- **Going back.** The v0.271.0 code was run on the upgraded database and gave the same routes. Restoring a backup was not needed.
+- **Phone, keyboard, less motion.** Browser tests cover the pages at 390 pixels, a setting and a workflow stage changed by keyboard alone, and nothing moving for someone who asked for less motion.
+- Not covered: a screen reader used by a person.
+
 ## 7. Risks
 
 - **Live leave.** Steps 1 and 4 touch code that routes production leave. The compare tool must show every route unchanged before release.

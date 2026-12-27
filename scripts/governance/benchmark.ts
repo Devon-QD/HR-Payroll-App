@@ -9,12 +9,15 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "../../lib/prisma";
 import { loadOrgSnapshot } from "../../src/modules/governance/data/load-snapshot";
 import { listGovernedTasks } from "../../src/modules/governance/data/my-tasks";
+import { listExceptions } from "../../src/modules/governance/data/exceptions";
+import { listWorkflowTodos } from "../../src/modules/governance/data/workflow-todos";
 import { linearGraph } from "../../src/modules/governance/lib/graph";
 import { newStage } from "../../src/modules/governance/lib/graph-edit";
 import type { Stage } from "../../src/modules/governance/lib/model";
 import { setRules } from "../../src/modules/governance/services/authority-setup";
 import { decideTask, recheckOpenWorkflows, startWorkflow } from "../../src/modules/governance/services/engine";
 import { previewImpact } from "../../src/modules/governance/services/impact";
+import { remindOfficers } from "../../src/modules/governance/services/upkeep";
 import { createTemplate, loadPublished, publishDraft } from "../../src/modules/governance/services/templates";
 
 const PEOPLE = Number(process.argv[2] ?? 1000), OPEN = Number(process.argv[3] ?? 200);
@@ -68,6 +71,10 @@ async function main() {
   await timed("Everyone's waiting list", 10, () => listGovernedTasks({ userId: actor.userId, organizationId, permissions: ["leave.manage"] }, "all"));
   await timed("Review a chart move (every route, before and after)", 3, () => previewImpact(organizationId, { kind: "REPORTING", positionId: ids[20]!.seat, reportsToPositionId: ids[1]!.seat }));
   await timed("Recheck every open request (15-minute job)", 3, () => recheckOpenWorkflows({ organizationId, reason: "Benchmark" }));
+  const last = ids[PEOPLE - 1]!;
+  await timed("Requests that are stuck or late", 10, () => listExceptions({ userId: actor.userId, organizationId, employeeId: null, permissions: ["leave.manage"] }));
+  await timed("Needs you: returned, on hold, follow-ups", 10, () => listWorkflowTodos(actor.userId, organizationId, last.employee, "leave.manage"));
+  await timed("Reminders and warnings (15-minute job)", 3, () => remindOfficers());
   console.log(`Memory ${(process.memoryUsage().rss / 1048576).toFixed(0)} MB`);
 }
 main().catch((e) => { console.error(e); process.exitCode = 1; }).finally(() => prisma.$disconnect());

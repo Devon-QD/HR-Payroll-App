@@ -97,4 +97,24 @@ test("on a phone, by keyboard, and with reduced motion", async ({ browser }) => 
   }
 });
 
+test("a stage is changed in the Studio without a mouse", async ({ browser }) => {
+  const alicia = await as(browser, "alicia");
+  await alicia.goto("/governance/studio");
+  await alicia.getByRole("link", { name: /^Vacation/ }).first().focus();
+  await alicia.keyboard.press("Enter");
+  const drawing = alicia.locator("button[aria-pressed]").filter({ hasText: "HR record" }).first();
+  await expect(drawing).toBeVisible();
+  await drawing.focus();
+  await alicia.keyboard.press("Enter");
+  await expect(drawing).toHaveAttribute("aria-pressed", "true");
+  const name = alicia.getByTestId("stage-panel").getByLabel("Name", { exact: true });
+  await name.focus();
+  await alicia.keyboard.press("End");
+  await alicia.keyboard.type(" check");
+  await alicia.getByRole("button", { name: "Save draft" }).focus();
+  await alicia.keyboard.press("Enter");
+  await expect(alicia.getByRole("button", { name: "Save draft" })).toBeDisabled();
+  await expect(alicia.locator("button[aria-pressed]").filter({ hasText: "HR record check" }).first()).toBeVisible();
+});
+
 test("no page reported an error", () => expect(problems).toEqual([]));
