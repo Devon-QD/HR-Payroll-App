@@ -210,7 +210,7 @@ test("teal band and one-click public holidays", async ({ page }) => {
 test("calendar is in the global search and its switches stick", async ({ page }) => {
   await signIn(page);
   await page.keyboard.press("Control+k");
-  await page.getByPlaceholder(/^Search apps/).fill("calendar ");
+  await page.getByPlaceholder(/^Search people, pages/).fill("calendar ");
   await page.getByRole("option", { name: /^Calendar/ }).click();
   await expect(byTestId(page, "whos-out-live")).toBeVisible();
 
