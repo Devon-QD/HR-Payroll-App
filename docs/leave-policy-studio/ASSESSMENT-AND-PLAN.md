@@ -180,3 +180,11 @@ Links:
 - A profile version can't be activated while a source it cites needs review, is not in force, or does not cover its first day. Versions that cite nothing work as before.
 - Templates are data in `src/modules/hr/lib/policy-templates.ts`; no leave rule reads them. Only the contract template has numbers, all from the 2006 circular. The other eight have none.
 - The 2006 circular also gives compassionate, maternity and personal leave. Those are in the source's notes, not set up: they depend on leave types and rules HR chooses.
+
+## 5g. Step 7 as built (v0.277.0)
+
+- `simulateLeave` runs `validateContractLeaveRequest`, the check behind real requests, inside a transaction set to READ ONLY. PostgreSQL refuses any write in it.
+- The check takes an optional `assume`: balances, contract, person and earlier leave that stand in for saved records. Real requests never pass it. With it, no leave year is opened.
+- Days come from the same planner that opens leave years (`planRollingLeaveCycleGrants`), with the version being tried in place of the one in force. Days already used stay used.
+- The approval route comes from the same preview the request form shows.
+- A database test compares every row of every table before and after a set of trials.

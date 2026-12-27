@@ -66,6 +66,7 @@ const STATIC_SEGMENT_LABELS: Record<string, string> = {
   governance: "Governance",
   studio: "Workflow Studio",
   sources: "Policy sources",
+  simulator: "Try a leave policy",
   "team-documents": "Team documents",
   training: "Training",
   types: "Types",

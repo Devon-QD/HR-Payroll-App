@@ -29,7 +29,7 @@ import {
   type LeaveYearBasis,
 } from "@/src/modules/hr/lib/leave-year";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
-import { loadLeaveGrantRules } from "@/src/modules/hr/services/leave-grant-rules";
+import { loadLeaveGrantRules, type GrantAssumptions } from "@/src/modules/hr/services/leave-grant-rules";
 import { liveEmploymentContractWhere } from "@/src/modules/hr/services/expire-ended-employment-contracts";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
@@ -189,6 +189,8 @@ export async function planRollingLeaveCycleGrants(
     asOf: Date;
     /** Contract leave-year rows (allowance per contract year). */
     yearRows?: ContractYearRowDays[];
+    /** Trying a policy. */
+    assume?: GrantAssumptions;
   },
 ): Promise<PlannedLeaveCycleGrant[]> {
   if (input.leaveTypes.length === 0) {
@@ -205,6 +207,7 @@ export async function planRollingLeaveCycleGrants(
     hireDate: contract.employee.hireDate,
     leaveTypeIds: input.leaveTypes.map((type) => type.id),
     counting,
+    assume: input.assume,
   });
 
   const grants: PlannedLeaveCycleGrant[] = [];
@@ -494,7 +497,7 @@ const rollingContractSelect = {
  * Everything needed to plan one contract's leave-year cycles, or null when
  * the contract has none to roll (single contract-period cycle, Board, …).
  */
-async function loadRollingCycleInput(
+export async function loadRollingCycleInput(
   db: DbClient,
   contractId: string,
   overrides?: Map<string, number>,

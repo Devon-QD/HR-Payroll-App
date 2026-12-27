@@ -1,3 +1,4 @@
+import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import {
   DEFAULT_LEAVE_RULES,
@@ -6,9 +7,11 @@ import {
   type LeaveRulesSettings,
 } from "@/src/modules/hr/lib/leave-rules";
 
+type Db = Prisma.TransactionClient | typeof prisma;
+
 /** Settings → Leave → Leave rules (DomainSetting `leave.rules`). */
-export async function getLeaveRules(organizationId: string): Promise<LeaveRulesSettings> {
-  const setting = await prisma.domainSetting.findFirst({
+export async function getLeaveRules(organizationId: string, db: Db = prisma): Promise<LeaveRulesSettings> {
+  const setting = await db.domainSetting.findFirst({
     where: { organizationId, settingCode: LEAVE_RULES_SETTING_CODE },
     select: { value: true },
   });
@@ -16,8 +19,8 @@ export async function getLeaveRules(organizationId: string): Promise<LeaveRulesS
 }
 
 /** Leave type ids whose waiting period HR waived for this contract (override). */
-export async function getWaivedWaitingPeriodLeaveTypeIds(contractId: string): Promise<Set<string>> {
-  const rows = await prisma.leaveOverride.findMany({
+export async function getWaivedWaitingPeriodLeaveTypeIds(contractId: string, db: Db = prisma): Promise<Set<string>> {
+  const rows = await db.leaveOverride.findMany({
     where: { contractId, kind: "WAIVE_WAITING_PERIOD" },
     select: { leaveTypeId: true },
   });

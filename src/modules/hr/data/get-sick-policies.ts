@@ -139,8 +139,8 @@ function toRecord(row: VersionRow): SickPolicyVersionRecord {
 }
 
 /** All activated versions in the organisation, for coverage and overlap. */
-export async function getActivatedSickPolicyVersions(organizationId: string): Promise<SickPolicyVersionForCover[]> {
-  const rows = await prisma.sickPolicyVersion.findMany({
+export async function getActivatedSickPolicyVersions(organizationId: string, db: Prisma.TransactionClient | typeof prisma = prisma): Promise<SickPolicyVersionForCover[]> {
+  const rows = await db.sickPolicyVersion.findMany({
     where: { status: "ACTIVATED", effectiveFrom: { not: null }, policy: { organizationId, isArchived: false } },
     select: { id: true, version: true, rank: true, effectiveFrom: true, policyId: true, policy: { select: { name: true } }, scopes: { select: { kind: true, value: true } } },
   });

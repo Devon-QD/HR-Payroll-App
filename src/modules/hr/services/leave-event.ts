@@ -1,7 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getLeaveEventHistory, getLeaveEventVersions, getStoredLeaveEvent } from "@/src/modules/hr/data/leave-event-access";
-import { checkLeaveEventAnswer, checkLeaveEventLimits, leaveEventsOn, type LeaveEventAnswer, type LeaveEventField, type LeaveEventKindInUse } from "@/src/modules/hr/lib/leave-event";
+import { checkLeaveEventAnswer, checkLeaveEventLimits, leaveEventsOn, type LeaveEventAnswer, type LeaveEventField, type LeaveEventKindInUse, type LeaveEventRecord } from "@/src/modules/hr/lib/leave-event";
 
 type Db = Prisma.TransactionClient | typeof prisma;
 
@@ -28,6 +28,8 @@ type EventRequest = {
   /** Days charged. */
   quantity: number;
   requestId?: string | null;
+  /** Trying a policy: earlier leave for events that is only assumed. */
+  assumedHistory?: LeaveEventRecord[];
 };
 
 const iso = (value: Date) => value.toISOString().slice(0, 10);
@@ -43,7 +45,7 @@ export async function refuseLeaveEventPastLimits(request: EventRequest, event: C
     endDate: iso(request.endDate),
     quantity: request.quantity,
     contractId: request.contractId,
-    history: await getLeaveEventHistory(request.employeeId, { exceptRequestId: request.requestId }, db),
+    history: [...(await getLeaveEventHistory(request.employeeId, { exceptRequestId: request.requestId }, db)), ...(request.assumedHistory ?? [])],
   });
   if (problem) throw new LeaveEventError(problem.field, problem.message, problem.field === "eventKindId");
 }
@@ -61,16 +63,17 @@ export async function resolveLeaveEvent(
     /** The new dates only give days back. */
     shortens?: boolean;
   },
+  db: Db = prisma,
 ): Promise<CheckedLeaveEvent | null> {
   if (request.requestId) {
-    const stored = await getStoredLeaveEvent(request.requestId);
+    const stored = await getStoredLeaveEvent(request.requestId, db);
     if (!stored) return null;
     const { kind, eventKindId, relationship, eventDate, note } = stored;
     const event = { kind, answer: { eventKindId, relationship, eventDate, note } };
-    if (!request.shortens) await refuseLeaveEventPastLimits(request, event);
+    if (!request.shortens) await refuseLeaveEventPastLimits(request, event, db);
     return event;
   }
-  const versions = (await getLeaveEventVersions([request.leaveTypeId])).get(request.leaveTypeId) ?? [];
+  const versions = (await getLeaveEventVersions([request.leaveTypeId], db)).get(request.leaveTypeId) ?? [];
   const version = leaveEventsOn(versions, iso(request.startDate));
   if (!version) return null;
   if (request.pastRecord && !request.answer?.eventKindId) return null;
@@ -78,7 +81,7 @@ export async function resolveLeaveEvent(
   const checked = checkLeaveEventAnswer(version, answer);
   if (!checked.ok) throw new LeaveEventError(checked.field, checked.message);
   const event = { answer, kind: checked.kind };
-  if (!request.pastRecord) await refuseLeaveEventPastLimits(request, event);
+  if (!request.pastRecord) await refuseLeaveEventPastLimits(request, event, db);
   return event;
 }
 

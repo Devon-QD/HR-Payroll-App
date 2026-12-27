@@ -2,7 +2,7 @@ import type { EmploymentType, LeaveAccrualMethod, Prisma } from "@/generated/pri
 import { prisma } from "@/lib/prisma";
 import { getProfileAssignments, profileAmountSelect, toProfileAmount } from "@/src/modules/hr/data/get-leave-terms";
 import { selectGrantRules, serviceMonthsFor } from "@/src/modules/hr/lib/contract-leave-entitlement";
-import { leaveTermsOn } from "@/src/modules/hr/lib/employment-profile";
+import { leaveTermsOn, type ProfileAssignmentInUse } from "@/src/modules/hr/lib/employment-profile";
 import { utcDay, type LeaveCounting } from "@/src/modules/hr/lib/leave-year";
 import { matchProfileAmount, type AmountFacts, type ProfileAmount } from "@/src/modules/hr/lib/profile-amount";
 import { loadServiceStart } from "@/src/modules/hr/services/leave-service";
@@ -18,6 +18,13 @@ export type LeaveGrantRule = {
   prorateFinalYear: boolean;
   /** Set when an employment profile gives the days. */
   profileAmountId: string | null;
+};
+
+/** Trying a policy: what stands in for saved records. */
+export type GrantAssumptions = {
+  assignments?: ProfileAssignmentInUse[];
+  serviceStart?: (on: Date) => Date | null;
+  facts?: (on: Date) => AmountFacts;
 };
 
 export type LeaveGrantRules = {
@@ -84,6 +91,7 @@ export async function loadLeaveGrantRules(
     counting: Pick<LeaveCounting, "serviceMonths" | "serviceFrom" | "serviceBreakDays">;
     /** Amounts that balances already there came from. */
     keptAmountIds?: (string | null)[];
+    assume?: GrantAssumptions;
   },
 ): Promise<LeaveGrantRules> {
   // One after the other: this may run on an open transaction.
@@ -107,10 +115,10 @@ export async function loadLeaveGrantRules(
       effectiveTo: true,
     },
   });
-  const assignments = await getProfileAssignments(input.employeeId, db);
+  const assignments = input.assume?.assignments ?? (await getProfileAssignments(input.employeeId, db));
   const hasAmounts = assignments.some((row) => row.versions.some((version) => (version.amounts ?? []).length > 0));
-  const serviceStart = await loadServiceStart(db, { id: input.employeeId, hireDate: input.hireDate }, input.counting, input.contractId);
-  const facts = hasAmounts && input.contractId ? await loadAmountFacts(db, { contractId: input.contractId, serviceStart, serviceMonths: input.counting.serviceMonths }) : null;
+  const serviceStart = input.assume?.serviceStart ?? await loadServiceStart(db, { id: input.employeeId, hireDate: input.hireDate }, input.counting, input.contractId);
+  const facts = input.assume?.facts ?? (hasAmounts && input.contractId ? await loadAmountFacts(db, { contractId: input.contractId, serviceStart, serviceMonths: input.counting.serviceMonths }) : null);
   const keptIds = [...new Set((input.keptAmountIds ?? []).filter((id): id is string => id != null))];
   const kept = new Map((keptIds.length > 0 ? await db.employmentProfileAmount.findMany({ where: { id: { in: keptIds } }, select: profileAmountSelect }) : []).map((row) => [row.id, toProfileAmount(row)]));
 

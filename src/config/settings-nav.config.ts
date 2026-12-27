@@ -260,6 +260,14 @@ export const settingsGroups: readonly SettingsGroup[] = [
         anyOf: LEAVE_MANAGE,
       },
       {
+        label: "Try a leave policy",
+        description:
+          "See what would happen if someone asked for leave, before it is real. Nothing is saved.",
+        href: "/people/leave/simulator",
+        icon: ListChecks,
+        anyOf: LEAVE_MANAGE,
+      },
+      {
         label: "Leave documents",
         description:
           "The documents leave types can ask for, such as a medical certificate.",

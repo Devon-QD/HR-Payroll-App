@@ -1,3 +1,4 @@
+import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 
@@ -50,12 +51,14 @@ export async function getOrganizationHolidayDatesInRange({
   organizationId,
   startDate,
   endDate,
+  db = prisma,
 }: {
   organizationId: string;
   startDate: Date;
   endDate: Date;
+  db?: Prisma.TransactionClient | typeof prisma;
 }): Promise<string[]> {
-  const holidays = await prisma.organizationHoliday.findMany({
+  const holidays = await db.organizationHoliday.findMany({
     where: {
       organizationId,
       isActive: true,
@@ -71,7 +74,7 @@ export async function getOrganizationHolidayDatesInRange({
   });
 
   // Recurring holidays also match by month-day across years in range.
-  const recurring = await prisma.organizationHoliday.findMany({
+  const recurring = await db.organizationHoliday.findMany({
     where: {
       organizationId,
       isActive: true,

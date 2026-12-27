@@ -17,6 +17,8 @@ import { loadOrganizationLeaveCounting } from "@/src/modules/hr/services/rolling
 import { resolveSickPolicy, type SickPolicyPerson } from "@/src/modules/hr/lib/sick-policy";
 import { isLeaveOverlapBlockingStatus } from "@/src/modules/hr/lib/leave-category-pipeline-runtime";
 
+type Db = Prisma.TransactionClient | typeof prisma;
+
 const DAY_MS = 86_400_000;
 const iso = (value: Date) => value.toISOString().slice(0, 10);
 
@@ -40,9 +42,11 @@ export type ExtendedSickPlan = {
   portions: LeaveDayPortion[] | null;
 };
 
+export type AssumedSickPerson = SickPolicyPerson & { hireDate: string; payBasis: string; serviceFrom: string };
+
 /** What a sick leave policy can be scoped by, for this person on this contract. */
-async function personFacts(employeeId: string, contractId: string): Promise<(SickPolicyPerson & { hireDate: string }) | null> {
-  const row = await prisma.employee.findUnique({
+async function personFacts(db: Db, employeeId: string, contractId: string): Promise<(SickPolicyPerson & { hireDate: string }) | null> {
+  const row = await db.employee.findUnique({
     where: { id: employeeId },
     select: {
       id: true,
@@ -94,11 +98,13 @@ export async function planExtendedSickLeave(input: {
   /** Past the balance is allowed at all (balance needed, no negative balance). */
   mayGoPast: boolean;
   excludeRequestId?: string | null;
-}): Promise<ExtendedSickPlan> {
+  /** Trying a policy on a made-up person: what is not saved anywhere. */
+  assumedPerson?: AssumedSickPerson;
+}, db: Db = prisma): Promise<ExtendedSickPlan> {
   const requested = input.days.reduce((sum, day) => sum.plus(day.quantity), new Prisma.Decimal(0));
   const pastBalance = input.mayGoPast && input.available != null && requested.gt(input.available);
 
-  const openCases = await prisma.sickCase.findMany({
+  const openCases = await db.sickCase.findMany({
     where: { organizationId: input.organizationId, employeeId: input.employeeId, status: { not: "CLOSED" } },
     orderBy: { firstDay: "desc" },
     select: {
@@ -113,12 +119,13 @@ export async function planExtendedSickLeave(input: {
   });
   let joinCase: (typeof openCases)[number] | null = null;
   if (openCases.some((row) => row.requests.length > 0)) {
-    const rules = await getLeaveRules(input.organizationId);
+    const rules = await getLeaveRules(input.organizationId, db);
     const holidays = new Set(
       await getOrganizationHolidayDatesInRange({
         organizationId: input.organizationId,
         startDate: new Date(input.startDate.getTime() - 60 * DAY_MS),
         endDate: new Date(input.endDate.getTime() + 60 * DAY_MS),
+        db,
       }),
     );
     joinCase =
@@ -143,18 +150,18 @@ export async function planExtendedSickLeave(input: {
   const extendedFrom = split.extendedFrom!;
   const refusedBase = `The requested leave exceeds the available balance of ${input.available!.toString()} days`;
 
-  const person = await personFacts(input.employeeId, input.contractId);
+  const person = input.assumedPerson ?? await personFacts(db, input.employeeId, input.contractId);
   if (!person) throw new Error(`${refusedBase}.`);
-  const contract = await prisma.employmentContract.findUnique({ where: { id: input.contractId }, select: { payBasis: true } });
+  const contract = input.assumedPerson ?? (await db.employmentContract.findUnique({ where: { id: input.contractId }, select: { payBasis: true } }));
   if (contract?.payBasis && contract.payBasis !== "SALARIED") {
     throw new Error(`${refusedBase}. Extended sick leave for daily and hourly paid staff is not available yet.`);
   }
 
   // A case keeps the policy version it started on; a new case takes the one in force on its first extended day.
-  const versions = await getActivatedSickPolicyVersions(input.organizationId);
+  const versions = await getActivatedSickPolicyVersions(input.organizationId, db);
   const chosen = joinCase
     ? versions.find((version) => version.versionId === joinCase.policyVersionId) ??
-      (await prisma.sickPolicyVersion
+      (await db.sickPolicyVersion
         .findUnique({ where: { id: joinCase.policyVersionId }, select: { id: true, version: true, rank: true, policyId: true, effectiveFrom: true, policy: { select: { name: true } } } })
         .then((row) => (row ? { versionId: row.id, policyId: row.policyId, policyName: row.policy.name, version: row.version, rank: row.rank, effectiveFrom: row.effectiveFrom ? iso(row.effectiveFrom) : extendedFrom, scopes: [] } : null)))
     : resolveSickPolicy(versions, person, extendedFrom);
@@ -162,7 +169,7 @@ export async function planExtendedSickLeave(input: {
     throw new Error(`${refusedBase}, and no sick leave policy covers ${person.name} for the days past it. HR sets these up in Settings → Leave → Sick leave policies.`);
   }
 
-  const version = await prisma.sickPolicyVersion.findUniqueOrThrow({
+  const version = await db.sickPolicyVersion.findUniqueOrThrow({
     where: { id: chosen.versionId },
     select: {
       model: true,
@@ -173,8 +180,9 @@ export async function planExtendedSickLeave(input: {
     },
   });
   const serviceStart = async () => {
-    const counting = await loadOrganizationLeaveCounting(prisma, input.organizationId);
-    const from = (await loadServiceStart(prisma, { id: input.employeeId, hireDate: new Date(`${person.hireDate}T00:00:00.000Z`) }, counting, input.contractId))(new Date(`${extendedFrom}T00:00:00.000Z`));
+    if (input.assumedPerson) return input.assumedPerson.serviceFrom;
+    const counting = await loadOrganizationLeaveCounting(db, input.organizationId);
+    const from = (await loadServiceStart(db, { id: input.employeeId, hireDate: new Date(`${person.hireDate}T00:00:00.000Z`) }, counting, input.contractId))(new Date(`${extendedFrom}T00:00:00.000Z`));
     return from ? iso(from) : person.hireDate;
   };
   if (!joinCase && version.minimumServiceMonths && !meetsMinimumService(await serviceStart(), extendedFrom, version.minimumServiceMonths)) {
@@ -198,7 +206,7 @@ export async function planExtendedSickLeave(input: {
         : joinCase
           ? { portion: "EXTENDED", leaveRequest: { sickCaseId: joinCase.id, status: { in: [...LIVE_STATUSES] }, ...(input.excludeRequestId ? { id: { not: input.excludeRequestId } } : {}) } }
           : { id: "none" };
-    const before = await prisma.leaveRequestDay.findMany({ where: beforeWhere, select: { leaveDate: true, quantity: true } });
+    const before = await db.leaveRequestDay.findMany({ where: beforeWhere, select: { leaveDate: true, quantity: true } });
     const plan = planSickStages({
       stages: version.stages.map((stage) => ({ length: Number(stage.length), unit: stage.unit, dayBasis: stage.dayBasis, payClassId: stage.payClassId })),
       before: before.map((day) => ({ leaveDate: iso(day.leaveDate), quantity: Number(day.quantity.toString()) })),

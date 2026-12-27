@@ -80,11 +80,11 @@ export async function getProfileAssignments(employeeId: string, db: Db = prisma)
  * is called for them. The one server check: the form only hides the rest.
  */
 export async function checkLeaveOffered(
-  input: { employeeId: string; leaveTypeId: string; startDate: Date },
+  input: { employeeId: string; leaveTypeId: string; startDate: Date; /** Trying a policy: terms that stand in for the saved ones. */ assignments?: ProfileAssignmentInUse[] },
   db: Db = prisma,
 ): Promise<{ offered: true; label: string | null } | { offered: false; message: string }> {
   const on = iso(input.startDate);
-  const terms = leaveTermsOn(await getProfileAssignments(input.employeeId, db), on);
+  const terms = leaveTermsOn(input.assignments ?? (await getProfileAssignments(input.employeeId, db)), on);
   if (!terms) return { offered: true, label: null };
   const row = terms.offered.get(input.leaveTypeId);
   if (row) return { offered: true, label: row.displayName };

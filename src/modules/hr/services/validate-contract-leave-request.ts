@@ -12,13 +12,13 @@ import {
 } from "@/src/modules/hr/lib/leave-rules";
 import { prisma } from "@/lib/prisma";
 import { getOrganizationHolidayDatesInRange } from "@/src/modules/hr/data/get-organization-holidays";
-import { planExtendedSickLeave } from "@/src/modules/hr/services/plan-extended-sick-leave";
+import { planExtendedSickLeave, type AssumedSickPerson } from "@/src/modules/hr/services/plan-extended-sick-leave";
 import { leaveBalanceCycleKey } from "@/src/modules/hr/lib/leave-balance-cycle-key";
 import {
   assertPersonalLeaveSliceFits,
   planPersonalLeaveFromVacation,
 } from "@/src/modules/hr/lib/personal-leave-from-vacation";
-import type { LeaveEvaluation } from "@/src/modules/hr/lib/leave-document-rules";
+import type { LeaveAbsenceRecord, LeaveEvaluation } from "@/src/modules/hr/lib/leave-document-rules";
 import { evaluateLeaveDocuments } from "@/src/modules/hr/services/evaluate-leave-documents";
 import { calculateLeaveDays } from "@/src/modules/hr/services/calculate-leave-days";
 import {
@@ -27,7 +27,7 @@ import {
   resolveVacationLeaveTypeId,
 } from "@/src/modules/hr/services/apply-vacation-slice-movement";
 import { resolveLeaveEvent, type CheckedLeaveEvent } from "@/src/modules/hr/services/leave-event";
-import type { LeaveEventAnswer } from "@/src/modules/hr/lib/leave-event";
+import type { LeaveEventAnswer, LeaveEventRecord } from "@/src/modules/hr/lib/leave-event";
 import { openLeaveYearForDate } from "@/src/modules/hr/services/rolling-leave-cycles";
 
 
@@ -35,6 +35,31 @@ import { openLeaveYearForDate } from "@/src/modules/hr/services/rolling-leave-cy
 export class ShortNoticeReasonRequiredError extends Error {
   readonly field = "shortNoticeReason";
 }
+
+type Db = Prisma.TransactionClient | typeof prisma;
+
+type BalanceForDates = {
+  id: string;
+  availableBalance: Prisma.Decimal;
+  entitlement: Prisma.Decimal;
+  cycleStart: Date;
+  cycleEnd: Date;
+};
+
+/**
+ * Trying a policy (Leave Policy Studio, step 7): what stands in for saved
+ * records. With it, nothing is opened or written, and balances come only
+ * from here.
+ */
+export type LeaveAssumptions = {
+  /** A made-up person has no contract saved. */
+  contract?: { organizationId: string; startDate: Date; endDate: Date | null };
+  balanceOn(leaveTypeId: string, on: Date): Promise<BalanceForDates | null>;
+  /** Earlier leave of the person that is only assumed. */
+  history: LeaveAbsenceRecord[];
+  events: LeaveEventRecord[];
+  person?: AssumedSickPerson;
+};
 
 export type ValidatedContractLeaveRequest = {
   /** Asked at short notice with a reason (Leave rules); null = enough notice. */
@@ -92,8 +117,9 @@ type ContractLeaveYearRow = {
 /** The contract's leave-year rows (allowances per year), oldest first. */
 async function loadContractLeaveYears(
   contractId: string,
+  db: Db,
 ): Promise<ContractLeaveYearRow[]> {
-  return prisma.employmentContractLeaveYear.findMany({
+  return db.employmentContractLeaveYear.findMany({
     where: { contractId },
     select: {
       periodStart: true,
@@ -134,19 +160,15 @@ export function leaveYearCrossingMessage(cycleEnd: Date): string {
  * single contract-period cycle matches that window exactly (unchanged);
  * otherwise the leave-year cycle containing the first day of leave.
  */
-async function findLeaveBalanceForDates(input: {
+export async function findLeaveBalanceForDates(input: {
   contractId: string;
   leaveTypeId: string;
   contractStart: Date;
   contractEnd: Date | null;
   startDate: Date;
-}): Promise<{
-  id: string;
-  availableBalance: Prisma.Decimal;
-  entitlement: Prisma.Decimal;
-  cycleStart: Date;
-  cycleEnd: Date;
-} | null> {
+}, db: Db, assume?: LeaveAssumptions): Promise<BalanceForDates | null> {
+  if (assume) return assume.balanceOn(input.leaveTypeId, input.startDate);
+
   const select = {
     id: true,
     availableBalance: true,
@@ -156,7 +178,7 @@ async function findLeaveBalanceForDates(input: {
   } as const;
 
   if (input.contractEnd) {
-    const exact = await prisma.employeeLeaveBalance.findFirst({
+    const exact = await db.employeeLeaveBalance.findFirst({
       where: leaveBalanceCycleKey({
         contractId: input.contractId,
         leaveTypeId: input.leaveTypeId,
@@ -170,7 +192,7 @@ async function findLeaveBalanceForDates(input: {
     }
   }
 
-  return prisma.employeeLeaveBalance.findFirst({
+  return db.employeeLeaveBalance.findFirst({
     where: {
       contractId: input.contractId,
       leaveTypeId: input.leaveTypeId,
@@ -190,16 +212,16 @@ async function findVacationCycleForDates(input: {
   contractStart: Date;
   contractEnd: Date | null;
   startDate: Date;
-}): Promise<{ cycleStart: Date; cycleEnd: Date }> {
+}, db: Db): Promise<{ cycleStart: Date; cycleEnd: Date }> {
   const vacationType = await resolveVacationLeaveTypeId(
-    prisma,
+    db,
     input.organizationId,
   );
   if (vacationType) {
     const row = await findLeaveBalanceForDates({
       ...input,
       leaveTypeId: vacationType.id,
-    });
+    }, db);
     if (row) {
       return { cycleStart: row.cycleStart, cycleEnd: row.cycleEnd };
     }
@@ -241,6 +263,8 @@ export async function validateContractLeaveRequest({
   requestId = null,
   event: eventAnswer,
   pastRecord = false,
+  assume,
+  db = prisma,
 }: {
   employeeId: string;
   contractId: string;
@@ -275,10 +299,13 @@ export async function validateContractLeaveRequest({
   event?: LeaveEventAnswer | null;
   /** HR is recording leave already approved on paper. */
   pastRecord?: boolean;
+  /** Trying a policy: never given for a real request. */
+  assume?: LeaveAssumptions;
+  db?: Db;
 }): Promise<ValidatedContractLeaveRequest> {
   const shortens = shortensApprovedLeave({ startDate, endDate }, approved);
 
-  const contract = await prisma.employmentContract.findFirst({
+  const contract = assume?.contract ? { ...assume.contract, id: contractId, employee: { organizationId: assume.contract.organizationId } } : await db.employmentContract.findFirst({
     where: {
       id: contractId,
       employeeId,
@@ -310,7 +337,7 @@ export async function validateContractLeaveRequest({
     );
   }
 
-  const leaveType = await prisma.leaveType.findFirst({
+  const leaveType = await db.leaveType.findFirst({
     where: {
       id: leaveTypeId,
       isActive: true,
@@ -339,8 +366,8 @@ export async function validateContractLeaveRequest({
   // Waiting period: some leave (usually vacation) can only be taken after a
   // set number of months of the contract, unless HR recorded an override.
   const [leaveRules, waived] = await Promise.all([
-    getLeaveRules(contract.employee.organizationId),
-    getWaivedWaitingPeriodLeaveTypeIds(contractId),
+    getLeaveRules(contract.employee.organizationId, db),
+    getWaivedWaitingPeriodLeaveTypeIds(contractId, db),
   ]);
 
   // Notice: too little is refused, or (Leave rules) allowed with a reason.
@@ -379,6 +406,7 @@ export async function validateContractLeaveRequest({
     organizationId: contract.employee.organizationId,
     startDate,
     endDate,
+    db,
   });
 
   const calculation = calculateLeaveDays({
@@ -414,11 +442,12 @@ export async function validateContractLeaveRequest({
     answer: eventAnswer,
     pastRecord,
     shortens,
-  });
+    assumedHistory: assume?.events,
+  }, db);
 
   // Leave dated in a later leave/contract year of this contract: that year's
   // balances are opened now (only missing rows; audited) so it can be booked.
-  await openLeaveYearForDate(contractId, startDate, { actorUserId });
+  if (!assume) await openLeaveYearForDate(contractId, startDate, { actorUserId });
 
   // Leave without a balance never draws on one, even if an old one is still
   // there. A request that already took days from one keeps giving them back.
@@ -429,7 +458,7 @@ export async function validateContractLeaveRequest({
         contractStart: contract.startDate,
         contractEnd: contract.endDate,
         startDate,
-      })
+      }, db, assume)
     : null;
 
   const sameBalance =
@@ -453,13 +482,13 @@ export async function validateContractLeaveRequest({
   // Days from another leave (step 4). Personal leave keeps its own rule below.
   const linkedType = leaveType.balanceLink && leaveType.category !== "PERSONAL" ? leaveType.linkedLeaveType : null;
   const linkedBalance = linkedType
-    ? await findLeaveBalanceForDates({ contractId, leaveTypeId: linkedType.id, contractStart: contract.startDate, contractEnd: contract.endDate, startDate })
+    ? await findLeaveBalanceForDates({ contractId, leaveTypeId: linkedType.id, contractStart: contract.startDate, contractEnd: contract.endDate, startDate }, db, assume)
     : null;
   let linkPlan: ReturnType<typeof planLinkedLeave> | null = null;
   if (linkedType && leaveType.balanceLink) {
     if (!linkedBalance) throw new Error(`${leaveType.name} takes days from ${linkedType.name}, and this contract has no balance of it. Ask HR to check the balance.`);
     if (endDate > linkedBalance.cycleEnd) throw new Error(leaveYearCrossingMessage(linkedBalance.cycleEnd));
-    const back = requestId && givesBack?.vacationSliceQuantity && (await postedLinkedBalanceId(prisma, requestId, linkedType.id)) === linkedBalance.id ? givesBack.vacationSliceQuantity : new Prisma.Decimal(0);
+    const back = requestId && givesBack?.vacationSliceQuantity && (await postedLinkedBalanceId(db, requestId, linkedType.id)) === linkedBalance.id ? givesBack.vacationSliceQuantity : new Prisma.Decimal(0);
     const left = { own: Number(available ?? 0), linked: Number(linkedBalance.availableBalance.plus(back)) };
     linkPlan = planLinkedLeave({ link: leaveType.balanceLink, days: Number(calculation.requestedQuantity), ownAvailable: left.own, ownMayGoBelowZero: leaveType.allowsNegativeBalance, linkedAvailable: left.linked });
     const refusal = linkedLeaveRefusal(leaveType.balanceLink, linkPlan, { own: leaveType.name, linked: linkedType.name }, left);
@@ -482,7 +511,8 @@ export async function validateContractLeaveRequest({
           available: balance && available ? available : null,
           mayGoPast: leaveType.requiresBalance && !leaveType.allowsNegativeBalance && balance != null,
           excludeRequestId: requestId,
-        })
+          assumedPerson: assume?.person,
+        }, db)
       : null;
   const days = sickPlan?.portions
     ? calculation.days.map((day, index) => ({ ...day, portion: sickPlan.portions![index] }))
@@ -524,10 +554,11 @@ export async function validateContractLeaveRequest({
     available: balance && available ? Number(available.toString()) : null,
     requiresBalance: leaveType.requiresBalance,
     eventNeedsDocument: event?.kind.needsDocument ?? false,
-  });
+    assumedHistory: assume?.history,
+  }, db);
   if (sickPlan?.extended) evaluation.sick = sickPlan.extended.evaluation;
 
-  const leaveYears = await loadContractLeaveYears(contractId);
+  const leaveYears = await loadContractLeaveYears(contractId, db);
 
   // Each-year wait: this contract year's allowance opens after the set
   // months of the year; days carried over can be taken before that.
@@ -602,19 +633,17 @@ export async function validateContractLeaveRequest({
 
   if (slicePlan.vacationSliceQuantity != null) {
     // Fail clearly when vacation balance is missing — never invent one.
-    const vacationCycle = await findVacationCycleForDates({
-      organizationId: contract.employee.organizationId,
-      contractId,
-      contractStart: contract.startDate,
-      contractEnd: contract.endDate,
-      startDate,
-    });
-    const vacationBalance = await findContractVacationLeaveBalance(prisma, {
-      organizationId: contract.employee.organizationId,
-      contractId,
-      cycleStart: vacationCycle.cycleStart,
-      cycleEnd: vacationCycle.cycleEnd,
-    });
+    const organizationId = contract.employee.organizationId;
+    let vacationBalance: { id: string; availableBalance: Prisma.Decimal };
+    if (assume) {
+      const vacationType = await resolveVacationLeaveTypeId(db, organizationId);
+      const assumed = vacationType ? await assume.balanceOn(vacationType.id, startDate) : null;
+      if (!assumed) throw new Error("Personal leave comes out of vacation here, and there is no vacation balance for these dates.");
+      vacationBalance = assumed;
+    } else {
+      const vacationCycle = await findVacationCycleForDates({ organizationId, contractId, contractStart: contract.startDate, contractEnd: contract.endDate, startDate }, db);
+      vacationBalance = await findContractVacationLeaveBalance(db, { organizationId, contractId, cycleStart: vacationCycle.cycleStart, cycleEnd: vacationCycle.cycleEnd });
+    }
 
     // Personal leave can be taken from the start of the contract, even while
     // vacation's waiting period runs: it still uses vacation days.

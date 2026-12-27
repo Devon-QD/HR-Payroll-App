@@ -1,3 +1,4 @@
+import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { todayIsoDate } from "@/src/lib/today";
 import { getLeaveRules } from "@/src/modules/hr/data/get-leave-rules";
@@ -19,13 +20,15 @@ const COUNTED_STATUSES = (
 
 const DAY_MS = 86_400_000;
 
+type Db = Prisma.TransactionClient | typeof prisma;
+
 function iso(value: Date): string {
   return value.toISOString().slice(0, 10);
 }
 
 /** A leave type's document rules, as the check reads them. */
-export async function loadLeaveDocumentRuleSet(leaveTypeId: string): Promise<LeaveDocumentRuleSet> {
-  const type = await prisma.leaveType.findUniqueOrThrow({
+export async function loadLeaveDocumentRuleSet(leaveTypeId: string, db: Db = prisma): Promise<LeaveDocumentRuleSet> {
+  const type = await db.leaveType.findUniqueOrThrow({
     where: { id: leaveTypeId },
     select: {
       documentRulesMatch: true,
@@ -71,10 +74,12 @@ export async function evaluateLeaveDocuments(input: {
   requiresBalance: boolean;
   /** The event the leave is for needs a document of its own. */
   eventNeedsDocument?: boolean;
-}): Promise<LeaveEvaluation> {
+  /** Trying a policy: earlier leave that is only assumed. */
+  assumedHistory?: LeaveAbsenceRecord[];
+}, db: Db = prisma): Promise<LeaveEvaluation> {
   const [ruleSet, rules] = await Promise.all([
-    loadLeaveDocumentRuleSet(input.leaveTypeId),
-    getLeaveRules(input.organizationId),
+    loadLeaveDocumentRuleSet(input.leaveTypeId, db),
+    getLeaveRules(input.organizationId, db),
   ]);
   const context = await loadLeaveDocumentContext({
     organizationId: input.organizationId,
@@ -83,7 +88,7 @@ export async function evaluateLeaveDocuments(input: {
     around: { start: input.startDate, end: input.endDate },
     excludeRequestId: input.excludeRequestId ?? null,
     rules,
-  });
+  }, db);
   return evaluateLeaveApplication({
     request: {
       leaveTypeId: input.leaveTypeId,
@@ -94,7 +99,7 @@ export async function evaluateLeaveDocuments(input: {
       quantity: input.quantity,
     },
     ruleSet,
-    history: context.history,
+    history: [...context.history, ...(input.assumedHistory ?? [])],
     gap: context.gap,
     holidays: new Set(context.holidays),
     leaveYear: input.leaveYear ? { start: iso(input.leaveYear.start), end: iso(input.leaveYear.end) } : null,
@@ -119,8 +124,8 @@ export async function loadLeaveDocumentContext(input: {
   around: { start: Date; end: Date } | null;
   excludeRequestId?: string | null;
   rules?: Awaited<ReturnType<typeof getLeaveRules>>;
-}): Promise<{ history: LeaveAbsenceRecord[]; holidays: string[]; gap: AbsenceGapRule; today: string }> {
-  const rules = input.rules ?? (await getLeaveRules(input.organizationId));
+}, db: Db = prisma): Promise<{ history: LeaveAbsenceRecord[]; holidays: string[]; gap: AbsenceGapRule; today: string }> {
+  const rules = input.rules ?? (await getLeaveRules(input.organizationId, db));
   const today = todayIsoDate();
   const todayDate = new Date(`${today}T00:00:00.000Z`);
   const start = input.around && input.around.start < todayDate ? input.around.start : todayDate;
@@ -129,7 +134,7 @@ export async function loadLeaveDocumentContext(input: {
   // The form looks a year ahead; a request looks a few months past its end.
   const to = new Date(end.getTime() + (input.around ? 120 : 400) * DAY_MS);
   const [rows, holidays] = await Promise.all([
-    prisma.leaveRequest.findMany({
+    db.leaveRequest.findMany({
       where: {
         organizationId: input.organizationId,
         employeeId: input.employeeId,
@@ -146,7 +151,7 @@ export async function loadLeaveDocumentContext(input: {
         leaveType: { select: { category: true } },
       },
     }),
-    getOrganizationHolidayDatesInRange({ organizationId: input.organizationId, startDate: from, endDate: to }),
+    getOrganizationHolidayDatesInRange({ organizationId: input.organizationId, startDate: from, endDate: to, db }),
   ]);
   return {
     history: rows.map((row) => ({
