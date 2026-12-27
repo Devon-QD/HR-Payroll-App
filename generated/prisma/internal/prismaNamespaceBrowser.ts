@@ -5580,6 +5580,8 @@ export const WorkflowTemplateScalarFieldEnum = {
   family: 'family',
   definitionId: 'definitionId',
   isActive: 'isActive',
+  archivedAt: 'archivedAt',
+  archivedByUserId: 'archivedByUserId',
   createdByUserId: 'createdByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

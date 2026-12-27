@@ -10,7 +10,7 @@ import { STEP_LABEL } from "@/src/modules/governance/components/policy-form";
 import type { StudioData } from "@/src/modules/governance/data/studio";
 import { stagesAfter } from "@/src/modules/governance/lib/graph";
 import { connect, disconnect, updateLink } from "@/src/modules/governance/lib/graph-edit";
-import { ACTION_LABEL, END, FALLBACK_STEPS, isHumanAction, ONLY_SUBJECT_ACTIONS, START, SUBJECT_ACTIONS, type Stage, type StageAction, type StageSelector, type WorkflowGraph } from "@/src/modules/governance/lib/model";
+import { ACTION_LABEL, END, FALLBACK_STEPS, isHumanAction, mayReject, mayReturn, ONLY_SUBJECT_ACTIONS, START, SUBJECT_ACTIONS, type Stage, type StageAction, type StageSelector, type WorkflowGraph } from "@/src/modules/governance/lib/model";
 
 type Options = StudioData["options"];
 export type Mode = "quick" | "custom" | "advanced";
@@ -65,7 +65,7 @@ export function SelectorFields({ selector, options, employees, mode, idPrefix, l
       <label htmlFor={`${idPrefix}-who`} className="font-medium">{label}</label>
       <select id={`${idPrefix}-who`} className="mt-1.5 w-full" value={selector.kind} onChange={(e) => onChange(blank(e.target.value as StageSelector["kind"], options))}>{action && ONLY_SUBJECT_ACTIONS.has(action) && selector.kind === "SUBJECT" ? null : KINDS.filter((k) => k.modes.includes(mode) || k.kind === selector.kind).map((k) => <option key={k.kind} value={k.kind}>{k.label}</option>)}{selector.kind === "SUBJECT" || (action && SUBJECT_ACTIONS.has(action)) ? <option value="SUBJECT">The employee themselves</option> : null}</select>
       {selector.kind === "RELATIONSHIP" ? (
-        <div className="mt-2 grid grid-cols-2 gap-2">
+        <div className="mt-2 grid gap-2">
           <select aria-label="Relationship" className="w-full min-w-0" value={selector.contextCode ?? ""} onChange={(e) => onChange({ ...selector, contextCode: e.target.value || null })}><option value="">The request&apos;s own type</option><KindOptions kinds={options.contexts} /></select>
           <select aria-label="Level" className="w-full min-w-0" value={selector.level} onChange={(e) => onChange({ ...selector, level: Number(e.target.value) })}><option value={1}>That officer</option>{[2, 3, 4, 5].map((n) => <option key={n} value={n}>{n - 1} level{n > 2 ? "s" : ""} above</option>)}</select>
         </div>
@@ -114,6 +114,19 @@ function actionNote(stage: Stage): string | null {
   if (stage.action === "NOTIFY") return "A notice is sent. The request does not wait.";
   if (stage.selector.kind === "SUBJECT") return "The employee does this themselves. It is never an approval.";
   return "This is not an approval. The record will say so.";
+}
+
+/** Every way this stage can end, in the words the officer sees. */
+export function outcomesOf(stage: Stage, name: (key: string) => string): string[] {
+  if (!isHumanAction(stage.action)) return ["The notice is sent and the request goes on."];
+  return [
+    `${ACTION_LABEL[stage.action]}: the request goes on.`,
+    ...(mayReject(stage.action) ? ["Reject: the request ends."] : []),
+    ...(mayReturn(stage.selector) ? ["Return for correction: it goes back to the employee."] : []),
+    ...(stage.sendBackTo?.length ? [`Send back: to ${stage.sendBackTo.map(name).join(" or ")}.`] : []),
+    ...(stage.escalateAfterHours && stage.selector.kind !== "SUBJECT" ? [`No answer in ${stage.escalateAfterHours} hours: the next officer is asked.`] : []),
+    stage.mandatory ? "Nobody can sign: the request is held." : "Nobody can sign: the stage is passed over.",
+  ];
 }
 
 export function StagePanel({ graph, stage, index, total, data, mode, disabled, issues, onGraph, onStage, onStep, onRemove, children }: { graph: WorkflowGraph; stage: Stage; index: number; total: number; data: StudioData; mode: Mode; disabled: boolean; issues: string[]; onGraph: (g: WorkflowGraph) => void; onStage: (c: Partial<Stage>) => void; onStep: (by: -1 | 1) => void; onRemove: () => void; children?: React.ReactNode }) {
@@ -186,6 +199,7 @@ export function StagePanel({ graph, stage, index, total, data, mode, disabled, i
             <select aria-label="Add a way on" className="w-full" value="" onChange={(e) => { if (e.target.value) onGraph(connect(graph, stage.key, e.target.value)); }}><option value="">Add a way on to</option>{[...graph.stages.map((s) => s.key), END].filter((k) => k !== stage.key && !out.some((t) => t.to === k)).map((k) => <option key={k} value={k}>{name(k)}</option>)}</select>
           </fieldset>
         ) : null}
+        <div className="space-y-1.5"><h3 className="font-medium">What can happen here</h3><ul className="list-disc space-y-0.5 pl-4 text-xs text-muted-foreground" data-testid="stage-outcomes">{outcomesOf(stage, name).map((t) => <li key={t}>{t}</li>)}</ul></div>
         <Button type="button" size="sm" variant="ghost" className="text-destructive" onClick={onRemove}><Trash2 />Remove stage</Button>
       </fieldset>
       {children}

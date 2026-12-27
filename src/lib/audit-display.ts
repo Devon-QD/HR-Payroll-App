@@ -126,6 +126,8 @@ const ACTION_LABELS: Record<string, string> = {
   APPROVE: "Approved",
   REJECT: "Rejected",
   SUBMIT: "Submitted",
+  RESTORE: "Brought back",
+  ARCHIVE: "Archived",
   SEND_BACK: "Sent back",
   WITHDRAW: "Withdrawn",
   DECLINE: "Declined",

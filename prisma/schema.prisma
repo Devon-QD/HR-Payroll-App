@@ -10338,11 +10338,15 @@ model WorkflowTemplate {
   organizationId  String
   name            String
   description     String?
-  /// Request family it is written for, e.g. leave.
+  /// Where the library files it until a rule says what it is used for.
   family          String
   /// The live published version. Null = never published.
   definitionId    String?
+  /// False once deleted.
   isActive        Boolean  @default(true)
+  /// Put away: kept as it is, used by nobody, and can be brought back.
+  archivedAt       DateTime?
+  archivedByUserId String?
   createdByUserId String?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt

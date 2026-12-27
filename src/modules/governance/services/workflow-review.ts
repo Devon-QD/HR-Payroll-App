@@ -42,6 +42,7 @@ export async function submitDraft(actor: Actor, input: { templateId: string; org
   const sent = await changing(organizationId, async (tx) => {
     const template = await tx.workflowTemplate.findFirst({ where: { id: input.templateId, organizationId, isActive: true } });
     if (!template) return refuse(GONE);
+    if (template.archivedAt) return refuse("This workflow is archived. Bring it back first.");
     const row = await tx.approvalPolicyVersion.findFirst({ where: { organizationId, processKey: templateKey(template.id), status: "DRAFT" } });
     if (!row) return refuse("There is no draft to send.");
     if (input.expectedUpdatedAt && row.updatedAt.toISOString() !== input.expectedUpdatedAt) return refuse(STALE);

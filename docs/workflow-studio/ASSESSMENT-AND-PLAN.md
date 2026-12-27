@@ -104,6 +104,7 @@ Additive only. No existing row is updated or deleted.
 | 1 | No table. `signing_authorities.holderType` also accepts `ACTING` (one check constraint) | Put the old check back; existing rows are untouched |
 | 2 | `hr.reporting_line_history` (positions' lines and people's own lines, written by a trigger, so no writer can miss it), `core.org_change_sets`, `core.org_change_items` | Drop the two triggers and their function, then the tables. The steps are at the top of the migration |
 | 4 | New `WorkflowStepAction` values; review columns on `approval_policy_versions` | Values stay unused; finish requests that use them first. See "Step 4 as built" |
+| 5 | `archivedAt` and `archivedByUserId` on `workflow_templates` | Bring archived workflows back, then drop the columns |
 | 6 | Appraisal types, reviewers, rating revisions, appeals | Go back to the earlier process, as with leave |
 | 7 | Notification choices per event | Drop the table |
 
@@ -141,10 +142,23 @@ Each migration runs on a throwaway database, then on the anonymised staging copy
 - **Going back to v0.267.0 or an earlier step.** Older code cannot read the new parts. First publish versions without them, finish the requests using them, and take back any version being checked.
 - Not covered: appraisal facts (type, rating, disagreement), which come with step 6 because nothing supplies them yet. The appraisal actions can be chosen now but only do ordinary signing until then. Who would change is worked out for leave, on a usual five-day request; other kinds of request are named only.
 
+### Step 5 as built (27 December 2026, not released)
+
+- **Three panels.** Library, drawing and settings sit side by side where the Studio itself has about 960 pixels. With less room the library opens from its button. The library can be hidden, and stays hidden while moving between workflows.
+- **Library.** Workflows are filed under Leave, Appraisals or Other requests by what they are used for. Until a workflow is used, the category chosen for it counts. The category never decides how a request is handled. It can be searched and shown by published, draft or archived.
+- **Kinds of request.** Each category lists every kind, including each leave type, with the workflow it uses and why. Kinds the engine does not run yet (appraisals, overtime, assets, procurement, finance) say so.
+- **Archive.** Ends the workflow's rules and keeps its versions and draft. It is refused while anyone would be left without a leave workflow, or a version is waiting. Bringing it back does not bring its rules back, so nobody is moved to it by surprise.
+- **Copy.** Copies the stages into a new draft that nobody uses.
+- **Ways out.** The drawing shows the ways back and when a stage moves on. The settings list everything that can happen at a stage.
+- **The Quick list is gone.** It repeated the fields beside it. Quick, Custom and Advanced now decide how much the settings show; every level has the drawing.
+- **Phone.** The route is a list in order, with its conditions in words. A step opens its settings in place. The drawing is not used.
+- **Going back.** Bring archived workflows back, then drop the two columns.
+- Not covered: appraisal types as separate kinds, which come with step 6.
+
 ## 7. Risks
 
 - **Live leave.** Steps 1 and 4 touch code that routes production leave. The compare tool must show every route unchanged before release.
 - **Other branches.** `claude/simple-roles` (v0.268.0) changes roles. This branch must take it in before adding permissions.
-- **v0.270.0 (employment profiles) ships first.** Merge it before releasing. It touches the schema and generated client, the two leave subjects, and the settings menu and search. Its migration is `20270330090000_employment_profiles`. Here, step 1 is `20270329090000` and step 2 is also `20270330090000`, so give both later timestamps at the merge, in the same order and before step 4 (`20270401090000`).
+- **v0.270.0 (employment profiles) ships first.** Merge it before releasing. It touches the schema and generated client, the two leave subjects, and the settings menu and search. Its migration is `20270330090000_employment_profiles`. Here, step 1 is `20270329090000` and step 2 is also `20270330090000`, so give both later timestamps at the merge, in the same order and before step 4 (`20270401090000`) and step 5 (`20270402090000`).
 - **Shared staging and memory.** One session at a time on staging; no type check or test run beside it.
 - **Facts are fixed when a request is sent.** That keeps routing repeatable. Officer availability is the exception and is always read fresh.

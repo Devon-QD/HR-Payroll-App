@@ -33,7 +33,7 @@ export async function setRules(actor: Actor, inputs: RuleInput[]): Promise<Resul
   if (inputs.length > 500) return refuse("Change at most 500 at a time.");
   return changing(actor.organizationId, async (tx) => {
     const org = await loadOrgSnapshot(actor.organizationId, { db: tx });
-    const templates = new Set((await tx.workflowTemplate.findMany({ where: { organizationId: actor.organizationId, isActive: true }, select: { id: true } })).map((t) => t.id));
+    const templates = new Set((await tx.workflowTemplate.findMany({ where: { organizationId: actor.organizationId, isActive: true, archivedAt: null }, select: { id: true } })).map((t) => t.id));
     const next: Rule[] = [...org.rules];
     const ended: { id: string; endedAt: Date | null; effectiveTo: Date | null }[] = [];
     for (const input of inputs) {

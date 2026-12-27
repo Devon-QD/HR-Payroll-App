@@ -33,6 +33,8 @@ export type WorkflowTemplateMinAggregateOutputType = {
   family: string | null
   definitionId: string | null
   isActive: boolean | null
+  archivedAt: Date | null
+  archivedByUserId: string | null
   createdByUserId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -46,6 +48,8 @@ export type WorkflowTemplateMaxAggregateOutputType = {
   family: string | null
   definitionId: string | null
   isActive: boolean | null
+  archivedAt: Date | null
+  archivedByUserId: string | null
   createdByUserId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -59,6 +63,8 @@ export type WorkflowTemplateCountAggregateOutputType = {
   family: number
   definitionId: number
   isActive: number
+  archivedAt: number
+  archivedByUserId: number
   createdByUserId: number
   createdAt: number
   updatedAt: number
@@ -74,6 +80,8 @@ export type WorkflowTemplateMinAggregateInputType = {
   family?: true
   definitionId?: true
   isActive?: true
+  archivedAt?: true
+  archivedByUserId?: true
   createdByUserId?: true
   createdAt?: true
   updatedAt?: true
@@ -87,6 +95,8 @@ export type WorkflowTemplateMaxAggregateInputType = {
   family?: true
   definitionId?: true
   isActive?: true
+  archivedAt?: true
+  archivedByUserId?: true
   createdByUserId?: true
   createdAt?: true
   updatedAt?: true
@@ -100,6 +110,8 @@ export type WorkflowTemplateCountAggregateInputType = {
   family?: true
   definitionId?: true
   isActive?: true
+  archivedAt?: true
+  archivedByUserId?: true
   createdByUserId?: true
   createdAt?: true
   updatedAt?: true
@@ -186,6 +198,8 @@ export type WorkflowTemplateGroupByOutputType = {
   family: string
   definitionId: string | null
   isActive: boolean
+  archivedAt: Date | null
+  archivedByUserId: string | null
   createdByUserId: string | null
   createdAt: Date
   updatedAt: Date
@@ -220,6 +234,8 @@ export type WorkflowTemplateWhereInput = {
   family?: Prisma.StringFilter<"WorkflowTemplate"> | string
   definitionId?: Prisma.StringNullableFilter<"WorkflowTemplate"> | string | null
   isActive?: Prisma.BoolFilter<"WorkflowTemplate"> | boolean
+  archivedAt?: Prisma.DateTimeNullableFilter<"WorkflowTemplate"> | Date | string | null
+  archivedByUserId?: Prisma.StringNullableFilter<"WorkflowTemplate"> | string | null
   createdByUserId?: Prisma.StringNullableFilter<"WorkflowTemplate"> | string | null
   createdAt?: Prisma.DateTimeFilter<"WorkflowTemplate"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"WorkflowTemplate"> | Date | string
@@ -235,6 +251,8 @@ export type WorkflowTemplateOrderByWithRelationInput = {
   family?: Prisma.SortOrder
   definitionId?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  archivedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -254,6 +272,8 @@ export type WorkflowTemplateWhereUniqueInput = Prisma.AtLeast<{
   family?: Prisma.StringFilter<"WorkflowTemplate"> | string
   definitionId?: Prisma.StringNullableFilter<"WorkflowTemplate"> | string | null
   isActive?: Prisma.BoolFilter<"WorkflowTemplate"> | boolean
+  archivedAt?: Prisma.DateTimeNullableFilter<"WorkflowTemplate"> | Date | string | null
+  archivedByUserId?: Prisma.StringNullableFilter<"WorkflowTemplate"> | string | null
   createdByUserId?: Prisma.StringNullableFilter<"WorkflowTemplate"> | string | null
   createdAt?: Prisma.DateTimeFilter<"WorkflowTemplate"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"WorkflowTemplate"> | Date | string
@@ -269,6 +289,8 @@ export type WorkflowTemplateOrderByWithAggregationInput = {
   family?: Prisma.SortOrder
   definitionId?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  archivedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -288,6 +310,8 @@ export type WorkflowTemplateScalarWhereWithAggregatesInput = {
   family?: Prisma.StringWithAggregatesFilter<"WorkflowTemplate"> | string
   definitionId?: Prisma.StringNullableWithAggregatesFilter<"WorkflowTemplate"> | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"WorkflowTemplate"> | boolean
+  archivedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"WorkflowTemplate"> | Date | string | null
+  archivedByUserId?: Prisma.StringNullableWithAggregatesFilter<"WorkflowTemplate"> | string | null
   createdByUserId?: Prisma.StringNullableWithAggregatesFilter<"WorkflowTemplate"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"WorkflowTemplate"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"WorkflowTemplate"> | Date | string
@@ -300,6 +324,8 @@ export type WorkflowTemplateCreateInput = {
   family: string
   definitionId?: string | null
   isActive?: boolean
+  archivedAt?: Date | string | null
+  archivedByUserId?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -315,6 +341,8 @@ export type WorkflowTemplateUncheckedCreateInput = {
   family: string
   definitionId?: string | null
   isActive?: boolean
+  archivedAt?: Date | string | null
+  archivedByUserId?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -328,6 +356,8 @@ export type WorkflowTemplateUpdateInput = {
   family?: Prisma.StringFieldUpdateOperationsInput | string
   definitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -343,6 +373,8 @@ export type WorkflowTemplateUncheckedUpdateInput = {
   family?: Prisma.StringFieldUpdateOperationsInput | string
   definitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -357,6 +389,8 @@ export type WorkflowTemplateCreateManyInput = {
   family: string
   definitionId?: string | null
   isActive?: boolean
+  archivedAt?: Date | string | null
+  archivedByUserId?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -369,6 +403,8 @@ export type WorkflowTemplateUpdateManyMutationInput = {
   family?: Prisma.StringFieldUpdateOperationsInput | string
   definitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -382,6 +418,8 @@ export type WorkflowTemplateUncheckedUpdateManyInput = {
   family?: Prisma.StringFieldUpdateOperationsInput | string
   definitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -415,6 +453,8 @@ export type WorkflowTemplateCountOrderByAggregateInput = {
   family?: Prisma.SortOrder
   definitionId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  archivedAt?: Prisma.SortOrder
+  archivedByUserId?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -428,6 +468,8 @@ export type WorkflowTemplateMaxOrderByAggregateInput = {
   family?: Prisma.SortOrder
   definitionId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  archivedAt?: Prisma.SortOrder
+  archivedByUserId?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -441,6 +483,8 @@ export type WorkflowTemplateMinOrderByAggregateInput = {
   family?: Prisma.SortOrder
   definitionId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  archivedAt?: Prisma.SortOrder
+  archivedByUserId?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -511,6 +555,8 @@ export type WorkflowTemplateCreateWithoutOrganizationInput = {
   family: string
   definitionId?: string | null
   isActive?: boolean
+  archivedAt?: Date | string | null
+  archivedByUserId?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -524,6 +570,8 @@ export type WorkflowTemplateUncheckedCreateWithoutOrganizationInput = {
   family: string
   definitionId?: string | null
   isActive?: boolean
+  archivedAt?: Date | string | null
+  archivedByUserId?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -567,6 +615,8 @@ export type WorkflowTemplateScalarWhereInput = {
   family?: Prisma.StringFilter<"WorkflowTemplate"> | string
   definitionId?: Prisma.StringNullableFilter<"WorkflowTemplate"> | string | null
   isActive?: Prisma.BoolFilter<"WorkflowTemplate"> | boolean
+  archivedAt?: Prisma.DateTimeNullableFilter<"WorkflowTemplate"> | Date | string | null
+  archivedByUserId?: Prisma.StringNullableFilter<"WorkflowTemplate"> | string | null
   createdByUserId?: Prisma.StringNullableFilter<"WorkflowTemplate"> | string | null
   createdAt?: Prisma.DateTimeFilter<"WorkflowTemplate"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"WorkflowTemplate"> | Date | string
@@ -579,6 +629,8 @@ export type WorkflowTemplateCreateWithoutRulesInput = {
   family: string
   definitionId?: string | null
   isActive?: boolean
+  archivedAt?: Date | string | null
+  archivedByUserId?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -593,6 +645,8 @@ export type WorkflowTemplateUncheckedCreateWithoutRulesInput = {
   family: string
   definitionId?: string | null
   isActive?: boolean
+  archivedAt?: Date | string | null
+  archivedByUserId?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -621,6 +675,8 @@ export type WorkflowTemplateUpdateWithoutRulesInput = {
   family?: Prisma.StringFieldUpdateOperationsInput | string
   definitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -635,6 +691,8 @@ export type WorkflowTemplateUncheckedUpdateWithoutRulesInput = {
   family?: Prisma.StringFieldUpdateOperationsInput | string
   definitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -647,6 +705,8 @@ export type WorkflowTemplateCreateManyOrganizationInput = {
   family: string
   definitionId?: string | null
   isActive?: boolean
+  archivedAt?: Date | string | null
+  archivedByUserId?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -659,6 +719,8 @@ export type WorkflowTemplateUpdateWithoutOrganizationInput = {
   family?: Prisma.StringFieldUpdateOperationsInput | string
   definitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -672,6 +734,8 @@ export type WorkflowTemplateUncheckedUpdateWithoutOrganizationInput = {
   family?: Prisma.StringFieldUpdateOperationsInput | string
   definitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -685,6 +749,8 @@ export type WorkflowTemplateUncheckedUpdateManyWithoutOrganizationInput = {
   family?: Prisma.StringFieldUpdateOperationsInput | string
   definitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -729,6 +795,8 @@ export type WorkflowTemplateSelect<ExtArgs extends runtime.Types.Extensions.Inte
   family?: boolean
   definitionId?: boolean
   isActive?: boolean
+  archivedAt?: boolean
+  archivedByUserId?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -745,6 +813,8 @@ export type WorkflowTemplateSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   family?: boolean
   definitionId?: boolean
   isActive?: boolean
+  archivedAt?: boolean
+  archivedByUserId?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -759,6 +829,8 @@ export type WorkflowTemplateSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   family?: boolean
   definitionId?: boolean
   isActive?: boolean
+  archivedAt?: boolean
+  archivedByUserId?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -773,12 +845,14 @@ export type WorkflowTemplateSelectScalar = {
   family?: boolean
   definitionId?: boolean
   isActive?: boolean
+  archivedAt?: boolean
+  archivedByUserId?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type WorkflowTemplateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "name" | "description" | "family" | "definitionId" | "isActive" | "createdByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["workflowTemplate"]>
+export type WorkflowTemplateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "name" | "description" | "family" | "definitionId" | "isActive" | "archivedAt" | "archivedByUserId" | "createdByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["workflowTemplate"]>
 export type WorkflowTemplateInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   rules?: boolean | Prisma.WorkflowTemplate$rulesArgs<ExtArgs>
@@ -803,14 +877,22 @@ export type $WorkflowTemplatePayload<ExtArgs extends runtime.Types.Extensions.In
     name: string
     description: string | null
     /**
-     * Request family it is written for, e.g. leave.
+     * Where the library files it until a rule says what it is used for.
      */
     family: string
     /**
      * The live published version. Null = never published.
      */
     definitionId: string | null
+    /**
+     * False once deleted.
+     */
     isActive: boolean
+    /**
+     * Put away: kept as it is, used by nobody, and can be brought back.
+     */
+    archivedAt: Date | null
+    archivedByUserId: string | null
     createdByUserId: string | null
     createdAt: Date
     updatedAt: Date
@@ -1246,6 +1328,8 @@ export interface WorkflowTemplateFieldRefs {
   readonly family: Prisma.FieldRef<"WorkflowTemplate", 'String'>
   readonly definitionId: Prisma.FieldRef<"WorkflowTemplate", 'String'>
   readonly isActive: Prisma.FieldRef<"WorkflowTemplate", 'Boolean'>
+  readonly archivedAt: Prisma.FieldRef<"WorkflowTemplate", 'DateTime'>
+  readonly archivedByUserId: Prisma.FieldRef<"WorkflowTemplate", 'String'>
   readonly createdByUserId: Prisma.FieldRef<"WorkflowTemplate", 'String'>
   readonly createdAt: Prisma.FieldRef<"WorkflowTemplate", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"WorkflowTemplate", 'DateTime'>

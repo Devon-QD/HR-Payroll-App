@@ -236,7 +236,7 @@ test("chart, matrix and Studio edits save and agree with each other", async ({ b
   await page.getByText("One approval", { exact: true }).click();
   await page.getByRole("button", { name: "Create draft" }).click();
   await page.waitForURL(/studio\/[a-z0-9]{10,}/);
-  // It opens on Quick; the drawing is on Custom.
+  // It opens on Quick; reminders and conditions are on Custom.
   await page.getByRole("group", { name: "Editing level" }).getByRole("button", { name: "custom" }).click();
   await page.getByRole("button", { name: "Add a stage here" }).last().click();
   const panel = page.getByTestId("stage-panel");
@@ -290,7 +290,7 @@ test("a workflow can be renamed and deleted, but not while people need it", asyn
   await make("Second thoughts");
   await page.goto("/governance/studio");
   await page.getByRole("button", { name: "Actions for Second thoughts" }).click();
-  await expect(page.getByRole("menuitem")).toHaveText(["Edit stages", "Edit details", "Delete"]);
+  await expect(page.getByRole("menuitem")).toHaveText(["Edit stages", "Edit details", "Make a copy", "Archive", "Delete"]);
   await shot(page, "studio-menu");
   await page.keyboard.press("Escape");
   await choose("Second thoughts", "Delete");
@@ -319,7 +319,7 @@ test("a chart move is reviewed first, and a circle is refused", async ({ browser
   const review = page.getByTestId("impact-review");
   await expect(review).toContainText("Carla Baptiste");
   await shot(page, "chart-review");
-  await page.getByRole("button", { name: "Save change" }).click();
+  await page.getByRole("button", { name: /^(Save change|Change it now)$/ }).click();
   await expect(review).toBeHidden();
   // The table shows what the chart saved.
   await page.goto("/governance/relationships");
@@ -332,7 +332,7 @@ test("a chart move is reviewed first, and a circle is refused", async ({ browser
   await page.getByLabel("New officer").selectOption(under!);
   await page.getByRole("button", { name: "Review", exact: true }).click();
   await expect(review.getByRole("alert")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Save change" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: /^(Save change|Change it now)$/ })).toBeDisabled();
   await shot(page, "chart-circle");
 });
 
@@ -363,7 +363,7 @@ test("one Organisation page: chart, positions, what needs attention, and printin
   await expect(page.getByText(/saved|updated/i).first()).toBeVisible();
   await panel.getByLabel("Stores Assistant reports to").selectOption((await panel.locator("option").filter({ hasText: "Stores Supervisor" }).first().getAttribute("value"))!);
   await panel.getByRole("button", { name: "Review", exact: true }).click();
-  await page.getByRole("button", { name: "Save change" }).click();
+  await page.getByRole("button", { name: /^(Save change|Change it now)$/ }).click();
   await expect(panel).toBeVisible();
   await shot(page, "organisation-position");
   await page.keyboard.press("Escape");
@@ -466,6 +466,57 @@ test("an officer's leave asks for signing cover, and nothing is granted until it
   await expect(alicia.getByRole("row").filter({ hasText: "Ben Charles" })).toContainText("Accounts Officer (AO-002)");
   await sam.goto(`/people/leave/${id}`);
   await shot(sam, "officer-leave");
+});
+
+test("the library files, copies, archives and brings back a workflow", async ({ browser }) => {
+  const page = await as(browser, "alicia");
+  await page.goto("/governance/studio");
+  await page.getByRole("button", { name: "New workflow" }).first().click();
+  await page.getByLabel("Name").fill("Annual appraisal");
+  await page.getByLabel("Category").selectOption("appraisal");
+  await expect(page.getByRole("radio", { name: /Full appraisal/ })).toBeChecked();
+  await page.getByRole("button", { name: "Create draft" }).click();
+  await page.waitForURL(/studio\/[a-z0-9]{10,}/);
+  const library = page.getByTestId("library-panel");
+  const link = (name: string) => library.getByRole("region", { name: "Appraisals" }).getByRole("link", { name: new RegExp(`^${name}`) });
+  await expect(link("Annual appraisal")).toHaveAttribute("aria-current", "page");
+  const choose = async (name: string, item: string) => {
+    await page.getByRole("button", { name: `Actions for ${name}`, exact: true }).click();
+    await page.getByRole("menuitem", { name: item, exact: true }).click();
+  };
+  await choose("Annual appraisal", "Make a copy");
+  await expect(link("Copy of Annual appraisal")).toHaveAttribute("aria-current", "page");
+  await choose("Copy of Annual appraisal", "Archive");
+  await page.getByRole("button", { name: "Archive workflow" }).click();
+  await expect(page.getByTestId("workflow-archived")).toContainText("Archived by Alicia");
+  await expect(page.getByRole("button", { name: "Save draft" })).toHaveCount(0);
+  await page.goto("/governance/studio");
+  await expect(main(page)).not.toContainText("Copy of Annual appraisal");
+  await page.getByLabel("Show").selectOption("ARCHIVED");
+  await page.getByRole("link", { name: /^Copy of Annual appraisal/ }).click();
+  await page.getByRole("button", { name: "Bring back" }).click();
+  await expect(page.getByTestId("workflow-archived")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Save draft" })).toBeVisible();
+});
+
+test("on a phone the route is a list, and a step is changed in place", async ({ browser }) => {
+  const page = await as(browser, "alicia");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/governance/studio");
+  await page.getByRole("link", { name: /^Copy of Annual appraisal/ }).click();
+  const steps = page.getByTestId("step-sequence");
+  await expect(steps).toBeVisible();
+  await expect(page.getByTestId("stage-panel")).toHaveCount(0);
+  await steps.getByRole("button", { name: /^\d+ ?Moderation/ }).click();
+  await expect(steps.getByTestId("stage-panel")).toBeVisible();
+  await steps.getByTestId("stage-panel").getByLabel("Name").fill("Moderation panel");
+  await expect(steps.getByRole("button", { name: /^\d+ ?Moderation panel/ })).toHaveAttribute("aria-expanded", "true");
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await expect(page.getByRole("button", { name: "Save draft" })).toBeDisabled();
+  await page.getByRole("button", { name: "Workflow library" }).click();
+  await page.getByRole("dialog").getByRole("link", { name: /^Annual appraisal/ }).click();
+  await expect(page.getByRole("heading", { name: "Annual appraisal", exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
 
 test("the pages fit a phone", async ({ browser }) => {

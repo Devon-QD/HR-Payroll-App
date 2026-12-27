@@ -12,8 +12,8 @@ import { getGovernancePolicy } from "@/src/modules/governance/services/policy";
 
 const seatName = (org: OrgSnapshot, id: string | null) => { const p = org.positions.get(id ?? ""); return p ? `${p.title}${p.code ? ` (${p.code})` : ""}` : "Unknown position"; };
 
-export async function listRules(organizationId: string, kind: "RELATIONSHIP" | "WORKFLOW") {
-  const [org, templates, classes] = await Promise.all([loadOrgSnapshot(organizationId), prisma.workflowTemplate.findMany({ where: { organizationId }, select: { id: true, name: true } }), prisma.jobClassification.findMany({ where: { organizationId }, select: { id: true, name: true } })]);
+export async function listRules(organizationId: string, kind: "RELATIONSHIP" | "WORKFLOW", loaded?: OrgSnapshot) {
+  const [org, templates, classes] = await Promise.all([loaded ?? loadOrgSnapshot(organizationId), prisma.workflowTemplate.findMany({ where: { organizationId }, select: { id: true, name: true } }), prisma.jobClassification.findMany({ where: { organizationId }, select: { id: true, name: true } })]);
   const today = dayFrom(dayNumber(new Date()));
   return org.rules.filter((r) => r.kind === kind && (!r.effectiveTo || r.effectiveTo >= today)).map((r) => ({
     id: r.id, contextCode: r.contextCode, context: org.contexts.get(r.contextCode)?.name ?? r.contextCode,

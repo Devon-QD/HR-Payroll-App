@@ -2,7 +2,7 @@
 import { prisma } from "@/lib/prisma";
 import { requestCache } from "@/src/lib/request-memo";
 import { CHANGE_LABEL, LEAVE_CHANGE, type ChangeKind } from "@/src/modules/governance/services/leave-change-subject";
-import { inDates, type GraphState, type WorkflowGraph } from "@/src/modules/governance/lib/model";
+import { inDates, mayReject, type GraphState, type WorkflowGraph } from "@/src/modules/governance/lib/model";
 
 export type GovernedTask = {
   taskId: string;
@@ -187,7 +187,7 @@ export async function getGovernedRequest(viewer: Viewer, subjectType: string, su
     instanceId: instance.id, workflowName: instance.definition.name, version: instance.definition.templateVersion, status: instance.status, outcome: instance.outcome, stages,
     history: instance.events.map((e) => ({ id: e.id, text: typeof (e.data as { statement?: unknown } | null)?.statement === "string" ? (e.data as { statement: string }).statement : (EVENT_TEXT[e.eventType] ?? e.eventType), by: name(e.actorUserId), at: e.createdAt.toISOString(), comment: noteOf(instance.tasks.find((t) => t.id === e.taskId)?.stageKey ?? null, String((e.data as { decision?: unknown } | null)?.decision ?? ""), e.actorUserId, e.comment) })),
     employeeNotified: told ? { at: told.createdAt.toISOString(), delivered: (told.data as { delivered?: boolean } | null)?.delivered !== false } : null,
-    act: act && my ? { taskId: act.id, action: act.action, stageName: act.label ?? "Stage", canReject: act.action === "APPROVE" || act.action === "CERTIFY", canReturn: !own, sendBackTo: own ? [] : graph.stages.filter((s) => at?.sendBackTo?.includes(s.key) && done(s.key)).map((s) => ({ key: s.key, name: s.name })), needsNote: at?.needsNote === true, needsDocument: at?.needsDocument === true, privateNotes: at?.privateNotes === true, own, capacity: my.mine === "cover" ? "TEMPORARY" : my.capacity, onBehalfOfName: my.mine === "cover" ? name(act.assigneeUserId) : my.onBehalfOfName, authorityReference: act.authorityReference } : null,
+    act: act && my ? { taskId: act.id, action: act.action, stageName: act.label ?? "Stage", canReject: mayReject(act.action), canReturn: !own, sendBackTo: own ? [] : graph.stages.filter((s) => at?.sendBackTo?.includes(s.key) && done(s.key)).map((s) => ({ key: s.key, name: s.name })), needsNote: at?.needsNote === true, needsDocument: at?.needsDocument === true, privateNotes: at?.privateNotes === true, own, capacity: my.mine === "cover" ? "TEMPORARY" : my.capacity, onBehalfOfName: my.mine === "cover" ? name(act.assigneeUserId) : my.onBehalfOfName, authorityReference: act.authorityReference } : null,
     canReassign: canReassign && !ended,
   };
 }

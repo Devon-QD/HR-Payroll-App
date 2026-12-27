@@ -15,6 +15,7 @@ import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organizatio
 import { updatePositionReporting } from "@/src/modules/hr/actions/update-position-reporting";
 import { getGovernanceViewer } from "@/src/modules/governance/data/access";
 import { loadOrgSnapshot } from "@/src/modules/governance/data/load-snapshot";
+import { isCategory } from "@/src/modules/governance/lib/library";
 import { DUPLICATE_POLICIES, FALLBACK_STEPS, PENDING_POLICIES, SCOPE_TYPES, type GovernancePolicy, type ScopeType, type WorkflowGraph } from "@/src/modules/governance/lib/model";
 import * as setup from "@/src/modules/governance/services/authority-setup";
 import { recheckOpenWorkflows } from "@/src/modules/governance/services/engine";
@@ -323,12 +324,14 @@ export async function removeExtraPosition(input: { employeeId: string; positionI
 
 // ---------------------------------------------------------------- Workflow Studio
 
+const category = (v: unknown) => { const id = text(v, 40); return isCategory(id) ? id : undefined; };
+
 export async function createWorkflow(input: { name: string; description: string; family: string; graph: WorkflowGraph }): Promise<Result<{ templateId?: string }>> {
   const gate = await actorFor("governance.manage", "governance.workflow.publish");
   if (!gate.ok) return gate;
   const graph = templates.parseGraph(input.graph);
   if (!graph) return refuse("This approval route couldn't be read. Refresh the page and try again.");
-  const result = await templates.createTemplate(gate.actor, { name: text(input.name, 120), description: text(input.description), family: text(input.family, 40) || "leave", graph });
+  const result = await templates.createTemplate(gate.actor, { name: text(input.name, 120), description: text(input.description), family: category(input.family) ?? "leave", graph });
   if (result.ok) revalidatePath("/governance/studio");
   return result;
 }
@@ -343,10 +346,28 @@ export async function saveWorkflowDraft(input: { templateId: string; graph: Work
   return result;
 }
 
-export async function renameWorkflow(input: { templateId: string; name: string; description: string }): Promise<Result> {
+export async function renameWorkflow(input: { templateId: string; name: string; description: string; family?: string }): Promise<Result> {
   const gate = await actorFor("governance.manage", "governance.workflow.publish");
   if (!gate.ok) return gate;
-  const result = await templates.renameTemplate(gate.actor, { templateId: text(input.templateId), name: text(input.name, 120), description: text(input.description) });
+  const result = await templates.renameTemplate(gate.actor, { templateId: text(input.templateId), name: text(input.name, 120), description: text(input.description), family: category(input.family) });
+  if (result.ok) revalidatePath("/governance", "layout");
+  return result;
+}
+
+export async function copyWorkflow(templateId: string): Promise<Result<{ templateId?: string }>> {
+  const gate = await actorFor("governance.manage", "governance.workflow.publish");
+  if (!gate.ok) return gate;
+  const result = await templates.duplicateTemplate(gate.actor, text(templateId));
+  if (result.ok) revalidatePath("/governance/studio", "layout");
+  return result;
+}
+
+/** Put away, or bring back. */
+export async function archiveWorkflow(input: { templateId: string; archive: boolean }): Promise<Result> {
+  const gate = await actorFor("governance.manage", "governance.workflow.publish");
+  if (!gate.ok) return gate;
+  const templateId = text(input.templateId);
+  const result = input.archive === true ? await templates.archiveTemplate(gate.actor, { templateId, mayPublish: (await getGovernanceViewer()).canPublish }) : await templates.restoreTemplate(gate.actor, templateId);
   if (result.ok) revalidatePath("/governance", "layout");
   return result;
 }

@@ -90,10 +90,14 @@ const next: StageSelector = { kind: "RELATIONSHIP", contextCode: null, level: 2 
 const hr: StageSelector = { kind: "CAPABILITY", capabilityCode: "leave.manage" };
 
 /** Starting points for a new workflow. */
-export const STARTERS: { id: string; name: string; about: string; graph: () => WorkflowGraph }[] = [
+export const STARTERS: { id: string; name: string; about: string; /** Offered for one category only. */ only?: "leave" | "appraisal"; graph: () => WorkflowGraph }[] = [
   { id: "one", name: "One approval", about: "The officer approves.", graph: () => line([named("Officer approval", "APPROVE", officer)]) },
   { id: "two", name: "Two approvals", about: "The officer, then the next officer up.", graph: () => line([named("Officer approval", "APPROVE", officer), named("Next level approval", "APPROVE", next)]) },
   { id: "three", name: "Recommend, approve, record", about: "The officer recommends, the next one approves, HR records it.", graph: () => line([named("Recommendation", "RECOMMEND", officer), named("Approval", "APPROVE", next), named("HR record", "ACKNOWLEDGE", hr)]) },
-  { id: "sick", name: "Absence notice", about: "The officer acknowledges, then HR processes it. Nobody approves.", graph: () => line([named("Officer acknowledgement", "ACKNOWLEDGE", officer), named("HR processing", "PROCESS", hr)]) },
+  { id: "sick", only: "leave", name: "Absence notice", about: "The officer acknowledges, then HR processes it. Nobody approves.", graph: () => line([named("Officer acknowledgement", "ACKNOWLEDGE", officer), named("HR processing", "PROCESS", hr)]) },
+  { id: "appraisal", only: "appraisal", name: "Full appraisal", about: "Self-assessment, evaluation, moderation, the employee's response, approval, then the employee acknowledges it.", graph: () => line([
+    named("Self-assessment", "SELF_ASSESS", { kind: "SUBJECT" }), named("Supervisor evaluation", "EVALUATE", officer), named("Moderation", "MODERATE", next, { privateNotes: true }),
+    named("Employee response", "RESPOND", { kind: "SUBJECT" }), named("Final approval", "APPROVE", next), named("Employee acknowledgement", "ACKNOWLEDGE", { kind: "SUBJECT" }),
+  ]) },
   { id: "notice", name: "Notice only", about: "The department head is told. Nobody signs.", graph: () => line([named("Tell the department head", "NOTIFY", { kind: "DEPARTMENT_HEAD" }, { alsoTell: [{ kind: "DEPARTMENT_HEAD" }] })]) },
 ];

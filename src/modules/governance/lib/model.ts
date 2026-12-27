@@ -57,6 +57,11 @@ export function isHumanAction(action: StageAction): action is HumanAction {
 /** Only these may end a request with a refusal. The others can return it. */
 export const REJECTING_ACTIONS: ReadonlySet<StageAction> = new Set(["APPROVE", "CERTIFY"]);
 
+/** The ways an officer may answer a stage, besides doing it. */
+export const mayReject = (action: string) => REJECTING_ACTIONS.has(action as StageAction);
+/** The employee doing their own part can only do it, or withdraw the request. */
+export const mayReturn = (selector: StageSelector | undefined) => selector?.kind !== "SUBJECT";
+
 /** What the employee the request is about may do on it. Never an approval. */
 export const SUBJECT_ACTIONS: ReadonlySet<StageAction> = new Set(["SELF_ASSESS", "RESPOND", "ACKNOWLEDGE"]);
 /** Only the employee can do these. */
