@@ -1,5 +1,62 @@
 [
   {
+    "version": "v0.280.0",
+    "title": "Leave that follows the Maternity Protection Act",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "For HR and leave administrators"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Conditions on leave for an event.** Ask for months of service by the date of the event, or days worked for people paid by the day; notice before the event; and a statement the employee must confirm, such as that they intend to return to work. HR can waive the service and notice for one person.",
+                "children": []
+              },
+              {
+                "text": "**Paid once in a number of months.** Another leave of the same kind inside that time is still allowed, but without pay.",
+                "children": []
+              },
+              {
+                "text": "**A guide to the Maternity Protection Act.** `docs/leave-policy-studio/MATERNITY-ACT.md` names the setting for each section of the Act.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "For payroll"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Leave made up to full pay.** When leave pay and the NIS benefit come to less than full pay, the difference is added to the first regular payslip after the leave ends.",
+                "children": []
+              },
+              {
+                "text": "**Pay steps in calendar days.** Steps can count weekends and holidays, not only working days.",
+                "children": []
+              },
+              {
+                "text": "**Counts in full for gratuity.** A leave type can be kept from lowering the earnings gratuity is worked out on.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-27",
+    "live": false
+  },
+  {
     "version": "v0.279.0",
     "title": "Leave Policy Studio",
     "sections": [
