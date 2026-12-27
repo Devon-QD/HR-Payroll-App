@@ -76,7 +76,7 @@ const saveFinalsDraft = draftSaver(finaliseAppraisal);
 function useDraftStep(action: Action, saveDraft: (data: FormData) => Promise<AutosaveResult>) {
   const step = useStep(action);
   const [formElement, setFormElement] = useState<HTMLFormElement | null>(null);
-  const autosave = useAutosave(formElement, saveDraft);
+  const autosave = useAutosave(formElement, saveDraft, step.pending);
   // A new object after each full save, by hand or by itself.
   const saved = useMemo(() => ({ state: step.state, key: autosave.cleanKey }), [step.state, autosave.cleanKey]);
   const unsavedDialog = useUnsavedFormWarning(formElement, step.state.status === "success" || (step.state.status === "idle" && autosave.cleanKey > 0) ? saved : null);

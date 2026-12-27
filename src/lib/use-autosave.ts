@@ -19,14 +19,19 @@ function contents(form: HTMLFormElement): string {
  * a save is on its way waits for it, then goes through.
  *
  * `cleanKey` changes only when everything on screen is stored; give it to
- * the unsaved-changes warning.
+ * the unsaved-changes warning. `busy`: the form is being sent by a button,
+ * so nothing is saved alongside it.
  */
-export function useAutosave(form: HTMLFormElement | null, save: (data: FormData) => Promise<AutosaveResult>) {
+export function useAutosave(form: HTMLFormElement | null, save: (data: FormData) => Promise<AutosaveResult>, busy: boolean) {
   const [status, setStatus] = useState<AutosaveStatus>({ kind: "idle" });
   const [updatedAt, setUpdatedAt] = useState<string | null>(null);
   const [cleanKey, setCleanKey] = useState(0);
   const flight = useRef<Promise<void> | null>(null);
   const submitting = useRef(false);
+  const sending = useRef(busy);
+  useEffect(() => {
+    sending.current = busy;
+  }, [busy]);
 
   useEffect(() => {
     if (!form) return;
@@ -41,12 +46,12 @@ export function useAutosave(form: HTMLFormElement | null, save: (data: FormData)
     const run = () => {
       window.clearTimeout(timer);
       if (stopped || submitting.current || stored === null) return;
-      if (flight.current) {
+      if (flight.current || sending.current) {
         timer = window.setTimeout(run, WAIT_MS);
         return;
       }
-      const sending = contents(form);
-      if (sending === stored) return;
+      const copy = contents(form);
+      if (copy === stored) return;
       setStatus({ kind: "saving" });
       flight.current = save(new FormData(form))
         .catch((): AutosaveResult => ({ ok: false, message: "Not saved. Check your connection, then use Save draft." }))
@@ -57,12 +62,12 @@ export function useAutosave(form: HTMLFormElement | null, save: (data: FormData)
             setStatus({ kind: "failed", message: result.message });
             return;
           }
-          stored = sending;
+          stored = copy;
           const stamp = form.elements.namedItem("updatedAt");
           if (stamp instanceof HTMLInputElement) stamp.value = result.updatedAt;
           setUpdatedAt(result.updatedAt);
           setStatus({ kind: "saved", at: new Date() });
-          if (contents(form) === sending) setCleanKey((key) => key + 1);
+          if (contents(form) === copy) setCleanKey((key) => key + 1);
           else timer = window.setTimeout(run, WAIT_MS);
         });
     };
