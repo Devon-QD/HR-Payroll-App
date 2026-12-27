@@ -25,7 +25,12 @@ export type ProfileAssignmentInUse = {
   startsOn: string;
   endsOn: string | null;
   versions: ProfileVersionInUse[];
+  /** Leave this person may have although the profile does not offer it. */
+  exceptions?: LeaveOfferException[];
 };
+
+/** An approved exception for one person. Days are yyyy-mm-dd, both included. */
+export type LeaveOfferException = { leaveTypeId: string; from: string | null; to: string | null };
 
 export type LeaveTerms = {
   profileId: string;
@@ -55,12 +60,17 @@ export function leaveTermsOn(assignments: readonly ProfileAssignmentInUse[], on:
   const assignment = assignments.find((row) => row.startsOn <= on && (row.endsOn == null || row.endsOn >= on));
   const version = assignment ? versionOn(assignment.versions, on) : null;
   if (!assignment || !version) return null;
+  const offered = new Map(version.leave.filter((row) => row.isOffered).map((row) => [row.leaveTypeId, row]));
+  for (const row of assignment.exceptions ?? []) {
+    if (offered.has(row.leaveTypeId) || (row.from && row.from > on) || (row.to && row.to < on)) continue;
+    offered.set(row.leaveTypeId, { leaveTypeId: row.leaveTypeId, isOffered: true, displayName: null, helpText: null, sortOrder: version.leave.length + offered.size });
+  }
   return {
     profileId: assignment.profileId,
     profileName: assignment.profileName,
     versionId: version.id,
     version: version.version,
-    offered: new Map(version.leave.filter((row) => row.isOffered).map((row) => [row.leaveTypeId, row])),
+    offered,
     amounts: version.amounts ?? [],
   };
 }
@@ -78,6 +88,10 @@ export function termChangeDays(assignments: readonly ProfileAssignmentInUse[], t
     if (row.startsOn > today) days.add(row.startsOn);
     if (row.endsOn && row.endsOn >= today) days.add(nextDay(row.endsOn));
     for (const version of row.versions) if (version.effectiveFrom > today) days.add(version.effectiveFrom);
+    for (const extra of row.exceptions ?? []) {
+      if (extra.from && extra.from > today) days.add(extra.from);
+      if (extra.to && extra.to >= today) days.add(nextDay(extra.to));
+    }
   }
   return [...days].sort();
 }

@@ -18,6 +18,8 @@ import { requireLeaveManageAccess } from "@/src/modules/hr/data/require-people-a
 import { describeProfileAmount } from "@/src/modules/hr/lib/profile-amount";
 import { planProfileBalances } from "@/src/modules/hr/services/profile-balances";
 import { PROFILE_VERSION_STATE_LABELS, profileVersionState } from "@/src/modules/hr/lib/employment-profile";
+import { PolicyCheckPanel } from "@/src/modules/hr/components/policy-check-panel";
+import { getPolicyCheck } from "@/src/modules/hr/data/get-policy-check";
 
 export const metadata: Metadata = { title: "Employment profile" };
 export const dynamic = "force-dynamic";
@@ -44,6 +46,8 @@ export default async function EmploymentProfilePage({ params }: { params: Promis
   const draftBalances = draft && draft.amounts.length > 0 ? await planProfileBalances(prisma, { ...ask, versionId: draft.id }) : [];
   const currentBalances = activated.length > 0 ? await planProfileBalances(prisma, ask) : [];
 
+  const check = draft ? await getPolicyCheck(organizationId, "EMPLOYMENT_PROFILE", draft.id) : null;
+
   return (
     <SettingsSectionChrome title={profile.name} description={profile.description ?? "A group of staff on the same terms. Each change is a new version from a date."}>
       <BreadcrumbRecordName href={`/people/leave/profiles/${profile.id}`} name={profile.name} />
@@ -55,6 +59,7 @@ export default async function EmploymentProfilePage({ params }: { params: Promis
           <EmploymentProfileDetailsForm profile={profile} canDelete={activated.length === 0} />
         </section>
 
+        {check ? <PolicyCheckPanel check={check} /> : null}
         {draft ? (
           <EmploymentProfileVersionEditor key={draft.id} versionId={draft.id} version={draft.version} initial={draft.leave} initialAmounts={draft.amounts} jobClasses={jobClasses} sources={sources} versionSourceIds={draft.sources.map((row) => row.sourceId)} leaveTypes={leaveTypes} people={under} today={today} />
         ) : profile.isArchived ? null : (

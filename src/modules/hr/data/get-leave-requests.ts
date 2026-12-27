@@ -9,6 +9,7 @@ import {
 } from "@/src/modules/workflow/services/leave-workflow-engine";
 import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
+import { getLeaveRules } from "@/src/modules/hr/data/get-leave-rules";
 import { getStoredLeaveEvent, leaveEventDetails } from "@/src/modules/hr/data/leave-event-access";
 import { maySeeLeaveEvent } from "@/src/modules/hr/lib/leave-event";
 import { resolveEmployeePositionTitle } from "@/src/modules/hr/lib/employee-position";
@@ -658,8 +659,10 @@ export async function getLeaveRequestDetail(leaveRequestId: string) {
   const eventHidden =
     storedEvent != null &&
     !maySeeLeaveEvent({ isOwner, isFiler, canManageLeave, isOnRoute: true }, storedEvent.approversSeeDetails);
+  const sickHidden = request.leaveType.category === "SICK" && !canManageLeave && !isOwner && !isFiler && !(await getLeaveRules(request.organizationId)).officersSeeSickDocuments;
   const hideDocuments =
     eventHidden ||
+    sickHidden ||
     (governed.request &&
       !governed.documents &&
       !canManageLeave &&
@@ -728,7 +731,7 @@ export async function getLeaveRequestDetail(leaveRequestId: string) {
   const serialized = serializeRequest(request);
   return {
     ...serialized,
-    physicalDocumentNote: eventHidden ? null : serialized.physicalDocumentNote,
+    physicalDocumentNote: eventHidden || sickHidden ? null : serialized.physicalDocumentNote,
     /** What the leave is for; null when there is none or this viewer may not know it. */
     event: storedEvent && !eventHidden ? leaveEventDetails(storedEvent) : null,
     /** There is an event, and this viewer may not see it. */

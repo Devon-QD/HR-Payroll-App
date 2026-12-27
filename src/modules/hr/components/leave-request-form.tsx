@@ -161,6 +161,8 @@ export function LeaveRequestForm({
   const [startDate, setStartDate] = useState(correction?.startDate ?? dates?.from ?? "");
   const [endDate, setEndDate] = useState(correction?.endDate ?? dates?.to ?? "");
   const [reason, setReason] = useState(correction?.reason ?? "");
+  const [workInjury, setWorkInjury] = useState(false);
+  const [injuryDetails, setInjuryDetails] = useState("");
   const [employeeComment, setEmployeeComment] = useState(
     correction?.employeeComment ?? "",
   );
@@ -1203,6 +1205,24 @@ export function LeaveRequestForm({
                       ) : null}
                     </div>
 
+                    {isSick ? (
+                      <div className="space-y-2" data-testid="work-injury-question">
+                        <label className="flex items-start gap-3">
+                          <input type="checkbox" className="mt-0.5 size-4" checked={workInjury} onChange={(event) => setWorkInjury(event.target.checked)} />
+                          <span>
+                            <span className="block text-sm font-medium">This may have been caused by work</span>
+                            <span className="mt-0.5 block text-xs text-muted-foreground">Only HR sees this, not the people deciding the request.</span>
+                          </span>
+                        </label>
+                        {workInjury ? (
+                          <div>
+                            <label htmlFor="injuryDetailsText" className="text-sm font-medium">What happened (optional)</label>
+                            <Textarea id="injuryDetailsText" rows={3} maxLength={2000} className="mt-2" value={injuryDetails} onChange={(event) => setInjuryDetails(event.target.value)} />
+                          </div>
+                        ) : null}
+                      </div>
+                    ) : null}
+
                     <div>
                       <label
                         htmlFor="employeeComment"
@@ -1479,6 +1499,8 @@ export function LeaveRequestForm({
                 ) : null}
                 </div>
                 {/* Keep named fields present on final submit */}
+                <input type="hidden" name="workInjury" value={isSick && workInjury ? "yes" : ""} />
+                <input type="hidden" name="injuryDetails" value={isSick && workInjury ? injuryDetails : ""} />
                 <input type="hidden" name="startDate" value={startDate} />
                 <input type="hidden" name="endDate" value={endDate} />
                 <input type="hidden" name="reason" value={reason} />

@@ -33,6 +33,8 @@ import { dutyViewer } from "@/src/modules/hr/lib/duty-access";
 import { addIsoDays } from "@/src/modules/hr/lib/whos-out-live";
 import { getLeaveCorrectionLinks } from "@/src/modules/workflow/data/get-leave-correction-links";
 import { getLeaveWorkflowTimeline } from "@/src/modules/workflow/data/get-leave-workflow-timeline";
+import { WorkInjuryCard } from "@/src/modules/hr/components/work-injury-card";
+import { getWorkInjury, WORK_INJURY_LABELS } from "@/src/modules/hr/data/work-injury";
 
 export const metadata: Metadata = {
   title: "Leave request",
@@ -164,6 +166,7 @@ export default async function LeaveRequestPage({
       })
     : null;
 
+  const injury = capabilities ? await getWorkInjury(capabilities, viewerOrganizationId, request.id) : null;
   const dutySeen = request.isOwner || (capabilities?.canAny("leave.manage", "people.manage") ?? false);
   const dutyActor = capabilities ? { ...dutyViewer(capabilities, "LEAVE"), organizationId: viewerOrganizationId } : null;
   const [dutyState, dutyForm, recall, start] = await Promise.all([
@@ -179,6 +182,7 @@ export default async function LeaveRequestPage({
   return (
     <>
       <BreadcrumbRecordName href={`/people/leave/${request.id}`} name={`${request.leaveTypeName} · ${request.employeeName}`} />
+      {injury ? <div className="mb-4"><WorkInjuryCard report={injury} statusLabel={WORK_INJURY_LABELS[injury.status]} /></div> : null}
       <LeaveRequestDetailView
         request={request}
         justSent={sent === "1" && LEAVE_WAITING.has(request.status)}

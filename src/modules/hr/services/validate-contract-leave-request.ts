@@ -367,7 +367,7 @@ export async function validateContractLeaveRequest({
   // set number of months of the contract, unless HR recorded an override.
   const [leaveRules, waived] = await Promise.all([
     getLeaveRules(contract.employee.organizationId, db),
-    getWaivedWaitingPeriodLeaveTypeIds(contractId, db),
+    getWaivedWaitingPeriodLeaveTypeIds(contractId, db, startDate),
   ]);
 
   // Notice: too little is refused, or (Leave rules) allowed with a reason.

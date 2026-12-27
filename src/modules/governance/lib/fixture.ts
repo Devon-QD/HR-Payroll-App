@@ -42,6 +42,7 @@ export function makeOrg(change: (org: OrgSnapshot) => void = () => {}): OrgSnaps
       ["leave.sick", { code: "leave.sick", name: "Sick leave", parentCode: "leave" }],
       ["leave.vacation", { code: "leave.vacation", name: "Vacation leave", parentCode: "leave" }],
     ]),
+    profiles: new Map([["contract", { id: "contract", name: "Contract employees", isArchived: false }]]),
     acting: [], rules: [], authorities: [], coverages: [], groups: new Map(), personOverrides: [], backups: new Map(), absences: [],
     capabilityHolders: new Map([["leave.manage", ["u-adm"]]]),
     policy: { ...DEFAULT_POLICY },

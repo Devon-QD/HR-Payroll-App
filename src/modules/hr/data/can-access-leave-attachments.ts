@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { governedLeaveAccess } from "@/src/modules/governance/data/my-tasks";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
+import { getLeaveRules } from "@/src/modules/hr/data/get-leave-rules";
 import { getStoredLeaveEvent } from "@/src/modules/hr/data/leave-event-access";
 import { maySeeLeaveEvent } from "@/src/modules/hr/lib/leave-event";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
@@ -24,6 +25,8 @@ export async function canAccessLeaveRequestAttachments(
     select: {
       employeeId: true,
       createdByUserId: true,
+      organizationId: true,
+      leaveType: { select: { category: true } },
       approvalSteps: {
         select: {
           approverUserId: true,
@@ -49,6 +52,9 @@ export async function canAccessLeaveRequestAttachments(
   ) {
     return false;
   }
+
+  const isPrivate = request.employeeId === user.employeeId || request.createdByUserId === user.id || canManageLeave;
+  if (!isPrivate && request.leaveType.category === "SICK" && !(await getLeaveRules(request.organizationId)).officersSeeSickDocuments) return false;
 
   return (
     canManageLeave ||

@@ -78,6 +78,10 @@ export type LeaveRulesSettings = {
   absenceGapDays: number;
   /** WORKING: weekends and holidays in the gap are not counted; CALENDAR: every day is. */
   absenceGapBasis: AbsenceGapBasis;
+  /** A second person checks a new policy version before it is activated. */
+  secondCheck: boolean;
+  /** Officers deciding sick leave may open its documents (medical certificates). */
+  officersSeeSickDocuments: boolean;
 };
 
 export type AbsenceGapBasis = "WORKING" | "CALENDAR";
@@ -110,6 +114,8 @@ export const DEFAULT_LEAVE_RULES: LeaveRulesSettings = {
   personalAfterFirstMonths: "NOT_ALLOWED",
   absenceGapDays: ABSENCE_GAP_DAYS_DEFAULT,
   absenceGapBasis: "WORKING",
+  secondCheck: false,
+  officersSeeSickDocuments: true,
 };
 
 export function isPersonalFromVacationMode(value: unknown): value is PersonalFromVacationMode {
@@ -161,6 +167,8 @@ export function parseLeaveRulesSettings(value: unknown): LeaveRulesSettings {
       : DEFAULT_LEAVE_RULES.personalAfterFirstMonths,
     absenceGapDays: parseAbsenceGapDays(record.absenceGapDays) ?? DEFAULT_LEAVE_RULES.absenceGapDays,
     absenceGapBasis: isAbsenceGapBasis(record.absenceGapBasis) ? record.absenceGapBasis : DEFAULT_LEAVE_RULES.absenceGapBasis,
+    secondCheck: record.secondCheck === true,
+    officersSeeSickDocuments: record.officersSeeSickDocuments !== false,
   };
 }
 
@@ -563,6 +571,28 @@ export function validateOverrideText(input: { reason: string; authority: string 
   if (input.authority.trim().length < 2) errors.authority = "Say who or what authorised it.";
   if (input.authority.length > 300) errors.authority = "Keep the authority under 300 characters.";
   return errors;
+}
+
+/** Who authorised an exception, and for leave starting when. Null days = no limit. */
+export function readExceptionTerms(
+  read: (key: string) => string,
+  person: { userId: string | null },
+): { errors: Record<string, string>; authorisedByUserId: string; from: Date | null; to: Date | null } {
+  const errors: Record<string, string> = {};
+  const day = (key: string): Date | null => {
+    const value = read(key);
+    if (!value) return null;
+    const date = new Date(`${value}T00:00:00.000Z`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) errors[key] = "Enter a date.";
+    return Number.isNaN(date.getTime()) ? null : date;
+  };
+  const authorisedByUserId = read("authorisedByUserId");
+  if (!authorisedByUserId) errors.authorisedByUserId = "Choose the officer who authorised it.";
+  else if (authorisedByUserId === person.userId) errors.authorisedByUserId = "Nobody can authorise their own exception. Choose someone else.";
+  const from = day("effectiveFrom");
+  const to = day("effectiveTo");
+  if (from && to && to < from) errors.effectiveTo = "The last day can't be before the first.";
+  return { errors, authorisedByUserId, from, to };
 }
 
 export type LeaveYouCanTakeInput = {

@@ -17,6 +17,7 @@ function scopeExists(org: OrgSnapshot, type: string, id: string | null): boolean
   if (type === "POSITION") return org.positions.has(id);
   if (type === "DEPARTMENT") return org.departments.has(id);
   if (type === "LOCATION") return org.locations.has(id);
+  if (type === "PROFILE") return org.profiles.get(id)?.isArchived === false;
   return type === "CLASSIFICATION";
 }
 

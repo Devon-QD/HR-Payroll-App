@@ -21,6 +21,8 @@ import {
   SICK_POLICY_VERSION_STATE_LABELS,
   sickPolicyVersionState,
 } from "@/src/modules/hr/lib/sick-policy";
+import { PolicyCheckPanel } from "@/src/modules/hr/components/policy-check-panel";
+import { getPolicyCheck } from "@/src/modules/hr/data/get-policy-check";
 
 export const metadata: Metadata = { title: "Sick leave policy" };
 export const dynamic = "force-dynamic";
@@ -42,6 +44,8 @@ export default async function SickPolicyPage({ params }: { params: Promise<{ pol
   const history = policy.versions.filter((version) => version.status !== "DRAFT");
   const payClassName = new Map(options.payClasses.map((row) => [row.id, row.name]));
 
+  const check = draft ? await getPolicyCheck(organizationId, "SICK_POLICY", draft.id) : null;
+
   return (
     <SettingsSectionChrome
       title={policy.name}
@@ -55,6 +59,7 @@ export default async function SickPolicyPage({ params }: { params: Promise<{ pol
           <SickPolicyDetailsForm policy={policy} everActivated={policy.versions.some((version) => version.status === "ACTIVATED")} />
         </section>
 
+        {check ? <PolicyCheckPanel check={check} /> : null}
         {draft ? (
           <>
             <h2 className="text-base font-semibold text-heading">Draft: version {draft.version}</h2>

@@ -144,12 +144,13 @@ export type GraphState = { stages: Record<string, StageStatus>; edges: Record<st
 
 // ---------------------------------------------------------------- rules
 
-export const SCOPE_TYPES = ["EMPLOYEE", "POSITION", "CLASSIFICATION", "DEPARTMENT", "LOCATION", "ORGANIZATION"] as const;
+export const SCOPE_TYPES = ["EMPLOYEE", "POSITION", "PROFILE", "CLASSIFICATION", "DEPARTMENT", "LOCATION", "ORGANIZATION"] as const;
 export type ScopeType = (typeof SCOPE_TYPES)[number];
 
 export const SCOPE_LABEL: Record<ScopeType, string> = {
   EMPLOYEE: "This person",
   POSITION: "Position",
+  PROFILE: "Employment profile",
   CLASSIFICATION: "Job classification",
   DEPARTMENT: "Department",
   LOCATION: "Location",
@@ -212,6 +213,8 @@ export type SnapshotEmployee = {
   /** The extra seats held only as an acting appointment. They sign nothing without an ACTING authority. */
   actingPositionIds: string[];
   employmentType: string | null;
+  /** The employment profile they are under that day. */
+  profileId?: string | null;
 };
 
 export type SnapshotUser = { id: string; name: string; email: string | null; isActive: boolean; employeeId: string | null };
@@ -310,6 +313,8 @@ export type OrgSnapshot = {
   organizationId: string;
   positions: Map<string, SnapshotPosition>;
   employees: Map<string, SnapshotEmployee>;
+  /** Employment profiles, for routes set for everybody under one. */
+  profiles: Map<string, { id: string; name: string; isArchived: boolean }>;
   users: Map<string, SnapshotUser>;
   departments: Map<string, SnapshotNode>;
   locations: Map<string, SnapshotNode>;

@@ -72,6 +72,112 @@ function ReasonAndAuthority({
   );
 }
 
+/** Who authorised it, from when to when, and the paper behind it. */
+function Terms({ state, officers, idPrefix, dates = "both" }: { state: LeaveOverrideFormState; officers: LeaveOverridePanelData["officers"]; idPrefix: string; dates?: "both" | "none" | "from-required" }) {
+  const date = (name: "effectiveFrom" | "effectiveTo", label: string, required = false) => (
+    <div>
+      <FieldLabel htmlFor={`${idPrefix}-${name}`}>{label}</FieldLabel>
+      <Input id={`${idPrefix}-${name}`} name={name} type="date" className="mt-2 max-w-[12rem]" required={required} />
+      {state.fieldErrors?.[name] ? <FieldError>{state.fieldErrors[name]}</FieldError> : null}
+    </div>
+  );
+  return (
+    <>
+      <div>
+        <FieldLabel htmlFor={`${idPrefix}-officer`}>Authorised by</FieldLabel>
+        <select id={`${idPrefix}-officer`} name="authorisedByUserId" className={selectClass} defaultValue="" required>
+          <option value="">Choose the officer</option>
+          {officers.map((officer) => (
+            <option key={officer.id} value={officer.id}>
+              {officer.name}
+            </option>
+          ))}
+        </select>
+        {state.fieldErrors?.authorisedByUserId ? <FieldError>{state.fieldErrors.authorisedByUserId}</FieldError> : <FieldHint>Nobody can authorise their own exception.</FieldHint>}
+      </div>
+      {dates === "none" ? null : (
+        <div className="flex flex-wrap gap-4">
+          {date("effectiveFrom", dates === "from-required" ? "For leave starting from" : "For leave starting from (optional)", dates === "from-required")}
+          {date("effectiveTo", "Until (optional)")}
+        </div>
+      )}
+      <div>
+        <FieldLabel htmlFor={`${idPrefix}-file`}>Document (optional)</FieldLabel>
+        <Input id={`${idPrefix}-file`} name="file" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp" className="mt-2 max-w-xl" />
+        <FieldHint>Only people who manage leave can open it.</FieldHint>
+      </div>
+    </>
+  );
+}
+
+/** Leave the person's employment profile does not offer. */
+function OfferForm({ employeeId, data }: { employeeId: string; data: LeaveOverridePanelData }) {
+  const [state, onSubmit, pending] = useOverrideAction(recordLeaveOverride);
+  if (!data.profileName) return <p className="text-sm text-muted-foreground">This person has no employment profile, so every leave type is already offered.</p>;
+  if (data.notOffered.length === 0) return <p className="text-sm text-muted-foreground">Every leave type is already offered to this person.</p>;
+  return (
+    <form onSubmit={onSubmit} className="grid gap-4" data-testid="leave-override-offer-form">
+      <input type="hidden" name="employeeId" value={employeeId} />
+      <input type="hidden" name="kind" value="OFFER_LEAVE" />
+      <div>
+        <FieldLabel htmlFor="override-offer">Leave not offered under &quot;{data.profileName}&quot;</FieldLabel>
+        <select id="override-offer" name="leaveTypeId" className={selectClass}>
+          {data.notOffered.map((type) => (
+            <option key={type.id} value={type.id}>
+              {type.name}
+            </option>
+          ))}
+        </select>
+        {state.fieldErrors?.leaveTypeId ? <FieldError>{state.fieldErrors.leaveTypeId}</FieldError> : <FieldHint>The leave type&apos;s own rules still apply. If it uses a balance, new leave years get its days.</FieldHint>}
+      </div>
+      <ReasonAndAuthority state={state} idPrefix="offer" />
+      <Terms state={state} officers={data.officers} idPrefix="offer" dates="from-required" />
+      <div>
+        <Button type="submit" disabled={pending}>
+          <Save />
+          {pending ? "Saving…" : "Allow this leave"}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+/** More days on one running balance. */
+function ExtraForm({ employeeId, data }: { employeeId: string; data: LeaveOverridePanelData }) {
+  const [state, onSubmit, pending] = useOverrideAction(recordLeaveOverride);
+  const choices = data.balances.filter((b) => b.isLive);
+  if (choices.length === 0) return <p className="text-sm text-muted-foreground">No running contract has a leave balance.</p>;
+  return (
+    <form onSubmit={onSubmit} className="grid gap-4" data-testid="leave-override-extra-form">
+      <input type="hidden" name="employeeId" value={employeeId} />
+      <input type="hidden" name="kind" value="EXTRA_DAYS" />
+      <div>
+        <FieldLabel htmlFor="override-extra">Leave</FieldLabel>
+        <select id="override-extra" name="toBalanceId" className={selectClass}>
+          {choices.map((b) => (
+            <option key={b.id} value={b.id}>
+              {b.label} · {b.available} available
+            </option>
+          ))}
+        </select>
+      </div>
+      <div>
+        <FieldLabel htmlFor="override-extra-quantity">Days to add</FieldLabel>
+        <Input id="override-extra-quantity" name="quantity" type="number" step="0.5" min="0.5" className="mt-2 max-w-[10rem]" required />
+        {state.fieldErrors?.quantity ? <FieldError>{state.fieldErrors.quantity}</FieldError> : <FieldHint>For this leave year only. To change every year, set the days on the contract instead.</FieldHint>}
+      </div>
+      <ReasonAndAuthority state={state} idPrefix="extra" />
+      <Terms state={state} officers={data.officers} idPrefix="extra" dates="none" />
+      <div>
+        <Button type="submit" disabled={pending}>
+          <Save />
+          {pending ? "Saving…" : "Add these days"}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
 function MoveForm({ employeeId, data }: { employeeId: string; data: LeaveOverridePanelData }) {
   const [state, onSubmit, pending] = useOverrideAction(recordLeaveOverride);
   const sources = data.balances.filter((b) => Number(b.available) > 0 || Number(b.lost) > 0);
@@ -129,6 +235,7 @@ function MoveForm({ employeeId, data }: { employeeId: string; data: LeaveOverrid
         )}
       </div>
       <ReasonAndAuthority state={state} idPrefix="move" />
+      <Terms state={state} officers={data.officers} idPrefix="move" dates="none" />
       <div>
         <Button type="submit" disabled={pending || targets.length === 0}>
           <Save />
@@ -165,6 +272,7 @@ function WaiveForm({ employeeId, data }: { employeeId: string; data: LeaveOverri
         </select>
       </div>
       <ReasonAndAuthority state={state} idPrefix="waive" />
+      <Terms state={state} officers={data.officers} idPrefix="waive" />
       <div>
         <Button type="submit" disabled={pending}>
           <Save />
@@ -209,6 +317,7 @@ function KeepForm({ employeeId, data }: { employeeId: string; data: LeaveOverrid
         )}
       </div>
       <ReasonAndAuthority state={state} idPrefix="keep" />
+      <Terms state={state} officers={data.officers} idPrefix="keep" dates="none" />
       <div>
         <Button type="submit" disabled={pending}>
           <Save />
@@ -231,6 +340,10 @@ function OverrideItem({ row }: { row: LeaveOverrideRow }) {
               ? `${row.quantity} day(s) of ${row.leaveTypeName} moved`
               : row.kind === "KEEP_AT_CONTRACT_END"
                 ? `${row.quantity} day(s) of ${row.leaveTypeName} kept (approved carry-over)`
+                : row.kind === "EXTRA_DAYS"
+                  ? `${row.quantity} more day(s) of ${row.leaveTypeName}`
+                  : row.kind === "OFFER_LEAVE"
+                    ? `${row.leaveTypeName} allowed outside the employment profile`
                 : `${row.leaveTypeName} waiting period waived`}
           </p>
           {row.kind === "KEEP_AT_CONTRACT_END" ? (
@@ -248,14 +361,28 @@ function OverrideItem({ row }: { row: LeaveOverrideRow }) {
                 : " (all had been lost)"}
             </p>
           ) : (
-            <p className="text-muted-foreground">{row.contractLabel}</p>
+            <p className="text-muted-foreground">{row.kind === "EXTRA_DAYS" ? row.toLabel : row.contractLabel}</p>
           )}
+          {row.effectiveFrom || row.effectiveTo ? (
+            <p>
+              For leave starting {row.effectiveFrom ? `from ${formatDisplayDate(row.effectiveFrom)}` : ""}
+              {row.effectiveTo ? ` until ${formatDisplayDate(row.effectiveTo)}` : ""}
+            </p>
+          ) : null}
           <p>
             <span className="text-muted-foreground">Reason:</span> {row.reason}
           </p>
           <p>
             <span className="text-muted-foreground">Authority:</span> {row.authority}
+            {row.authorisedByName ? ` · authorised by ${row.authorisedByName}` : ""}
           </p>
+          {row.documentName ? (
+            <p>
+              <a href={`/people/leave/exceptions/${row.id}/file`} className="text-primary hover:underline">
+                {row.documentName}
+              </a>
+            </p>
+          ) : null}
           <p className="text-xs text-muted-foreground">
             Recorded {formatDisplayDate(row.createdAt)}
             {row.recordedByName ? ` by ${row.recordedByName}` : ""}
@@ -269,6 +396,10 @@ function OverrideItem({ row }: { row: LeaveOverrideRow }) {
           detail={
             row.kind === "MOVE_TO_CONTRACT"
               ? "The moved days go back where they came from."
+              : row.kind === "EXTRA_DAYS"
+                ? "The added days come off the balance again."
+                : row.kind === "OFFER_LEAVE"
+                  ? "This leave can't be asked for any more. Requests already sent stay as they are."
               : row.kind === "KEEP_AT_CONTRACT_END"
                 ? "These days are warned about again, and can be lost at the end of the contract."
                 : "The waiting period applies again."
@@ -286,6 +417,13 @@ function OverrideItem({ row }: { row: LeaveOverrideRow }) {
         <form onSubmit={onEdit} className="grid gap-3 border-t border-border pt-3">
           <input type="hidden" name="overrideId" value={row.id} />
           <ReasonAndAuthority state={editState} reason={row.reason} authority={row.authority} idPrefix={`edit-${row.id}`} />
+          {row.kind === "OFFER_LEAVE" || row.kind === "WAIVE_WAITING_PERIOD" ? (
+            <div>
+              <FieldLabel htmlFor={`edit-${row.id}-to`}>Until (optional)</FieldLabel>
+              <Input id={`edit-${row.id}-to`} name="effectiveTo" type="date" defaultValue={row.effectiveTo ?? ""} className="mt-2 max-w-[12rem]" />
+              {editState.fieldErrors?.effectiveTo ? <FieldError>{editState.fieldErrors.effectiveTo}</FieldError> : <FieldHint>To end it, enter its last day.</FieldHint>}
+            </div>
+          ) : null}
           <div>
             <Button type="submit" size="sm" disabled={editPending}>
               <Save />
@@ -300,14 +438,14 @@ function OverrideItem({ row }: { row: LeaveOverrideRow }) {
 
 /** Leave balances → Overrides: exceptions to the leave rules, each with a reason and authority. */
 export function LeaveOverridePanel({ employeeId, data }: { employeeId: string; data: LeaveOverridePanelData }) {
-  const [mode, setMode] = useState<"move" | "keep" | "waive">("move");
+  const [mode, setMode] = useState<"move" | "keep" | "waive" | "offer" | "extra">("move");
   return (
     <section className="space-y-4 border-t border-border pt-6" data-testid="leave-overrides">
       <div>
         <SectionHeading>Overrides</SectionHeading>
         <p className="mt-1 text-xs text-muted-foreground">
           When policy allows an exception: leave that must be taken in another contract period, days approved
-          outside the app to carry over instead of being lost, or leave taken before the waiting period ends. Each override keeps its reason and who authorised it.
+          outside the app to carry over instead of being lost, leave taken before the waiting period ends, more days, or leave the employment profile does not offer. Each one keeps its reason, who authorised it, its dates and its document.
         </p>
       </div>
 
@@ -329,11 +467,21 @@ export function LeaveOverridePanel({ employeeId, data }: { employeeId: string; d
         <Button type="button" size="sm" variant={mode === "waive" ? "default" : "outline"} onClick={() => setMode("waive")}>
           Waive the waiting period
         </Button>
+        <Button type="button" size="sm" variant={mode === "extra" ? "default" : "outline"} onClick={() => setMode("extra")}>
+          Add days
+        </Button>
+        <Button type="button" size="sm" variant={mode === "offer" ? "default" : "outline"} onClick={() => setMode("offer")}>
+          Allow leave not offered
+        </Button>
       </div>
       {mode === "move" ? (
         <MoveForm employeeId={employeeId} data={data} />
       ) : mode === "keep" ? (
         <KeepForm employeeId={employeeId} data={data} />
+      ) : mode === "extra" ? (
+        <ExtraForm employeeId={employeeId} data={data} />
+      ) : mode === "offer" ? (
+        <OfferForm employeeId={employeeId} data={data} />
       ) : (
         <WaiveForm employeeId={employeeId} data={data} />
       )}

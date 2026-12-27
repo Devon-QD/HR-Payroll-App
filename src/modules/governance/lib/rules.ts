@@ -5,8 +5,8 @@
  *   1. mandatory rules — the broadest scope wins, so an exception cannot undo
  *      an organisation policy;
  *   2. the closest request type (leave.sick, then leave, then administrative);
- *   3. the closest scope: person, position, classification, department
- *      (nearest first), location, organisation.
+ *   3. the closest scope: person, position, employment profile, classification,
+ *      department (nearest first), location, organisation.
  * Two live rules with the same rank are a conflict. Nothing is picked.
  */
 import { ADMINISTRATIVE, inDates, type ContextType, type OrgSnapshot, type Rule, type ScopeType } from "./model";
@@ -45,6 +45,8 @@ export function subjectScope(org: OrgSnapshot, employeeId: string | null, seatId
   const scopes: SubjectScope["scopes"] = [];
   if (employee) scopes.push({ type: "EMPLOYEE", id: employee.id });
   if (position) scopes.push({ type: "POSITION", id: position.id });
+  // A request about a seat with nobody in it has no profile.
+  if (employee?.profileId) scopes.push({ type: "PROFILE", id: employee.profileId });
   if (position?.classificationId) scopes.push({ type: "CLASSIFICATION", id: position.classificationId });
   const departmentId = seatId ? position?.departmentId : (employee?.departmentId ?? position?.departmentId);
   for (const id of ancestry(org.departments, departmentId)) scopes.push({ type: "DEPARTMENT", id });
@@ -168,6 +170,8 @@ export function describeScope(org: OrgSnapshot, type: string, id: string | null)
       return org.departments.get(id ?? "")?.name ?? "one department";
     case "LOCATION":
       return org.locations.get(id ?? "")?.name ?? "one location";
+    case "PROFILE":
+      return org.profiles.get(id ?? "")?.name ?? "one employment profile";
     case "CLASSIFICATION":
       return "a job classification";
     default:

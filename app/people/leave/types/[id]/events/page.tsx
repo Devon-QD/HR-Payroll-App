@@ -12,6 +12,8 @@ import { getLeaveEventRules } from "@/src/modules/hr/data/get-leave-event-rules"
 import { requireLeaveManageAccess } from "@/src/modules/hr/data/require-people-access";
 import { PROFILE_VERSION_STATE_LABELS, profileVersionState } from "@/src/modules/hr/lib/employment-profile";
 import { describeLeaveEvent } from "@/src/modules/hr/lib/leave-event";
+import { PolicyCheckPanel } from "@/src/modules/hr/components/policy-check-panel";
+import { getPolicyCheck } from "@/src/modules/hr/data/get-policy-check";
 
 export const metadata: Metadata = { title: "Events for this leave" };
 export const dynamic = "force-dynamic";
@@ -27,6 +29,8 @@ export default async function LeaveTypeEventsPage({ params }: { params: Promise<
   const draft = rules.versions.find((version) => version.status === "DRAFT");
   const history = rules.versions.filter((version) => version.status !== "DRAFT");
 
+  const check = draft ? await getPolicyCheck(organizationId, "LEAVE_EVENTS", draft.id) : null;
+
   return (
     <SettingsSectionChrome title={`Events for ${rules.name}`} description="For leave given when something happens, such as a death, a birth or a court summons. Each change is a new version from a date.">
       <BreadcrumbRecordName href={`/people/leave/types/${rules.id}`} name={rules.name} />
@@ -40,6 +44,7 @@ export default async function LeaveTypeEventsPage({ params }: { params: Promise<
           </p>
         ) : null}
 
+        {check ? <PolicyCheckPanel check={check} /> : null}
         {draft ? (
           <LeaveEventVersionEditor key={draft.id} versionId={draft.id} version={draft.version} initial={draft.kinds} approversSee={draft.approversSeeDetails} documentKinds={rules.documentKinds} openRequests={rules.openRequests} today={today} />
         ) : (

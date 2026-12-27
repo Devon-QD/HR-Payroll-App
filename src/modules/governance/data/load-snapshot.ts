@@ -23,7 +23,7 @@ export async function loadOrgSnapshot(
   const ended = options.history ? {} : { endedAt: null };
   const revoked = options.history ? {} : { revokedAt: null };
 
-  const [policy, positions, employees, users, departments, locations, types, rules, authorities, coverages, groups, overrides, backups, leave, roles, appointments, actingSeats, leaveTypes] = await Promise.all([
+  const [policy, positions, employees, users, departments, locations, types, rules, authorities, coverages, groups, overrides, backups, leave, roles, appointments, actingSeats, leaveTypes, profiles] = await Promise.all([
     getGovernancePolicy(organizationId, db),
     db.position.findMany({
       where: { department: { organizationId } },
@@ -39,6 +39,8 @@ export async function loadOrgSnapshot(
           orderBy: [{ isCurrent: "desc" }, { isActing: "desc" }, { startDate: "desc" }],
           select: { positionId: true, departmentId: true, reportsToPositionId: true, isActing: true, isCurrent: true, isSecondary: true, startDate: true },
         },
+        // Dates never overlap for one person, so there is at most one.
+        profileAssignments: { where: { startsOn: { lte: today }, OR: [{ endsOn: null }, { endsOn: { gte: today } }] }, take: 1, select: { profileId: true } },
       },
     }),
     // board-allowed: the resolver refuses Board-linked users itself
@@ -69,6 +71,7 @@ export async function loadOrgSnapshot(
       select: { id: true, startDate: true, endDate: true },
     }),
     db.leaveType.findMany({ where: { organizationId }, orderBy: { name: "asc" }, select: { id: true, name: true, category: true, isActive: true } }),
+    db.employmentProfile.findMany({ where: { organizationId }, orderBy: { name: "asc" }, select: { id: true, name: true, isArchived: true } }),
   ]);
 
   // An applied appointment lasts as long as its seat; an approved one is still to come.
@@ -111,6 +114,7 @@ export async function loadOrgSnapshot(
       secondaryPositionIds: secondary.map((s) => s.positionId!),
       actingPositionIds: secondary.filter((s) => s.isActing).map((s) => s.positionId!),
       employmentType: e.employmentType,
+      profileId: e.profileAssignments[0]?.profileId ?? null,
     });
   }
 
@@ -141,6 +145,7 @@ export async function loadOrgSnapshot(
       holderIds: (holders.get(p.id) ?? []).sort((a, b) => a.rank - b.rank || b.start - a.start || a.id.localeCompare(b.id)).map((h) => h.id),
     }])),
     employees: snapshotEmployees,
+    profiles: new Map(profiles.map((p) => [p.id, p])),
     users: new Map(users.map((u) => [u.id, { id: u.id, name: `${u.firstName} ${u.lastName}`, email: u.email, isActive: u.isActive, employeeId: u.employeeId }])),
     departments: new Map(departments.map((x) => [x.id, x])),
     locations: new Map(locations.map((x) => [x.id, x])),

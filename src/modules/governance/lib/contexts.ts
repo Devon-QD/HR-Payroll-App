@@ -55,6 +55,7 @@ export const CONDITION_FIELDS: readonly ConditionField[] = [
   { field: "hasDocument", label: "Supporting document provided", type: "yesno" },
   { field: "documentNeeded", label: "The leave rules ask for a document", type: "yesno" },
   { field: "isPaid", label: "Paid leave", type: "yesno" },
+  { field: "workInjury", label: "Sick leave reported as a possible work injury", type: "yesno" },
   { field: "overlapping", label: "Colleagues away at the same time", type: "number" },
   { field: "belowMinimumStaffing", label: "Department below its minimum", type: "yesno" },
   { field: "officerAvailable", label: "The usual officer can sign that day", type: "yesno" },
@@ -69,7 +70,7 @@ export const CONDITION_FIELDS: readonly ConditionField[] = [
 ];
 
 /** What a try-out assumes until told otherwise. */
-export const USUAL_FACTS: Readonly<Record<string, string | number | boolean | null>> = { hasDocument: false, isPaid: true, overlapping: 0, belowMinimumStaffing: false, noticeDays: 14, disagreed: false };
+export const USUAL_FACTS: Readonly<Record<string, string | number | boolean | null>> = { hasDocument: false, isPaid: true, workInjury: false, overlapping: 0, belowMinimumStaffing: false, noticeDays: 14, disagreed: false };
 
 const LEAVE_TYPE = "leave.type.";
 /** One leave type has its own code under its category, so a type without its own rule follows the category. */

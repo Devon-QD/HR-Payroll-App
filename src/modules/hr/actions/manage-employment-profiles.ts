@@ -19,6 +19,7 @@ import { checkProfileAmounts, PROFILE_AMOUNT_LIMITS, type ProfileAmount } from "
 import { POLICY_SOURCE_LIMITS, sourceProblem } from "@/src/modules/hr/lib/policy-source";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { liveEmploymentContractWhere } from "@/src/modules/hr/services/expire-ended-employment-contracts";
+import { missingPolicyCheck } from "@/src/modules/hr/services/policy-checks";
 import { applyProfileBalances, ProfileBalancesChanged } from "@/src/modules/hr/services/profile-balances";
 
 export type EmploymentProfileState = { status: "idle" | "error" | "success"; message: string; profileId?: string };
@@ -128,6 +129,12 @@ export async function createEmploymentProfile(_previous: EmploymentProfileState,
   });
 }
 
+/** An approval route set for this profile has to be ended first. */
+async function refuseWhileRouted(tx: Prisma.TransactionClient, organizationId: string, profileId: string, what: string) {
+  const rules = await tx.governanceRule.count({ where: { organizationId, scopeType: "PROFILE", scopeId: profileId, endedAt: null } });
+  if (rules > 0) throw new Refused(`An approval workflow is set for this profile. End that in Workflow Studio first, then ${what} it.`);
+}
+
 /** Rename, describe, archive or bring back. Archiving is refused while anyone is under it. */
 export async function updateEmploymentProfile(_previous: EmploymentProfileState, formData: FormData): Promise<EmploymentProfileState> {
   const ctx = await context();
@@ -147,6 +154,7 @@ export async function updateEmploymentProfile(_previous: EmploymentProfileState,
         const people = await tx.employeeProfileAssignment.count({ where: { profileId: id, OR: [{ endsOn: null }, { endsOn: { gte: new Date(`${todayIsoDate()}T00:00:00.000Z`) } }] } });
         if (people > 0) throw new Refused(`${people} ${people === 1 ? "person is" : "people are"} under this profile now or later. Give them another one first, then archive it.`);
       }
+      if (isArchived && !before.isArchived) await refuseWhileRouted(tx, ctx.organizationId, id, "archive");
       await tx.employmentProfile.update({ where: { id }, data: { ...details, isArchived } });
       await recordAuditEvent(tx, { userId: ctx.userId, organizationId: ctx.organizationId, moduleKey: "hr", action: "UPDATE", entityType: "EmploymentProfile", entityId: id, description: `${isArchived && !before.isArchived ? "Archived" : "Changed"} the employment profile "${before.name}".`, oldValues: before, newValues: { ...details, isArchived }, ...metadata });
       return isArchived && !before.isArchived;
@@ -171,6 +179,7 @@ export async function deleteEmploymentProfile(_previous: EmploymentProfileState,
       });
       if (!row) return null;
       if (row._count.versions > 0 || row._count.assignments > 0) throw new Refused(`"${row.name}" has been activated, so it is kept for history. Archive it instead.`);
+      await refuseWhileRouted(tx, ctx.organizationId, id, "delete");
       await tx.employmentProfile.delete({ where: { id } });
       await recordAuditEvent(tx, { userId: ctx.userId, organizationId: ctx.organizationId, moduleKey: "hr", action: "DELETE", entityType: "EmploymentProfile", entityId: id, description: `Deleted the employment profile "${row.name}" (never activated).`, oldValues: { name: row.name }, ...metadata });
       return row.name;
@@ -361,6 +370,8 @@ export async function activateEmploymentProfileVersion(_previous: EmploymentProf
       );
       const problems = [...checkProfileLeave(version.leave, types), ...checkProfileAmounts(amounts, types, jobClasses), ...new Set(cited.flatMap((problem) => problem ?? []))];
       if (problems.length > 0) throw new Refused(`Not ready yet: ${problems.join(" ")}`);
+      const unchecked = await missingPolicyCheck(tx, { organizationId: ctx.organizationId, kind: "EMPLOYMENT_PROFILE", versionId });
+      if (unchecked) throw new Refused(unchecked);
       const later = await tx.employmentProfileVersion.findFirst({ where: { profileId: version.profileId, status: "ACTIVATED", effectiveFrom: { gte: from } }, orderBy: { effectiveFrom: "desc" }, select: { version: true, effectiveFrom: true } });
       if (later) throw new Refused(`Version ${later.version} already starts on ${formatDisplayDate(iso(later.effectiveFrom!))}. A new version must start after it.`);
       await tx.employmentProfileVersion.update({ where: { id: versionId }, data: { status: "ACTIVATED", effectiveFrom: from, changeNote, activatedByUserId: ctx.userId, activatedAt: new Date() } });

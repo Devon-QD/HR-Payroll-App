@@ -258,6 +258,11 @@ enum LeaveOverrideKind {
   /// Approved outside the app: these days are kept (not lost) when the
   /// contract or year ends, to be taken in the next contract.
   KEEP_AT_CONTRACT_END
+  /// The person may ask for this leave although their employment profile
+  /// does not offer it, between the dates.
+  OFFER_LEAVE
+  /// More days on one balance, posted as an adjustment.
+  EXTRA_DAYS
 
   @@schema("hr")
 }
@@ -863,6 +868,7 @@ model Organization {
   kindNotes KindNote[]
   appraisalAppeals AppraisalAppeal[]
   policySources PolicySource[]
+  policyVersionChecks PolicyVersionCheck[]
 
   @@index([status])
   @@map("organizations")
@@ -2244,6 +2250,16 @@ model LeaveOverride {
   reason           String
   /// Who or what allowed it (for example a board minute or a letter reference).
   authority        String
+  /// The officer who authorised it. Never the person it is for. Empty on
+  /// exceptions recorded before this was asked.
+  authorisedByUserId String?
+  /// For leave starting between these days, both included. Empty = no limit.
+  effectiveFrom    DateTime?         @db.Date
+  effectiveTo      DateTime?         @db.Date
+  fileStorageKey   String?
+  fileName         String?
+  fileMimeType     String?
+  fileSize         Int?
   recordedByUserId String?
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
@@ -2373,6 +2389,7 @@ model LeaveRequest {
   sickCase         SickCase?             @relation(fields: [sickCaseId], references: [id], onDelete: SetNull)
   sickCaseEvents   SickCaseEvent[]
   event            LeaveRequestEvent?
+  injuryReport     LeaveInjuryReport?
 
   @@unique([organizationId, requestNumber])
   @@index([organizationId, status, createdAt])
@@ -12133,5 +12150,75 @@ model PolicySourceLink {
   @@index([profileVersionId])
   @@index([sickPolicyVersionId])
   @@map("policy_source_links")
+  @@schema("hr")
+}
+
+enum PolicyVersionKind {
+  EMPLOYMENT_PROFILE
+  LEAVE_EVENTS
+  SICK_POLICY
+
+  @@schema("hr")
+}
+
+enum PolicyCheckStatus {
+  WAITING
+  APPROVED
+  SENT_BACK
+
+  @@schema("hr")
+}
+
+/// A second person's check of a draft before it can be activated, where Leave
+/// rules asks for one. One waiting at a time per version (partial unique
+/// index in the migration), and nobody approves what they sent (CHECK).
+model PolicyVersionCheck {
+  id                String            @id @default(cuid())
+  organizationId    String
+  kind              PolicyVersionKind
+  versionId         String
+  /// The draft's updatedAt when it was sent. A later change needs a new check.
+  versionStamp      DateTime
+  status            PolicyCheckStatus @default(WAITING)
+  requestNote       String?
+  requestedByUserId String
+  requestedAt       DateTime          @default(now())
+  decidedByUserId   String?
+  decidedAt         DateTime?
+  decisionNote      String?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, status])
+  @@index([kind, versionId])
+  @@map("policy_version_checks")
+  @@schema("hr")
+}
+
+enum WorkInjuryStatus {
+  REPORTED
+  CONFIRMED
+  NOT_WORK
+
+  @@schema("hr")
+}
+
+/// Sick leave the person says may come from their work. Seen only by the
+/// person, whoever sent the request for them, and HR.
+model LeaveInjuryReport {
+  id               String           @id @default(cuid())
+  leaveRequestId   String           @unique
+  status           WorkInjuryStatus @default(REPORTED)
+  details          String?
+  reportedByUserId String?
+  reportedAt       DateTime         @default(now())
+  decidedByUserId  String?
+  decidedAt        DateTime?
+  decisionNote     String?
+
+  leaveRequest LeaveRequest @relation(fields: [leaveRequestId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@map("leave_injury_reports")
   @@schema("hr")
 }

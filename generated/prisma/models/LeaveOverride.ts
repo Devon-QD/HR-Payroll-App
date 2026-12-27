@@ -31,11 +31,13 @@ export type AggregateLeaveOverride = {
 export type LeaveOverrideAvgAggregateOutputType = {
   quantity: runtime.Decimal | null
   takenOffSource: runtime.Decimal | null
+  fileSize: number | null
 }
 
 export type LeaveOverrideSumAggregateOutputType = {
   quantity: runtime.Decimal | null
   takenOffSource: runtime.Decimal | null
+  fileSize: number | null
 }
 
 export type LeaveOverrideMinAggregateOutputType = {
@@ -51,6 +53,13 @@ export type LeaveOverrideMinAggregateOutputType = {
   takenOffSource: runtime.Decimal | null
   reason: string | null
   authority: string | null
+  authorisedByUserId: string | null
+  effectiveFrom: Date | null
+  effectiveTo: Date | null
+  fileStorageKey: string | null
+  fileName: string | null
+  fileMimeType: string | null
+  fileSize: number | null
   recordedByUserId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -69,6 +78,13 @@ export type LeaveOverrideMaxAggregateOutputType = {
   takenOffSource: runtime.Decimal | null
   reason: string | null
   authority: string | null
+  authorisedByUserId: string | null
+  effectiveFrom: Date | null
+  effectiveTo: Date | null
+  fileStorageKey: string | null
+  fileName: string | null
+  fileMimeType: string | null
+  fileSize: number | null
   recordedByUserId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -87,6 +103,13 @@ export type LeaveOverrideCountAggregateOutputType = {
   takenOffSource: number
   reason: number
   authority: number
+  authorisedByUserId: number
+  effectiveFrom: number
+  effectiveTo: number
+  fileStorageKey: number
+  fileName: number
+  fileMimeType: number
+  fileSize: number
   recordedByUserId: number
   createdAt: number
   updatedAt: number
@@ -97,11 +120,13 @@ export type LeaveOverrideCountAggregateOutputType = {
 export type LeaveOverrideAvgAggregateInputType = {
   quantity?: true
   takenOffSource?: true
+  fileSize?: true
 }
 
 export type LeaveOverrideSumAggregateInputType = {
   quantity?: true
   takenOffSource?: true
+  fileSize?: true
 }
 
 export type LeaveOverrideMinAggregateInputType = {
@@ -117,6 +142,13 @@ export type LeaveOverrideMinAggregateInputType = {
   takenOffSource?: true
   reason?: true
   authority?: true
+  authorisedByUserId?: true
+  effectiveFrom?: true
+  effectiveTo?: true
+  fileStorageKey?: true
+  fileName?: true
+  fileMimeType?: true
+  fileSize?: true
   recordedByUserId?: true
   createdAt?: true
   updatedAt?: true
@@ -135,6 +167,13 @@ export type LeaveOverrideMaxAggregateInputType = {
   takenOffSource?: true
   reason?: true
   authority?: true
+  authorisedByUserId?: true
+  effectiveFrom?: true
+  effectiveTo?: true
+  fileStorageKey?: true
+  fileName?: true
+  fileMimeType?: true
+  fileSize?: true
   recordedByUserId?: true
   createdAt?: true
   updatedAt?: true
@@ -153,6 +192,13 @@ export type LeaveOverrideCountAggregateInputType = {
   takenOffSource?: true
   reason?: true
   authority?: true
+  authorisedByUserId?: true
+  effectiveFrom?: true
+  effectiveTo?: true
+  fileStorageKey?: true
+  fileName?: true
+  fileMimeType?: true
+  fileSize?: true
   recordedByUserId?: true
   createdAt?: true
   updatedAt?: true
@@ -258,6 +304,13 @@ export type LeaveOverrideGroupByOutputType = {
   takenOffSource: runtime.Decimal | null
   reason: string
   authority: string
+  authorisedByUserId: string | null
+  effectiveFrom: Date | null
+  effectiveTo: Date | null
+  fileStorageKey: string | null
+  fileName: string | null
+  fileMimeType: string | null
+  fileSize: number | null
   recordedByUserId: string | null
   createdAt: Date
   updatedAt: Date
@@ -299,6 +352,13 @@ export type LeaveOverrideWhereInput = {
   takenOffSource?: Prisma.DecimalNullableFilter<"LeaveOverride"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFilter<"LeaveOverride"> | string
   authority?: Prisma.StringFilter<"LeaveOverride"> | string
+  authorisedByUserId?: Prisma.StringNullableFilter<"LeaveOverride"> | string | null
+  effectiveFrom?: Prisma.DateTimeNullableFilter<"LeaveOverride"> | Date | string | null
+  effectiveTo?: Prisma.DateTimeNullableFilter<"LeaveOverride"> | Date | string | null
+  fileStorageKey?: Prisma.StringNullableFilter<"LeaveOverride"> | string | null
+  fileName?: Prisma.StringNullableFilter<"LeaveOverride"> | string | null
+  fileMimeType?: Prisma.StringNullableFilter<"LeaveOverride"> | string | null
+  fileSize?: Prisma.IntNullableFilter<"LeaveOverride"> | number | null
   recordedByUserId?: Prisma.StringNullableFilter<"LeaveOverride"> | string | null
   createdAt?: Prisma.DateTimeFilter<"LeaveOverride"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LeaveOverride"> | Date | string
@@ -319,6 +379,13 @@ export type LeaveOverrideOrderByWithRelationInput = {
   takenOffSource?: Prisma.SortOrderInput | Prisma.SortOrder
   reason?: Prisma.SortOrder
   authority?: Prisma.SortOrder
+  authorisedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  effectiveFrom?: Prisma.SortOrderInput | Prisma.SortOrder
+  effectiveTo?: Prisma.SortOrderInput | Prisma.SortOrder
+  fileStorageKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  fileName?: Prisma.SortOrderInput | Prisma.SortOrder
+  fileMimeType?: Prisma.SortOrderInput | Prisma.SortOrder
+  fileSize?: Prisma.SortOrderInput | Prisma.SortOrder
   recordedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -342,6 +409,13 @@ export type LeaveOverrideWhereUniqueInput = Prisma.AtLeast<{
   takenOffSource?: Prisma.DecimalNullableFilter<"LeaveOverride"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFilter<"LeaveOverride"> | string
   authority?: Prisma.StringFilter<"LeaveOverride"> | string
+  authorisedByUserId?: Prisma.StringNullableFilter<"LeaveOverride"> | string | null
+  effectiveFrom?: Prisma.DateTimeNullableFilter<"LeaveOverride"> | Date | string | null
+  effectiveTo?: Prisma.DateTimeNullableFilter<"LeaveOverride"> | Date | string | null
+  fileStorageKey?: Prisma.StringNullableFilter<"LeaveOverride"> | string | null
+  fileName?: Prisma.StringNullableFilter<"LeaveOverride"> | string | null
+  fileMimeType?: Prisma.StringNullableFilter<"LeaveOverride"> | string | null
+  fileSize?: Prisma.IntNullableFilter<"LeaveOverride"> | number | null
   recordedByUserId?: Prisma.StringNullableFilter<"LeaveOverride"> | string | null
   createdAt?: Prisma.DateTimeFilter<"LeaveOverride"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LeaveOverride"> | Date | string
@@ -362,6 +436,13 @@ export type LeaveOverrideOrderByWithAggregationInput = {
   takenOffSource?: Prisma.SortOrderInput | Prisma.SortOrder
   reason?: Prisma.SortOrder
   authority?: Prisma.SortOrder
+  authorisedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  effectiveFrom?: Prisma.SortOrderInput | Prisma.SortOrder
+  effectiveTo?: Prisma.SortOrderInput | Prisma.SortOrder
+  fileStorageKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  fileName?: Prisma.SortOrderInput | Prisma.SortOrder
+  fileMimeType?: Prisma.SortOrderInput | Prisma.SortOrder
+  fileSize?: Prisma.SortOrderInput | Prisma.SortOrder
   recordedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -388,6 +469,13 @@ export type LeaveOverrideScalarWhereWithAggregatesInput = {
   takenOffSource?: Prisma.DecimalNullableWithAggregatesFilter<"LeaveOverride"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringWithAggregatesFilter<"LeaveOverride"> | string
   authority?: Prisma.StringWithAggregatesFilter<"LeaveOverride"> | string
+  authorisedByUserId?: Prisma.StringNullableWithAggregatesFilter<"LeaveOverride"> | string | null
+  effectiveFrom?: Prisma.DateTimeNullableWithAggregatesFilter<"LeaveOverride"> | Date | string | null
+  effectiveTo?: Prisma.DateTimeNullableWithAggregatesFilter<"LeaveOverride"> | Date | string | null
+  fileStorageKey?: Prisma.StringNullableWithAggregatesFilter<"LeaveOverride"> | string | null
+  fileName?: Prisma.StringNullableWithAggregatesFilter<"LeaveOverride"> | string | null
+  fileMimeType?: Prisma.StringNullableWithAggregatesFilter<"LeaveOverride"> | string | null
+  fileSize?: Prisma.IntNullableWithAggregatesFilter<"LeaveOverride"> | number | null
   recordedByUserId?: Prisma.StringNullableWithAggregatesFilter<"LeaveOverride"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"LeaveOverride"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"LeaveOverride"> | Date | string
@@ -404,6 +492,13 @@ export type LeaveOverrideCreateInput = {
   takenOffSource?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason: string
   authority: string
+  authorisedByUserId?: string | null
+  effectiveFrom?: Date | string | null
+  effectiveTo?: Date | string | null
+  fileStorageKey?: string | null
+  fileName?: string | null
+  fileMimeType?: string | null
+  fileSize?: number | null
   recordedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -424,6 +519,13 @@ export type LeaveOverrideUncheckedCreateInput = {
   takenOffSource?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason: string
   authority: string
+  authorisedByUserId?: string | null
+  effectiveFrom?: Date | string | null
+  effectiveTo?: Date | string | null
+  fileStorageKey?: string | null
+  fileName?: string | null
+  fileMimeType?: string | null
+  fileSize?: number | null
   recordedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -440,6 +542,13 @@ export type LeaveOverrideUpdateInput = {
   takenOffSource?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   authority?: Prisma.StringFieldUpdateOperationsInput | string
+  authorisedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fileStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   recordedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -460,6 +569,13 @@ export type LeaveOverrideUncheckedUpdateInput = {
   takenOffSource?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   authority?: Prisma.StringFieldUpdateOperationsInput | string
+  authorisedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fileStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   recordedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -478,6 +594,13 @@ export type LeaveOverrideCreateManyInput = {
   takenOffSource?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason: string
   authority: string
+  authorisedByUserId?: string | null
+  effectiveFrom?: Date | string | null
+  effectiveTo?: Date | string | null
+  fileStorageKey?: string | null
+  fileName?: string | null
+  fileMimeType?: string | null
+  fileSize?: number | null
   recordedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -494,6 +617,13 @@ export type LeaveOverrideUpdateManyMutationInput = {
   takenOffSource?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   authority?: Prisma.StringFieldUpdateOperationsInput | string
+  authorisedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fileStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   recordedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -512,6 +642,13 @@ export type LeaveOverrideUncheckedUpdateManyInput = {
   takenOffSource?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   authority?: Prisma.StringFieldUpdateOperationsInput | string
+  authorisedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fileStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   recordedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -540,6 +677,13 @@ export type LeaveOverrideCountOrderByAggregateInput = {
   takenOffSource?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   authority?: Prisma.SortOrder
+  authorisedByUserId?: Prisma.SortOrder
+  effectiveFrom?: Prisma.SortOrder
+  effectiveTo?: Prisma.SortOrder
+  fileStorageKey?: Prisma.SortOrder
+  fileName?: Prisma.SortOrder
+  fileMimeType?: Prisma.SortOrder
+  fileSize?: Prisma.SortOrder
   recordedByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -548,6 +692,7 @@ export type LeaveOverrideCountOrderByAggregateInput = {
 export type LeaveOverrideAvgOrderByAggregateInput = {
   quantity?: Prisma.SortOrder
   takenOffSource?: Prisma.SortOrder
+  fileSize?: Prisma.SortOrder
 }
 
 export type LeaveOverrideMaxOrderByAggregateInput = {
@@ -563,6 +708,13 @@ export type LeaveOverrideMaxOrderByAggregateInput = {
   takenOffSource?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   authority?: Prisma.SortOrder
+  authorisedByUserId?: Prisma.SortOrder
+  effectiveFrom?: Prisma.SortOrder
+  effectiveTo?: Prisma.SortOrder
+  fileStorageKey?: Prisma.SortOrder
+  fileName?: Prisma.SortOrder
+  fileMimeType?: Prisma.SortOrder
+  fileSize?: Prisma.SortOrder
   recordedByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -581,6 +733,13 @@ export type LeaveOverrideMinOrderByAggregateInput = {
   takenOffSource?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   authority?: Prisma.SortOrder
+  authorisedByUserId?: Prisma.SortOrder
+  effectiveFrom?: Prisma.SortOrder
+  effectiveTo?: Prisma.SortOrder
+  fileStorageKey?: Prisma.SortOrder
+  fileName?: Prisma.SortOrder
+  fileMimeType?: Prisma.SortOrder
+  fileSize?: Prisma.SortOrder
   recordedByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -589,6 +748,7 @@ export type LeaveOverrideMinOrderByAggregateInput = {
 export type LeaveOverrideSumOrderByAggregateInput = {
   quantity?: Prisma.SortOrder
   takenOffSource?: Prisma.SortOrder
+  fileSize?: Prisma.SortOrder
 }
 
 export type LeaveOverrideCreateNestedManyWithoutEmployeeInput = {
@@ -690,6 +850,13 @@ export type LeaveOverrideCreateWithoutEmployeeInput = {
   takenOffSource?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason: string
   authority: string
+  authorisedByUserId?: string | null
+  effectiveFrom?: Date | string | null
+  effectiveTo?: Date | string | null
+  fileStorageKey?: string | null
+  fileName?: string | null
+  fileMimeType?: string | null
+  fileSize?: number | null
   recordedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -708,6 +875,13 @@ export type LeaveOverrideUncheckedCreateWithoutEmployeeInput = {
   takenOffSource?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason: string
   authority: string
+  authorisedByUserId?: string | null
+  effectiveFrom?: Date | string | null
+  effectiveTo?: Date | string | null
+  fileStorageKey?: string | null
+  fileName?: string | null
+  fileMimeType?: string | null
+  fileSize?: number | null
   recordedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -755,6 +929,13 @@ export type LeaveOverrideScalarWhereInput = {
   takenOffSource?: Prisma.DecimalNullableFilter<"LeaveOverride"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFilter<"LeaveOverride"> | string
   authority?: Prisma.StringFilter<"LeaveOverride"> | string
+  authorisedByUserId?: Prisma.StringNullableFilter<"LeaveOverride"> | string | null
+  effectiveFrom?: Prisma.DateTimeNullableFilter<"LeaveOverride"> | Date | string | null
+  effectiveTo?: Prisma.DateTimeNullableFilter<"LeaveOverride"> | Date | string | null
+  fileStorageKey?: Prisma.StringNullableFilter<"LeaveOverride"> | string | null
+  fileName?: Prisma.StringNullableFilter<"LeaveOverride"> | string | null
+  fileMimeType?: Prisma.StringNullableFilter<"LeaveOverride"> | string | null
+  fileSize?: Prisma.IntNullableFilter<"LeaveOverride"> | number | null
   recordedByUserId?: Prisma.StringNullableFilter<"LeaveOverride"> | string | null
   createdAt?: Prisma.DateTimeFilter<"LeaveOverride"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LeaveOverride"> | Date | string
@@ -771,6 +952,13 @@ export type LeaveOverrideCreateWithoutLeaveTypeInput = {
   takenOffSource?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason: string
   authority: string
+  authorisedByUserId?: string | null
+  effectiveFrom?: Date | string | null
+  effectiveTo?: Date | string | null
+  fileStorageKey?: string | null
+  fileName?: string | null
+  fileMimeType?: string | null
+  fileSize?: number | null
   recordedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -789,6 +977,13 @@ export type LeaveOverrideUncheckedCreateWithoutLeaveTypeInput = {
   takenOffSource?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason: string
   authority: string
+  authorisedByUserId?: string | null
+  effectiveFrom?: Date | string | null
+  effectiveTo?: Date | string | null
+  fileStorageKey?: string | null
+  fileName?: string | null
+  fileMimeType?: string | null
+  fileSize?: number | null
   recordedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -832,6 +1027,13 @@ export type LeaveOverrideCreateManyEmployeeInput = {
   takenOffSource?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason: string
   authority: string
+  authorisedByUserId?: string | null
+  effectiveFrom?: Date | string | null
+  effectiveTo?: Date | string | null
+  fileStorageKey?: string | null
+  fileName?: string | null
+  fileMimeType?: string | null
+  fileSize?: number | null
   recordedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -848,6 +1050,13 @@ export type LeaveOverrideUpdateWithoutEmployeeInput = {
   takenOffSource?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   authority?: Prisma.StringFieldUpdateOperationsInput | string
+  authorisedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fileStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   recordedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -866,6 +1075,13 @@ export type LeaveOverrideUncheckedUpdateWithoutEmployeeInput = {
   takenOffSource?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   authority?: Prisma.StringFieldUpdateOperationsInput | string
+  authorisedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fileStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   recordedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -883,6 +1099,13 @@ export type LeaveOverrideUncheckedUpdateManyWithoutEmployeeInput = {
   takenOffSource?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   authority?: Prisma.StringFieldUpdateOperationsInput | string
+  authorisedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fileStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   recordedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -900,6 +1123,13 @@ export type LeaveOverrideCreateManyLeaveTypeInput = {
   takenOffSource?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason: string
   authority: string
+  authorisedByUserId?: string | null
+  effectiveFrom?: Date | string | null
+  effectiveTo?: Date | string | null
+  fileStorageKey?: string | null
+  fileName?: string | null
+  fileMimeType?: string | null
+  fileSize?: number | null
   recordedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -916,6 +1146,13 @@ export type LeaveOverrideUpdateWithoutLeaveTypeInput = {
   takenOffSource?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   authority?: Prisma.StringFieldUpdateOperationsInput | string
+  authorisedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fileStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   recordedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -934,6 +1171,13 @@ export type LeaveOverrideUncheckedUpdateWithoutLeaveTypeInput = {
   takenOffSource?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   authority?: Prisma.StringFieldUpdateOperationsInput | string
+  authorisedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fileStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   recordedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -951,6 +1195,13 @@ export type LeaveOverrideUncheckedUpdateManyWithoutLeaveTypeInput = {
   takenOffSource?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   authority?: Prisma.StringFieldUpdateOperationsInput | string
+  authorisedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fileStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   recordedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -971,6 +1222,13 @@ export type LeaveOverrideSelect<ExtArgs extends runtime.Types.Extensions.Interna
   takenOffSource?: boolean
   reason?: boolean
   authority?: boolean
+  authorisedByUserId?: boolean
+  effectiveFrom?: boolean
+  effectiveTo?: boolean
+  fileStorageKey?: boolean
+  fileName?: boolean
+  fileMimeType?: boolean
+  fileSize?: boolean
   recordedByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -991,6 +1249,13 @@ export type LeaveOverrideSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   takenOffSource?: boolean
   reason?: boolean
   authority?: boolean
+  authorisedByUserId?: boolean
+  effectiveFrom?: boolean
+  effectiveTo?: boolean
+  fileStorageKey?: boolean
+  fileName?: boolean
+  fileMimeType?: boolean
+  fileSize?: boolean
   recordedByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1011,6 +1276,13 @@ export type LeaveOverrideSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   takenOffSource?: boolean
   reason?: boolean
   authority?: boolean
+  authorisedByUserId?: boolean
+  effectiveFrom?: boolean
+  effectiveTo?: boolean
+  fileStorageKey?: boolean
+  fileName?: boolean
+  fileMimeType?: boolean
+  fileSize?: boolean
   recordedByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1031,12 +1303,19 @@ export type LeaveOverrideSelectScalar = {
   takenOffSource?: boolean
   reason?: boolean
   authority?: boolean
+  authorisedByUserId?: boolean
+  effectiveFrom?: boolean
+  effectiveTo?: boolean
+  fileStorageKey?: boolean
+  fileName?: boolean
+  fileMimeType?: boolean
+  fileSize?: boolean
   recordedByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type LeaveOverrideOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "leaveTypeId" | "kind" | "contractId" | "fromBalanceId" | "toBalanceId" | "quantity" | "takenOffSource" | "reason" | "authority" | "recordedByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["leaveOverride"]>
+export type LeaveOverrideOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "leaveTypeId" | "kind" | "contractId" | "fromBalanceId" | "toBalanceId" | "quantity" | "takenOffSource" | "reason" | "authority" | "authorisedByUserId" | "effectiveFrom" | "effectiveTo" | "fileStorageKey" | "fileName" | "fileMimeType" | "fileSize" | "recordedByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["leaveOverride"]>
 export type LeaveOverrideInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   leaveType?: boolean | Prisma.LeaveTypeDefaultArgs<ExtArgs>
@@ -1085,6 +1364,20 @@ export type $LeaveOverridePayload<ExtArgs extends runtime.Types.Extensions.Inter
      * Who or what allowed it (for example a board minute or a letter reference).
      */
     authority: string
+    /**
+     * The officer who authorised it. Never the person it is for. Empty on
+     * exceptions recorded before this was asked.
+     */
+    authorisedByUserId: string | null
+    /**
+     * For leave starting between these days, both included. Empty = no limit.
+     */
+    effectiveFrom: Date | null
+    effectiveTo: Date | null
+    fileStorageKey: string | null
+    fileName: string | null
+    fileMimeType: string | null
+    fileSize: number | null
     recordedByUserId: string | null
     createdAt: Date
     updatedAt: Date
@@ -1525,6 +1818,13 @@ export interface LeaveOverrideFieldRefs {
   readonly takenOffSource: Prisma.FieldRef<"LeaveOverride", 'Decimal'>
   readonly reason: Prisma.FieldRef<"LeaveOverride", 'String'>
   readonly authority: Prisma.FieldRef<"LeaveOverride", 'String'>
+  readonly authorisedByUserId: Prisma.FieldRef<"LeaveOverride", 'String'>
+  readonly effectiveFrom: Prisma.FieldRef<"LeaveOverride", 'DateTime'>
+  readonly effectiveTo: Prisma.FieldRef<"LeaveOverride", 'DateTime'>
+  readonly fileStorageKey: Prisma.FieldRef<"LeaveOverride", 'String'>
+  readonly fileName: Prisma.FieldRef<"LeaveOverride", 'String'>
+  readonly fileMimeType: Prisma.FieldRef<"LeaveOverride", 'String'>
+  readonly fileSize: Prisma.FieldRef<"LeaveOverride", 'Int'>
   readonly recordedByUserId: Prisma.FieldRef<"LeaveOverride", 'String'>
   readonly createdAt: Prisma.FieldRef<"LeaveOverride", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"LeaveOverride", 'DateTime'>

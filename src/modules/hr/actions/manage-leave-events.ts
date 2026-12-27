@@ -13,6 +13,7 @@ import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { LEAVE_EVENT_KIND_SELECT, toLeaveEventKind } from "@/src/modules/hr/data/leave-event-access";
 import { checkLeaveEventKinds, LEAVE_EVENT_LIMITS, readLeaveEventKinds, type LeaveEventKindRow } from "@/src/modules/hr/lib/leave-event";
+import { missingPolicyCheck } from "@/src/modules/hr/services/policy-checks";
 
 export type LeaveEventRulesState = { status: "idle" | "error" | "success"; message: string };
 
@@ -132,6 +133,8 @@ export async function activateLeaveEventVersion(_previous: LeaveEventRulesState,
     const kinds = version.kinds.map(toLeaveEventKind);
     const problems = checkLeaveEventKinds(kinds, await tx.leaveDocumentKind.findMany({ where: { organizationId: ctx.organizationId }, select: { id: true } }));
     if (problems.length > 0) throw new Refused(`Not ready yet: ${problems.join(" ")}`);
+    const unchecked = await missingPolicyCheck(tx, { organizationId: ctx.organizationId, kind: "LEAVE_EVENTS", versionId: version.id });
+    if (unchecked) throw new Refused(unchecked);
     const others = await tx.leaveEventVersion.findMany({ where: { leaveTypeId: version.leaveTypeId, status: "ACTIVATED" }, orderBy: { effectiveFrom: "desc" }, select: { version: true, effectiveFrom: true } });
     if (kinds.length === 0 && others.length === 0) throw new Refused("Add at least one event first.");
     const later = others.find((row) => row.effectiveFrom! >= from);

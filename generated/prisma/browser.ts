@@ -1743,3 +1743,16 @@ export type PolicySource = Prisma.PolicySourceModel
  * One rule that relies on a source: exactly one of the three (CHECK in the migration).
  */
 export type PolicySourceLink = Prisma.PolicySourceLinkModel
+/**
+ * Model PolicyVersionCheck
+ * A second person's check of a draft before it can be activated, where Leave
+ * rules asks for one. One waiting at a time per version (partial unique
+ * index in the migration), and nobody approves what they sent (CHECK).
+ */
+export type PolicyVersionCheck = Prisma.PolicyVersionCheckModel
+/**
+ * Model LeaveInjuryReport
+ * Sick leave the person says may come from their work. Seen only by the
+ * person, whoever sent the request for them, and HR.
+ */
+export type LeaveInjuryReport = Prisma.LeaveInjuryReportModel

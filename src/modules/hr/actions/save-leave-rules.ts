@@ -44,7 +44,11 @@ export async function saveLeaveRules(
   const current = parseLeaveRulesSettings(organizationRules?.value);
   let value: LeaveRulesSettings;
 
-  if (formData.get("section") === "absences") {
+  if (formData.get("section") === "checks") {
+    value = { ...current, secondCheck: formData.get("secondCheck") === "on" };
+  } else if (formData.get("section") === "medical") {
+    value = { ...current, officersSeeSickDocuments: formData.get("officersSeeSickDocuments") === "on" };
+  } else if (formData.get("section") === "absences") {
     const absenceGapBasis = formData.get("absenceGapBasis");
     if (!isAbsenceGapBasis(absenceGapBasis)) {
       return { status: "error", message: "Choose whether the gap counts working days or calendar days." };

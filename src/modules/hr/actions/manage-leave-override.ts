@@ -1,18 +1,22 @@
 "use server";
 
 import { assertSessionRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
+import path from "node:path";
 import { revalidatePath } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 
 import { LeaveBalanceTransactionType, Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
+import { deleteStoredFile, resolveStoredFileAbsolutePath, safeStoredFileName, storeUploadedFile } from "@/src/lib/stored-file";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { employeeOwnedInOrg } from "@/src/modules/auth/lib/tenant-scope";
+import { liveEmploymentContractWhere } from "@/src/modules/hr/services/expire-ended-employment-contracts";
+import { lockAdvisoryXact } from "@/src/lib/db-concurrency";
 import { getKeptDaysByBalance } from "@/src/modules/hr/data/get-kept-leave";
-import { planLeaveMove, validateOverrideText } from "@/src/modules/hr/lib/leave-rules";
+import { planLeaveMove, readExceptionTerms, validateOverrideText } from "@/src/modules/hr/lib/leave-rules";
 
 export type LeaveOverrideFormState = {
   status: "idle" | "error" | "success";
@@ -35,6 +39,16 @@ function refresh(employeeId: string) {
   revalidatePath("/me/leave");
 }
 
+const STORAGE = "leave-exceptions";
+const resolvePath = (key: string) => resolveStoredFileAbsolutePath(key, STORAGE);
+
+const OWN_EXCEPTION = "You can't record, change or delete an exception for yourself. Ask someone else who manages leave.";
+
+/** Nobody decides their own exception, whatever else they may do. */
+async function isOwnRecord(userId: string, employeeId: string): Promise<boolean> {
+  return (await prisma.user.count({ where: { id: userId, employeeId } })) > 0;
+}
+
 const decimal = (value: number) => new Prisma.Decimal(value.toFixed(2));
 
 /**
@@ -53,6 +67,7 @@ export async function recordLeaveOverride(
   const organizationId = await requireSessionOrganizationId();
 
   const employeeId = text(formData, "employeeId");
+  if (await isOwnRecord(actor.actor.userId, employeeId)) return { status: "error", message: OWN_EXCEPTION };
   const kind = text(formData, "kind");
   const reason = text(formData, "reason");
   const authority = text(formData, "authority");
@@ -60,11 +75,115 @@ export async function recordLeaveOverride(
 
   const employee = await prisma.employee.findFirst({
     where: { id: employeeId, organizationId },
-    select: { id: true, employeeNumber: true, firstName: true, lastName: true },
+    select: { id: true, employeeNumber: true, firstName: true, lastName: true, user: { select: { id: true } } },
   });
   if (!employee) return { status: "error", message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
   const who = `${employee.employeeNumber} — ${employee.firstName} ${employee.lastName}`;
   const metadata = await getAuditRequestMetadata(formData);
+
+  const { errors: termErrors, authorisedByUserId, from: effectiveFrom, to: effectiveTo } = readExceptionTerms((key) => text(formData, key), { userId: employee.user?.id ?? null });
+  Object.assign(fieldErrors, termErrors);
+  if (!fieldErrors.authorisedByUserId && !(await prisma.user.findFirst({ where: { id: authorisedByUserId, organizationId, isActive: true }, select: { id: true } }))) {
+    fieldErrors.authorisedByUserId = "This officer no longer has an active account. Choose someone else.";
+  }
+  if (Object.keys(fieldErrors).length > 0) return { status: "error", message: "Check the highlighted fields.", fieldErrors };
+
+  const file = formData.get("file");
+  let stored: { fileStorageKey: string; fileName: string; fileMimeType: string; fileSize: number } | null = null;
+  if (file instanceof File && file.size > 0) {
+    try {
+      const saved = await storeUploadedFile({ storageKey: path.posix.join(STORAGE, organizationId, `${Date.now()}-${safeStoredFileName(file.name || "document")}`), file, resolveAbsolutePath: resolvePath });
+      stored = { fileStorageKey: saved.storageKey, fileName: saved.fileName, fileMimeType: saved.mimeType, fileSize: saved.fileSize };
+    } catch (error) {
+      return { status: "error", message: error instanceof Error ? error.message : "The document could not be saved. Try again." };
+    }
+  }
+  const saved = await saveOverride({ formData, actorUserId: actor.actor.userId, organizationId, employeeId, kind, reason, authority, who, metadata, terms: { authorisedByUserId, effectiveFrom, effectiveTo, ...(stored ?? {}) } });
+  // Nothing was recorded, so its document isn't kept either.
+  if (saved.status !== "success" && stored) await deleteStoredFile(stored.fileStorageKey, resolvePath).catch(() => undefined);
+  return saved;
+}
+
+type ExceptionTerms = { authorisedByUserId: string; effectiveFrom: Date | null; effectiveTo: Date | null; fileStorageKey?: string; fileName?: string; fileMimeType?: string; fileSize?: number };
+
+async function saveOverride({ formData, actorUserId, organizationId, employeeId, kind, reason, authority, who, metadata, terms }: {
+  formData: FormData;
+  actorUserId: string;
+  organizationId: string;
+  employeeId: string;
+  kind: string;
+  reason: string;
+  authority: string;
+  who: string;
+  metadata: Awaited<ReturnType<typeof getAuditRequestMetadata>>;
+  terms: ExceptionTerms;
+}): Promise<LeaveOverrideFormState> {
+  const fieldErrors: Record<string, string> = {};
+  const auditTerms = {
+    authorisedByUserId: terms.authorisedByUserId,
+    effectiveFrom: terms.effectiveFrom?.toISOString().slice(0, 10) ?? null,
+    effectiveTo: terms.effectiveTo?.toISOString().slice(0, 10) ?? null,
+    fileName: terms.fileName ?? null,
+  };
+
+  if (kind === "OFFER_LEAVE") {
+    const leaveType = await prisma.leaveType.findFirst({ where: { id: text(formData, "leaveTypeId"), organizationId, isActive: true }, select: { id: true, name: true } });
+    if (!leaveType) return { status: "error", message: "Choose the leave type.", fieldErrors: { leaveTypeId: "Choose the leave type." } };
+    if (!terms.effectiveFrom) return { status: "error", message: "Check the highlighted fields.", fieldErrors: { effectiveFrom: "Choose the first day it applies." } };
+    const contract = await prisma.employmentContract.findFirst({ where: { employeeId, ...liveEmploymentContractWhere, ...employeeOwnedInOrg(organizationId) }, orderBy: { startDate: "desc" }, select: { id: true } });
+    if (!contract) return { status: "error", message: "This person has no current contract, so there is nothing to add the leave to." };
+    const clash = await prisma.leaveOverride.findFirst({
+      where: {
+        employeeId,
+        leaveTypeId: leaveType.id,
+        kind: "OFFER_LEAVE",
+        AND: [
+          { OR: [{ effectiveTo: null }, { effectiveTo: { gte: terms.effectiveFrom } }] },
+          ...(terms.effectiveTo ? [{ OR: [{ effectiveFrom: null }, { effectiveFrom: { lte: terms.effectiveTo } }] }] : []),
+        ],
+      },
+      select: { id: true },
+    });
+    if (clash) return { status: "error", message: `${leaveType.name} is already allowed for this person on some of these days.` };
+    await prisma.$transaction(async (tx) => {
+      const override = await tx.leaveOverride.create({ data: { organizationId, employeeId, leaveTypeId: leaveType.id, kind: "OFFER_LEAVE", contractId: contract.id, reason, authority, recordedByUserId: actorUserId, ...terms }, select: { id: true } });
+      await recordAuditEvent(tx, { userId: actorUserId, organizationId, moduleKey: "hr", action: "CREATE", entityType: "LeaveOverride", entityId: override.id, description: `Allowed ${leaveType.name} for ${who} outside their employment profile. Authority: ${authority}.`, newValues: { kind, leaveTypeId: leaveType.id, reason, authority, ...auditTerms }, ...metadata });
+    });
+    refresh(employeeId);
+    revalidatePath("/me/leave/new");
+    revalidatePath("/people/leave/new");
+    return { status: "success", message: `${leaveType.name} can now be asked for in those dates.` };
+  }
+
+  if (kind === "EXTRA_DAYS") {
+    const quantity = Number(text(formData, "quantity"));
+    const balanceId = text(formData, "toBalanceId");
+    if (!Number.isFinite(quantity) || quantity <= 0 || quantity > 366) return { status: "error", message: "Check the highlighted fields.", fieldErrors: { quantity: "Enter the days to add, up to 366." } };
+    const days = Number(quantity.toFixed(2));
+    try {
+      const name = await prisma.$transaction(async (tx) => {
+        // The same lock every change to someone's leave days takes.
+        await lockAdvisoryXact(tx, "leave-days", employeeId);
+        const to = await tx.employeeLeaveBalance.findFirst({
+          where: { id: balanceId, employeeId, supersededAt: null, ...employeeOwnedInOrg(organizationId), contract: { isCurrent: true, status: "ACTIVE" } },
+          select: { id: true, contractId: true, leaveTypeId: true, cycleStart: true, cycleEnd: true, adjustments: true, availableBalance: true, leaveType: { select: { name: true } } },
+        });
+        if (!to) throw new Error("Choose leave on a contract that is still running.");
+        const override = await tx.leaveOverride.create({ data: { organizationId, employeeId, leaveTypeId: to.leaveTypeId, kind: "EXTRA_DAYS", contractId: to.contractId, toBalanceId: to.id, quantity: decimal(days), takenOffSource: decimal(0), reason, authority, recordedByUserId: actorUserId, ...terms }, select: { id: true } });
+        const after = to.availableBalance.plus(decimal(days));
+        const description = `Exception: ${days} more day(s) of ${to.leaveType.name} for ${to.cycleStart.toISOString().slice(0, 10)} – ${to.cycleEnd.toISOString().slice(0, 10)}. Authority: ${authority}.`;
+        await tx.employeeLeaveBalance.update({ where: { id: to.id }, data: { adjustments: to.adjustments.plus(decimal(days)), availableBalance: after, lastCalculatedAt: new Date() } });
+        await tx.leaveBalanceTransaction.create({ data: { employeeId, contractId: to.contractId, leaveTypeId: to.leaveTypeId, leaveBalanceId: to.id, transactionType: LeaveBalanceTransactionType.ADJUSTMENT, quantity: decimal(days), balanceBefore: to.availableBalance, balanceAfter: after, effectiveDate: new Date(), referenceType: OVERRIDE_REFERENCE_TYPE, referenceId: override.id, description, createdByUserId: actorUserId } });
+        await recordAuditEvent(tx, { userId: actorUserId, organizationId, moduleKey: "hr", action: "CREATE", entityType: "LeaveOverride", entityId: override.id, description: `${description} (${who})`, newValues: { kind, toBalanceId: to.id, quantity: days, reason, authority, ...auditTerms }, ...metadata });
+        return to.leaveType.name;
+      });
+      refresh(employeeId);
+      return { status: "success", message: `${days} day(s) of ${name} added.` };
+    } catch (error) {
+      unstable_rethrow(error);
+      return { status: "error", message: error instanceof Error ? error.message : "Could not record the exception." };
+    }
+  }
 
   if (kind === "WAIVE_WAITING_PERIOD") {
     const contractId = text(formData, "contractId");
@@ -82,7 +201,15 @@ export async function recordLeaveOverride(
       return { status: "error", message: "Give the reason and the authority.", fieldErrors };
     }
     const already = await prisma.leaveOverride.findFirst({
-      where: { contractId, leaveTypeId, kind: "WAIVE_WAITING_PERIOD" },
+      where: {
+        contractId,
+        leaveTypeId,
+        kind: "WAIVE_WAITING_PERIOD",
+        AND: [
+          ...(terms.effectiveFrom ? [{ OR: [{ effectiveTo: null }, { effectiveTo: { gte: terms.effectiveFrom } }] }] : []),
+          ...(terms.effectiveTo ? [{ OR: [{ effectiveFrom: null }, { effectiveFrom: { lte: terms.effectiveTo } }] }] : []),
+        ],
+      },
       select: { id: true },
     });
     if (already) return { status: "error", message: `The ${leaveType.name.toLowerCase()} waiting period is already waived for this contract.` };
@@ -97,19 +224,20 @@ export async function recordLeaveOverride(
           contractId,
           reason,
           authority,
-          recordedByUserId: actor.actor.userId,
+          recordedByUserId: actorUserId,
+          ...terms,
         },
         select: { id: true },
       });
       await recordAuditEvent(tx, {
-        userId: actor.actor.userId,
+        userId: actorUserId,
         organizationId,
         moduleKey: "hr",
         action: "CREATE",
         entityType: "LeaveOverride",
         entityId: override.id,
         description: `Waived the ${leaveType.name} waiting period for ${who}. Authority: ${authority}.`,
-        newValues: { kind, contractId, leaveTypeId, reason, authority },
+        newValues: { kind, contractId, leaveTypeId, reason, authority, ...auditTerms },
         ...metadata,
       });
     });
@@ -155,19 +283,20 @@ export async function recordLeaveOverride(
           quantity: decimal(days),
           reason,
           authority,
-          recordedByUserId: actor.actor.userId,
+          recordedByUserId: actorUserId,
+          ...terms,
         },
         select: { id: true },
       });
       await recordAuditEvent(tx, {
-        userId: actor.actor.userId,
+        userId: actorUserId,
         organizationId,
         moduleKey: "hr",
         action: "CREATE",
         entityType: "LeaveOverride",
         entityId: override.id,
         description: `Kept ${days} ${balance.leaveType.name.toLowerCase()} day(s) for ${who} on outside approval. Authority: ${authority}.`,
-        newValues: { kind, balanceId: balance.id, quantity: days, reason, authority },
+        newValues: { kind, balanceId: balance.id, quantity: days, reason, authority, ...auditTerms },
         ...metadata,
       });
     });
@@ -266,7 +395,8 @@ export async function recordLeaveOverride(
           takenOffSource: decimal(plan.takenOffSource),
           reason,
           authority,
-          recordedByUserId: actor.actor.userId,
+          recordedByUserId: actorUserId,
+          ...terms,
         },
         select: { id: true },
       });
@@ -299,7 +429,7 @@ export async function recordLeaveOverride(
             referenceType: OVERRIDE_REFERENCE_TYPE,
             referenceId: override.id,
             description,
-            createdByUserId: actor.actor.userId,
+            createdByUserId: actorUserId,
           },
         });
       }
@@ -327,12 +457,12 @@ export async function recordLeaveOverride(
           referenceType: OVERRIDE_REFERENCE_TYPE,
           referenceId: override.id,
           description,
-          createdByUserId: actor.actor.userId,
+          createdByUserId: actorUserId,
         },
       });
 
       await recordAuditEvent(tx, {
-        userId: actor.actor.userId,
+        userId: actorUserId,
         organizationId,
         moduleKey: "hr",
         action: "CREATE",
@@ -348,6 +478,7 @@ export async function recordLeaveOverride(
           restoredFromLost: plan.restoredFromLost,
           reason,
           authority,
+          ...auditTerms,
         },
         ...metadata,
       });
@@ -361,7 +492,7 @@ export async function recordLeaveOverride(
   return { status: "success", message: `${plan.quantity} day(s) of ${from.leaveType.name} can now be taken in ${period(to)}.` };
 }
 
-/** Correct the reason or authority of an override. The days do not change. */
+/** Correct the reason or authority of an override, or end it on a day. The days of leave do not change. */
 export async function updateLeaveOverrideText(
   _previous: LeaveOverrideFormState,
   formData: FormData,
@@ -378,13 +509,21 @@ export async function updateLeaveOverrideText(
   }
   const existing = await prisma.leaveOverride.findFirst({
     where: { id, organizationId },
-    select: { id: true, employeeId: true, reason: true, authority: true },
+    select: { id: true, employeeId: true, reason: true, authority: true, effectiveFrom: true, effectiveTo: true },
   });
   if (!existing) return { status: "error", message: "We couldn't find this override. It may have been deleted — refresh the page." };
+  if (await isOwnRecord(actor.actor.userId, existing.employeeId)) return { status: "error", message: OWN_EXCEPTION };
+  // Only its last day can move: an exception that has started is not rewritten.
+  let effectiveTo = existing.effectiveTo;
+  if (formData.has("effectiveTo")) {
+    const terms = readExceptionTerms((key) => (key === "authorisedByUserId" ? "kept" : key === "effectiveFrom" ? (existing.effectiveFrom?.toISOString().slice(0, 10) ?? "") : text(formData, key)), { userId: null });
+    if (terms.errors.effectiveTo) return { status: "error", message: "Check the highlighted fields.", fieldErrors: { effectiveTo: terms.errors.effectiveTo } };
+    effectiveTo = terms.to;
+  }
 
   const metadata = await getAuditRequestMetadata(formData);
   await prisma.$transaction(async (tx) => {
-    await tx.leaveOverride.update({ where: { id }, data: { reason, authority } });
+    await tx.leaveOverride.update({ where: { id }, data: { reason, authority, effectiveTo } });
     await recordAuditEvent(tx, {
       userId: actor.actor.userId,
       organizationId,
@@ -392,9 +531,9 @@ export async function updateLeaveOverrideText(
       action: "UPDATE",
       entityType: "LeaveOverride",
       entityId: id,
-      description: "Corrected the reason or authority of a leave override.",
-      oldValues: { reason: existing.reason, authority: existing.authority },
-      newValues: { reason, authority },
+      description: "Corrected the reason, authority or last day of a leave override.",
+      oldValues: { reason: existing.reason, authority: existing.authority, effectiveTo: existing.effectiveTo?.toISOString().slice(0, 10) ?? null },
+      newValues: { reason, authority, effectiveTo: effectiveTo?.toISOString().slice(0, 10) ?? null },
       ...metadata,
     });
   });
@@ -429,15 +568,17 @@ export async function deleteLeaveOverride(
       takenOffSource: true,
       reason: true,
       authority: true,
+      fileStorageKey: true,
       leaveType: { select: { name: true } },
     },
   });
   if (!existing) return { status: "error", message: "We couldn't find this override. It may have been deleted — refresh the page." };
+  if (await isOwnRecord(actor.actor.userId, existing.employeeId)) return { status: "error", message: OWN_EXCEPTION };
   const metadata = await getAuditRequestMetadata(formData);
 
   try {
     await prisma.$transaction(async (tx) => {
-      if (existing.kind === "MOVE_TO_CONTRACT" && existing.quantity) {
+      if ((existing.kind === "MOVE_TO_CONTRACT" || existing.kind === "EXTRA_DAYS") && existing.quantity) {
         const quantity = existing.quantity;
         const takenOff = existing.takenOffSource ?? new Prisma.Decimal(0);
         const restored = quantity.minus(takenOff);
@@ -450,7 +591,7 @@ export async function deleteLeaveOverride(
         if (to) {
           if (to.availableBalance.lessThan(quantity)) {
             throw new Error(
-              `Some of the ${quantity.toString()} moved day(s) are already booked or taken, so the override cannot be deleted. Cancel that leave first.`,
+              `Some of the ${quantity.toString()} day(s) are already booked or taken, so the override cannot be deleted. Cancel that leave first.`,
             );
           }
           const after = to.availableBalance.minus(quantity);
@@ -471,7 +612,7 @@ export async function deleteLeaveOverride(
               effectiveDate: new Date(),
               referenceType: OVERRIDE_REFERENCE_TYPE,
               referenceId: existing.id,
-              description: `Override deleted: ${quantity.toString()} moved day(s) of ${existing.leaveType.name} taken back.`,
+              description: `Override deleted: ${quantity.toString()} ${existing.kind === "EXTRA_DAYS" ? "extra" : "moved"} day(s) of ${existing.leaveType.name} taken back.`,
               createdByUserId: actor.actor.userId,
             },
           });
@@ -545,6 +686,7 @@ export async function deleteLeaveOverride(
     return { status: "error", message: error instanceof Error ? error.message : "Could not delete the override." };
   }
 
+  if (existing.fileStorageKey) await deleteStoredFile(existing.fileStorageKey, resolvePath).catch(() => undefined);
   refresh(existing.employeeId);
   return { status: "success", message: "Override deleted." };
 }

@@ -87,6 +87,7 @@ export async function loadStudio(organizationId: string, templateId: string, vie
       positions: [...org.positions.values()].filter((p) => p.isActive).map((p) => ({ id: p.id, name: seat(p.id)! })).sort((a, b) => a.name.localeCompare(b.name)),
       users: [...org.users.values()].filter((u) => u.isActive).map((u) => ({ id: u.id, name: u.name })).sort((a, b) => a.name.localeCompare(b.name)),
       groups: [...org.groups.values()].filter((g) => g.isActive).map((g) => ({ id: g.id, name: g.name })),
+      profiles: [...org.profiles.values()].filter((p) => !p.isArchived).map((p) => ({ id: p.id, name: p.name })),
       departments: [...org.departments.values()].map((d) => ({ id: d.id, name: d.name })), locations: [...org.locations.values()].map((l) => ({ id: l.id, name: l.name })),
       permissions: permissions.map((p) => ({ id: p.code, name: p.name })),
       contexts: [...org.contexts.values()].filter((c) => c.code !== "conflict_of_interest" && (c.leaveType?.isActive !== false || named.includes(c.code))).map((c) => ({ code: c.code, name: c.name, leaveType: c.leaveType != null })),

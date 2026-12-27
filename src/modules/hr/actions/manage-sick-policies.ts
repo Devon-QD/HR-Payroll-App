@@ -30,6 +30,7 @@ import {
   type SickPolicyFile,
 } from "@/src/modules/hr/lib/sick-policy-file";
 import { findSickPolicyTemplate } from "@/src/modules/hr/lib/sick-policy-templates";
+import { missingPolicyCheck } from "@/src/modules/hr/services/policy-checks";
 
 export type SickPolicyState = { status: "idle" | "error" | "success"; message: string; policyId?: string };
 
@@ -384,6 +385,7 @@ export async function activateSickPolicyVersion(_previous: SickPolicyState, form
       id: true,
       version: true,
       status: true,
+      updatedAt: true,
       policyId: true,
       rank: true,
       model: true,
@@ -427,11 +429,14 @@ export async function activateSickPolicyVersion(_previous: SickPolicyState, form
   if (later) return { status: "error", message: `Version ${later.version} already starts on ${later.effectiveFrom!.toISOString().slice(0, 10)}. A new version must start after it.` };
   const clash = await overlapMessage(ctx.organizationId, version.policyId, versionId, { rank: version.rank, effectiveFrom, scopes: version.scopes as SickPolicyScope[] });
   if (clash) return { status: "error", message: clash };
+  const unchecked = await missingPolicyCheck(prisma, { organizationId: ctx.organizationId, kind: "SICK_POLICY", versionId });
+  if (unchecked) return { status: "error", message: unchecked };
 
   const metadata = await getAuditRequestMetadata(formData);
   const done = await prisma.$transaction(async (tx) => {
     const moved = await tx.sickPolicyVersion.updateMany({
-      where: { id: versionId, status: "DRAFT" },
+      // Exactly the draft that was read above, so a change in between is never activated unseen.
+      where: { id: versionId, status: "DRAFT", updatedAt: version.updatedAt },
       data: { status: "ACTIVATED", effectiveFrom: new Date(`${effectiveFrom}T00:00:00Z`), changeNote, activatedByUserId: ctx.userId, activatedAt: new Date() },
     });
     if (moved.count !== 1) return false;
@@ -448,7 +453,7 @@ export async function activateSickPolicyVersion(_previous: SickPolicyState, form
     });
     return true;
   });
-  if (!done) return { status: "success", message: "This version is already activated." };
+  if (!done) return { status: "error", message: "This draft changed while you were activating it. Refresh the page and check it again." };
   revalidate(version.policyId);
   return {
     status: "success",

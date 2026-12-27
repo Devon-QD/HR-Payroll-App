@@ -26,13 +26,21 @@ describe("relationships and precedence", () => {
     expect(officer(org, "leave.sick")).toBe("adm");
     expect(officer(org, "leave.vacation")).toBe("sup");
   });
-  it("prefers the person, then position, classification, nearest department, location, organisation", () => {
-    const order = [["ORGANIZATION", null, "gm"], ["LOCATION", "tt", "adm"], ["DEPARTMENT", "finance", "fin"], ["DEPARTMENT", "accounts", "sup"], ["CLASSIFICATION", "officer", "adm"], ["POSITION", "ao1", "gm"], ["EMPLOYEE", "e-ao1", "fin"]] as const;
-    const org = makeOrg();
+  it("prefers the person, then position, employment profile, classification, nearest department, location, organisation", () => {
+    const order = [["ORGANIZATION", null, "gm"], ["LOCATION", "tt", "adm"], ["DEPARTMENT", "finance", "fin"], ["DEPARTMENT", "accounts", "sup"], ["CLASSIFICATION", "officer", "adm"], ["PROFILE", "contract", "fin"], ["POSITION", "ao1", "gm"], ["EMPLOYEE", "e-ao1", "fin"]] as const;
+    const org = makeOrg((o) => { o.employees.get("e-ao1")!.profileId = "contract"; });
     for (const [scopeType, scopeId, targetPositionId] of order) {
       org.rules.unshift(rule({ contextCode: "leave", scopeType, scopeId, targetPositionId }));
       expect(officer(org, "leave.vacation")).toBe(targetPositionId);
     }
+  });
+  it("a rule for an employment profile reaches only the people under it", () => {
+    const org = makeOrg((o) => {
+      o.employees.get("e-ao1")!.profileId = "contract";
+      o.rules.push(rule({ contextCode: "leave", scopeType: "PROFILE", scopeId: "contract", targetPositionId: "gm" }));
+    });
+    expect(officer(org, "leave.vacation", "ao1")).toBe("gm");
+    expect(officer(org, "leave.vacation", "ao2")).toBe("fin");
   });
   it("keeps a specific leave rule when only the everyday manager changes", () => {
     const org = makeOrg((o) => o.rules.push(rule({ contextCode: "leave.sick", scopeType: "ORGANIZATION", targetPositionId: "adm" }), rule({ contextCode: "administrative", scopeType: "EMPLOYEE", scopeId: "e-ao1", targetPositionId: "fin" })));

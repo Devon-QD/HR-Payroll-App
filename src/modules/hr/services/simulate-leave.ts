@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { formatDisplayDate } from "@/src/lib/format";
 import { getLeaveEventVersions } from "@/src/modules/hr/data/leave-event-access";
 import { getOrganizationHolidayDatesInRange } from "@/src/modules/hr/data/get-organization-holidays";
-import { checkLeaveOffered, getProfileAssignments, profileAmountSelect, toProfileAmount } from "@/src/modules/hr/data/get-leave-terms";
+import { checkLeaveOffered, getLeaveOfferExceptions, getProfileAssignments, profileAmountSelect, toProfileAmount } from "@/src/modules/hr/data/get-leave-terms";
 import { calculateContractLeaveEntitlementDays, serviceMonthsFor } from "@/src/modules/hr/lib/contract-leave-entitlement";
 import { leaveTermsOn, type ProfileAssignmentInUse } from "@/src/modules/hr/lib/employment-profile";
 import { leaveClashMessage } from "@/src/modules/hr/lib/leave-day-clash";
@@ -107,7 +107,7 @@ async function run(tx: Tx, organizationId: string, input: SimulationInput) {
       select: { id: true, version: true, status: true, profile: { select: { id: true, name: true } }, leave: { select: { leaveTypeId: true, isOffered: true, displayName: true, helpText: true, sortOrder: true } }, amounts: { orderBy: { sortOrder: "asc" }, select: profileAmountSelect } },
     });
     if (!version) throw new SimulationRefused("That version no longer exists. Refresh the page.");
-    assignments = [{ profileId: version.profile.id, profileName: version.profile.name, startsOn: ALWAYS, endsOn: null, versions: [{ id: version.id, version: version.version, effectiveFrom: ALWAYS, leave: version.leave, amounts: version.amounts.map(toProfileAmount) }] }];
+    assignments = [{ exceptions: subject.kind === "PERSON" ? await getLeaveOfferExceptions(contract.employeeId, tx) : [], profileId: version.profile.id, profileName: version.profile.name, startsOn: ALWAYS, endsOn: null, versions: [{ id: version.id, version: version.version, effectiveFrom: ALWAYS, leave: version.leave, amounts: version.amounts.map(toProfileAmount) }] }];
     if (version.status === "DRAFT") warnings.push(`"${version.profile.name}" version ${version.version} is a draft. Nobody is under it yet.`);
   }
   assumeGrants.assignments = assignments;

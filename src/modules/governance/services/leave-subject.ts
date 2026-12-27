@@ -43,6 +43,7 @@ export const leaveSubject: WorkflowSubject = {
         // An event in force makes the name of the leave private, as in getPrivateLeaveTypeIds.
         leaveType: { select: { name: true, category: true, isPaid: true, eventVersions: { where: { status: "ACTIVATED" }, select: { id: true }, take: 1 } } },
         employee: { select: { firstName: true, lastName: true, departmentId: true, user: { select: { id: true } } } },
+        injuryReport: { select: { status: true } },
         _count: { select: { attachments: true } },
       },
     });
@@ -71,6 +72,7 @@ export const leaveSubject: WorkflowSubject = {
         ...leaveRuleFacts(checked, days),
         hasDocument: r._count.attachments > 0 || r.physicalDocumentReceivedAt != null,
         isPaid: r.leaveType.isPaid,
+        workInjury: r.injuryReport != null && r.injuryReport.status !== "NOT_WORK",
         overlapping: colleagues.length,
         belowMinimumStaffing: staffing.belowMinimum,
         noticeDays: dayNumber(r.startDate) - dayNumber(r.submittedAt ?? r.createdAt),

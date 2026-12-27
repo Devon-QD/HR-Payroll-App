@@ -262,7 +262,9 @@ export type LeaveTypeCategory = (typeof LeaveTypeCategory)[keyof typeof LeaveTyp
 export const LeaveOverrideKind = {
   MOVE_TO_CONTRACT: 'MOVE_TO_CONTRACT',
   WAIVE_WAITING_PERIOD: 'WAIVE_WAITING_PERIOD',
-  KEEP_AT_CONTRACT_END: 'KEEP_AT_CONTRACT_END'
+  KEEP_AT_CONTRACT_END: 'KEEP_AT_CONTRACT_END',
+  OFFER_LEAVE: 'OFFER_LEAVE',
+  EXTRA_DAYS: 'EXTRA_DAYS'
 } as const
 
 export type LeaveOverrideKind = (typeof LeaveOverrideKind)[keyof typeof LeaveOverrideKind]
@@ -1983,3 +1985,30 @@ export const PolicySourceStatus = {
 } as const
 
 export type PolicySourceStatus = (typeof PolicySourceStatus)[keyof typeof PolicySourceStatus]
+
+
+export const PolicyVersionKind = {
+  EMPLOYMENT_PROFILE: 'EMPLOYMENT_PROFILE',
+  LEAVE_EVENTS: 'LEAVE_EVENTS',
+  SICK_POLICY: 'SICK_POLICY'
+} as const
+
+export type PolicyVersionKind = (typeof PolicyVersionKind)[keyof typeof PolicyVersionKind]
+
+
+export const PolicyCheckStatus = {
+  WAITING: 'WAITING',
+  APPROVED: 'APPROVED',
+  SENT_BACK: 'SENT_BACK'
+} as const
+
+export type PolicyCheckStatus = (typeof PolicyCheckStatus)[keyof typeof PolicyCheckStatus]
+
+
+export const WorkInjuryStatus = {
+  REPORTED: 'REPORTED',
+  CONFIRMED: 'CONFIRMED',
+  NOT_WORK: 'NOT_WORK'
+} as const
+
+export type WorkInjuryStatus = (typeof WorkInjuryStatus)[keyof typeof WorkInjuryStatus]

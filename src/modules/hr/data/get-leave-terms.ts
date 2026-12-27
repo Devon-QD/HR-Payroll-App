@@ -1,7 +1,7 @@
 import type { EmploymentProfileAmount, Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { formatDisplayDate } from "@/src/lib/format";
-import { leaveTermsOn, type ProfileAssignmentInUse } from "@/src/modules/hr/lib/employment-profile";
+import { leaveTermsOn, type LeaveOfferException, type ProfileAssignmentInUse } from "@/src/modules/hr/lib/employment-profile";
 import type { ProfileAmount } from "@/src/modules/hr/lib/profile-amount";
 
 type Db = Prisma.TransactionClient | typeof prisma;
@@ -34,6 +34,12 @@ export function toProfileAmount(row: Pick<EmploymentProfileAmount, keyof typeof 
   };
 }
 
+/** Leave HR lets one person have although their profile does not offer it. It only ever adds. */
+export async function getLeaveOfferExceptions(employeeId: string, db: Db = prisma): Promise<LeaveOfferException[]> {
+  const rows = await db.leaveOverride.findMany({ where: { employeeId, kind: "OFFER_LEAVE" }, orderBy: { createdAt: "asc" }, select: { leaveTypeId: true, effectiveFrom: true, effectiveTo: true } });
+  return rows.map((row) => ({ leaveTypeId: row.leaveTypeId, from: row.effectiveFrom && iso(row.effectiveFrom), to: row.effectiveTo && iso(row.effectiveTo) }));
+}
+
 /** A person's profile assignments with the activated versions of each. Empty: no profile. */
 export async function getProfileAssignments(employeeId: string, db: Db = prisma): Promise<ProfileAssignmentInUse[]> {
   const rows = await db.employeeProfileAssignment.findMany({
@@ -60,7 +66,10 @@ export async function getProfileAssignments(employeeId: string, db: Db = prisma)
       },
     },
   });
+  if (rows.length === 0) return [];
+  const exceptions = await getLeaveOfferExceptions(employeeId, db);
   return rows.map((row) => ({
+    exceptions,
     profileId: row.profileId,
     profileName: row.profile.name,
     startsOn: iso(row.startsOn),

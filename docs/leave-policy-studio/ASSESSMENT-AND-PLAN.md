@@ -117,6 +117,15 @@ Staging check 2026-12-27: `e2e/staging-leave-events.spec.ts` passed, with the le
 - Files run in name order, so run `staging-leave-no-double` in a run of its own: the profiles spec renames the test employee's leave until midnight.
 - `staging-plan-leave` still fails, as it has since v0.183.0: it plans vacation inside the 11-month wait, which is refused. The spec needs new dates.
 
+## 5h. Step 8 as built (v0.278.0)
+
+- **Routes per profile.** The existing engine has one more scope, "Employment profile", between position and classification. Nobody's route changes until HR sets one. A profile named by a route can't be archived or deleted.
+- **Exceptions.** `hr.leave_overrides` gains an authorising officer, dates, a document, and two kinds: `EXTRA_DAYS` (an adjustment on one running balance, reversed on delete) and `OFFER_LEAVE` (leave outside the profile, from a day). Earlier rows are untouched. Nobody records or authorises their own.
+- **Different days every year for one person** stay on the contract, where they are set today. They are not stored a second time.
+- **Second check.** `hr.policy_version_checks` holds a yes or no on one draft as it stood (`versionStamp` = the draft's `updatedAt`). Anyone who wrote on the draft can't give it. Off until Leave rules switches it on. It is not an approval workflow: it only allows or refuses Activate.
+- **Work injury.** `hr.leave_injury_reports`, apart from the request, so officers never load it. HR records an answer; pay, days and leave type stay as they are. Workflow Studio can use "Sick leave reported as a possible work injury" as a condition.
+- **Sick documents.** A Leave rules setting keeps them between the employee and HR. On by default for officers, as before.
+
 ## 6. Rolling back
 
 A step can be switched off by ending its assignments: without a profile the app behaves as before. The new tables are not read by payroll.

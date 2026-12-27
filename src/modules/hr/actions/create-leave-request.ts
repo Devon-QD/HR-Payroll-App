@@ -60,6 +60,9 @@ import {
   BOARD_NOT_HR_MANAGED_MESSAGE,
   isHrManagedWorkforce,
 } from "@/src/modules/hr/lib/hr-managed-workforce";
+import { NotificationSeverity } from "@/generated/prisma/client";
+import { findUsersWithPermission } from "@/src/modules/hr/data/find-users-with-permission";
+import { createSystemNotification } from "@/src/modules/notifications/services/create-system-notification";
 
 export type LeaveRequestFormState = {
   status: "idle" | "error";
@@ -212,6 +215,9 @@ export async function createLeaveRequest(
   const reason = nullableText(formData, "reason");
   const employeeComment = nullableText(formData, "employeeComment");
   const historicalRecord = formData.get("historicalRecord") === "on";
+  const workInjury = formData.get("workInjury") === "yes";
+  const injuryDetails = workInjury ? (nullableText(formData, "injuryDetails")?.slice(0, 2000) ?? null) : null;
+  let injuryReported = false;
   const resubmitOfLeaveRequestId = nullableText(formData, "resubmitOfLeaveRequestId");
   // Leave given for an event: private, so it goes only to its own table.
   const event = {
@@ -737,6 +743,13 @@ export async function createLeaveRequest(
         });
       }
 
+      // Said with sick leave only, and kept out of the request itself: the
+      // officers deciding never read it.
+      if (workInjury && created.leaveType.category === "SICK") {
+        await transaction.leaveInjuryReport.create({ data: { leaveRequestId: created.id, details: injuryDetails, reportedByUserId: actorUser.id } });
+        injuryReported = true;
+      }
+
       if (attachmentFile) {
         const stored = await storeLeaveAttachmentFile({
           employee: targetEmployee,
@@ -927,6 +940,26 @@ export async function createLeaveRequest(
 
       return created;
     }, { maxWait: 10_000, timeout: 30_000 });
+
+    if (injuryReported) {
+      try {
+        const hr = (await findUsersWithPermission(targetEmployee.organizationId, "leave.manage")).filter((user) => user.id !== actorUser.id);
+        if (hr.length > 0) {
+          await createSystemNotification({
+            title: "Leave needs HR to look at it",
+            message: `Leave ${leaveRequest.requestNumber ?? "request"} has a private note for HR.`,
+            severity: NotificationSeverity.INFORMATION,
+            moduleKey: "hr",
+            actionUrl: `/people/leave/${leaveRequest.id}`,
+            relatedType: "LeaveRequest",
+            relatedId: leaveRequest.id,
+            recipients: hr.map((user) => ({ userId: user.id, email: user.email, name: `${user.firstName} ${user.lastName}` })),
+          });
+        }
+      } catch (error) {
+        console.error("The leave was sent, but HR could not be told of the private note:", error);
+      }
+    }
 
     if (!historicalRecord) {
       await afterLeaveChange({

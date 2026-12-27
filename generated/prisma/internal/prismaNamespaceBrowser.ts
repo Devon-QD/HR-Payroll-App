@@ -349,7 +349,9 @@ export const ModelName = {
   EmploymentProfileAmount: 'EmploymentProfileAmount',
   EmployeeProfileAssignment: 'EmployeeProfileAssignment',
   PolicySource: 'PolicySource',
-  PolicySourceLink: 'PolicySourceLink'
+  PolicySourceLink: 'PolicySourceLink',
+  PolicyVersionCheck: 'PolicyVersionCheck',
+  LeaveInjuryReport: 'LeaveInjuryReport'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1126,6 +1128,13 @@ export const LeaveOverrideScalarFieldEnum = {
   takenOffSource: 'takenOffSource',
   reason: 'reason',
   authority: 'authority',
+  authorisedByUserId: 'authorisedByUserId',
+  effectiveFrom: 'effectiveFrom',
+  effectiveTo: 'effectiveTo',
+  fileStorageKey: 'fileStorageKey',
+  fileName: 'fileName',
+  fileMimeType: 'fileMimeType',
+  fileSize: 'fileSize',
   recordedByUserId: 'recordedByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -6577,6 +6586,39 @@ export const PolicySourceLinkScalarFieldEnum = {
 } as const
 
 export type PolicySourceLinkScalarFieldEnum = (typeof PolicySourceLinkScalarFieldEnum)[keyof typeof PolicySourceLinkScalarFieldEnum]
+
+
+export const PolicyVersionCheckScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  kind: 'kind',
+  versionId: 'versionId',
+  versionStamp: 'versionStamp',
+  status: 'status',
+  requestNote: 'requestNote',
+  requestedByUserId: 'requestedByUserId',
+  requestedAt: 'requestedAt',
+  decidedByUserId: 'decidedByUserId',
+  decidedAt: 'decidedAt',
+  decisionNote: 'decisionNote'
+} as const
+
+export type PolicyVersionCheckScalarFieldEnum = (typeof PolicyVersionCheckScalarFieldEnum)[keyof typeof PolicyVersionCheckScalarFieldEnum]
+
+
+export const LeaveInjuryReportScalarFieldEnum = {
+  id: 'id',
+  leaveRequestId: 'leaveRequestId',
+  status: 'status',
+  details: 'details',
+  reportedByUserId: 'reportedByUserId',
+  reportedAt: 'reportedAt',
+  decidedByUserId: 'decidedByUserId',
+  decidedAt: 'decidedAt',
+  decisionNote: 'decisionNote'
+} as const
+
+export type LeaveInjuryReportScalarFieldEnum = (typeof LeaveInjuryReportScalarFieldEnum)[keyof typeof LeaveInjuryReportScalarFieldEnum]
 
 
 export const SortOrder = {

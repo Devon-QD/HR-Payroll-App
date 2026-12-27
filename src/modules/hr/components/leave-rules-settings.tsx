@@ -395,6 +395,29 @@ function UseOrLose({ settings }: { settings: LeaveForfeitureSettings }) {
   );
 }
 
+/** One yes or no, saved on its own. */
+function SwitchRule({ section, name, title, label, help, on }: { section: string; name: "secondCheck" | "officersSeeSickDocuments"; title: string; label: string; help: string; on: boolean }) {
+  const [state, action, pending] = useKeepValuesFormAction(saveLeaveRules, idle);
+  useResult(state);
+  return (
+    <form onSubmit={action} className="space-y-4" data-testid={`leave-rules-${section}-form`}>
+      <input type="hidden" name="section" value={section} />
+      <SectionHeading>{title}</SectionHeading>
+      <label className="flex items-start gap-3">
+        <input type="checkbox" name={name} defaultChecked={on} className="mt-1 size-4" />
+        <span>
+          <span className="block text-sm font-medium">{label}</span>
+          <span className="mt-1 block text-xs text-muted-foreground">{help}</span>
+        </span>
+      </label>
+      <Button type="submit" disabled={pending}>
+        <Save />
+        {pending ? "Saving…" : "Save"}
+      </Button>
+    </form>
+  );
+}
+
 export function LeaveRulesSettingsPanel({
   rules,
   forfeiture,
@@ -414,6 +437,26 @@ export function LeaveRulesSettingsPanel({
       </section>
       <section className="rounded-xl border border-border bg-card p-5">
         <AbsenceGapRule rules={rules} />
+      </section>
+      <section className="rounded-xl border border-border bg-card p-5">
+        <SwitchRule
+          section="medical"
+          name="officersSeeSickDocuments"
+          title="Medical documents"
+          label="Officers deciding sick leave can open its documents"
+          help="Untick to keep medical certificates between the employee and HR. Officers still see that a document is on file."
+          on={rules.officersSeeSickDocuments}
+        />
+      </section>
+      <section className="rounded-xl border border-border bg-card p-5">
+        <SwitchRule
+          section="checks"
+          name="secondCheck"
+          title="Second check on policy changes"
+          label="Someone else checks a new version before it is activated"
+          help="For employment profiles, events and sick leave policies. At least two people must manage leave. Versions already in force are not affected."
+          on={rules.secondCheck}
+        />
       </section>
       <WaitingPeriods leaveTypes={leaveTypes} />
       <section className="rounded-xl border border-border bg-card p-5">
