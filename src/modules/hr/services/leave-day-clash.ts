@@ -29,7 +29,7 @@ export async function findLeaveClash(db: Db, input: LeaveDaysInput): Promise<Lea
       status: true,
       startDate: true,
       endDate: true,
-      leaveType: { select: { name: true, category: true } },
+      leaveType: { select: { name: true, category: true, eventVersions: { where: { status: "ACTIVATED" }, take: 1, select: { id: true } } } },
       employee: { select: { firstName: true, lastName: true } },
     },
   });
@@ -42,6 +42,7 @@ export async function findLeaveClash(db: Db, input: LeaveDaysInput): Promise<Lea
     endDate: row.endDate,
     leaveTypeName: row.leaveType.name,
     leaveTypeCategory: row.leaveType.category,
+    isPrivate: row.leaveType.eventVersions?.length > 0,
     employeeName: `${row.employee.firstName} ${row.employee.lastName}`.trim(),
   };
 }

@@ -238,7 +238,7 @@ export const settingsGroups: readonly SettingsGroup[] = [
       {
         label: "Leave types",
         description:
-          "Leave categories, balance rules, and supporting-document requirements.",
+          "Leave categories, balances, documents, and the events a leave is given for.",
         href: "/people/leave/types",
         icon: Layers,
         anyOf: LEAVE_MANAGE,

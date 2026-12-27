@@ -63,6 +63,7 @@ export default async function NewOnBehalfLeaveRequestPage({
       organizationId: user.organizationId,
       mode: "onBehalf",
       includeNotOffered: scope.kind === "all",
+      includeEventHistory: scope.kind === "all",
     });
 
     if (!data) {

@@ -678,6 +678,9 @@ export const ModelName = {
   SickCaseDocument: 'SickCaseDocument',
   SickPayCharge: 'SickPayCharge',
   SickNisClaim: 'SickNisClaim',
+  LeaveEventVersion: 'LeaveEventVersion',
+  LeaveEventKind: 'LeaveEventKind',
+  LeaveRequestEvent: 'LeaveRequestEvent',
   EmploymentProfile: 'EmploymentProfile',
   EmploymentProfileVersion: 'EmploymentProfileVersion',
   EmploymentProfileLeave: 'EmploymentProfileLeave',
@@ -697,7 +700,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "organizationHoliday" | "user" | "userHomeLayout" | "kindNote" | "userReportMark" | "userSession" | "userMfaFactor" | "userMfaRecoveryCode" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "backupRun" | "operationHold" | "numberingSequence" | "moduleStatus" | "department" | "departmentName" | "departmentAssetRole" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveOverride" | "leavePlanDraft" | "leaveRequest" | "leaveChangeRequest" | "dutySignOff" | "absenceNotice" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "leaveDocumentKind" | "leaveDocumentRule" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "contractSalaryStep" | "employeeJobChange" | "probationPlan" | "probationReview" | "employmentProbationDecision" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "allowanceCategoryTaxRevision" | "employmentContractAllowance" | "storedFile" | "employeeProfilePhoto" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateVersion" | "lifecycleDocument" | "employeeLifecycleTemplateTask" | "employeeRegistration" | "employeePreviousPeriod" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "exitAssetItem" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeeTd1Revision" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "payrollSuspension" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "finalPay" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payEngineJob" | "timeSheet" | "timeEntry" | "payRun" | "payslip" | "payrollLineItem" | "employeePayrollStanding" | "backPayDecision" | "nisBenefitOffset" | "td4EmployeeYear" | "td4Certificate" | "td4EmployerFiling" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "phoneAlertKey" | "phoneAlertDevice" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetMaintenance" | "assetMaintenanceSchedule" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine" | "workflowDefinition" | "workflowDefinitionStep" | "workflowInstance" | "workflowTask" | "workflowEvent" | "workflowDelegation" | "workflowApproverOverride" | "workflowBackupApprover" | "expenseCategory" | "expenseClaim" | "announcement" | "announcementVersion" | "announcementAttachment" | "announcementRecipient" | "announcementAcknowledgement" | "announcementReminder" | "employeeWorkLocation" | "inboxItemState" | "userNotificationPreference" | "helpDeskTicket" | "helpDeskMessage" | "helpDeskTicketRead" | "messageConversation" | "messageConversationKey" | "messageParticipant" | "userArchive" | "userDeletedItem" | "directMessage" | "employeeEmergencyContact" | "employeeChangeRequest" | "recordDraft" | "recordComment" | "assetAccessGrant" | "assetCountSnapshot" | "systemHealthCheck" | "policy" | "policyVersion" | "policySignature" | "policyQuizAttempt" | "policyQuestion" | "policyCampaign" | "policyRequest" | "employmentContractSignature" | "employeeCase" | "employeeCaseEntry" | "approvalPolicyVersion" | "appraisalTemplate" | "appraisalTemplateSection" | "appraisalTemplateQuestion" | "appraisalRound" | "positionJobDescriptionFile" | "assetManagementGroup" | "assetGroupMember" | "assetCategoryDefinition" | "assetFieldDefinition" | "assetClassification" | "locationName" | "locationAlias" | "locationRedirect" | "employmentModel" | "employmentFieldDefinition" | "employmentRecord" | "employmentFieldValue" | "employmentConfigVersion" | "employmentRegisterUserView" | "numberingSchemeVersion" | "numberingCounter" | "numberIssuance" | "registryReferenceType" | "registryDestination" | "registryCategory" | "registryRecord" | "registryImportBatch" | "registryExpenditure" | "registryDocumentTemplate" | "registryApiKey" | "registrySavedView" | "registryCorrespondence" | "registryMeeting" | "registryDecision" | "registryRequisition" | "registryRequisitionLine" | "registryApprovalStep" | "registryAction" | "registryLink" | "registryRecordActivity" | "registryRecordAttachment" | "jobClassification" | "relationshipType" | "governanceRule" | "signingAuthority" | "authorityGroup" | "authorityGroupMember" | "authorityCoverageRequirement" | "workflowTemplate" | "workflowDecision" | "governanceOutbox" | "inventoryCategory" | "inventoryFieldDefinition" | "inventoryUnit" | "inventoryItem" | "inventoryItemUnit" | "inventoryItemDocument" | "inventorySupplier" | "inventoryItemSupplier" | "inventoryCompatibility" | "inventoryLocationSetting" | "inventoryBatch" | "inventoryBalance" | "inventoryTransaction" | "inventoryTransactionLine" | "inventoryTransactionDocument" | "inventoryReorderPolicy" | "inventorySequence" | "inventoryStocktake" | "inventoryStocktakeLine" | "inventoryRequest" | "inventoryRequestLine" | "inventoryReservation" | "sickPayClass" | "collectiveAgreement" | "sickPolicy" | "sickPolicyVersion" | "sickPolicyScope" | "sickPolicyStage" | "sickCase" | "sickCaseEvent" | "sickCasePeriod" | "sickCaseDecision" | "sickCaseDocument" | "sickPayCharge" | "sickNisClaim" | "employmentProfile" | "employmentProfileVersion" | "employmentProfileLeave" | "employeeProfileAssignment"
+    modelProps: "organization" | "organizationHoliday" | "user" | "userHomeLayout" | "kindNote" | "userReportMark" | "userSession" | "userMfaFactor" | "userMfaRecoveryCode" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "backupRun" | "operationHold" | "numberingSequence" | "moduleStatus" | "department" | "departmentName" | "departmentAssetRole" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveOverride" | "leavePlanDraft" | "leaveRequest" | "leaveChangeRequest" | "dutySignOff" | "absenceNotice" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "leaveDocumentKind" | "leaveDocumentRule" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "contractSalaryStep" | "employeeJobChange" | "probationPlan" | "probationReview" | "employmentProbationDecision" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "allowanceCategoryTaxRevision" | "employmentContractAllowance" | "storedFile" | "employeeProfilePhoto" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateVersion" | "lifecycleDocument" | "employeeLifecycleTemplateTask" | "employeeRegistration" | "employeePreviousPeriod" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "exitAssetItem" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeeTd1Revision" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "payrollSuspension" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "finalPay" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payEngineJob" | "timeSheet" | "timeEntry" | "payRun" | "payslip" | "payrollLineItem" | "employeePayrollStanding" | "backPayDecision" | "nisBenefitOffset" | "td4EmployeeYear" | "td4Certificate" | "td4EmployerFiling" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "phoneAlertKey" | "phoneAlertDevice" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetMaintenance" | "assetMaintenanceSchedule" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine" | "workflowDefinition" | "workflowDefinitionStep" | "workflowInstance" | "workflowTask" | "workflowEvent" | "workflowDelegation" | "workflowApproverOverride" | "workflowBackupApprover" | "expenseCategory" | "expenseClaim" | "announcement" | "announcementVersion" | "announcementAttachment" | "announcementRecipient" | "announcementAcknowledgement" | "announcementReminder" | "employeeWorkLocation" | "inboxItemState" | "userNotificationPreference" | "helpDeskTicket" | "helpDeskMessage" | "helpDeskTicketRead" | "messageConversation" | "messageConversationKey" | "messageParticipant" | "userArchive" | "userDeletedItem" | "directMessage" | "employeeEmergencyContact" | "employeeChangeRequest" | "recordDraft" | "recordComment" | "assetAccessGrant" | "assetCountSnapshot" | "systemHealthCheck" | "policy" | "policyVersion" | "policySignature" | "policyQuizAttempt" | "policyQuestion" | "policyCampaign" | "policyRequest" | "employmentContractSignature" | "employeeCase" | "employeeCaseEntry" | "approvalPolicyVersion" | "appraisalTemplate" | "appraisalTemplateSection" | "appraisalTemplateQuestion" | "appraisalRound" | "positionJobDescriptionFile" | "assetManagementGroup" | "assetGroupMember" | "assetCategoryDefinition" | "assetFieldDefinition" | "assetClassification" | "locationName" | "locationAlias" | "locationRedirect" | "employmentModel" | "employmentFieldDefinition" | "employmentRecord" | "employmentFieldValue" | "employmentConfigVersion" | "employmentRegisterUserView" | "numberingSchemeVersion" | "numberingCounter" | "numberIssuance" | "registryReferenceType" | "registryDestination" | "registryCategory" | "registryRecord" | "registryImportBatch" | "registryExpenditure" | "registryDocumentTemplate" | "registryApiKey" | "registrySavedView" | "registryCorrespondence" | "registryMeeting" | "registryDecision" | "registryRequisition" | "registryRequisitionLine" | "registryApprovalStep" | "registryAction" | "registryLink" | "registryRecordActivity" | "registryRecordAttachment" | "jobClassification" | "relationshipType" | "governanceRule" | "signingAuthority" | "authorityGroup" | "authorityGroupMember" | "authorityCoverageRequirement" | "workflowTemplate" | "workflowDecision" | "governanceOutbox" | "inventoryCategory" | "inventoryFieldDefinition" | "inventoryUnit" | "inventoryItem" | "inventoryItemUnit" | "inventoryItemDocument" | "inventorySupplier" | "inventoryItemSupplier" | "inventoryCompatibility" | "inventoryLocationSetting" | "inventoryBatch" | "inventoryBalance" | "inventoryTransaction" | "inventoryTransactionLine" | "inventoryTransactionDocument" | "inventoryReorderPolicy" | "inventorySequence" | "inventoryStocktake" | "inventoryStocktakeLine" | "inventoryRequest" | "inventoryRequestLine" | "inventoryReservation" | "sickPayClass" | "collectiveAgreement" | "sickPolicy" | "sickPolicyVersion" | "sickPolicyScope" | "sickPolicyStage" | "sickCase" | "sickCaseEvent" | "sickCasePeriod" | "sickCaseDecision" | "sickCaseDocument" | "sickPayCharge" | "sickNisClaim" | "leaveEventVersion" | "leaveEventKind" | "leaveRequestEvent" | "employmentProfile" | "employmentProfileVersion" | "employmentProfileLeave" | "employeeProfileAssignment"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -21495,6 +21498,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    LeaveEventVersion: {
+      payload: Prisma.$LeaveEventVersionPayload<ExtArgs>
+      fields: Prisma.LeaveEventVersionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LeaveEventVersionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveEventVersionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LeaveEventVersionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveEventVersionPayload>
+        }
+        findFirst: {
+          args: Prisma.LeaveEventVersionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveEventVersionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LeaveEventVersionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveEventVersionPayload>
+        }
+        findMany: {
+          args: Prisma.LeaveEventVersionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveEventVersionPayload>[]
+        }
+        create: {
+          args: Prisma.LeaveEventVersionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveEventVersionPayload>
+        }
+        createMany: {
+          args: Prisma.LeaveEventVersionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LeaveEventVersionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveEventVersionPayload>[]
+        }
+        delete: {
+          args: Prisma.LeaveEventVersionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveEventVersionPayload>
+        }
+        update: {
+          args: Prisma.LeaveEventVersionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveEventVersionPayload>
+        }
+        deleteMany: {
+          args: Prisma.LeaveEventVersionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LeaveEventVersionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LeaveEventVersionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveEventVersionPayload>[]
+        }
+        upsert: {
+          args: Prisma.LeaveEventVersionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveEventVersionPayload>
+        }
+        aggregate: {
+          args: Prisma.LeaveEventVersionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLeaveEventVersion>
+        }
+        groupBy: {
+          args: Prisma.LeaveEventVersionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LeaveEventVersionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LeaveEventVersionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LeaveEventVersionCountAggregateOutputType> | number
+        }
+      }
+    }
+    LeaveEventKind: {
+      payload: Prisma.$LeaveEventKindPayload<ExtArgs>
+      fields: Prisma.LeaveEventKindFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LeaveEventKindFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveEventKindPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LeaveEventKindFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveEventKindPayload>
+        }
+        findFirst: {
+          args: Prisma.LeaveEventKindFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveEventKindPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LeaveEventKindFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveEventKindPayload>
+        }
+        findMany: {
+          args: Prisma.LeaveEventKindFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveEventKindPayload>[]
+        }
+        create: {
+          args: Prisma.LeaveEventKindCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveEventKindPayload>
+        }
+        createMany: {
+          args: Prisma.LeaveEventKindCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LeaveEventKindCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveEventKindPayload>[]
+        }
+        delete: {
+          args: Prisma.LeaveEventKindDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveEventKindPayload>
+        }
+        update: {
+          args: Prisma.LeaveEventKindUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveEventKindPayload>
+        }
+        deleteMany: {
+          args: Prisma.LeaveEventKindDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LeaveEventKindUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LeaveEventKindUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveEventKindPayload>[]
+        }
+        upsert: {
+          args: Prisma.LeaveEventKindUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveEventKindPayload>
+        }
+        aggregate: {
+          args: Prisma.LeaveEventKindAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLeaveEventKind>
+        }
+        groupBy: {
+          args: Prisma.LeaveEventKindGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LeaveEventKindGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LeaveEventKindCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LeaveEventKindCountAggregateOutputType> | number
+        }
+      }
+    }
+    LeaveRequestEvent: {
+      payload: Prisma.$LeaveRequestEventPayload<ExtArgs>
+      fields: Prisma.LeaveRequestEventFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LeaveRequestEventFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveRequestEventPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LeaveRequestEventFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveRequestEventPayload>
+        }
+        findFirst: {
+          args: Prisma.LeaveRequestEventFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveRequestEventPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LeaveRequestEventFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveRequestEventPayload>
+        }
+        findMany: {
+          args: Prisma.LeaveRequestEventFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveRequestEventPayload>[]
+        }
+        create: {
+          args: Prisma.LeaveRequestEventCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveRequestEventPayload>
+        }
+        createMany: {
+          args: Prisma.LeaveRequestEventCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LeaveRequestEventCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveRequestEventPayload>[]
+        }
+        delete: {
+          args: Prisma.LeaveRequestEventDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveRequestEventPayload>
+        }
+        update: {
+          args: Prisma.LeaveRequestEventUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveRequestEventPayload>
+        }
+        deleteMany: {
+          args: Prisma.LeaveRequestEventDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LeaveRequestEventUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LeaveRequestEventUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveRequestEventPayload>[]
+        }
+        upsert: {
+          args: Prisma.LeaveRequestEventUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeaveRequestEventPayload>
+        }
+        aggregate: {
+          args: Prisma.LeaveRequestEventAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLeaveRequestEvent>
+        }
+        groupBy: {
+          args: Prisma.LeaveRequestEventGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LeaveRequestEventGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LeaveRequestEventCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LeaveRequestEventCountAggregateOutputType> | number
+        }
+      }
+    }
     EmploymentProfile: {
       payload: Prisma.$EmploymentProfilePayload<ExtArgs>
       fields: Prisma.EmploymentProfileFieldRefs
@@ -27711,6 +27936,59 @@ export const SickNisClaimScalarFieldEnum = {
 export type SickNisClaimScalarFieldEnum = (typeof SickNisClaimScalarFieldEnum)[keyof typeof SickNisClaimScalarFieldEnum]
 
 
+export const LeaveEventVersionScalarFieldEnum = {
+  id: 'id',
+  leaveTypeId: 'leaveTypeId',
+  version: 'version',
+  status: 'status',
+  effectiveFrom: 'effectiveFrom',
+  changeNote: 'changeNote',
+  approversSeeDetails: 'approversSeeDetails',
+  createdByUserId: 'createdByUserId',
+  activatedByUserId: 'activatedByUserId',
+  activatedAt: 'activatedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LeaveEventVersionScalarFieldEnum = (typeof LeaveEventVersionScalarFieldEnum)[keyof typeof LeaveEventVersionScalarFieldEnum]
+
+
+export const LeaveEventKindScalarFieldEnum = {
+  id: 'id',
+  versionId: 'versionId',
+  key: 'key',
+  name: 'name',
+  helpText: 'helpText',
+  relationships: 'relationships',
+  asksEventDate: 'asksEventDate',
+  daysAllowed: 'daysAllowed',
+  dayBasis: 'dayBasis',
+  maxEvents: 'maxEvents',
+  period: 'period',
+  periodMonths: 'periodMonths',
+  startsWithinDaysBefore: 'startsWithinDaysBefore',
+  startsWithinDaysAfter: 'startsWithinDaysAfter',
+  needsDocument: 'needsDocument',
+  documentKindId: 'documentKindId',
+  sortOrder: 'sortOrder'
+} as const
+
+export type LeaveEventKindScalarFieldEnum = (typeof LeaveEventKindScalarFieldEnum)[keyof typeof LeaveEventKindScalarFieldEnum]
+
+
+export const LeaveRequestEventScalarFieldEnum = {
+  leaveRequestId: 'leaveRequestId',
+  eventKindId: 'eventKindId',
+  relationship: 'relationship',
+  eventDate: 'eventDate',
+  note: 'note',
+  createdAt: 'createdAt'
+} as const
+
+export type LeaveRequestEventScalarFieldEnum = (typeof LeaveRequestEventScalarFieldEnum)[keyof typeof LeaveRequestEventScalarFieldEnum]
+
+
 export const EmploymentProfileScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
@@ -30352,6 +30630,34 @@ export type ListEnumSickNisClaimStatusFieldRefInput<$PrismaModel> = FieldRefInpu
 
 
 /**
+ * Reference to a field of type 'LeaveEventVersionStatus'
+ */
+export type EnumLeaveEventVersionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LeaveEventVersionStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'LeaveEventVersionStatus[]'
+ */
+export type ListEnumLeaveEventVersionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LeaveEventVersionStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'LeaveEventPeriod'
+ */
+export type EnumLeaveEventPeriodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LeaveEventPeriod'>
+    
+
+
+/**
+ * Reference to a field of type 'LeaveEventPeriod[]'
+ */
+export type ListEnumLeaveEventPeriodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LeaveEventPeriod[]'>
+    
+
+
+/**
  * Reference to a field of type 'EmploymentProfileVersionStatus'
  */
 export type EnumEmploymentProfileVersionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EmploymentProfileVersionStatus'>
@@ -30810,6 +31116,9 @@ export type GlobalOmitConfig = {
   sickCaseDocument?: Prisma.SickCaseDocumentOmit
   sickPayCharge?: Prisma.SickPayChargeOmit
   sickNisClaim?: Prisma.SickNisClaimOmit
+  leaveEventVersion?: Prisma.LeaveEventVersionOmit
+  leaveEventKind?: Prisma.LeaveEventKindOmit
+  leaveRequestEvent?: Prisma.LeaveRequestEventOmit
   employmentProfile?: Prisma.EmploymentProfileOmit
   employmentProfileVersion?: Prisma.EmploymentProfileVersionOmit
   employmentProfileLeave?: Prisma.EmploymentProfileLeaveOmit

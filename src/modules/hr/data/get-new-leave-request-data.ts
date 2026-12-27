@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { getLeaveEventHistory, getLeaveEventVersions } from "@/src/modules/hr/data/leave-event-access";
 import { getLeaveRules, getWaivedWaitingPeriodLeaveTypeIds } from "@/src/modules/hr/data/get-leave-rules";
 import {
   describePersonalLeaveRule,
@@ -58,7 +59,31 @@ export type GetNewLeaveRequestDataOptions = {
   keepLeaveTypeId?: string | null;
   /** HR can record past approved leave of any type, so list what the profile leaves out too (marked, last). */
   includeNotOffered?: boolean;
+  /**
+   * The person's earlier leave for events, to show what is left of each. Only
+   * for the person and HR: a supervisor filing for someone is not told.
+   */
+  includeEventHistory?: boolean;
 };
+
+const LEAVE_TYPE_SELECT = {
+  code: true,
+  name: true,
+  category: true,
+  documentRulesMatch: true,
+  missingDocumentMode: true,
+  documentDueDays: true,
+  documentReminderDays: true,
+  allowsDocumentWaiver: true,
+  documentRules: LEAVE_DOCUMENT_RULES_SELECT,
+  minimumNoticeDays: true,
+  maximumConsecutiveDays: true,
+  requiresBalance: true,
+  allowsNegativeBalance: true,
+  chargesWeekendBetween: true,
+  waitBeforeUseMonths: true,
+  waitCountsEachYear: true,
+} as const;
 
 export async function getNewLeaveRequestData(
   options: GetNewLeaveRequestDataOptions,
@@ -135,24 +160,7 @@ export async function getNewLeaveRequestData(
           },
         },
         leaveType: {
-          select: {
-            code: true,
-            name: true,
-            category: true,
-            documentRulesMatch: true,
-            missingDocumentMode: true,
-            documentDueDays: true,
-            documentReminderDays: true,
-            allowsDocumentWaiver: true,
-            documentRules: LEAVE_DOCUMENT_RULES_SELECT,
-            minimumNoticeDays: true,
-            maximumConsecutiveDays: true,
-            requiresBalance: true,
-            allowsNegativeBalance: true,
-            chargesWeekendBetween: true,
-            waitBeforeUseMonths: true,
-            waitCountsEachYear: true,
-          },
+          select: LEAVE_TYPE_SELECT,
         },
       },
     });
@@ -317,10 +325,23 @@ export async function getNewLeaveRequestData(
     }
   }
   const dedupedBalances = balances.filter(
-    (balance) => pickedByType.get(balance.leaveTypeId) === balance && choiceFor(balance.leaveTypeId) != null,
+    (balance) =>
+      pickedByType.get(balance.leaveTypeId) === balance &&
+      // Offered below without one, even if an old balance is still there.
+      balance.leaveType.requiresBalance &&
+      choiceFor(balance.leaveTypeId) != null,
   );
-  // The profile's own order, when there is one (all 0 without).
-  dedupedBalances.sort((a, b) => choiceFor(a.leaveTypeId)!.sortOrder - choiceFor(b.leaveTypeId)!.sortOrder);
+
+  // Leave without a balance: chosen by its type, against the live contract.
+  const typesWithoutBalance = currentContract
+    ? (
+        await prisma.leaveType.findMany({
+          where: { organizationId: employee.organizationId, isActive: true, requiresBalance: false },
+          orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+          select: { id: true, ...LEAVE_TYPE_SELECT },
+        })
+      ).filter((type) => choiceFor(type.id) != null)
+    : [];
 
   // Every leave year of the live contract (open now, opened early, or not
   // opened yet) so the form can show the year a request falls in and its
@@ -489,13 +510,136 @@ export async function getNewLeaveRequestData(
   const documentContext = await loadLeaveDocumentContext({
     organizationId: employee.organizationId,
     employeeId: employee.id,
-    months: Math.max(13, ...dedupedBalances.map((balance) => historyMonthsFor(toRuleSet(balance.leaveType)))),
+    months: Math.max(13, ...[...dedupedBalances.map((balance) => balance.leaveType), ...typesWithoutBalance].map((type) => historyMonthsFor(toRuleSet(type)))),
     around: null,
     rules: leaveRules,
   });
 
+  const [eventVersions, eventHistory] = await Promise.all([
+    getLeaveEventVersions([...dedupedBalances.map((balance) => balance.leaveTypeId), ...typesWithoutBalance.map((type) => type.id)]),
+    options.mode === "self" || options.includeEventHistory ? getLeaveEventHistory(employee.id) : null,
+  ]);
+
+  const withBalance = dedupedBalances.map((balance) => {
+    const yearScoped = resolveYearScopedBalanceAmounts({
+      leaveTypeCategory: balance.leaveType.category,
+      leaveTypeCode: balance.leaveType.code,
+      leaveYears: mappedLeaveYears,
+      // A leave-year / contract-year row is already that year: its own ledger.
+      currentYearIndex: balance.leaveYearBasis
+        ? null
+        : (currentYear?.yearIndex ?? null),
+      usage: yearUsage,
+      ledger: {
+        entitlement: balance.entitlement.toString(),
+        reserved: balance.reserved.toString(),
+        taken: balance.taken.toString(),
+        availableBalance: balance.availableBalance.toString(),
+      },
+    });
+
+    return {
+      id: balance.id,
+      contractId: balance.contractId,
+      leaveTypeId: balance.leaveTypeId,
+      contractNumber: balance.contract.contractNumber,
+      positionTitle: positionTitle ?? balance.contract.jobTitle,
+      cycleStart: balance.cycleStart.toISOString(),
+      cycleEnd: balance.cycleEnd.toISOString(),
+      leaveTypeCode: balance.leaveType.code,
+      leaveTypeName: choiceFor(balance.leaveTypeId)?.name ?? balance.leaveType.name,
+      /** What the employment profile says about this leave; null: nothing. */
+      leaveTypeHelp: choiceFor(balance.leaveTypeId)?.helpText ?? null,
+      leaveTypeCategory: balance.leaveType.category,
+      /** Leave type choice: charge a weekend between two leave days. Null: sick leave only. */
+      leaveTypeChargesWeekendBetween: balance.leaveType.chargesWeekendBetween,
+      documentRuleSet: toRuleSet(balance.leaveType),
+      minimumNoticeDays: balance.leaveType.minimumNoticeDays,
+      maximumConsecutiveDays:
+        balance.leaveType.maximumConsecutiveDays?.toString() ?? null,
+      requiresBalance: balance.leaveType.requiresBalance,
+      allowsNegativeBalance: balance.leaveType.allowsNegativeBalance,
+      entitlement: yearScoped.entitlement,
+      reserved: yearScoped.reserved,
+      taken: yearScoped.taken,
+      availableBalance: yearScoped.availableBalance,
+      yearScoped: yearScoped.yearScoped,
+      yearIndex: yearScoped.yearIndex,
+      rolledOverFromPriorYears: yearScoped.rolledOverFromPriorYears,
+      /**
+       * Each-year wait: this year's days not open yet and when they open
+       * (days carried over can be taken before then). Null: nothing locked.
+       */
+      yearWait: (() => {
+        if (!balance.leaveType.waitCountsEachYear || waivedLeaveTypeIds.has(balance.leaveTypeId)) return null;
+        const now = new Date();
+        const locked = lockedYearAllowance({
+          waitBeforeUseMonths: balance.leaveType.waitBeforeUseMonths,
+          years: yearGrantsForBalance({
+            category: balance.leaveType.category,
+            cycleStart: balance.cycleStart,
+            cycleEnd: balance.cycleEnd,
+            entitlement: Number(balance.entitlement.toString()),
+            contractYears: mappedLeaveYears,
+          }).filter((year) => year.start.getTime() <= now.getTime()),
+          on: now,
+        });
+        return locked.lockedDays > 0 && locked.opensOn
+          ? { lockedDays: locked.lockedDays, opensOn: locked.opensOn.toISOString().slice(0, 10) }
+          : null;
+      })(),
+      /** ISO day this leave can first be taken (waiting period); null: any time. */
+      usableFrom: waivedLeaveTypeIds.has(balance.leaveTypeId) || balance.leaveType.waitCountsEachYear
+        ? null
+        : (leaveUsableFrom(balance.contract.startDate, balance.leaveType.waitBeforeUseMonths)
+            ?.toISOString()
+            .slice(0, 10) ?? null),
+    };
+  });
+  const withoutBalance = typesWithoutBalance.map((type): (typeof withBalance)[number] => {
+    const contract = currentContract!;
+    const choice = choiceFor(type.id);
+    return {
+      // Not a balance id: the request is sent with the leave type's.
+      id: `type:${type.id}`,
+      contractId: contract.id,
+      leaveTypeId: type.id,
+      contractNumber: contract.contractNumber,
+      positionTitle: positionTitle ?? contract.jobTitle,
+      cycleStart: contract.startDate.toISOString(),
+      cycleEnd: (contract.endDate ?? contract.startDate).toISOString(),
+      leaveTypeCode: type.code,
+      leaveTypeName: choice?.name ?? type.name,
+      leaveTypeHelp: choice?.helpText ?? null,
+      leaveTypeCategory: type.category,
+      leaveTypeChargesWeekendBetween: type.chargesWeekendBetween,
+      documentRuleSet: toRuleSet(type),
+      minimumNoticeDays: type.minimumNoticeDays,
+      maximumConsecutiveDays: type.maximumConsecutiveDays?.toString() ?? null,
+      requiresBalance: false,
+      allowsNegativeBalance: false,
+      entitlement: "0",
+      reserved: "0",
+      taken: "0",
+      availableBalance: "0",
+      yearScoped: false,
+      yearIndex: null,
+      rolledOverFromPriorYears: null,
+      yearWait: null,
+      usableFrom:
+        waivedLeaveTypeIds.has(type.id) || type.waitCountsEachYear
+          ? null
+          : (leaveUsableFrom(contract.startDate, type.waitBeforeUseMonths)?.toISOString().slice(0, 10) ?? null),
+    };
+  });
+  const orderOf = (leaveTypeId: string) => choiceFor(leaveTypeId)?.sortOrder ?? 0;
+
   return {
     mode: options.mode,
+    /** Leave types given for an event, and what each asks. */
+    eventVersions: Object.fromEntries(eventVersions),
+    /** Null: this viewer isn't told; the server still counts it. */
+    eventHistory,
     documentContext,
     personalFromVacation: leaveRules.personalFromVacation,
     // First-months rule: ISO first day after the personal-leave months of the
@@ -561,82 +705,8 @@ export async function getNewLeaveRequestData(
         }
       : null,
     leaveYearWindows,
-    balances: dedupedBalances.map((balance) => {
-      const yearScoped = resolveYearScopedBalanceAmounts({
-        leaveTypeCategory: balance.leaveType.category,
-        leaveTypeCode: balance.leaveType.code,
-        leaveYears: mappedLeaveYears,
-        // A leave-year / contract-year row is already that year: its own ledger.
-        currentYearIndex: balance.leaveYearBasis
-          ? null
-          : (currentYear?.yearIndex ?? null),
-        usage: yearUsage,
-        ledger: {
-          entitlement: balance.entitlement.toString(),
-          reserved: balance.reserved.toString(),
-          taken: balance.taken.toString(),
-          availableBalance: balance.availableBalance.toString(),
-        },
-      });
-
-      return {
-        id: balance.id,
-        contractId: balance.contractId,
-        leaveTypeId: balance.leaveTypeId,
-        contractNumber: balance.contract.contractNumber,
-        positionTitle: positionTitle ?? balance.contract.jobTitle,
-        cycleStart: balance.cycleStart.toISOString(),
-        cycleEnd: balance.cycleEnd.toISOString(),
-        leaveTypeCode: balance.leaveType.code,
-        leaveTypeName: choiceFor(balance.leaveTypeId)?.name ?? balance.leaveType.name,
-        /** What the employment profile says about this leave; null: nothing. */
-        leaveTypeHelp: choiceFor(balance.leaveTypeId)?.helpText ?? null,
-        leaveTypeCategory: balance.leaveType.category,
-        /** Leave type choice: charge a weekend between two leave days. Null: sick leave only. */
-        leaveTypeChargesWeekendBetween: balance.leaveType.chargesWeekendBetween,
-        documentRuleSet: toRuleSet(balance.leaveType),
-        minimumNoticeDays: balance.leaveType.minimumNoticeDays,
-        maximumConsecutiveDays:
-          balance.leaveType.maximumConsecutiveDays?.toString() ?? null,
-        requiresBalance: balance.leaveType.requiresBalance,
-        allowsNegativeBalance: balance.leaveType.allowsNegativeBalance,
-        entitlement: yearScoped.entitlement,
-        reserved: yearScoped.reserved,
-        taken: yearScoped.taken,
-        availableBalance: yearScoped.availableBalance,
-        yearScoped: yearScoped.yearScoped,
-        yearIndex: yearScoped.yearIndex,
-        rolledOverFromPriorYears: yearScoped.rolledOverFromPriorYears,
-        /**
-         * Each-year wait: this year's days not open yet and when they open
-         * (days carried over can be taken before then). Null: nothing locked.
-         */
-        yearWait: (() => {
-          if (!balance.leaveType.waitCountsEachYear || waivedLeaveTypeIds.has(balance.leaveTypeId)) return null;
-          const now = new Date();
-          const locked = lockedYearAllowance({
-            waitBeforeUseMonths: balance.leaveType.waitBeforeUseMonths,
-            years: yearGrantsForBalance({
-              category: balance.leaveType.category,
-              cycleStart: balance.cycleStart,
-              cycleEnd: balance.cycleEnd,
-              entitlement: Number(balance.entitlement.toString()),
-              contractYears: mappedLeaveYears,
-            }).filter((year) => year.start.getTime() <= now.getTime()),
-            on: now,
-          });
-          return locked.lockedDays > 0 && locked.opensOn
-            ? { lockedDays: locked.lockedDays, opensOn: locked.opensOn.toISOString().slice(0, 10) }
-            : null;
-        })(),
-        /** ISO day this leave can first be taken (waiting period); null: any time. */
-        usableFrom: waivedLeaveTypeIds.has(balance.leaveTypeId) || balance.leaveType.waitCountsEachYear
-          ? null
-          : (leaveUsableFrom(balance.contract.startDate, balance.leaveType.waitBeforeUseMonths)
-              ?.toISOString()
-              .slice(0, 10) ?? null),
-      };
-    }),
+    /** What can be asked for: leave with a balance, then leave without one, or the profile's order. */
+    balances: [...withBalance, ...withoutBalance].sort((a, b) => orderOf(a.leaveTypeId) - orderOf(b.leaveTypeId)),
   };
 }
 

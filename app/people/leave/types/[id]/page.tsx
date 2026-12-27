@@ -89,7 +89,7 @@ export default async function LeaveTypeDetailPage({
         <div>
           <p className="text-xs text-muted-foreground">Balance</p>
           <p className="mt-1 text-sm font-medium">
-            {leaveType.requiresBalance ? "Required" : "Not required"}
+            {leaveType.requiresBalance ? "Uses a balance" : "No balance"}
           </p>
         </div>
         <div>
@@ -100,6 +100,18 @@ export default async function LeaveTypeDetailPage({
               : summariseLeaveDocumentRules({ match: leaveType.documentRulesMatch, rules: leaveType.documentRules })}
           </p>
         </div>
+      </section>
+
+      <section className="flex flex-wrap items-center justify-between gap-3" data-testid="leave-type-events">
+        <div>
+          <h2 className="text-[0.9375rem] font-semibold text-heading">Events</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            For leave given when something happens, such as a death or a court summons: what counts, days for each, and how often.
+          </p>
+        </div>
+        <Button nativeButton={false} variant="outline" render={<Link href={`/people/leave/types/${leaveType.id}/events`} />}>
+          Open events
+        </Button>
       </section>
 
       <section className="space-y-4">

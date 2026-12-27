@@ -201,7 +201,10 @@ export const REMOVAL_KINDS: Record<RemovableKind, RemovalKind> = {
         (m) => `${m} Switch it off instead, or delete those first.`,
       );
     },
-    removes: async (_organizationId, id) => counted(await prisma.leaveEntitlementRule.count({ where: { leaveTypeId: id } }), "entitlement rule"),
+    removes: async (_organizationId, id) => [
+      ...counted(await prisma.leaveEntitlementRule.count({ where: { leaveTypeId: id } }), "entitlement rule"),
+      ...counted(await prisma.leaveEventVersion.count({ where: { leaveTypeId: id } }), "version of its events", "versions of its events"),
+    ],
     remove: async (tx, organizationId, id) => {
       await tx.employmentProfileLeave.deleteMany({ where: { leaveTypeId: id, leaveType: { organizationId } } });
       await tx.leaveType.deleteMany({ where: { id, organizationId } });

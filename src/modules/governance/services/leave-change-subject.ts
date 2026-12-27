@@ -13,6 +13,7 @@ import { leaveGate, staffingFor } from "@/src/modules/governance/services/leave-
 import type { Tx, WorkflowSubject } from "@/src/modules/governance/services/subjects";
 import { applyLeaveDates } from "@/src/modules/hr/services/change-leave-dates";
 import { settleLeaveBalance } from "@/src/modules/hr/services/settle-leave-balance";
+import { leaveEventPastLimits } from "@/src/modules/hr/services/leave-event";
 import { refuseLeaveClashInTransaction } from "@/src/modules/hr/services/leave-day-clash";
 
 export const LEAVE_CHANGE = "LeaveChange";
@@ -90,6 +91,7 @@ export const leaveChangeSubject: WorkflowSubject = {
     if (c.kind !== "DATES") return null;
     const clash = await overlapping(tx, r.employeeId, r.id, c.newStartDate!, c.newEndDate!);
     if (clash) return clash;
+    if (await leaveEventPastLimits(tx, r, { startDate: c.newStartDate!, endDate: c.newEndDate!, quantity: Number(c.newQuantity) })) return "These dates are now more than this event allows, because of other leave since. Return it, or ask HR to check it.";
     const plan = c.plan as unknown as ChangePlan;
     const balance = plan.leaveBalanceId ? await tx.employeeLeaveBalance.findUnique({ where: { id: plan.leaveBalanceId }, select: { availableBalance: true } }) : null;
     if (plan.leaveBalanceId && !balance) return "The leave balance for these dates no longer exists.";

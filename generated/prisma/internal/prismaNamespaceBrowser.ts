@@ -332,6 +332,9 @@ export const ModelName = {
   SickCaseDocument: 'SickCaseDocument',
   SickPayCharge: 'SickPayCharge',
   SickNisClaim: 'SickNisClaim',
+  LeaveEventVersion: 'LeaveEventVersion',
+  LeaveEventKind: 'LeaveEventKind',
+  LeaveRequestEvent: 'LeaveRequestEvent',
   EmploymentProfile: 'EmploymentProfile',
   EmploymentProfileVersion: 'EmploymentProfileVersion',
   EmploymentProfileLeave: 'EmploymentProfileLeave',
@@ -6233,6 +6236,59 @@ export const SickNisClaimScalarFieldEnum = {
 } as const
 
 export type SickNisClaimScalarFieldEnum = (typeof SickNisClaimScalarFieldEnum)[keyof typeof SickNisClaimScalarFieldEnum]
+
+
+export const LeaveEventVersionScalarFieldEnum = {
+  id: 'id',
+  leaveTypeId: 'leaveTypeId',
+  version: 'version',
+  status: 'status',
+  effectiveFrom: 'effectiveFrom',
+  changeNote: 'changeNote',
+  approversSeeDetails: 'approversSeeDetails',
+  createdByUserId: 'createdByUserId',
+  activatedByUserId: 'activatedByUserId',
+  activatedAt: 'activatedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LeaveEventVersionScalarFieldEnum = (typeof LeaveEventVersionScalarFieldEnum)[keyof typeof LeaveEventVersionScalarFieldEnum]
+
+
+export const LeaveEventKindScalarFieldEnum = {
+  id: 'id',
+  versionId: 'versionId',
+  key: 'key',
+  name: 'name',
+  helpText: 'helpText',
+  relationships: 'relationships',
+  asksEventDate: 'asksEventDate',
+  daysAllowed: 'daysAllowed',
+  dayBasis: 'dayBasis',
+  maxEvents: 'maxEvents',
+  period: 'period',
+  periodMonths: 'periodMonths',
+  startsWithinDaysBefore: 'startsWithinDaysBefore',
+  startsWithinDaysAfter: 'startsWithinDaysAfter',
+  needsDocument: 'needsDocument',
+  documentKindId: 'documentKindId',
+  sortOrder: 'sortOrder'
+} as const
+
+export type LeaveEventKindScalarFieldEnum = (typeof LeaveEventKindScalarFieldEnum)[keyof typeof LeaveEventKindScalarFieldEnum]
+
+
+export const LeaveRequestEventScalarFieldEnum = {
+  leaveRequestId: 'leaveRequestId',
+  eventKindId: 'eventKindId',
+  relationship: 'relationship',
+  eventDate: 'eventDate',
+  note: 'note',
+  createdAt: 'createdAt'
+} as const
+
+export type LeaveRequestEventScalarFieldEnum = (typeof LeaveRequestEventScalarFieldEnum)[keyof typeof LeaveRequestEventScalarFieldEnum]
 
 
 export const EmploymentProfileScalarFieldEnum = {

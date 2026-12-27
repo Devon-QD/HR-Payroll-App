@@ -69,6 +69,8 @@ export async function evaluateLeaveDocuments(input: {
   leaveYear: { start: Date; end: Date } | null;
   available: number | null;
   requiresBalance: boolean;
+  /** The event the leave is for needs a document of its own. */
+  eventNeedsDocument?: boolean;
 }): Promise<LeaveEvaluation> {
   const [ruleSet, rules] = await Promise.all([
     loadLeaveDocumentRuleSet(input.leaveTypeId),
@@ -98,6 +100,7 @@ export async function evaluateLeaveDocuments(input: {
     leaveYear: input.leaveYear ? { start: iso(input.leaveYear.start), end: iso(input.leaveYear.end) } : null,
     available: input.available,
     requiresBalance: input.requiresBalance,
+    eventNeedsDocument: input.eventNeedsDocument,
     today: context.today,
   });
 }

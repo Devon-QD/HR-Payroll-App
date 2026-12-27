@@ -117,7 +117,7 @@ export function EmploymentProfileVersionEditor({
                 </Button>
               </span>
               {row.isOffered && !type.requiresBalance ? (
-                <p className="text-xs text-muted-foreground md:col-span-4">This leave has no balance, and the request form lists only leave with one. People can&apos;t choose it yet.</p>
+                <p className="text-xs text-muted-foreground md:col-span-4">No balance: people can ask for it, and no days are taken from them.</p>
               ) : null}
             </li>
           );

@@ -2061,6 +2061,7 @@ model LeaveType {
   overrides        LeaveOverride[]
   documentRules    LeaveDocumentRule[]
   profileLeave     EmploymentProfileLeave[]
+  eventVersions    LeaveEventVersion[]
 
   requests LeaveRequest[]
 
@@ -2326,6 +2327,7 @@ model LeaveRequest {
   nisBenefitOffset NisBenefitOffset?
   sickCase         SickCase?             @relation(fields: [sickCaseId], references: [id], onDelete: SetNull)
   sickCaseEvents   SickCaseEvent[]
+  event            LeaveRequestEvent?
 
   @@unique([organizationId, requestNumber])
   @@index([organizationId, status, createdAt])
@@ -2653,6 +2655,7 @@ model LeaveDocumentKind {
   organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   rules        LeaveDocumentRule[]
   sickCaseDocuments SickCaseDocument[]
+  eventKinds        LeaveEventKind[]
 
   @@unique([organizationId, name])
   @@index([organizationId, isActive])
@@ -11515,6 +11518,105 @@ model SickNisClaim {
   @@index([organizationId, status])
   @@index([leaveRequestId])
   @@map("sick_nis_claims")
+  @@schema("hr")
+}
+
+enum LeaveEventVersionStatus {
+  DRAFT
+  ACTIVATED
+  DISCARDED
+
+  @@schema("hr")
+}
+
+/// How often an event may be used: over which time events are counted.
+enum LeaveEventPeriod {
+  CALENDAR_YEAR
+  CONTRACT
+  LAST_MONTHS
+  EVER
+
+  @@schema("hr")
+}
+
+/// Leave given for an event (a death, a birth, a court summons), not from a
+/// yearly balance. A version is a draft, then in force from a day, and is
+/// never edited after. A type with an activated version is private: colleagues
+/// see only "Leave".
+model LeaveEventVersion {
+  id                  String                  @id @default(cuid())
+  leaveTypeId         String
+  version             Int
+  status              LeaveEventVersionStatus @default(DRAFT)
+  effectiveFrom       DateTime?               @db.Date
+  changeNote          String?
+  /// The people deciding a request may see its event and documents. False: HR only.
+  approversSeeDetails Boolean                 @default(false)
+  createdByUserId     String?
+  activatedByUserId   String?
+  activatedAt         DateTime?
+  createdAt           DateTime                @default(now())
+  updatedAt           DateTime                @updatedAt
+
+  leaveType LeaveType        @relation(fields: [leaveTypeId], references: [id], onDelete: Cascade)
+  kinds     LeaveEventKind[]
+
+  @@unique([leaveTypeId, version])
+  @@unique([leaveTypeId, effectiveFrom])
+  @@map("leave_event_versions")
+  @@schema("hr")
+}
+
+/// One qualifying event of a version and its limits. Null limit = none set.
+model LeaveEventKind {
+  id                     String            @id @default(cuid())
+  versionId              String
+  /// The same event across versions, so earlier leave for it still counts.
+  key                    String
+  name                   String
+  helpText               String?
+  /// Who it may concern ("Parent", "Spouse"). Empty = not asked.
+  relationships          String[]          @default([])
+  asksEventDate          Boolean           @default(true)
+  daysAllowed            Decimal?          @db.Decimal(7, 2)
+  dayBasis               LeaveDayBasis     @default(CHARGEABLE)
+  maxEvents              Int?
+  period                 LeaveEventPeriod?
+  periodMonths           Int?
+  /// The first day of leave may be at most this many days before / after the event.
+  startsWithinDaysBefore Int?
+  startsWithinDaysAfter  Int?
+  needsDocument          Boolean           @default(false)
+  /// Null = any supporting document.
+  documentKindId         String?
+  sortOrder              Int               @default(0)
+
+  version      LeaveEventVersion   @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  documentKind LeaveDocumentKind?  @relation(fields: [documentKindId], references: [id], onDelete: Restrict)
+  requests     LeaveRequestEvent[]
+
+  @@unique([versionId, key])
+  @@index([documentKindId])
+  @@map("leave_event_kinds")
+  @@schema("hr")
+}
+
+/// PRIVATE. The event behind one request. Kept apart from leave_requests so no
+/// list, report or audit entry carries it by accident; read it only through
+/// leave-event-access.ts (a person's own data download aside).
+model LeaveRequestEvent {
+  leaveRequestId String    @id
+  eventKindId    String
+  relationship   String?
+  eventDate      DateTime? @db.Date
+  note           String?
+  createdAt      DateTime  @default(now())
+
+  leaveRequest LeaveRequest   @relation(fields: [leaveRequestId], references: [id], onDelete: Cascade)
+  eventKind    LeaveEventKind @relation(fields: [eventKindId], references: [id], onDelete: Restrict)
+
+  @@index([eventKindId])
+  @@map("leave_request_events")
   @@schema("hr")
 }
 

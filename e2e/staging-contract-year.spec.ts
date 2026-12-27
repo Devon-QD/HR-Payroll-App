@@ -103,7 +103,7 @@ test("check: a contract employee sees this contract year in plain words", async 
 
   // The balances list shows this contract year, not the whole contract.
   await page.goto("/me/leave/new");
-  await expect(page.getByText("No leave balances available").filter({ visible: true })).toHaveCount(0);
+  await expect(page.getByText("No leave to choose from").filter({ visible: true })).toHaveCount(0);
 });
 
 /** Walk the wizard with vacation for one day range; stops at Review. */

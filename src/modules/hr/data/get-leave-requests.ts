@@ -9,6 +9,8 @@ import {
 } from "@/src/modules/workflow/services/leave-workflow-engine";
 import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
+import { getStoredLeaveEvent, leaveEventDetails } from "@/src/modules/hr/data/leave-event-access";
+import { maySeeLeaveEvent } from "@/src/modules/hr/lib/leave-event";
 import { resolveEmployeePositionTitle } from "@/src/modules/hr/lib/employee-position";
 import { parseStaffingSnapshot } from "@/src/modules/hr/lib/leave-staffing-snapshot";
 import { parseLeaveCategoryPipelineSnapshot } from "@/src/modules/hr/lib/leave-category-pipeline-api";
@@ -649,12 +651,20 @@ export async function getLeaveRequestDetail(leaveRequestId: string) {
   }
 
   // Officers who only acknowledge do not see supporting (medical) documents.
+  const isFiler = request.createdByUserId === user.id;
+  // Leave given for an event: the event and its papers stay with the person
+  // and HR, unless HR lets the people deciding see them.
+  const storedEvent = await getStoredLeaveEvent(request.id);
+  const eventHidden =
+    storedEvent != null &&
+    !maySeeLeaveEvent({ isOwner, isFiler, canManageLeave, isOnRoute: true }, storedEvent.approversSeeDetails);
   const hideDocuments =
-    governed.request &&
-    !governed.documents &&
-    !canManageLeave &&
-    !isOwner &&
-    request.createdByUserId !== user.id;
+    eventHidden ||
+    (governed.request &&
+      !governed.documents &&
+      !canManageLeave &&
+      !isOwner &&
+      !isFiler);
 
   const actorPermissions = capabilities?.permissions ?? [];
   const pipelineSteps =
@@ -718,6 +728,11 @@ export async function getLeaveRequestDetail(leaveRequestId: string) {
   const serialized = serializeRequest(request);
   return {
     ...serialized,
+    physicalDocumentNote: eventHidden ? null : serialized.physicalDocumentNote,
+    /** What the leave is for; null when there is none or this viewer may not know it. */
+    event: storedEvent && !eventHidden ? leaveEventDetails(storedEvent) : null,
+    /** There is an event, and this viewer may not see it. */
+    eventHidden,
     submittedByName: request.createdBy ? `${request.createdBy.firstName} ${request.createdBy.lastName}`.trim() : null,
     attachments: (hideDocuments ? [] : request.attachments).map((attachment) => ({
       id: attachment.id,

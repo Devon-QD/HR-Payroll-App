@@ -35,6 +35,7 @@ import {
   applyLeaveTakeDirect,
 } from "@/src/modules/hr/lib/leave-balance-math";
 import { leaveClashMessage } from "@/src/modules/hr/lib/leave-day-clash";
+import { LeaveEventError, refuseLeaveEventPastLimits } from "@/src/modules/hr/services/leave-event";
 import { findLeaveClash, refuseLeaveClashInTransaction } from "@/src/modules/hr/services/leave-day-clash";
 import {
   isLeaveOnBehalfTargetAllowed,
@@ -211,6 +212,13 @@ export async function createLeaveRequest(
   const employeeComment = nullableText(formData, "employeeComment");
   const historicalRecord = formData.get("historicalRecord") === "on";
   const resubmitOfLeaveRequestId = nullableText(formData, "resubmitOfLeaveRequestId");
+  // Leave given for an event: private, so it goes only to its own table.
+  const event = {
+    eventKindId: textValue(formData, "eventKindId"),
+    relationship: nullableText(formData, "eventRelationship"),
+    eventDate: nullableText(formData, "eventDate"),
+    note: nullableText(formData, "eventNote"),
+  };
 
   const fieldErrors: Record<string, string> = {};
 
@@ -319,6 +327,12 @@ export async function createLeaveRequest(
     return { status: "error", message: refusedByTerms, fieldErrors: { leaveTypeId: refusedByTerms } };
   }
 
+  // A supervisor filing for someone isn't told about that person's earlier events.
+  const eventRefusal = (error: LeaveEventError) =>
+    error.revealsHistory && onBehalfScope && onBehalfScope.kind !== "all"
+      ? "This is more than this event allows for these dates. Ask HR to check it."
+      : error.message;
+
   let validated;
 
   try {
@@ -331,8 +345,14 @@ export async function createLeaveRequest(
       skipNotice: historicalRecord,
       shortNoticeReason: String(formData.get("shortNoticeReason") ?? ""),
       actorUserId: actorUser.id,
+      event,
+      pastRecord: historicalRecord,
     });
   } catch (error) {
+    if (error instanceof LeaveEventError) {
+      const message = eventRefusal(error);
+      return { status: "error", message, fieldErrors: { [error.field]: message } };
+    }
     if (error instanceof ShortNoticeReasonRequiredError) {
       return {
         status: "error",
@@ -605,6 +625,14 @@ export async function createLeaveRequest(
       if (clash) {
         throw new ConcurrentChangeError(clash);
       }
+      // Two requests for one event at the same moment: count again under the lock.
+      if (validated.event && !historicalRecord) {
+        await refuseLeaveEventPastLimits(
+          { employeeId: targetEmployee.id, contractId: validated.contractId, leaveTypeId: validated.leaveTypeId, startDate: startDate!, endDate: endDate!, quantity: Number(validated.requestedQuantity.toString()) },
+          validated.event,
+          transaction,
+        );
+      }
 
       const sequence =
         (await transaction.leaveRequest.count({
@@ -697,6 +725,13 @@ export async function createLeaveRequest(
           },
         },
       });
+
+      if (validated.event) {
+        const { eventKindId, relationship, eventDate, note } = validated.event.answer;
+        await transaction.leaveRequestEvent.create({
+          data: { leaveRequestId: created.id, eventKindId, relationship, eventDate: eventDate ? new Date(`${eventDate}T00:00:00.000Z`) : null, note },
+        });
+      }
 
       if (attachmentFile) {
         const stored = await storeLeaveAttachmentFile({
@@ -963,6 +998,11 @@ export async function createLeaveRequest(
   } catch (error: unknown) {
     if (error instanceof Error && error.message === "NEXT_REDIRECT") {
       throw error;
+    }
+
+    if (error instanceof LeaveEventError) {
+      const message = eventRefusal(error);
+      return { status: "error", message, fieldErrors: { [error.field]: message } };
     }
 
     if (

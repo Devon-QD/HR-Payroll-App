@@ -6,6 +6,7 @@ import {
   LeaveRequestForm,
   type LeaveRequestCorrection,
 } from "@/src/modules/hr/components/leave-request-form";
+import { getStoredLeaveEvent } from "@/src/modules/hr/data/leave-event-access";
 import { getSelfNewLeaveRequestData } from "@/src/modules/hr/data/get-new-leave-request-data";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
@@ -40,6 +41,7 @@ async function loadCorrection(
     },
   });
   if (!returned) return null;
+  const event = await getStoredLeaveEvent(returned.id);
   return {
     fromLeaveRequestId: returned.id,
     requestNumber: returned.requestNumber,
@@ -51,6 +53,7 @@ async function loadCorrection(
     employeeComment: returned.employeeComment,
     coverEmployeeId: returned.coverEmployeeId,
     returnComment: returned.finalDecisionComment,
+    event: event && { key: event.kind.key, relationship: event.relationship ?? "", eventDate: event.eventDate ?? "", note: event.note ?? "" },
   };
 }
 

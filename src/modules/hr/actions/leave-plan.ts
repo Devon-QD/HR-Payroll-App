@@ -17,6 +17,11 @@ export type LeavePlanLoad =
 
 export type LeavePlanPerson = { id: string; name: string; employeeNumber: string; departmentName: string | null };
 
+/** Planning is about the days left, so leave without a balance has no place here. */
+function withBalancesOnly(data: NewLeaveRequestData): NewLeaveRequestData {
+  return { ...data, balances: data.balances.filter((balance) => balance.requiresBalance), eventVersions: {}, eventHistory: null };
+}
+
 /**
  * What Plan my leave needs for one person: the same data the leave form
  * loads, behind the same checks. No id: the viewer's own leave. Another id:
@@ -32,7 +37,7 @@ export async function loadLeavePlan(employeeId?: string | null): Promise<LeavePl
       return { ok: false, message: "Your account can't request leave for yourself." };
     }
     const data = await getSelfNewLeaveRequestData();
-    return data ? { ok: true, data } : { ok: false, message: "No current contract with leave was found for you." };
+    return data ? { ok: true, data: withBalancesOnly(data) } : { ok: false, message: "No current contract with leave was found for you." };
   }
 
   const scope = await getLeaveOnBehalfScope(capabilities);
@@ -46,7 +51,7 @@ export async function loadLeavePlan(employeeId?: string | null): Promise<LeavePl
     organizationId: user.organizationId,
     mode: "onBehalf",
   });
-  return data ? { ok: true, data } : { ok: false, message: "No current contract with leave was found for this person." };
+  return data ? { ok: true, data: withBalancesOnly(data) } : { ok: false, message: "No current contract with leave was found for this person." };
 }
 
 /** People the viewer may plan leave for, besides themselves. */

@@ -135,6 +135,9 @@ vi.mock("@/lib/prisma", () => {
   }
 
   const prisma: Record<string, unknown> = {
+    // No leave here is given for an event.
+    leaveEventVersion: { findMany: async () => [] },
+    leaveRequestEvent: { findUnique: async () => null },
     employmentContract: delegate("employmentContract"),
     domainSetting: delegate("domainSetting"),
     leaveType: delegate("leaveType"),

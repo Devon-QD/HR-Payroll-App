@@ -153,7 +153,8 @@ export function forecastLeave(
   }
 
   let balanceForecast: LeaveForecast["balanceForecast"] = null;
-  if (selectedBalance && startDate && endDate && endDate >= startDate) {
+  // Leave without a balance has nothing to run down.
+  if (selectedBalance?.requiresBalance && startDate && endDate && endDate >= startDate) {
     if (isPersonal && personalPreview) {
       balanceForecast = {
         available: Number(personalPreview.effectiveAvailable),

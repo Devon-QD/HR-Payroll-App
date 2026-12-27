@@ -1917,6 +1917,25 @@ export const SickNisClaimStatus = {
 export type SickNisClaimStatus = (typeof SickNisClaimStatus)[keyof typeof SickNisClaimStatus]
 
 
+export const LeaveEventVersionStatus = {
+  DRAFT: 'DRAFT',
+  ACTIVATED: 'ACTIVATED',
+  DISCARDED: 'DISCARDED'
+} as const
+
+export type LeaveEventVersionStatus = (typeof LeaveEventVersionStatus)[keyof typeof LeaveEventVersionStatus]
+
+
+export const LeaveEventPeriod = {
+  CALENDAR_YEAR: 'CALENDAR_YEAR',
+  CONTRACT: 'CONTRACT',
+  LAST_MONTHS: 'LAST_MONTHS',
+  EVER: 'EVER'
+} as const
+
+export type LeaveEventPeriod = (typeof LeaveEventPeriod)[keyof typeof LeaveEventPeriod]
+
+
 export const EmploymentProfileVersionStatus = {
   DRAFT: 'DRAFT',
   ACTIVATED: 'ACTIVATED',

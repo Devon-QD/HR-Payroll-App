@@ -20,6 +20,7 @@ import {
   type HistoryEvent,
   type HistoryLeave,
 } from "@/src/modules/hr/lib/employment-history";
+import { getPrivateLeaveTypeIds, PRIVATE_LEAVE_TYPE } from "@/src/modules/hr/data/leave-event-access";
 import { VACATION_LEAVE_TYPE_CODE } from "@/src/modules/hr/lib/vacation-forfeiture";
 import { getProbationWarningDays } from "@/src/modules/hr/data/probation-warning";
 import { DEFAULT_PROBATION_WARNING_DAYS } from "@/src/modules/hr/lib/probation-warning";
@@ -50,6 +51,8 @@ export type TimelineAccess = {
   changes: boolean;
   /** Vacation balance and days at risk (employee, manager, HR). */
   leaveBalance: boolean;
+  /** Which leave was for an event: the person and HR. Others read "Leave". */
+  privateLeave: boolean;
 };
 
 const emptyTimeline = (): EmployeeTimelinePayload => ({
@@ -127,6 +130,7 @@ async function loadEmployeeTimeline(
           startDate: true,
           endDate: true,
           requestedQuantity: true,
+          leaveTypeId: true,
           leaveType: { select: { name: true } },
         },
       },
@@ -294,6 +298,7 @@ async function loadEmployeeTimeline(
     });
   }
 
+  const hiddenTypes: ReadonlySet<string> = access.privateLeave ? new Set() : await getPrivateLeaveTypeIds(employee.organizationId);
   const leaves: HistoryLeave[] = [];
   for (const row of employee.leaveRequests) {
     if (!SHOWN_LEAVE.has(row.status)) continue;
@@ -302,7 +307,7 @@ async function loadEmployeeTimeline(
       startDate: isoDay(row.startDate)!,
       endDate: isoDay(row.endDate)!,
       status: row.status,
-      leaveTypeName: row.leaveType.name,
+      leaveTypeName: hiddenTypes.has(row.leaveTypeId) ? PRIVATE_LEAVE_TYPE.name : row.leaveType.name,
       days: days(row.requestedQuantity),
       href: links.leave(row.id),
     };
@@ -438,6 +443,7 @@ export async function getEmployeeTimeline(
     development: canManage,
     changes: canManage,
     leaveBalance: canManage || options.isDirectManager,
+    privateLeave: capabilities.can("leave.manage"),
   });
 }
 
@@ -452,5 +458,5 @@ export async function getMeEmployeeTimeline(): Promise<EmployeeTimelinePayload> 
     return emptyTimeline();
   }
 
-  return loadEmployeeTimeline(capabilities.employeeId, "self", { development: true, changes: true, leaveBalance: true });
+  return loadEmployeeTimeline(capabilities.employeeId, "self", { development: true, changes: true, leaveBalance: true, privateLeave: true });
 }

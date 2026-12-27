@@ -86,12 +86,32 @@ Step 8 waits for Workflow Studio step 4. Until then this branch leaves `src/modu
 - `leave_requests.leaveTypeLabel` keeps the name a request was made under. It is display only.
 - The profile's names show on the request form, My leave, the request itself, approval lists and messages about a request. Calendars, reports, vacation reminders and some Home cards still use the leave type's own name.
 - A returned request can be corrected for the same leave even if the profile has since dropped it. HR sees left-out types on the form, marked, to record past approved leave.
-- Offering a type without a balance is allowed, with a note that the form cannot list it until step 2.
+- Offering a type without a balance is allowed; since step 2 the request form lists it.
 
 - Staging check 2026-12-27, on top of v0.269.0: `e2e/staging-employment-profiles.spec.ts` passed, with the leave, workflow and settings specs. Run it after `staging-leave-no-double`: the profile it gives the test employee ends that same day, so the new names still show until midnight.
 - Notes under a balance ("Sick leave does not roll over…") still use the standard names.
 
 Tests share one database. Payroll database tests change shared rates, so run `*.db.test.ts` with `--no-file-parallelism` and `BANK_ACCOUNT_ENCRYPTION_KEY` set.
+
+## 5b. Step 2 as built (2026-12-27, not released)
+
+Leave without a balance
+- A leave type with "Uses a balance of days" unticked is a choice of its own on the request form, marked "No balance". Nothing is taken from any balance, even if an old one exists. It is offered to everyone unless their employment profile leaves it out.
+
+Leave for an event
+- Each leave type can have dated versions of its events (`leave_event_versions`, `leave_event_kinds`), edited at Leave types, Events. A draft is activated from today or later and never edited after. The version in force on the first day of leave decides. A version with no events stops asking.
+- For each event: who it may concern, days for each event (working or calendar days), how often and over which time, when the leave may start around the event, and the document needed. Every number is entered by HR; the app has none of its own.
+- The same event is the same kind, person concerned and date. Its requests add up towards the days allowed and count once for how often. Limits are counted again under the person's lock when saving, so two requests at once cannot both take the last days.
+- HR recording leave already approved on paper may leave the event out, and limits are not applied. Making leave shorter always works. A change of dates is checked when it is asked for and again when it is agreed (one line in `leave-change-subject.ts`, beside the overlap check).
+
+Privacy
+- The event, its note and its documents (`leave_request_events`) are seen by the employee, whoever sent the request for them, and HR (`leave.manage`). The people deciding see them only where HR ticks that for the version. They are not written to the audit values, notices or the saved policy check.
+- Colleagues see "Leave" in place of the name of any leave type that has, or once had, events in force: calendar, leave list, Home, timeline, and the "already on leave" message. The people deciding a request still see the name of its leave type.
+
+Left for later steps
+- Pay stays the leave type's own setting (paid, or paid in steps). Different days per employment profile: step 3. Extra approval for an event: step 8.
+
+Migration `20270403090000_leave_events` only adds three tables and two types.
 
 ## 6. Rolling back
 
