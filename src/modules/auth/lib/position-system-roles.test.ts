@@ -4,6 +4,7 @@ import {
   canSyncPositionRoleCode,
   isAllowedPositionSystemRoleCode,
   parsePositionSystemRoleCode,
+  positionRoleChoices,
   POSITION_SYSTEM_ROLE_OPTIONS,
 } from "@/src/modules/auth/lib/position-system-roles";
 
@@ -21,6 +22,22 @@ describe("position system role allowlist", () => {
     );
     expect(isAllowedPositionSystemRoleCode("NOT_A_REAL_ROLE")).toBe(false);
     expect(parsePositionSystemRoleCode("SYSTEM_ADMINISTRATOR").ok).toBe(false);
+  });
+
+  it("offers the roles in use only, and keeps an old one a position already has", () => {
+    expect(positionRoleChoices(null).map((choice) => choice.label)).toEqual([
+      "Manager",
+      "HR Officer",
+      "Payroll / Accounts Officer",
+      "Finance Manager",
+      "Executive",
+      "Asset Officer",
+      "Auditor",
+    ]);
+    expect(positionRoleChoices("DEPARTMENT_MANAGER")).toContainEqual({
+      value: "DEPARTMENT_MANAGER",
+      label: "Manager / Department Head (old role)",
+    });
   });
 
   it("allows empty clear and operational roles", () => {

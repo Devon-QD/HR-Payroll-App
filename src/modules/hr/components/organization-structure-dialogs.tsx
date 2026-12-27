@@ -25,7 +25,7 @@ import {
   type StructureFormState,
 } from "@/src/modules/hr/actions/manage-people-structure";
 import type { DepartmentRecord } from "@/src/modules/hr/data/get-people-structure";
-import { POSITION_SYSTEM_ROLE_OPTIONS } from "@/src/modules/auth/lib/position-system-roles";
+import { positionRoleChoices } from "@/src/modules/auth/lib/position-system-roles";
 import {
   POSITION_AUTHORITIES,
   inferPositionAuthority,
@@ -409,7 +409,7 @@ function PositionDialogForm({
           className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
         >
           <option value="">Employee self-service only</option>
-          {POSITION_SYSTEM_ROLE_OPTIONS.map((option) => (
+          {positionRoleChoices(position?.systemRoleCode).map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
             </option>

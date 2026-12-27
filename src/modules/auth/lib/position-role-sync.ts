@@ -28,7 +28,7 @@ export function planPositionRoleSync(input: {
     desired.add(SUPERVISOR_ROLE_CODE);
     // Kept only while the legacy role is still active: the sync looks roles
     // up with isActive = true, so once Leave Approver is retired on the
-    // Role migration screen it drops out and its position grants end.
+    // Replace old roles screen it drops out and its position grants end.
     desired.add("LEAVE_APPROVER");
   }
 

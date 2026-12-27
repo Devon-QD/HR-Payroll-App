@@ -1,5 +1,62 @@
 [
   {
+    "version": "v0.268.0",
+    "title": "Roles made simple",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "For administrators"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Every role says what it allows.** Settings → Users & roles → Roles shows who each role is for, who has it, and what it can and cannot do.",
+                "children": []
+              },
+              {
+                "text": "**See it before you give it.** Choose a role for someone and its explanation appears before you assign it.",
+                "children": []
+              },
+              {
+                "text": "**10 roles instead of 13.** Manager replaces Supervisor and Department Head. System Administrator now covers Super Administrator. Intake Clerk is no longer offered.",
+                "children": []
+              },
+              {
+                "text": "**Old roles are folded away** at the bottom of the list and kept for history.",
+                "children": []
+              },
+              {
+                "text": "**Replace old roles** is the new name for Role migration in Settings.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "For managers"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**The Manager role includes the staff directory, birthdays and work anniversaries.** Anyone who had only the Supervisor role now sees them too.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-27",
+    "live": false
+  },
+  {
     "version": "v0.267.0",
     "title": "Easier for staff and managers, small thanks, and the app on your phone",
     "sections": [

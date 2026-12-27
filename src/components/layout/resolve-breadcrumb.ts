@@ -204,7 +204,7 @@ const PATH_LABELS: Record<string, string> = {
   "/settings/setup": "Get set up",
   "/administration/organization": "Company profile",
   "/administration/notifications/email/setup": "Mail server",
-  "/administration/access/role-migration": "Role migration",
+  "/administration/access/role-migration": "Replace old roles",
   "/people/leave/calendar": "Who’s Out",
   "/people/leave/balances": "Balances",
   "/people/leave/sick-cases": "Sick leave cases",

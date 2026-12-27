@@ -178,8 +178,9 @@ describe("role catalogue §2.4 templates", () => {
     }
   });
 
-  it("Supervisor matches Leave Approver; managers and executives get no pay data", () => {
-    expect(grants("SUPERVISOR").sort()).toEqual(grants("LEAVE_APPROVER").sort());
+  it("Manager allows exactly what Department Head did, and covers Leave Approver; no pay data", () => {
+    expect(grants("SUPERVISOR").sort()).toEqual(grants("DEPARTMENT_MANAGER").sort());
+    expect(grants("SUPERVISOR")).toEqual(expect.arrayContaining(grants("LEAVE_APPROVER")));
     for (const code of ["SUPERVISOR", "DEPARTMENT_MANAGER", "EXECUTIVE"]) {
       expect(grants(code).some((p) => p.startsWith("payroll.")), code).toBe(false);
     }
@@ -298,13 +299,17 @@ describe("migration 20261201160000_role_catalogue_templates", () => {
           .filter((code) => !later.has(code))
           .map((code) => `${t.code}|${code}`),
       )
+      // Added by 20270328090000_simple_roles.
+      .filter((pair) => pair !== "SUPERVISOR|people.directory.view")
       .sort();
     expect(fromSql).toEqual(fromCatalog);
   });
 
   it("creates every catalogue role and every new permission", () => {
     for (const template of catalogueRoleTemplates) {
-      expect(sql).toContain(`('${template.code}', '${template.name}'`);
+      // Renamed to Manager by 20270328090000_simple_roles.
+      const name = template.code === "SUPERVISOR" ? "Supervisor / Team Lead" : template.name;
+      expect(sql).toContain(`('${template.code}', '${name}'`);
     }
     const catalogCodes = new Set<string>(allPermissionCodes);
     for (const match of sql.matchAll(/^\s+\('([a-z_.]+)', '[^']+', '[a-z]+'\)/gm)) {
@@ -565,7 +570,6 @@ describe("migration 20270212090000_occasions_permission", () => {
       "AUDITOR",
       "INTAKE_CLERK",
       "ASSET_OFFICER",
-      "SUPERVISOR",
       "EMPLOYEE",
     ]) {
       expect(grants(code), code).not.toContain("people.occasions.view");
@@ -580,7 +584,9 @@ describe("migration 20270212090000_occasions_permission", () => {
     expect(holders).toEqual([...occasionsRoleCodes].sort());
     const listed = statements.match(/r\."code" IN \(([^)]*)\)/)?.[1] ?? "";
     const migrationRoles = [...listed.matchAll(/'([A-Z_]+)'/g)].map((m) => m[1]).sort();
-    expect(migrationRoles).toEqual([...occasionsRoleCodes, "SYSTEM_ADMINISTRATOR"].sort());
+    // Manager (SUPERVISOR) got them later, in 20270328090000_simple_roles.
+    const inThisMigration = occasionsRoleCodes.filter((code) => code !== "SUPERVISOR");
+    expect(migrationRoles).toEqual([...inThisMigration, "SYSTEM_ADMINISTRATOR"].sort());
   });
 
   it("is insert-only", () => {

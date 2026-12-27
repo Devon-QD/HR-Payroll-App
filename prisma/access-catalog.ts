@@ -691,6 +691,7 @@ export const occasionsRoleCodes = [
   "HR_LEAVE_OFFICER",
   "HR_ADMINISTRATOR",
   "HR_PAYROLL_ADMINISTRATOR",
+  "SUPERVISOR",
   "DEPARTMENT_MANAGER",
   "HR_OFFICER",
   "EXECUTIVE",
@@ -715,6 +716,12 @@ export type RoleTemplate = {
    * retire it from Administration → Users & roles → Role migration.
    */
   legacy?: true
+  /**
+   * Merged or no longer offered since the 10-role tidy-up
+   * (20270328090000_simple_roles). The row stays for history; new installs
+   * get it switched off.
+   */
+  retired?: true
 }
 
 export const roleTemplates: RoleTemplate[] = [
@@ -972,13 +979,20 @@ export const payrollApprovalCodes = [
 export const catalogueRoleTemplates: RoleTemplate[] = [
   {
     code: "SUPERVISOR",
-    name: "Supervisor / Team Lead",
+    // Covers Manager / Department Head too (20270328090000_simple_roles).
+    name: "Manager",
     description:
-      "Direct reports: approvals assigned to them and team availability. No pay or confidential HR data.",
-    permissionCodes: [...selfServicePermissionCodes, "leave.approve"],
+      "Leads a team or department: approves leave for the people who report to them, and sees the staff directory. No pay or confidential HR data.",
+    permissionCodes: [
+      ...selfServicePermissionCodes,
+      "people.directory.view",
+      ...occasionsPermissionCodes,
+      "leave.approve",
+    ],
   },
   {
     code: "DEPARTMENT_MANAGER",
+    retired: true,
     name: "Manager / Department Head",
     description:
       "Their department(s): approvals, probation reviews and headcount. No pay data by default.",
@@ -1019,6 +1033,7 @@ export const catalogueRoleTemplates: RoleTemplate[] = [
   },
   {
     code: "INTAKE_CLERK",
+    retired: true,
     name: "Intake Clerk",
     description:
       "Submits employee documents and asset intake for review. Cannot finalise, waive or delete, and has no payroll access.",
@@ -1174,6 +1189,7 @@ export const catalogueRoleTemplates: RoleTemplate[] = [
   },
   {
     code: "SUPER_ADMINISTRATOR",
+    retired: true,
     name: "Super Administrator",
     description:
       "Platform level: tenants, backups, emergency access. Assigned only by a super administrator (or first-time bootstrap by a system administrator); heavily audited; MFA mandatory.",
@@ -1205,9 +1221,15 @@ export const catalogueRoleTemplates: RoleTemplate[] = [
   },
 ]
 
-export const catalogueRoleCodes = catalogueRoleTemplates.map(
-  (template) => template.code,
-)
+/** Catalogue roles on offer today (retired ones left out). */
+export const catalogueRoleCodes = catalogueRoleTemplates
+  .filter((template) => !template.retired)
+  .map((template) => template.code)
+
+/** Catalogue roles merged into another role or no longer offered. */
+export const retiredCatalogueRoleCodes = catalogueRoleTemplates
+  .filter((template) => template.retired)
+  .map((template) => template.code)
 
 export const legacyRoleCodes = roleTemplates
   .filter((template) => template.legacy)

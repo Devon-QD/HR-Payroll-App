@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { permissions } from "@/prisma/access-catalog";
 import {
   permissionGroupKey,
   permissionGroupLabel,
@@ -46,6 +47,13 @@ describe("permissionGroupKey", () => {
         moduleKey: "identity",
       }),
     ).toBe("admin");
+  });
+
+  it("puts every permission in a named group", () => {
+    const other = permissions.filter((permission) => permissionGroupKey(permission) === "other");
+    expect(other.map((permission) => permission.code)).toEqual([]);
+    expect(permissionGroupKey({ code: "inventory.issue", moduleKey: "assets" })).toBe("inventory");
+    expect(permissionGroupKey({ code: "leave.medical.view", moduleKey: "hr" })).toBe("leave");
   });
 
   it("labels groups for the picker", () => {

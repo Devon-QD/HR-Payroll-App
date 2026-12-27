@@ -10,6 +10,7 @@ import {
   HubAttentionStrip,
   HubEmptyState,
 } from "@/src/components/layout/hub-ui";
+import { RoleList } from "@/src/modules/admin/components/role-list";
 import { DataTable } from "@/src/components/app/collection";
 import {
   parseSortOrder,
@@ -17,7 +18,6 @@ import {
   type ListUrlState,
 } from "@/src/lib/collection-url";
 import {
-  activeStateBadgeVariant,
   recordStatusBadgeVariant,
 } from "@/src/config/ui-colors";
 import { formatDisplayDateTime } from "@/src/lib/format";
@@ -136,14 +136,6 @@ const USER_SORT: Record<string, (user: AccessUserListItem) => string | null> = {
     user.lastLoginAt ? new Date(user.lastLoginAt).toISOString() : null,
 };
 
-const ROLE_SORT: Record<string, (role: AccessRoleListItem) => string | number> = {
-  name: (role) => role.name,
-  type: (role) => (role.isSystem ? "System" : "Custom"),
-  permissions: (role) => role.permissionCount,
-  users: (role) => role.userCount,
-  status: (role) => (role.isActive ? "Active" : "Inactive"),
-};
-
 export function AccessDirectory({
   users,
   roles,
@@ -198,29 +190,24 @@ export function AccessDirectory({
   const sortOrder = parseSortOrder(sort?.order);
   const userSortField =
     showUsers && sort?.field && sort.field in USER_SORT ? sort.field : undefined;
-  const roleSortField =
-    !showUsers && sort?.field && sort.field in ROLE_SORT ? sort.field : undefined;
   const sortedUsers = userSortField
     ? sortRows(filteredUsers, USER_SORT[userSortField], sortOrder)
     : filteredUsers;
-  const sortedRoles = roleSortField
-    ? sortRows(roles, ROLE_SORT[roleSortField], sortOrder)
-    : roles;
-  const activeSort = userSortField ?? roleSortField;
+  const activeRoleCount = roles.filter((role) => role.isActive).length;
   const listUrl: ListUrlState = {
     basePath: "/administration/access",
     params: {
       tab: tab === "users" ? undefined : tab,
       filter: showUsers ? (userFilter ?? undefined) : undefined,
-      sort: activeSort,
-      order: activeSort ? sortOrder : undefined,
+      sort: userSortField,
+      order: userSortField ? sortOrder : undefined,
     },
   };
 
   return (
     <SettingsSectionChrome
         title="Users and roles"
-        description="Manage platform accounts and security role assignments."
+        description="Who can sign in, and what each role lets them do."
         actions={
           <PageActionsEnd>
             <Button
@@ -249,7 +236,7 @@ export function AccessDirectory({
             {
               value: "roles" as const,
               label: "Roles",
-              count: roles.length,
+              count: activeRoleCount,
               icon: ShieldCheck,
             },
           ] as const
@@ -401,87 +388,7 @@ export function AccessDirectory({
           />
         </section>
       ) : (
-        <section aria-labelledby="roles-heading">
-          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="size-4 text-muted-foreground" />
-              <h2
-                id="roles-heading"
-                className="text-[0.9375rem] font-semibold text-heading"
-              >
-                Roles
-              </h2>
-              <span className="text-xs tabular-nums text-muted-foreground">
-                {roles.length}
-              </span>
-            </div>
-          </div>
-
-          <DataTable
-            caption="Roles"
-            rows={sortedRoles}
-            getRowId={(role) => role.id}
-            rowHref={(role) => `/administration/access/roles/${role.id}`}
-            rowLabel={(role) => `Open role ${role.name}`}
-            url={listUrl}
-            sort={{ field: roleSortField, order: sortOrder }}
-            minWidthClassName="md:min-w-[720px]"
-            empty={<HubEmptyState message="No roles configured." />}
-            columns={[
-              {
-                id: "role",
-                header: "Role",
-                sortKey: "name",
-                cell: (role) => (
-                  <>
-                    <span className="font-medium text-primary">{role.name}</span>
-                    <p className="mt-0.5 font-mono text-xs text-muted-foreground">
-                      {role.code}
-                    </p>
-                  </>
-                ),
-              },
-              {
-                id: "type",
-                header: "Type",
-                sortKey: "type",
-                card: "badges",
-                cell: (role) => (
-                  <Badge variant="outline">
-                    {role.isSystem ? "System" : "Custom"}
-                  </Badge>
-                ),
-              },
-              {
-                id: "permissions",
-                header: "Permissions",
-                sortKey: "permissions",
-                defaultOrder: "desc",
-                cellClassName: "tabular-nums",
-                cell: (role) => role.permissionCount,
-              },
-              {
-                id: "users",
-                header: "Users",
-                sortKey: "users",
-                defaultOrder: "desc",
-                cellClassName: "tabular-nums",
-                cell: (role) => role.userCount,
-              },
-              {
-                id: "status",
-                header: "Status",
-                sortKey: "status",
-                card: "badges",
-                cell: (role) => (
-                  <Badge variant={activeStateBadgeVariant(role.isActive)}>
-                    {role.isActive ? "Active" : "Inactive"}
-                  </Badge>
-                ),
-              },
-            ]}
-          />
-        </section>
+        <RoleList roles={roles} />
       )}
     </SettingsSectionChrome>
   );

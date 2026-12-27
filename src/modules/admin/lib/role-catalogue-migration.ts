@@ -25,15 +25,14 @@ export type LegacyRoleMapping = {
 };
 
 /**
- * Legacy role → catalogue roles (§2.4 "Replaces / absorbs").
- * SYSTEM_ADMINISTRATOR maps to ADMINISTRATOR only: the super administrator is
- * one deliberately chosen person, never proposed automatically.
+ * Retired role → the roles that replace it (§2.4 "Replaces / absorbs").
+ * SYSTEM_ADMINISTRATOR is a kept role, so it is never listed or proposed.
  */
 export const LEGACY_ROLE_MAPPING: Readonly<Record<string, LegacyRoleMapping>> =
   {
     LEAVE_APPROVER: {
       replacements: ["SUPERVISOR"],
-      note: "Same rights: approvals for direct reports.",
+      note: "Same approvals, plus the staff directory and birthdays.",
     },
     HR_LEAVE_OFFICER: {
       replacements: ["HR_OFFICER"],
@@ -44,8 +43,8 @@ export const LEGACY_ROLE_MAPPING: Readonly<Record<string, LegacyRoleMapping>> =
       note: "Asset management moves out of HR into Asset Officer — untick it if this person should stop managing assets.",
     },
     HR_CLERK: {
-      replacements: ["INTAKE_CLERK", "ASSET_OFFICER"],
-      note: "Reduced: Intake Clerk submits for review and cannot edit, finalise or delete people records or contracts. Add HR Officer if they must keep editing.",
+      replacements: ["HR_OFFICER", "ASSET_OFFICER"],
+      note: "Expanded: HR Officer also manages leave, medical documents and disciplinary cases. Untick it if this person should not see those.",
     },
     PAYROLL_CLERK: {
       replacements: ["PAYROLL_ACCOUNTS_OFFICER"],
@@ -67,9 +66,18 @@ export const LEGACY_ROLE_MAPPING: Readonly<Record<string, LegacyRoleMapping>> =
       replacements: ["ADMINISTRATOR"],
       note: "Hand-made copy of System Administrator. Retire it once nobody depends on it alone (owner decision 1 Dec 2026).",
     },
-    SYSTEM_ADMINISTRATOR: {
-      replacements: ["ADMINISTRATOR"],
-      note: "Administrator has no payroll access and no approval bypass. Assign Super Administrator to one person separately.",
+    // The 10-role tidy-up (20270328090000_simple_roles).
+    DEPARTMENT_MANAGER: {
+      replacements: ["SUPERVISOR"],
+      note: "Merged into Manager, which allows exactly the same.",
+    },
+    SUPER_ADMINISTRATOR: {
+      replacements: ["SYSTEM_ADMINISTRATOR"],
+      note: "Merged into System Administrator, which also opens payroll, HR records and assets. It is never proposed: give it by hand if that is right for this person, or Administrator if it is not.",
+    },
+    INTAKE_CLERK: {
+      replacements: [],
+      note: "No longer offered. Give another role if they need one, then remove this one.",
     },
   };
 
@@ -272,17 +280,14 @@ export function legacyRoleRetirementImpact(input: {
   }
   if (dependentUsers.length > 0) {
     blockers.push(
-      `${dependentUsers.length} active user(s) depend on this role alone — approve their new roles first.`,
+      replacements.length > 0
+        ? `${dependentUsers.length} active user(s) depend on this role alone — give them the new role first.`
+        : `${dependentUsers.length} active user(s) still hold this role — remove it from them first.`,
     );
   }
   if (input.linkedPositionCount > 0) {
     blockers.push(
       `${input.linkedPositionCount} position(s) still link this role (systemRoleCode) — change them first.`,
-    );
-  }
-  if (input.legacyCode === "SYSTEM_ADMINISTRATOR") {
-    blockers.push(
-      "System Administrator is kept for now: the protected default administrator and super-administrator bootstrap rely on it. Retire it separately once a super administrator is in place.",
     );
   }
   if (input.autoGrantedByPositionSync) {

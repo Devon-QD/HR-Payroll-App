@@ -311,9 +311,11 @@ export function UserAccessForm({
                   <tr key={assignment.id}>
                     <td className="px-3 py-3">
                       <p className="font-medium">{assignment.roleName}</p>
-                      <p className="font-mono text-xs text-muted-foreground">
-                        {assignment.roleCode}
-                      </p>
+                      {!assignment.roleIsActive ? (
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                          Old role: gives no access
+                        </p>
+                      ) : null}
                     </td>
 
                     <td data-label="Status" className="px-3 py-3">

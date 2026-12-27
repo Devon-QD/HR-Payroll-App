@@ -90,8 +90,16 @@ export function roleChangeDeniedReason(input: {
   rolePermissionCodes: readonly string[];
   /** Required when `roleCode` is SUPER_ADMINISTRATOR (bootstrap check). */
   activeSuperAdministratorCount?: number;
+  /** The role is switched off, so it gives no access. */
+  roleIsRetired?: boolean;
 }): string | null {
   const { actor } = input;
+
+  // Taking away a retired role changes nobody's access, and nobody can still
+  // act as a retired Super Administrator, so its own gate would never open.
+  if (input.roleIsRetired && actor.isSystemAdmin) {
+    return null;
+  }
 
   if (input.roleCode === SUPER_ADMINISTRATOR_ROLE_CODE) {
     return superAdministratorChangeDeniedReason({

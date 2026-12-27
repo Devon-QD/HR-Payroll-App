@@ -20,6 +20,7 @@ import type {
   RoleMigrationUserRow,
 } from "@/src/modules/admin/data/get-role-migration";
 import { detectSeparationOfDutiesConflict } from "@/src/modules/admin/lib/role-catalogue-migration";
+import { accountRoleLabel } from "@/src/components/layout/account-role";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: RoleMigrationActionState = { status: "idle", message: "" };
@@ -342,14 +343,16 @@ export function RoleMigrationReview({ data }: { data: RoleMigrationData }) {
             </table>
           </div>
 
-          <p className="text-xs text-muted-foreground">
-            Super Administrator:{" "}
-            {data.superAdministratorDeniedReason === null
-              ? data.activeSuperAdministratorCount === 0
-                ? "none assigned yet — as a system administrator you may assign the first one (choose “Add another role…”). Recommended: exactly one person."
-                : `${data.activeSuperAdministratorCount} active. You may assign another.`
-              : data.superAdministratorDeniedReason}
-          </p>
+          {data.superAdministratorInUse ? (
+            <p className="text-xs text-muted-foreground">
+              Super Administrator:{" "}
+              {data.superAdministratorDeniedReason === null
+                ? data.activeSuperAdministratorCount === 0
+                  ? "none assigned yet — as a system administrator you may assign the first one (choose “Add another role…”). Recommended: exactly one person."
+                  : `${data.activeSuperAdministratorCount} active. You may assign another.`
+                : data.superAdministratorDeniedReason}
+            </p>
+          ) : null}
 
           {liveConflicts.length > 0 ? (
             <label className="flex items-start gap-2 border-y border-warning/40 bg-warning/10 py-3 text-sm">
@@ -385,7 +388,7 @@ export function RoleMigrationReview({ data }: { data: RoleMigrationData }) {
       <section className="space-y-3">
         <div>
           <h2 className="text-sm font-semibold tracking-wide uppercase">
-            2. Retire legacy roles (separate approval)
+            2. Switch off old roles (separate approval)
           </h2>
           <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
             Retiring marks the role inactive so it stops granting access. The
@@ -452,7 +455,9 @@ function RetirementRow({
         </div>
       </td>
       <td data-label="Replaced by" className="px-3 py-3 text-xs">
-        {row.replacements.map((code) => nameByCode.get(code) ?? code).join(" + ")}
+        {row.replacements.length > 0
+          ? row.replacements.map((code) => nameByCode.get(code) ?? accountRoleLabel(code)).join(" + ")
+          : "Nothing"}
       </td>
       <td data-label="Impact" className="px-3 py-3 text-xs">
         <div className="max-w-md space-y-1">

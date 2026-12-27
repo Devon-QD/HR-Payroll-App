@@ -630,9 +630,9 @@ export const settingsGroups: readonly SettingsGroup[] = [
         anyOf: ADMINISTRATION_VIEW,
       },
       {
-        label: "Role migration",
+        label: "Replace old roles",
         description:
-          "Review and approve new catalogue roles; retire legacy roles.",
+          "Move people off old roles, then switch those roles off.",
         href: "/administration/access/role-migration",
         icon: ArrowRightLeft,
         anyOf: ADMINISTRATION_VIEW,

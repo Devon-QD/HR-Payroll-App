@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { effectiveUserRoleWhere } from "@/src/modules/auth/lib/effective-user-role";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 
 export type AccessUserRoleSummary = {
@@ -27,8 +28,8 @@ export type AccessRoleListItem = {
   isSystem: boolean;
   isActive: boolean;
   updatedAt: Date;
-  permissionCount: number;
-  userCount: number;
+  /** People with an open account who hold it now, by name. */
+  holders: { id: string; name: string }[];
 };
 
 export type PermissionOption = {
@@ -108,6 +109,8 @@ export async function getAccessAdministration(): Promise<{
             status: {
               in: ["ACTIVE", "PENDING"],
             },
+            // A retired role gives no access, so it is not one of theirs.
+            role: { isActive: true },
           },
           orderBy: {
             role: {
@@ -154,11 +157,14 @@ export async function getAccessAdministration(): Promise<{
         isSystem: true,
         isActive: true,
         updatedAt: true,
-        _count: {
-          select: {
-            permissions: true,
-            users: true,
+        users: {
+          where: {
+            ...effectiveUserRoleWhere(),
+            // System roles are shared; count only this organisation's people.
+            user: { organizationId, isActive: true },
           },
+          orderBy: { user: { firstName: "asc" } },
+          select: { user: { select: { id: true, firstName: true, lastName: true } } },
         },
       },
     }),
@@ -193,8 +199,15 @@ export async function getAccessAdministration(): Promise<{
       isSystem: role.isSystem,
       isActive: role.isActive,
       updatedAt: role.updatedAt,
-      permissionCount: role._count.permissions,
-      userCount: role._count.users,
+      // Someone can hold a role twice (by hand and from their position).
+      holders: [
+        ...new Map(
+          role.users.map(({ user }) => [
+            user.id,
+            { id: user.id, name: `${user.firstName} ${user.lastName}`.trim() },
+          ]),
+        ).values(),
+      ],
     })),
   };
 }
@@ -349,6 +362,7 @@ export type RoleProfileRecord = {
       firstName: string;
       lastName: string;
       email: string;
+      isActive: boolean;
     };
   }[];
 };
@@ -416,6 +430,7 @@ export async function getRoleProfile(
               firstName: true,
               lastName: true,
               email: true,
+              isActive: true,
             },
           },
         },
