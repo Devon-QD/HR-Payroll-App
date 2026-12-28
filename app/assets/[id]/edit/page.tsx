@@ -44,7 +44,7 @@ export default async function EditAssetPage({
     notFound();
   }
   const [categories, departments, classificationOptions, supplierNames, modelNames] = await Promise.all([
-    getRegistrationCategories(access.organizationId, asset.categoryDefinitionId),
+    getRegistrationCategories(access.organizationId, asset.categoryDefinitionId, (category) => access.canInCategory("edit", category)),
     getDepartmentOptions(access.organizationId, asset.responsibleDepartmentId),
     loadClassificationOptions(access.organizationId),
     listSupplierNames(access.organizationId),
