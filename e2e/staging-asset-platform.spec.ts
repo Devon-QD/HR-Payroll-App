@@ -23,7 +23,10 @@ test.skip(
 test.describe.configure({ mode: "serial" });
 test.use({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 } });
 
-const MODEL = `Platformcheck${Date.now().toString(36)}`;
+const STAMP = Date.now().toString(36);
+const MODEL = `Platformcheck${STAMP}`;
+/** A field of the test's own: production's categories already have one for RAM. */
+const FIELD = { label: `E2E RAM ${STAMP}`, key: `e2e_ram_${STAMP}` };
 
 async function signIn(page: Page, email: string) {
   await page.goto("/login");
@@ -51,6 +54,8 @@ test("before setup: the form keeps the built-in categories", async ({ page }) =>
   await signIn(page, ADMIN);
   await page.goto("/assets/new");
   const form = page.getByTestId("asset-form").filter({ visible: true });
+  await expect(form.locator('select[name="category"], select[name="categoryDefinitionId"]')).toBeVisible({ timeout: 15_000 });
+  test.skip((await form.locator('select[name="categoryDefinitionId"]').count()) > 0, "production already has its categories, so this copy does too");
   await expect(form.locator('select[name="category"]')).toBeVisible();
   await expect(form.locator('select[name="categoryDefinitionId"]')).toHaveCount(0);
 });
@@ -70,8 +75,11 @@ test("an employee-only login cannot open Assets", async ({ page }) => {
 test("setup: starter set, then a required field on Computer equipment", async ({ page }) => {
   await signIn(page, ADMIN);
   await page.goto("/assets/setup");
-  await page.getByRole("button", { name: "Add suggested groups and categories" }).click();
   const groups = page.getByTestId("asset-group-list");
+  const starter = page.getByRole("button", { name: "Add suggested groups and categories" });
+  await expect(groups.or(starter).filter({ visible: true }).first()).toBeVisible({ timeout: 15_000 });
+  // Only on a copy without the starter set: production has had it since v0.237.0.
+  if ((await groups.getByText(FURNITURE).count()) === 0) await starter.click();
   await expect(groups.getByText(FURNITURE).first()).toBeVisible({ timeout: 15_000 });
   for (const name of ["ICT", "Facilities", "Fleet", "Health & Safety"]) {
     await expect(groups.getByText(name, { exact: true })).toBeVisible();
@@ -93,12 +101,12 @@ test("setup: starter set, then a required field on Computer equipment", async ({
   await expect(computers.getByRole("heading", { name: "Computer equipment" })).toBeVisible();
   await expect(computers).toContainText("COMPUTER_EQUIPMENT");
   await computers.getByText("Add a field").click();
-  await computers.locator('input[name="label"]').first().fill("RAM (GB)");
-  await computers.locator('input[name="key"]').first().fill("ram_gb");
+  await computers.locator('input[name="label"]').first().fill(FIELD.label);
+  await computers.locator('input[name="key"]').first().fill(FIELD.key);
   await computers.locator('select[name="fieldType"]').first().selectOption("NUMBER");
   await computers.locator('input[name="required"]').first().check();
   await computers.getByRole("button", { name: "Add field" }).click();
-  await expect(computers.getByText("ram_gb · Number · required")).toBeVisible({ timeout: 15_000 });
+  await expect(computers.getByText(`${FIELD.key} · Number · required`)).toBeVisible({ timeout: 15_000 });
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/asset-setup.png`, fullPage: true });
 });
 
@@ -139,7 +147,7 @@ test("category-aware registration: draft, approval, details on the asset page", 
     await selectByText(page, 'form[data-testid="asset-form"] select[name="categoryDefinitionId"]', "Computer equipment");
     await expect(form.getByText("Looked after by ICT")).toBeVisible({ timeout: 2_000 });
   }).toPass({ timeout: 20_000 });
-  const ram = form.locator('input[name="attr.ram_gb"]');
+  const ram = form.locator(`input[name="attr.${FIELD.key}"]`);
   await expect(ram).toBeVisible();
   await form.locator('input[name="manufacturer"]').fill("E2E");
   await form.locator('input[name="modelName"]').fill(MODEL);
@@ -158,7 +166,7 @@ test("category-aware registration: draft, approval, details on the asset page", 
   // Category values are the Technical specifications card on the overview (phase D).
   await expect(approver.getByTestId("asset-specifications").filter({ visible: true }).first()).toBeVisible();
   await expect(approver.getByText("Managed by").first()).toBeVisible();
-  await expect(approver.getByText("RAM (GB)").first()).toBeVisible();
+  await expect(approver.getByText(FIELD.label).first()).toBeVisible();
   if (SHOTS) await approver.screenshot({ path: `${SHOTS}/asset-category-details.png`, fullPage: true });
   await approverContext.close();
 });
