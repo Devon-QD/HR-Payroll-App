@@ -1,5 +1,50 @@
 [
   {
+    "version": "v0.283.0",
+    "title": "Move assets between registers, and stock by register",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "For people who look after assets"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Move to another register.** Open an asset and choose Asset actions → Move to another register, or tick assets in the list and press the same button. Pick the register, choose whether everything of that kind moves or only the ones you picked, read what will change, then move. Who has the asset, where it is and its history stay.",
+                "children": []
+              },
+              {
+                "text": "**Stock your register looks after.** If you manage a register, you can receive, issue and count the kinds of stock it looks after, and no other stock. With View only you see that stock, without what it cost.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "For administrators"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Looked after by.** Settings on the Inventory page now say which register looks after each kind of stock, for example toner under ICT. New items of that kind follow it, and so do its subcategories unless they have a register of their own. Only someone who can set up registers can change it.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-28",
+    "live": false
+  },
+  {
     "version": "v0.282.0",
     "title": "Sick leave is entered after the day",
     "sections": [
