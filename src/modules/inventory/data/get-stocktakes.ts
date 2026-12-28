@@ -3,6 +3,7 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import { locationPathLabel } from "@/src/modules/assets/lib/location-tree";
 import { listLocationTree } from "@/src/modules/inventory/data/get-inventory";
+import type { Within } from "@/src/modules/inventory/lib/stock-registers";
 import { toMilli } from "@/src/modules/inventory/lib/quantity";
 import { staleLines, summarize, type CountLine, type StocktakeStatus } from "@/src/modules/inventory/lib/stocktakes";
 
@@ -26,10 +27,13 @@ export type StocktakeListRow = {
   differences: number;
 };
 
-export async function listStocktakes(organizationId: string): Promise<StocktakeListRow[]> {
+/** Counts a person limited to some categories may open: every line is stock they look after. */
+export const countWithin = (within: Within) => (within ? { lines: { every: { item: { categoryId: { in: [...within] } } } } } : {});
+
+export async function listStocktakes(organizationId: string, within: Within = null): Promise<StocktakeListRow[]> {
   const [rows, tree] = await Promise.all([
     prisma.inventoryStocktake.findMany({
-      where: { organizationId },
+      where: { organizationId, ...countWithin(within) },
       orderBy: [{ startedAt: "desc" }],
       take: 200,
       select: {
@@ -63,10 +67,10 @@ export async function listStocktakes(organizationId: string): Promise<StocktakeL
   });
 }
 
-export async function getStocktake(organizationId: string, id: string) {
+export async function getStocktake(organizationId: string, id: string, within: Within = null) {
   const [s, tree] = await Promise.all([
     prisma.inventoryStocktake.findFirst({
-      where: { id, organizationId },
+      where: { id, organizationId, ...countWithin(within) },
       include: {
         transaction: { select: { id: true, number: true } },
         lines: {
@@ -147,9 +151,9 @@ export async function getStocktake(organizationId: string, id: string) {
 export type StocktakeDetail = NonNullable<Awaited<ReturnType<typeof getStocktake>>>;
 
 /** Items and batches for "add an item found here". */
-export async function listCountableItems(organizationId: string) {
+export async function listCountableItems(organizationId: string, within: Within = null) {
   const items = await prisma.inventoryItem.findMany({
-    where: { organizationId, status: "ACTIVE" },
+    where: { organizationId, status: "ACTIVE", ...(within ? { categoryId: { in: [...within] } } : {}) },
     orderBy: { name: "asc" },
     select: { id: true, name: true, sku: true, tracksBatches: true, batches: { orderBy: { batchNumber: "asc" }, select: { id: true, batchNumber: true } } },
   });

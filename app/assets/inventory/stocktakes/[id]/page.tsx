@@ -11,7 +11,7 @@ import { RecordBand, RecordBandChip } from "@/src/components/record/record-band"
 import { formatDisplayDateTime } from "@/src/lib/format";
 import { ASSETS_SHELL_SIZE } from "@/src/modules/assets/lib/assets-shell";
 import { AddFoundItemForm, CountDecisions, CountSheet } from "@/src/modules/inventory/components/stocktake-forms";
-import { requireInventoryPage } from "@/src/modules/inventory/data/inventory-access";
+import { requireStockPage } from "@/src/modules/inventory/data/inventory-access";
 import { listStockLocations } from "@/src/modules/inventory/data/get-inventory";
 import { getStocktake, listCountableItems } from "@/src/modules/inventory/data/get-stocktakes";
 import { STOCKTAKE_STATUS_LABELS } from "@/src/modules/inventory/lib/stocktakes";
@@ -22,15 +22,15 @@ export const dynamic = "force-dynamic";
 const TONE = { COUNTING: "neutral", SUBMITTED: "neutral", APPROVED: "success", CANCELLED: "neutral" } as const;
 
 export default async function InventoryStocktakePage({ params }: { params: Promise<{ id: string }> }) {
-  const [access, { id }] = await Promise.all([requireInventoryPage(), params]);
+  const [access, { id }] = await Promise.all([requireStockPage(), params]);
   const canCount = access.can("inventory.stocktake");
   const canApprove = access.can("inventory.stocktake.approve");
   if (!canCount && !canApprove) notFound();
-  const s = await getStocktake(access.organizationId, id);
+  const s = await getStocktake(access.organizationId, id, canApprove ? null : access.within("inventory.stocktake"));
   if (!s) notFound();
   const counting = s.status === "COUNTING";
   const [items, places] = await Promise.all([
-    counting && canCount ? listCountableItems(access.organizationId) : Promise.resolve([]),
+    counting && canCount ? listCountableItems(access.organizationId, access.within("inventory.stocktake")) : Promise.resolve([]),
     counting && canCount ? listStockLocations(access.organizationId) : Promise.resolve([]),
   ]);
   const placeOptions = places

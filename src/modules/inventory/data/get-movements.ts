@@ -10,6 +10,10 @@ import { modelLabel, ruleFitsAsset } from "@/src/modules/inventory/lib/fits";
 import { colourOf, equipmentTypeOf, isColourField, issueTargetLabel, recordedAssetLabel } from "@/src/modules/inventory/lib/issue-chain";
 import { resolveLevels, type Levels } from "@/src/modules/inventory/lib/levels";
 import type { MovementKind } from "@/src/modules/inventory/lib/movements";
+import type { Within } from "@/src/modules/inventory/lib/stock-registers";
+
+/** Lines a person limited to some categories may see. */
+const lineWithin = (within: Within): Prisma.InventoryTransactionLineWhereInput => (within ? { item: { categoryId: { in: [...within] } } } : {});
 
 const num = (v: { toString(): string } | null | undefined): number | null => (v === null || v === undefined ? null : Number(v.toString()));
 const num0 = (v: { toString(): string } | null | undefined): number => num(v) ?? 0;
@@ -70,12 +74,22 @@ export type MovementAssetOption = {
   departmentId: string | null;
 };
 
-/** Everything the receive / issue / move / take-back forms choose from. */
-export async function getMovementOptions(organizationId: string, kind: MovementKind): Promise<MovementOptions> {
+/**
+ * Everything the receive / issue / move / take-back forms choose from. With a
+ * limit: only items in those categories, and only machines the person may see
+ * or that one of those items fits.
+ */
+export async function getMovementOptions(
+  organizationId: string,
+  kind: MovementKind,
+  limit: { within: Within; visibleAssets: Prisma.AssetWhereInput } = { within: null, visibleAssets: {} },
+): Promise<MovementOptions> {
+  const { within } = limit;
+  const seen = within ? new Set((await prisma.asset.findMany({ where: { AND: [{ organizationId, archivedAt: null }, limit.visibleAssets] }, select: { id: true } })).map((a) => a.id)) : null;
   const wantsRecipients = kind === "issue" || kind === "return";
   const [items, categories, policies, stockLocations, suppliers, employees, departments, assets, tree, fitRules, fieldDefs] = await Promise.all([
     prisma.inventoryItem.findMany({
-      where: { organizationId, status: "ACTIVE" },
+      where: { organizationId, status: "ACTIVE", ...(within ? { categoryId: { in: [...within] } } : {}) },
       orderBy: { name: "asc" },
       select: {
         id: true,
@@ -128,8 +142,8 @@ export async function getMovementOptions(organizationId: string, kind: MovementK
         })
       : Promise.resolve([]),
     wantsRecipients ? listLocationTree(organizationId) : Promise.resolve([]),
-    kind === "issue"
-      ? prisma.inventoryCompatibility.findMany({ where: { organizationId, item: { status: "ACTIVE" } }, select: { itemId: true, assetId: true, manufacturer: true, modelName: true } })
+    kind === "issue" || (kind === "return" && within)
+      ? prisma.inventoryCompatibility.findMany({ where: { organizationId, item: { status: "ACTIVE", ...(within ? { categoryId: { in: [...within] } } : {}) } }, select: { itemId: true, assetId: true, manufacturer: true, modelName: true } })
       : Promise.resolve([]),
     prisma.inventoryFieldDefinition.findMany({ where: { organizationId, isActive: true }, orderBy: { sortOrder: "asc" }, select: { key: true, label: true } }),
   ]);
@@ -158,7 +172,7 @@ export async function getMovementOptions(organizationId: string, kind: MovementK
     suppliers: suppliers.filter((s) => s.isActive).map((s) => ({ id: s.id, name: s.name })),
     employees: employees.map((e) => ({ id: e.id, label: `${e.preferredName || e.firstName} ${e.lastName} (${e.employeeNumber})`, departmentId: e.departmentId })),
     departments: departments.map((d) => ({ id: d.id, label: d.name })),
-    assets: assets.map((a) => {
+    assets: assets.filter((a) => !seen || seen.has(a.id) || fitRules.some((r) => ruleFitsAsset(r, a))).map((a) => {
       const place = a.locationId && tree.some((l) => l.id === a.locationId) ? locationPathLabel(a.locationId, tree) : null;
       const holder = a.assignedEmployee ? `${a.assignedEmployee.preferredName?.trim() || a.assignedEmployee.firstName} ${a.assignedEmployee.lastName}` : null;
       return {
@@ -169,7 +183,7 @@ export async function getMovementOptions(organizationId: string, kind: MovementK
         holder,
         placeId: a.locationId,
         place,
-        fits: [...new Set(fitRules.filter((r) => ruleFitsAsset(r, a)).map((r) => r.itemId))],
+        fits: kind === "return" ? [] : [...new Set(fitRules.filter((r) => ruleFitsAsset(r, a)).map((r) => r.itemId))],
         categoryId: a.categoryDefinitionId,
         categoryName: a.categoryDefinition?.name ?? null,
         assetType: a.assetType,
@@ -221,14 +235,14 @@ export function recipientParts(t: RecipientFields) {
   };
 }
 
-function movementWhere(organizationId: string, f: MovementFilters): Prisma.InventoryTransactionWhereInput {
+function movementWhere(organizationId: string, f: MovementFilters, within: Within = null): Prisma.InventoryTransactionWhereInput {
   const where: Prisma.InventoryTransactionWhereInput = { organizationId, status: { in: ["POSTED", "REVERSED"] } };
   if (f.type && isTransactionType(f.type)) where.type = f.type;
   const range: Prisma.DateTimeFilter = {};
   if (f.from && /^\d{4}-\d{2}-\d{2}$/.test(f.from)) range.gte = new Date(`${f.from}T00:00:00-04:00`);
   if (f.to && /^\d{4}-\d{2}-\d{2}$/.test(f.to)) range.lt = new Date(new Date(`${f.to}T00:00:00-04:00`).getTime() + 24 * 3600 * 1000);
   if (range.gte || range.lt) where.occurredAt = range;
-  if (f.item) where.lines = { some: { itemId: f.item } };
+  if (f.item || within) where.lines = { some: { ...(f.item ? { itemId: f.item } : {}), ...lineWithin(within) } };
   if (f.asset) where.recipientAssetId = f.asset;
   // A department: issues recorded with it, and (as the reports count them) older
   // ones without a department whose person or machine belongs to it.
@@ -249,7 +263,7 @@ function movementWhere(organizationId: string, f: MovementFilters): Prisma.Inven
       { number: { contains: q, mode: "insensitive" } },
       { reference: { contains: q, mode: "insensitive" } },
       { recipientText: { contains: q, mode: "insensitive" } },
-      { lines: { some: { item: { OR: [{ name: { contains: q, mode: "insensitive" } }, { sku: { contains: q, mode: "insensitive" } }] } } } },
+      { lines: { some: { AND: [lineWithin(within)], item: { OR: [{ name: { contains: q, mode: "insensitive" } }, { sku: { contains: q, mode: "insensitive" } }] } } } },
       { recipientEmployee: { OR: [{ firstName: { contains: q, mode: "insensitive" } }, { lastName: { contains: q, mode: "insensitive" } }] } },
       { recipientDepartment: { name: { contains: q, mode: "insensitive" } } },
       { recipientLocation: { name: { contains: q, mode: "insensitive" } } },
@@ -276,8 +290,8 @@ export type MovementListRow = {
 };
 
 /** Posted movements, newest first (one row per movement). */
-export async function listMovements(organizationId: string, filters: MovementFilters, take = 200): Promise<{ rows: MovementListRow[]; total: number }> {
-  const where = movementWhere(organizationId, filters);
+export async function listMovements(organizationId: string, filters: MovementFilters, take = 200, within: Within = null): Promise<{ rows: MovementListRow[]; total: number }> {
+  const where = movementWhere(organizationId, filters, within);
   const [rows, total, tree] = await Promise.all([
     prisma.inventoryTransaction.findMany({
       where,
@@ -295,6 +309,7 @@ export async function listMovements(organizationId: string, filters: MovementFil
         createdByUserId: true,
         ...RECIPIENT_SELECT,
         lines: {
+          where: lineWithin(within),
           orderBy: { lineNo: "asc" },
           select: { quantity: true, fromLocationId: true, toLocationId: true, item: { select: { name: true, baseUnit: { select: { name: true, plural: true } } } } },
         },
@@ -400,10 +415,10 @@ export async function listMovementLines(organizationId: string, filters: Movemen
 
 // ─── One movement ───────────────────────────────────────────────────────────
 
-export async function getMovement(organizationId: string, id: string) {
+export async function getMovement(organizationId: string, id: string, within: Within = null) {
   const [t, tree] = await Promise.all([
     prisma.inventoryTransaction.findFirst({
-      where: { id, organizationId, status: { in: ["POSTED", "REVERSED"] } },
+      where: { id, organizationId, status: { in: ["POSTED", "REVERSED"] }, ...(within ? { lines: { some: lineWithin(within) } } : {}) },
       select: {
         id: true,
         number: true,
@@ -419,7 +434,9 @@ export async function getMovement(organizationId: string, id: string) {
         reverses: { select: { id: true, number: true } },
         reversedBy: { select: { id: true, number: true } },
         ...RECIPIENT_SELECT,
+        _count: { select: { lines: true } },
         lines: {
+          where: lineWithin(within),
           orderBy: { lineNo: "asc" },
           select: {
             id: true,
@@ -431,7 +448,7 @@ export async function getMovement(organizationId: string, id: string) {
             toLocationId: true,
             enteredUnit: { select: { name: true, plural: true } },
             batch: { select: { batchNumber: true, expiresOn: true } },
-            item: { select: { id: true, name: true, sku: true, baseUnit: { select: { name: true, plural: true } } } },
+            item: { select: { id: true, name: true, sku: true, categoryId: true, baseUnit: { select: { name: true, plural: true } } } },
           },
         },
         documents: { orderBy: { createdAt: "asc" }, select: { id: true, kind: true, storedFileId: true, storedFile: { select: { fileName: true } } } },
@@ -469,6 +486,8 @@ export async function getMovement(organizationId: string, id: string) {
     target: issueTargetLabel({ ...t, recipientDepartment: null }),
     parts: recipientParts(t),
     by: names.get(t.createdByUserId) ?? null,
+    /** Lines of stock this person does not look after. */
+    hiddenLines: t._count.lines - lines.length,
     lines,
     from: lines[0]?.from ?? null,
     to: lines[0]?.to ?? null,
@@ -479,10 +498,20 @@ export async function getMovement(organizationId: string, id: string) {
 export type MovementDetail = NonNullable<Awaited<ReturnType<typeof getMovement>>>;
 
 /** For the movements filter: departments, and the label of a machine the list is narrowed to. */
-export async function getMovementFilterOptions(organizationId: string, assetId?: string) {
+export async function getMovementFilterOptions(organizationId: string, assetId?: string, visibleAssets: Prisma.AssetWhereInput = {}) {
   const [departments, asset] = await Promise.all([
     prisma.department.findMany({ where: { organizationId, isActive: true }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
-    assetId ? prisma.asset.findFirst({ where: { id: assetId, organizationId }, select: { assetNumber: true, description: true, manufacturer: true, modelName: true } }) : null,
+    assetId ? prisma.asset.findFirst({ where: { AND: [{ id: assetId, organizationId }, visibleAssets] }, select: { assetNumber: true, description: true, manufacturer: true, modelName: true } }) : null,
   ]);
   return { departments, assetLabel: asset ? recordedAssetLabel(asset) : null };
+}
+
+/** Whether a person limited to some categories may open this movement's papers: every line is theirs. */
+export async function movementIsWithin(organizationId: string, id: string, within: Within): Promise<boolean> {
+  if (!within) return true;
+  const [all, theirs] = await Promise.all([
+    prisma.inventoryTransactionLine.count({ where: { transactionId: id, transaction: { organizationId } } }),
+    prisma.inventoryTransactionLine.count({ where: { transactionId: id, transaction: { organizationId }, ...lineWithin(within) } }),
+  ]);
+  return all > 0 && all === theirs;
 }

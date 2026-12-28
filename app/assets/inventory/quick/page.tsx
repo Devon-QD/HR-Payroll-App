@@ -6,18 +6,23 @@ import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { APP_TIME_ZONE } from "@/src/lib/today";
 import { QuickStockScreen } from "@/src/modules/inventory/components/quick-stock-screen";
-import { requireInventoryPage } from "@/src/modules/inventory/data/inventory-access";
+import { NO_ASSET_WHERE } from "@/src/modules/assets/authz/asset-scope";
+import { unionWithin } from "@/src/modules/inventory/lib/stock-registers";
+import { requireStockPage } from "@/src/modules/inventory/data/inventory-access";
 import { getQuickStockOptions } from "@/src/modules/inventory/data/get-quick-stock";
 
 export const metadata: Metadata = { title: "Quick issue and receive" };
 export const dynamic = "force-dynamic";
 
 export default async function QuickStockPage({ searchParams }: { searchParams: Promise<{ mode?: string }> }) {
-  const [access, params] = await Promise.all([requireInventoryPage(), searchParams]);
+  const [access, params] = await Promise.all([requireStockPage(), searchParams]);
   const canIssue = access.can("inventory.issue");
   const canReceive = access.can("inventory.receive");
   if (!canIssue && !canReceive) notFound();
-  const options = await getQuickStockOptions(access.organizationId);
+  const options = await getQuickStockOptions(access.organizationId, new Date(), {
+    within: unionWithin(access.within("inventory.issue"), access.within("inventory.receive")),
+    visibleAssets: access.assets?.where("view") ?? NO_ASSET_WHERE,
+  });
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: APP_TIME_ZONE }).format(new Date());
   const initialMode = (params.mode === "receive" && canReceive) || !canIssue ? "receive" : "issue";
   return (

@@ -6,6 +6,7 @@ import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-even
 import { formatNumber } from "@/src/modules/inventory/lib/ledger-rules";
 import { fromMilli, toMilli } from "@/src/modules/inventory/lib/quantity";
 import { isVarianceReason, postingLines, scopesOverlap, staleLines, submitProblems, type CountLine } from "@/src/modules/inventory/lib/stocktakes";
+import { isWithin, type Within } from "@/src/modules/inventory/lib/stock-registers";
 import { averageCosts } from "@/src/modules/inventory/services/costing";
 import { InventoryRefusal, postStockInTx } from "@/src/modules/inventory/services/stock-engine";
 
@@ -16,7 +17,8 @@ import { InventoryRefusal, postStockInTx } from "@/src/modules/inventory/service
  */
 
 type Tx = Prisma.TransactionClient;
-type Actor = { organizationId: string; userId: string; audit?: AuditRequestMetadata };
+/** `within`: the categories this person's register looks after; none given = all stock. */
+type Actor = { organizationId: string; userId: string; within?: Within; audit?: AuditRequestMetadata };
 
 const OPEN = ["COUNTING", "SUBMITTED"];
 const lineKey = (l: { itemId: string; locationId: string; batchId: string | null }) => `${l.itemId}|${l.locationId}|${l.batchId ?? ""}`;
@@ -121,7 +123,10 @@ export async function startStocktake(
 
       const categories = await tx.inventoryCategory.findMany({ where: { organizationId: actor.organizationId }, select: { id: true, parentId: true } });
       const known = new Set(categories.map((c) => c.id));
-      const chosenCategories = [...new Set(input.categoryIds)];
+      const within = actor.within ?? null;
+      // Nothing chosen means everything the person looks after.
+      const chosenCategories = [...new Set(input.categoryIds.length || !within ? input.categoryIds : within)];
+      if (chosenCategories.some((id) => !isWithin(within, id))) throw new InventoryRefusal("Your register does not look after one of these kinds of stock.");
       if (chosenCategories.some((id) => !known.has(id))) throw new InventoryRefusal("A category was not found. Reload the page.");
       let categoryScope: Set<string> | null = null;
       if (chosenCategories.length) {
@@ -135,6 +140,8 @@ export async function startStocktake(
             }
           }
         }
+        // A subcategory may belong to another register.
+        for (const id of categoryScope) if (!isWithin(within, id)) categoryScope.delete(id);
       }
 
       const locations = chosen.length ? chosen : [...allowed];
@@ -226,8 +233,9 @@ export async function addCountLine(actor: Actor, stocktakeId: string, input: { i
     if (!setting) throw new InventoryRefusal("Choose a place that holds stock.");
     const item = await tx.inventoryItem.findFirst({
       where: { id: input.itemId, organizationId: actor.organizationId },
-      select: { id: true, name: true, tracksBatches: true, baseUnit: { select: { name: true, allowsFraction: true } } },
+      select: { id: true, name: true, categoryId: true, tracksBatches: true, baseUnit: { select: { name: true, allowsFraction: true } } },
     });
+    if (item && !isWithin(actor.within ?? null, item.categoryId)) throw new InventoryRefusal(`Your register does not look after ${item.name}.`);
     if (!item) throw new InventoryRefusal("We couldn't find this item. It may have been deleted — refresh the page.");
     if (item.tracksBatches && !input.batchId) throw new InventoryRefusal(`${item.name} is tracked by batch: choose the batch.`);
     if (!item.baseUnit.allowsFraction && input.counted % 1000 !== 0) throw new InventoryRefusal(`${item.name} is counted in whole ${item.baseUnit.name.toLowerCase()}.`);

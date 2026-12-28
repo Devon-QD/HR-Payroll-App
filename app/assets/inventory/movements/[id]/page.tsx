@@ -12,7 +12,7 @@ import { formatDisplayDate, formatDisplayDateTime } from "@/src/lib/format";
 import { ASSETS_SHELL_SIZE } from "@/src/modules/assets/lib/assets-shell";
 import { ReverseMovementForm } from "@/src/modules/inventory/components/reverse-movement";
 import { money, movementDay } from "@/src/modules/inventory/components/inventory-ui";
-import { requireInventoryPage } from "@/src/modules/inventory/data/inventory-access";
+import { requireStockPage } from "@/src/modules/inventory/data/inventory-access";
 import { getMovement } from "@/src/modules/inventory/data/get-movements";
 import { quantityLabel } from "@/src/modules/inventory/lib/levels";
 import { DOCUMENT_TITLE } from "@/src/modules/inventory/lib/movements";
@@ -25,10 +25,10 @@ const ICON: Record<string, LucideIcon> = { RECEIPT: PackageCheck, ISSUE: Package
 const DOC_KIND: Record<string, string> = { DELIVERY_NOTE: "Delivery note", INVOICE: "Invoice", PURCHASE_ORDER: "Purchase order", OTHER: "Other" };
 
 export default async function InventoryMovementPage({ params }: { params: Promise<{ id: string }> }) {
-  const [access, { id }] = await Promise.all([requireInventoryPage(), params]);
-  const m = await getMovement(access.organizationId, id);
+  const [access, { id }] = await Promise.all([requireStockPage(), params]);
+  const m = await getMovement(access.organizationId, id, access.within("inventory.view"));
   if (!m) notFound();
-  const showCost = access.can("inventory.cost.view");
+  const showCost = m.lines.every((l) => access.canFor("inventory.cost.view", l.item.categoryId));
   const Icon = ICON[m.type] ?? FileText;
   const printable = isTransactionType(m.type) && DOCUMENT_TITLE[m.type] && !m.reverses;
   const anyBatch = m.lines.some((l) => l.batch);
@@ -60,6 +60,11 @@ export default async function InventoryMovementPage({ params }: { params: Promis
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <CalmCard title="Items">
+          {m.hiddenLines > 0 ? (
+            <p className="mb-3 text-sm text-muted-foreground">
+              {m.hiddenLines} other {m.hiddenLines === 1 ? "item is" : "items are"} looked after by someone else, so {m.hiddenLines === 1 ? "it is" : "they are"} not shown.
+            </p>
+          ) : null}
           <div className="overflow-x-auto">
             <table className="phone-cards w-full text-sm">
               <thead>
@@ -157,7 +162,7 @@ export default async function InventoryMovementPage({ params }: { params: Promis
               <ReverseMovementForm transactionId={m.id} number={m.number} />
             </CalmCard>
           ) : null}
-          {m.documents.length ? (
+          {m.documents.length && (access.within("inventory.view") === null || (showCost && m.hiddenLines === 0)) ? (
             <CalmCard title="Papers" icon={FileText}>
               <ul className="space-y-2 text-sm">
                 {m.documents.map((d) => (

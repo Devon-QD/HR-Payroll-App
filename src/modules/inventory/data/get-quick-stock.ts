@@ -1,6 +1,8 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
+import type { Prisma } from "@/generated/prisma/client";
+import type { Within } from "@/src/modules/inventory/lib/stock-registers";
 import { getMovementOptions, type MovementOptions } from "@/src/modules/inventory/data/get-movements";
 import { listSuppliers } from "@/src/modules/inventory/data/get-inventory";
 
@@ -18,20 +20,25 @@ const DAY = 24 * 60 * 60 * 1000;
  * choices (items, machines and what fits them, people, departments), the
  * suppliers, and the most-issued items of the last 30 days.
  */
-export async function getQuickStockOptions(organizationId: string, now = new Date()): Promise<QuickStockOptions> {
+export async function getQuickStockOptions(
+  organizationId: string,
+  now = new Date(),
+  limit: { within: Within; visibleAssets: Prisma.AssetWhereInput } = { within: null, visibleAssets: {} },
+): Promise<QuickStockOptions> {
+  const inScope = limit.within ? { categoryId: { in: [...limit.within] } } : {};
   const [options, suppliers, popular, bought] = await Promise.all([
-    getMovementOptions(organizationId, "issue"),
+    getMovementOptions(organizationId, "issue", limit),
     listSuppliers(organizationId),
     prisma.inventoryTransactionLine.groupBy({
       by: ["itemId"],
       where: {
-        item: { organizationId, status: "ACTIVE" },
+        item: { organizationId, status: "ACTIVE", ...inScope },
         transaction: { organizationId, type: "ISSUE", status: "POSTED", reversesId: null, reversedBy: { is: null }, occurredAt: { gte: new Date(now.getTime() - 30 * DAY) } },
       },
       _sum: { quantity: true },
     }),
     prisma.inventoryItemSupplier.findMany({
-      where: { item: { organizationId, status: "ACTIVE" }, supplier: { isActive: true } },
+      where: { item: { organizationId, status: "ACTIVE", ...inScope }, supplier: { isActive: true } },
       orderBy: [{ lastPurchasedOn: { sort: "desc", nulls: "last" } }],
       select: { itemId: true, supplierId: true, lastPrice: true, isPreferred: true },
     }),

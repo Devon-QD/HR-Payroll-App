@@ -17,6 +17,7 @@ export const SERVER_ACTION_AUTH_HELPERS = [
   "getRegistryViewer",
   // Inventory actions: the session user must hold the inventory.* permission named.
   "requireInventoryActor",
+  "requireStockActor",
 ] as const;
 
 /**

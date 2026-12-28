@@ -26,7 +26,7 @@ import { todayIsoDate } from "@/src/lib/today";
 import { AssetSetAsideCard } from "@/src/modules/assets/components/asset-set-aside-card";
 import { getAssetSetAside, listStarters } from "@/src/modules/assets/data/get-set-aside";
 import { AssetConsumablesCard } from "@/src/modules/inventory/components/asset-consumables-card";
-import { getInventoryAccess } from "@/src/modules/inventory/data/inventory-access";
+import { getStockAccess } from "@/src/modules/inventory/data/inventory-access";
 import { getAssetConsumableSpend, listAssetConsumables } from "@/src/modules/inventory/data/get-fits";
 import { entersAnyAsset } from "@/src/modules/assets/authz/asset-draft-access";
 import { SameModelCard } from "@/src/modules/assets/components/same-model-card";
@@ -97,11 +97,12 @@ export default async function AssetDetailPage({
     loadAssetVerificationEntries(access.organizationId, asset.id),
     loadAssetHistory(access.organizationId, asset.id),
     loadClassificationOptions(access.organizationId),
-    getInventoryAccess().then(async (inv) =>
+    getStockAccess().then(async (inv) =>
       inv && inv.organizationId === access.organizationId ? {
             access: inv,
-            rows: await listAssetConsumables(inv.organizationId, asset),
-            spend: inv.can("inventory.cost.view") ? await getAssetConsumableSpend(inv.organizationId, asset.id) : null,
+            rows: (await listAssetConsumables(inv.organizationId, asset)).filter((row) => inv.canFor("inventory.view", row.categoryId)),
+            // What the machine was given covers every kind of stock.
+            spend: inv.within("inventory.cost.view") === null ? await getAssetConsumableSpend(inv.organizationId, asset.id) : null,
           }
         : null,
     ),
@@ -111,7 +112,7 @@ export default async function AssetDetailPage({
     canManage ? listSupplierNames(access.organizationId) : Promise.resolve([]),
   ]);
   // Every machine of this model, where each is and the stock issued to it.
-  const sameModel = await listSameModel(access, asset, inventory ? { showsCost: inventory.access.can("inventory.cost.view") } : null);
+  const sameModel = await listSameModel(access, asset, inventory && inventory.access.within("inventory.view") === null ? { showsCost: inventory.access.within("inventory.cost.view") === null } : null);
   const canAddAssets = entersAnyAsset(access) || access.canOn("register", asset);
   const responsibleDepartment = asset.responsibleDepartmentId
     ? {
@@ -153,7 +154,7 @@ export default async function AssetDetailPage({
             <AssetConsumablesCard
               assetId={asset.id}
               rows={inventory.rows}
-              canIssue={inventory.access.can("inventory.issue")}
+              canIssue={inventory.access.can("inventory.issue") && inventory.rows.every((row) => inventory.access.canFor("inventory.issue", row.categoryId))}
               canManage={inventory.access.can("inventory.items.manage")}
               spend={inventory.spend}
               maintenanceTotal={maintenance.total ?? 0}

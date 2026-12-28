@@ -153,7 +153,7 @@ export type ShellServerNav = {
     /** False when the viewer sees stock only, not the asset register. */
     hasAssets?: boolean;
     /** Inventory links the viewer's inventory.* permissions allow, or null without inventory.view. */
-    inventory?: { receive: boolean; issue: boolean; transfer: boolean; stocktake: boolean; settings: boolean } | null;
+    inventory?: { receive: boolean; issue: boolean; transfer: boolean; stocktake: boolean; settings: boolean; requests: boolean } | null;
   } | null;
   me: { hasDirectReports: boolean; hasAppraisals: boolean };
 };
@@ -735,7 +735,7 @@ export const APP_MODULES: readonly AppModuleDefinition[] = [
         inv && link("assets-inventory", "Stock register", "/assets/inventory", PackageOpen),
         inv?.receive && link("assets-inventory-receive", "Receive stock", "/assets/inventory/receive", PackagePlus),
         inv?.issue && link("assets-inventory-issue", "Issue stock", "/assets/inventory/issue", PackageMinus),
-        inv && link("assets-inventory-requests", "Stock requests", "/assets/inventory/requests", ClipboardList),
+        inv?.requests && link("assets-inventory-requests", "Stock requests", "/assets/inventory/requests", ClipboardList),
         inv?.stocktake && link("assets-inventory-stocktakes", "Stocktakes", "/assets/inventory/stocktakes", ClipboardCheck),
       ]);
       const operations = pick([

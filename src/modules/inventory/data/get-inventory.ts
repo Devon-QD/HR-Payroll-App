@@ -14,6 +14,7 @@ import {
 } from "@/src/modules/inventory/lib/levels";
 import { TRANSACTION_LABELS, isTransactionType } from "@/src/modules/inventory/lib/ledger-rules";
 import { issueTargetLabel } from "@/src/modules/inventory/lib/issue-chain";
+import { isWithin, stockRegisterOf, type Within } from "@/src/modules/inventory/lib/stock-registers";
 
 const num = (v: { toString(): string } | null | undefined): number | null => (v === null || v === undefined ? null : Number(v.toString()));
 const num0 = (v: { toString(): string } | null | undefined): number => num(v) ?? 0;
@@ -31,21 +32,34 @@ export type CategoryRow = {
   path: string;
   itemCount: number;
   childCount: number;
+  /** The register set on this category itself, and the one that looks after it (its own or a parent's). */
+  managementGroupId: string | null;
+  lookedAfterBy: { id: string; name: string } | null;
 };
 
 export async function listCategories(organizationId: string): Promise<CategoryRow[]> {
   const rows = await prisma.inventoryCategory.findMany({
     where: { organizationId },
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-    select: { id: true, parentId: true, name: true, description: true, isActive: true, _count: { select: { items: true, children: true } } },
+    select: {
+      id: true,
+      parentId: true,
+      name: true,
+      description: true,
+      isActive: true,
+      managementGroupId: true,
+      managementGroup: { select: { id: true, name: true } },
+      _count: { select: { items: true, children: true } },
+    },
   });
+  const registers = new Map(rows.flatMap((r) => (r.managementGroup ? [[r.managementGroup.id, r.managementGroup] as const] : [])));
   const byParent = new Map<string | null, typeof rows>();
   for (const r of rows) byParent.set(r.parentId, [...(byParent.get(r.parentId) ?? []), r]);
   const out: CategoryRow[] = [];
   const walk = (parentId: string | null, depth: number, prefix: string) => {
     for (const r of byParent.get(parentId) ?? []) {
       const path = prefix ? `${prefix} › ${r.name}` : r.name;
-      out.push({ id: r.id, parentId: r.parentId, name: r.name, description: r.description, isActive: r.isActive, depth, path, itemCount: r._count.items, childCount: r._count.children });
+      out.push({ id: r.id, parentId: r.parentId, name: r.name, description: r.description, isActive: r.isActive, depth, path, itemCount: r._count.items, childCount: r._count.children, managementGroupId: r.managementGroupId, lookedAfterBy: registers.get(stockRegisterOf(r.id, rows) ?? "") ?? null });
       if (depth < 6) walk(r.id, depth + 1, path);
     }
   };
@@ -193,10 +207,10 @@ export type RegisterRow = {
 
 export type RegisterFilters = { q?: string; category?: string; location?: string; status?: string; archived?: boolean };
 
-export async function getRegister(organizationId: string, filters: RegisterFilters = {}) {
+export async function getRegister(organizationId: string, filters: RegisterFilters = {}, within: Within = null) {
   const [items, categories, policies, locations] = await Promise.all([
     prisma.inventoryItem.findMany({
-      where: { organizationId, status: filters.archived ? "ARCHIVED" : "ACTIVE" },
+      where: { organizationId, status: filters.archived ? "ARCHIVED" : "ACTIVE", ...(within ? { categoryId: { in: [...within] } } : {}) },
       orderBy: { name: "asc" },
       select: {
         id: true,
@@ -279,14 +293,14 @@ export async function getRegister(organizationId: string, filters: RegisterFilte
     low: all.filter((r) => ["critical", "reorder", "early"].includes(r.stock)).length,
     attention: all.filter((r) => ["out", "critical", "reorder"].includes(r.stock)).length,
   };
-  return { rows, counts, categories, locations };
+  return { rows, counts, categories: categories.filter((c) => isWithin(within, c.id)), locations };
 }
 
 // ─── Item ───────────────────────────────────────────────────────────────────
 
-export async function getItemDetail(organizationId: string, id: string) {
+export async function getItemDetail(organizationId: string, id: string, within: Within = null) {
   const item = await prisma.inventoryItem.findFirst({
-    where: { id, organizationId },
+    where: { id, organizationId, ...(within ? { categoryId: { in: [...within] } } : {}) },
     include: {
       category: { select: { id: true, name: true } },
       baseUnit: { select: { id: true, name: true, plural: true, allowsFraction: true } },
@@ -394,6 +408,7 @@ export async function getItemDetail(organizationId: string, id: string) {
       ...item,
       attributes: (item.attributes ?? {}) as Record<string, unknown>,
       categoryPath: categories.find((c) => c.id === item.categoryId)?.path ?? item.category.name,
+      lookedAfterBy: categories.find((c) => c.id === item.categoryId)?.lookedAfterBy?.name ?? null,
       units: item.units.map((u) => ({ id: u.id, unitId: u.unitId, name: u.unit.name, plural: u.unit.plural, factor: num0(u.factor), barcode: u.barcode, isDefault: u.isDefault })),
       suppliers: item.suppliers.map((s) => ({ ...s, lastPrice: num(s.lastPrice) })),
     },

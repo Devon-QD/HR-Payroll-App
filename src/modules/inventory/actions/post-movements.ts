@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { createStoredFileRecord } from "@/src/modules/hr/lib/create-stored-file-record";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
-import { requireInventoryActor } from "@/src/modules/inventory/data/inventory-access";
+import { INVENTORY_DENIED, requireInventoryActor, requireStockActor } from "@/src/modules/inventory/data/inventory-access";
 import { fail, FormError, text, type InventoryFormState } from "@/src/modules/inventory/lib/form-state";
 import {
   CORRECTION_KINDS,
@@ -22,6 +22,7 @@ import {
   type RecipientType,
 } from "@/src/modules/inventory/lib/movements";
 import { storeInventoryMovementFile } from "@/src/modules/inventory/lib/store-item-file";
+import { isWithin, unionWithin, type Within } from "@/src/modules/inventory/lib/stock-registers";
 import { averageCosts } from "@/src/modules/inventory/services/costing";
 import { InventoryRefusal, postStockInTx, reverseStock, type StockLineInput, type StockRecipient } from "@/src/modules/inventory/services/stock-engine";
 
@@ -57,15 +58,14 @@ const DONE: Record<MovementKind, (n: string) => string> = {
 export async function postMovement(_state: InventoryFormState, formData: FormData): Promise<InventoryFormState> {
   const kind = formData.get("kind");
   if (!isMovementKind(kind)) return { status: "error", message: "Something went wrong. Refresh the page and try again." };
-  let actor: { userId: string; organizationId: string } | null = null;
+  let actor: { userId: string; organizationId: string; within: Within } | null = null;
   for (const permission of KIND_PERMISSIONS[kind]) {
-    const gate = await requireInventoryActor(permission);
-    if (gate.ok) {
-      actor = { userId: gate.userId, organizationId: gate.organizationId };
-      break;
-    }
+    const gate = await requireStockActor(permission);
+    if (!gate.ok) continue;
+    actor = { userId: gate.userId, organizationId: gate.organizationId, within: actor ? unionWithin(actor.within, gate.within) : gate.within };
+    if (actor.within === null) break;
   }
-  if (!actor) return { status: "error", message: "You don't have access to do that in Inventory. Ask an administrator if you need it." };
+  if (!actor) return { status: "error", message: INVENTORY_DENIED };
 
   try {
     const parsed = parseMovementLines(formData.get("lines"), kind);
@@ -92,6 +92,14 @@ export async function postMovement(_state: InventoryFormState, formData: FormDat
     if (kind === "return" && !reason) throw new FormError("Say why it came back.", "reason");
     if (CORRECTION_KINDS.includes(kind) && !reason) throw new FormError("Give the reason.", "reason");
 
+    const items = await prisma.inventoryItem.findMany({
+      where: { organizationId: actor.organizationId, id: { in: parsed.lines.map((l) => l.itemId) } },
+      select: { id: true, name: true, categoryId: true, baseUnitId: true, tracksBatches: true, tracksExpiry: true, units: { select: { unitId: true, factor: true } } },
+    });
+    const { within } = actor;
+    if (items.some((i) => !isWithin(within, i.categoryId))) throw new FormError("Your register does not look after one of these items. Nothing was recorded.", "lines");
+    const byId = new Map(items.map((i) => [i.id, i]));
+
     const file = formData.get("file");
     const upload = kind === "receive" && file instanceof File && file.size > 0 ? file : null;
     const documentKind = String(formData.get("documentKind") ?? "DELIVERY_NOTE");
@@ -101,11 +109,6 @@ export async function postMovement(_state: InventoryFormState, formData: FormDat
         })
       : null;
 
-    const items = await prisma.inventoryItem.findMany({
-      where: { organizationId: actor.organizationId, id: { in: parsed.lines.map((l) => l.itemId) } },
-      select: { id: true, name: true, baseUnitId: true, tracksBatches: true, tracksExpiry: true, units: { select: { unitId: true, factor: true } } },
-    });
-    const byId = new Map(items.map((i) => [i.id, i]));
     const factorOf = (line: MovementLine) => {
       const item = byId.get(line.itemId);
       if (!item) throw new InventoryRefusal("An item was not found. Reload the page.");

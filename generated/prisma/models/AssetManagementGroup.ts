@@ -254,6 +254,7 @@ export type AssetManagementGroupWhereInput = {
   members?: Prisma.AssetGroupMemberListRelationFilter
   categories?: Prisma.AssetCategoryDefinitionListRelationFilter
   grants?: Prisma.AssetAccessGrantListRelationFilter
+  stockCategories?: Prisma.InventoryCategoryListRelationFilter
 }
 
 export type AssetManagementGroupOrderByWithRelationInput = {
@@ -270,6 +271,7 @@ export type AssetManagementGroupOrderByWithRelationInput = {
   members?: Prisma.AssetGroupMemberOrderByRelationAggregateInput
   categories?: Prisma.AssetCategoryDefinitionOrderByRelationAggregateInput
   grants?: Prisma.AssetAccessGrantOrderByRelationAggregateInput
+  stockCategories?: Prisma.InventoryCategoryOrderByRelationAggregateInput
 }
 
 export type AssetManagementGroupWhereUniqueInput = Prisma.AtLeast<{
@@ -290,6 +292,7 @@ export type AssetManagementGroupWhereUniqueInput = Prisma.AtLeast<{
   members?: Prisma.AssetGroupMemberListRelationFilter
   categories?: Prisma.AssetCategoryDefinitionListRelationFilter
   grants?: Prisma.AssetAccessGrantListRelationFilter
+  stockCategories?: Prisma.InventoryCategoryListRelationFilter
 }, "id" | "organizationId_code">
 
 export type AssetManagementGroupOrderByWithAggregationInput = {
@@ -337,6 +340,7 @@ export type AssetManagementGroupCreateInput = {
   members?: Prisma.AssetGroupMemberCreateNestedManyWithoutGroupInput
   categories?: Prisma.AssetCategoryDefinitionCreateNestedManyWithoutManagementGroupInput
   grants?: Prisma.AssetAccessGrantCreateNestedManyWithoutMemberGroupInput
+  stockCategories?: Prisma.InventoryCategoryCreateNestedManyWithoutManagementGroupInput
 }
 
 export type AssetManagementGroupUncheckedCreateInput = {
@@ -352,6 +356,7 @@ export type AssetManagementGroupUncheckedCreateInput = {
   members?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutGroupInput
   categories?: Prisma.AssetCategoryDefinitionUncheckedCreateNestedManyWithoutManagementGroupInput
   grants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutMemberGroupInput
+  stockCategories?: Prisma.InventoryCategoryUncheckedCreateNestedManyWithoutManagementGroupInput
 }
 
 export type AssetManagementGroupUpdateInput = {
@@ -367,6 +372,7 @@ export type AssetManagementGroupUpdateInput = {
   members?: Prisma.AssetGroupMemberUpdateManyWithoutGroupNestedInput
   categories?: Prisma.AssetCategoryDefinitionUpdateManyWithoutManagementGroupNestedInput
   grants?: Prisma.AssetAccessGrantUpdateManyWithoutMemberGroupNestedInput
+  stockCategories?: Prisma.InventoryCategoryUpdateManyWithoutManagementGroupNestedInput
 }
 
 export type AssetManagementGroupUncheckedUpdateInput = {
@@ -382,6 +388,7 @@ export type AssetManagementGroupUncheckedUpdateInput = {
   members?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutGroupNestedInput
   categories?: Prisma.AssetCategoryDefinitionUncheckedUpdateManyWithoutManagementGroupNestedInput
   grants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutMemberGroupNestedInput
+  stockCategories?: Prisma.InventoryCategoryUncheckedUpdateManyWithoutManagementGroupNestedInput
 }
 
 export type AssetManagementGroupCreateManyInput = {
@@ -576,6 +583,22 @@ export type AssetManagementGroupUpdateOneWithoutCategoriesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AssetManagementGroupUpdateToOneWithWhereWithoutCategoriesInput, Prisma.AssetManagementGroupUpdateWithoutCategoriesInput>, Prisma.AssetManagementGroupUncheckedUpdateWithoutCategoriesInput>
 }
 
+export type AssetManagementGroupCreateNestedOneWithoutStockCategoriesInput = {
+  create?: Prisma.XOR<Prisma.AssetManagementGroupCreateWithoutStockCategoriesInput, Prisma.AssetManagementGroupUncheckedCreateWithoutStockCategoriesInput>
+  connectOrCreate?: Prisma.AssetManagementGroupCreateOrConnectWithoutStockCategoriesInput
+  connect?: Prisma.AssetManagementGroupWhereUniqueInput
+}
+
+export type AssetManagementGroupUpdateOneWithoutStockCategoriesNestedInput = {
+  create?: Prisma.XOR<Prisma.AssetManagementGroupCreateWithoutStockCategoriesInput, Prisma.AssetManagementGroupUncheckedCreateWithoutStockCategoriesInput>
+  connectOrCreate?: Prisma.AssetManagementGroupCreateOrConnectWithoutStockCategoriesInput
+  upsert?: Prisma.AssetManagementGroupUpsertWithoutStockCategoriesInput
+  disconnect?: Prisma.AssetManagementGroupWhereInput | boolean
+  delete?: Prisma.AssetManagementGroupWhereInput | boolean
+  connect?: Prisma.AssetManagementGroupWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AssetManagementGroupUpdateToOneWithWhereWithoutStockCategoriesInput, Prisma.AssetManagementGroupUpdateWithoutStockCategoriesInput>, Prisma.AssetManagementGroupUncheckedUpdateWithoutStockCategoriesInput>
+}
+
 export type AssetManagementGroupCreateWithoutOrganizationInput = {
   id?: string
   code: string
@@ -588,6 +611,7 @@ export type AssetManagementGroupCreateWithoutOrganizationInput = {
   members?: Prisma.AssetGroupMemberCreateNestedManyWithoutGroupInput
   categories?: Prisma.AssetCategoryDefinitionCreateNestedManyWithoutManagementGroupInput
   grants?: Prisma.AssetAccessGrantCreateNestedManyWithoutMemberGroupInput
+  stockCategories?: Prisma.InventoryCategoryCreateNestedManyWithoutManagementGroupInput
 }
 
 export type AssetManagementGroupUncheckedCreateWithoutOrganizationInput = {
@@ -602,6 +626,7 @@ export type AssetManagementGroupUncheckedCreateWithoutOrganizationInput = {
   members?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutGroupInput
   categories?: Prisma.AssetCategoryDefinitionUncheckedCreateNestedManyWithoutManagementGroupInput
   grants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutMemberGroupInput
+  stockCategories?: Prisma.InventoryCategoryUncheckedCreateNestedManyWithoutManagementGroupInput
 }
 
 export type AssetManagementGroupCreateOrConnectWithoutOrganizationInput = {
@@ -657,6 +682,7 @@ export type AssetManagementGroupCreateWithoutGrantsInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutAssetManagementGroupsInput
   members?: Prisma.AssetGroupMemberCreateNestedManyWithoutGroupInput
   categories?: Prisma.AssetCategoryDefinitionCreateNestedManyWithoutManagementGroupInput
+  stockCategories?: Prisma.InventoryCategoryCreateNestedManyWithoutManagementGroupInput
 }
 
 export type AssetManagementGroupUncheckedCreateWithoutGrantsInput = {
@@ -671,6 +697,7 @@ export type AssetManagementGroupUncheckedCreateWithoutGrantsInput = {
   updatedAt?: Date | string
   members?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutGroupInput
   categories?: Prisma.AssetCategoryDefinitionUncheckedCreateNestedManyWithoutManagementGroupInput
+  stockCategories?: Prisma.InventoryCategoryUncheckedCreateNestedManyWithoutManagementGroupInput
 }
 
 export type AssetManagementGroupCreateOrConnectWithoutGrantsInput = {
@@ -701,6 +728,7 @@ export type AssetManagementGroupUpdateWithoutGrantsInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutAssetManagementGroupsNestedInput
   members?: Prisma.AssetGroupMemberUpdateManyWithoutGroupNestedInput
   categories?: Prisma.AssetCategoryDefinitionUpdateManyWithoutManagementGroupNestedInput
+  stockCategories?: Prisma.InventoryCategoryUpdateManyWithoutManagementGroupNestedInput
 }
 
 export type AssetManagementGroupUncheckedUpdateWithoutGrantsInput = {
@@ -715,6 +743,7 @@ export type AssetManagementGroupUncheckedUpdateWithoutGrantsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutGroupNestedInput
   categories?: Prisma.AssetCategoryDefinitionUncheckedUpdateManyWithoutManagementGroupNestedInput
+  stockCategories?: Prisma.InventoryCategoryUncheckedUpdateManyWithoutManagementGroupNestedInput
 }
 
 export type AssetManagementGroupCreateWithoutMembersInput = {
@@ -729,6 +758,7 @@ export type AssetManagementGroupCreateWithoutMembersInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutAssetManagementGroupsInput
   categories?: Prisma.AssetCategoryDefinitionCreateNestedManyWithoutManagementGroupInput
   grants?: Prisma.AssetAccessGrantCreateNestedManyWithoutMemberGroupInput
+  stockCategories?: Prisma.InventoryCategoryCreateNestedManyWithoutManagementGroupInput
 }
 
 export type AssetManagementGroupUncheckedCreateWithoutMembersInput = {
@@ -743,6 +773,7 @@ export type AssetManagementGroupUncheckedCreateWithoutMembersInput = {
   updatedAt?: Date | string
   categories?: Prisma.AssetCategoryDefinitionUncheckedCreateNestedManyWithoutManagementGroupInput
   grants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutMemberGroupInput
+  stockCategories?: Prisma.InventoryCategoryUncheckedCreateNestedManyWithoutManagementGroupInput
 }
 
 export type AssetManagementGroupCreateOrConnectWithoutMembersInput = {
@@ -773,6 +804,7 @@ export type AssetManagementGroupUpdateWithoutMembersInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutAssetManagementGroupsNestedInput
   categories?: Prisma.AssetCategoryDefinitionUpdateManyWithoutManagementGroupNestedInput
   grants?: Prisma.AssetAccessGrantUpdateManyWithoutMemberGroupNestedInput
+  stockCategories?: Prisma.InventoryCategoryUpdateManyWithoutManagementGroupNestedInput
 }
 
 export type AssetManagementGroupUncheckedUpdateWithoutMembersInput = {
@@ -787,6 +819,7 @@ export type AssetManagementGroupUncheckedUpdateWithoutMembersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   categories?: Prisma.AssetCategoryDefinitionUncheckedUpdateManyWithoutManagementGroupNestedInput
   grants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutMemberGroupNestedInput
+  stockCategories?: Prisma.InventoryCategoryUncheckedUpdateManyWithoutManagementGroupNestedInput
 }
 
 export type AssetManagementGroupCreateWithoutCategoriesInput = {
@@ -801,6 +834,7 @@ export type AssetManagementGroupCreateWithoutCategoriesInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutAssetManagementGroupsInput
   members?: Prisma.AssetGroupMemberCreateNestedManyWithoutGroupInput
   grants?: Prisma.AssetAccessGrantCreateNestedManyWithoutMemberGroupInput
+  stockCategories?: Prisma.InventoryCategoryCreateNestedManyWithoutManagementGroupInput
 }
 
 export type AssetManagementGroupUncheckedCreateWithoutCategoriesInput = {
@@ -815,6 +849,7 @@ export type AssetManagementGroupUncheckedCreateWithoutCategoriesInput = {
   updatedAt?: Date | string
   members?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutGroupInput
   grants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutMemberGroupInput
+  stockCategories?: Prisma.InventoryCategoryUncheckedCreateNestedManyWithoutManagementGroupInput
 }
 
 export type AssetManagementGroupCreateOrConnectWithoutCategoriesInput = {
@@ -845,6 +880,7 @@ export type AssetManagementGroupUpdateWithoutCategoriesInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutAssetManagementGroupsNestedInput
   members?: Prisma.AssetGroupMemberUpdateManyWithoutGroupNestedInput
   grants?: Prisma.AssetAccessGrantUpdateManyWithoutMemberGroupNestedInput
+  stockCategories?: Prisma.InventoryCategoryUpdateManyWithoutManagementGroupNestedInput
 }
 
 export type AssetManagementGroupUncheckedUpdateWithoutCategoriesInput = {
@@ -858,6 +894,83 @@ export type AssetManagementGroupUncheckedUpdateWithoutCategoriesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutGroupNestedInput
+  grants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutMemberGroupNestedInput
+  stockCategories?: Prisma.InventoryCategoryUncheckedUpdateManyWithoutManagementGroupNestedInput
+}
+
+export type AssetManagementGroupCreateWithoutStockCategoriesInput = {
+  id?: string
+  code: string
+  name: string
+  description?: string | null
+  isActive?: boolean
+  sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutAssetManagementGroupsInput
+  members?: Prisma.AssetGroupMemberCreateNestedManyWithoutGroupInput
+  categories?: Prisma.AssetCategoryDefinitionCreateNestedManyWithoutManagementGroupInput
+  grants?: Prisma.AssetAccessGrantCreateNestedManyWithoutMemberGroupInput
+}
+
+export type AssetManagementGroupUncheckedCreateWithoutStockCategoriesInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  description?: string | null
+  isActive?: boolean
+  sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutGroupInput
+  categories?: Prisma.AssetCategoryDefinitionUncheckedCreateNestedManyWithoutManagementGroupInput
+  grants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutMemberGroupInput
+}
+
+export type AssetManagementGroupCreateOrConnectWithoutStockCategoriesInput = {
+  where: Prisma.AssetManagementGroupWhereUniqueInput
+  create: Prisma.XOR<Prisma.AssetManagementGroupCreateWithoutStockCategoriesInput, Prisma.AssetManagementGroupUncheckedCreateWithoutStockCategoriesInput>
+}
+
+export type AssetManagementGroupUpsertWithoutStockCategoriesInput = {
+  update: Prisma.XOR<Prisma.AssetManagementGroupUpdateWithoutStockCategoriesInput, Prisma.AssetManagementGroupUncheckedUpdateWithoutStockCategoriesInput>
+  create: Prisma.XOR<Prisma.AssetManagementGroupCreateWithoutStockCategoriesInput, Prisma.AssetManagementGroupUncheckedCreateWithoutStockCategoriesInput>
+  where?: Prisma.AssetManagementGroupWhereInput
+}
+
+export type AssetManagementGroupUpdateToOneWithWhereWithoutStockCategoriesInput = {
+  where?: Prisma.AssetManagementGroupWhereInput
+  data: Prisma.XOR<Prisma.AssetManagementGroupUpdateWithoutStockCategoriesInput, Prisma.AssetManagementGroupUncheckedUpdateWithoutStockCategoriesInput>
+}
+
+export type AssetManagementGroupUpdateWithoutStockCategoriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutAssetManagementGroupsNestedInput
+  members?: Prisma.AssetGroupMemberUpdateManyWithoutGroupNestedInput
+  categories?: Prisma.AssetCategoryDefinitionUpdateManyWithoutManagementGroupNestedInput
+  grants?: Prisma.AssetAccessGrantUpdateManyWithoutMemberGroupNestedInput
+}
+
+export type AssetManagementGroupUncheckedUpdateWithoutStockCategoriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutGroupNestedInput
+  categories?: Prisma.AssetCategoryDefinitionUncheckedUpdateManyWithoutManagementGroupNestedInput
   grants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutMemberGroupNestedInput
 }
 
@@ -884,6 +997,7 @@ export type AssetManagementGroupUpdateWithoutOrganizationInput = {
   members?: Prisma.AssetGroupMemberUpdateManyWithoutGroupNestedInput
   categories?: Prisma.AssetCategoryDefinitionUpdateManyWithoutManagementGroupNestedInput
   grants?: Prisma.AssetAccessGrantUpdateManyWithoutMemberGroupNestedInput
+  stockCategories?: Prisma.InventoryCategoryUpdateManyWithoutManagementGroupNestedInput
 }
 
 export type AssetManagementGroupUncheckedUpdateWithoutOrganizationInput = {
@@ -898,6 +1012,7 @@ export type AssetManagementGroupUncheckedUpdateWithoutOrganizationInput = {
   members?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutGroupNestedInput
   categories?: Prisma.AssetCategoryDefinitionUncheckedUpdateManyWithoutManagementGroupNestedInput
   grants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutMemberGroupNestedInput
+  stockCategories?: Prisma.InventoryCategoryUncheckedUpdateManyWithoutManagementGroupNestedInput
 }
 
 export type AssetManagementGroupUncheckedUpdateManyWithoutOrganizationInput = {
@@ -920,12 +1035,14 @@ export type AssetManagementGroupCountOutputType = {
   members: number
   categories: number
   grants: number
+  stockCategories: number
 }
 
 export type AssetManagementGroupCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   members?: boolean | AssetManagementGroupCountOutputTypeCountMembersArgs
   categories?: boolean | AssetManagementGroupCountOutputTypeCountCategoriesArgs
   grants?: boolean | AssetManagementGroupCountOutputTypeCountGrantsArgs
+  stockCategories?: boolean | AssetManagementGroupCountOutputTypeCountStockCategoriesArgs
 }
 
 /**
@@ -959,6 +1076,13 @@ export type AssetManagementGroupCountOutputTypeCountGrantsArgs<ExtArgs extends r
   where?: Prisma.AssetAccessGrantWhereInput
 }
 
+/**
+ * AssetManagementGroupCountOutputType without action
+ */
+export type AssetManagementGroupCountOutputTypeCountStockCategoriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InventoryCategoryWhereInput
+}
+
 
 export type AssetManagementGroupSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -974,6 +1098,7 @@ export type AssetManagementGroupSelect<ExtArgs extends runtime.Types.Extensions.
   members?: boolean | Prisma.AssetManagementGroup$membersArgs<ExtArgs>
   categories?: boolean | Prisma.AssetManagementGroup$categoriesArgs<ExtArgs>
   grants?: boolean | Prisma.AssetManagementGroup$grantsArgs<ExtArgs>
+  stockCategories?: boolean | Prisma.AssetManagementGroup$stockCategoriesArgs<ExtArgs>
   _count?: boolean | Prisma.AssetManagementGroupCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["assetManagementGroup"]>
 
@@ -1021,6 +1146,7 @@ export type AssetManagementGroupInclude<ExtArgs extends runtime.Types.Extensions
   members?: boolean | Prisma.AssetManagementGroup$membersArgs<ExtArgs>
   categories?: boolean | Prisma.AssetManagementGroup$categoriesArgs<ExtArgs>
   grants?: boolean | Prisma.AssetManagementGroup$grantsArgs<ExtArgs>
+  stockCategories?: boolean | Prisma.AssetManagementGroup$stockCategoriesArgs<ExtArgs>
   _count?: boolean | Prisma.AssetManagementGroupCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AssetManagementGroupIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1037,6 +1163,7 @@ export type $AssetManagementGroupPayload<ExtArgs extends runtime.Types.Extension
     members: Prisma.$AssetGroupMemberPayload<ExtArgs>[]
     categories: Prisma.$AssetCategoryDefinitionPayload<ExtArgs>[]
     grants: Prisma.$AssetAccessGrantPayload<ExtArgs>[]
+    stockCategories: Prisma.$InventoryCategoryPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1446,6 +1573,7 @@ export interface Prisma__AssetManagementGroupClient<T, Null = never, ExtArgs ext
   members<T extends Prisma.AssetManagementGroup$membersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssetManagementGroup$membersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetGroupMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   categories<T extends Prisma.AssetManagementGroup$categoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssetManagementGroup$categoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetCategoryDefinitionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   grants<T extends Prisma.AssetManagementGroup$grantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssetManagementGroup$grantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetAccessGrantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  stockCategories<T extends Prisma.AssetManagementGroup$stockCategoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssetManagementGroup$stockCategoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryCategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1954,6 +2082,30 @@ export type AssetManagementGroup$grantsArgs<ExtArgs extends runtime.Types.Extens
   take?: number
   skip?: number
   distinct?: Prisma.AssetAccessGrantScalarFieldEnum | Prisma.AssetAccessGrantScalarFieldEnum[]
+}
+
+/**
+ * AssetManagementGroup.stockCategories
+ */
+export type AssetManagementGroup$stockCategoriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InventoryCategory
+   */
+  select?: Prisma.InventoryCategorySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InventoryCategory
+   */
+  omit?: Prisma.InventoryCategoryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InventoryCategoryInclude<ExtArgs> | null
+  where?: Prisma.InventoryCategoryWhereInput
+  orderBy?: Prisma.InventoryCategoryOrderByWithRelationInput | Prisma.InventoryCategoryOrderByWithRelationInput[]
+  cursor?: Prisma.InventoryCategoryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InventoryCategoryScalarFieldEnum | Prisma.InventoryCategoryScalarFieldEnum[]
 }
 
 /**

@@ -9,6 +9,7 @@ import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { requireInventoryActor, type InventoryPermission } from "@/src/modules/inventory/data/inventory-access";
 import { checked, fail, FormError, quantity, required, text, wholeNumber, type InventoryFormState } from "@/src/modules/inventory/lib/form-state";
+import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import { levelsError } from "@/src/modules/inventory/lib/levels";
 import { FIELD_TYPES, fieldKey, STARTER_CATEGORIES, STARTER_UNITS, type FieldType } from "@/src/modules/inventory/lib/starters";
 
@@ -101,7 +102,24 @@ export async function saveCategory(_prev: InventoryFormState, formData: FormData
         cursor = all.find((c) => c.id === cursor)?.parentId ?? null;
       }
     }
-    const data = { name, parentId, description, isActive };
+    // Who looks after it decides who can see and issue it: the same right as for assets.
+    // The box is shown, and sent, only to people who hold that right.
+    let managementGroupId: string | null | undefined;
+    if (formData.has("managementGroupId")) {
+      const assets = await getAssetAccess();
+      if (!assets?.canEverywhere("configure_categories")) throw new FormError("Only someone who can set up registers may change who looks after stock.", "managementGroupId");
+      managementGroupId = text(formData, "managementGroupId", 40);
+      const current = id ? await prisma.inventoryCategory.findFirst({ where: { id, organizationId: actor.organizationId }, select: { managementGroupId: true } }) : null;
+      if (
+        managementGroupId &&
+        managementGroupId !== current?.managementGroupId &&
+        !(await prisma.assetManagementGroup.findFirst({ where: { id: managementGroupId, organizationId: actor.organizationId, isActive: true }, select: { id: true } }))
+      ) {
+        throw new FormError("Choose a register from the list.", "managementGroupId");
+      }
+    }
+    // The description has no box on this form: one saved earlier is kept.
+    const data = { name, parentId, ...(formData.has("description") ? { description } : {}), isActive, ...(managementGroupId === undefined ? {} : { managementGroupId }) };
     if (id) {
       const updated = await prisma.inventoryCategory.updateMany({ where: { id, organizationId: actor.organizationId }, data });
       if (updated.count === 0) return { status: "error", message: "We couldn't find this category. It may have been deleted — refresh the page." };

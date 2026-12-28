@@ -16,7 +16,7 @@ import { ItemThumb, LevelBar, LevelLegend, movementDay, StockStatusBadge } from 
 import { MovementButtons } from "@/src/modules/inventory/components/movement-buttons";
 import { IssueShortcut } from "@/src/modules/inventory/components/issue-shortcut";
 import { StarterSetupButton } from "@/src/modules/inventory/components/settings-forms";
-import { requireInventoryPage, type InventoryAccess } from "@/src/modules/inventory/data/inventory-access";
+import { requireStockPage, type InventoryAccess } from "@/src/modules/inventory/data/inventory-access";
 import { getItemDetail, getRegister, listUnits, type RegisterRow } from "@/src/modules/inventory/data/get-inventory";
 import { quantityLabel, type StockStatus } from "@/src/modules/inventory/lib/levels";
 
@@ -26,13 +26,14 @@ export const dynamic = "force-dynamic";
 type Search = Promise<{ q?: string; category?: string; location?: string; status?: string; archived?: string; item?: string }>;
 
 export default async function InventoryStockPage({ searchParams }: { searchParams: Search }) {
-  const [access, params] = await Promise.all([requireInventoryPage(), searchParams]);
+  const [access, params] = await Promise.all([requireStockPage(), searchParams]);
   const archived = params.archived === "1";
   const status = ["attention", "low", "out"].includes(params.status ?? "") ? params.status : undefined;
+  const within = access.within("inventory.view");
   const [register, units, picked] = await Promise.all([
-    getRegister(access.organizationId, { q: params.q, category: params.category, location: params.location, status, archived }),
+    getRegister(access.organizationId, { q: params.q, category: params.category, location: params.location, status, archived }, within),
     listUnits(access.organizationId),
-    params.item ? getItemDetail(access.organizationId, params.item) : Promise.resolve(null),
+    params.item ? getItemDetail(access.organizationId, params.item, within) : Promise.resolve(null),
   ]);
   const { rows, counts, categories, locations } = register;
   const canAdd = access.can("inventory.items.manage");
@@ -320,7 +321,7 @@ function Inspection({ detail, closeHref, access }: { detail: NonNullable<Awaited
         </PanelSection>
 
         <PanelActions>
-          {active ? <MovementButtons access={access} itemId={item.id} kinds={["issue", "receive"]} /> : null}
+          {active ? <MovementButtons access={access} itemId={item.id} categoryId={item.categoryId} kinds={["issue", "receive"]} /> : null}
           <Button variant="outline" nativeButton={false} render={<Link href={`/assets/inventory/items/${item.id}`} />}>
             Open item
           </Button>

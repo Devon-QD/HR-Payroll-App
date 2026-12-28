@@ -3,7 +3,10 @@
 import { revalidatePath } from "next/cache";
 
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
-import { requireInventoryActor, type InventoryPermission } from "@/src/modules/inventory/data/inventory-access";
+import { prisma } from "@/lib/prisma";
+import { requireStockActor } from "@/src/modules/inventory/data/inventory-access";
+import { countWithin } from "@/src/modules/inventory/data/get-stocktakes";
+import type { InventoryPermission } from "@/src/modules/inventory/lib/permissions";
 import { checked, fail, FormError, required, text, type InventoryFormState } from "@/src/modules/inventory/lib/form-state";
 import {
   addCountLine,
@@ -19,8 +22,12 @@ import {
 
 async function actorFor(formData: FormData, ...permissions: InventoryPermission[]) {
   for (const permission of permissions) {
-    const gate = await requireInventoryActor(permission);
-    if (gate.ok) return { organizationId: gate.organizationId, userId: gate.userId, audit: await getAuditRequestMetadata(formData) };
+    const gate = await requireStockActor(permission);
+    if (!gate.ok) continue;
+    const id = String(formData.get("stocktakeId") ?? "");
+    // Someone limited to their register's stock reaches only counts of that stock.
+    if (gate.within && id && !(await prisma.inventoryStocktake.findFirst({ where: { id, organizationId: gate.organizationId, ...countWithin(gate.within) }, select: { id: true } }))) continue;
+    return { organizationId: gate.organizationId, userId: gate.userId, within: gate.within, audit: await getAuditRequestMetadata(formData) };
   }
   return null;
 }

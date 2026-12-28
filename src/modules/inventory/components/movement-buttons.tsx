@@ -20,17 +20,20 @@ const HREF: Partial<Record<MovementKind, string>> = { adjust: "/assets/inventory
 export function MovementButtons({
   access,
   itemId,
+  categoryId,
   kinds = ["issue", "receive", "transfer", "return"],
   size = "default",
   primary = "issue",
 }: {
   access: InventoryAccess;
   itemId?: string;
+  /** The item's category, so only what may be done with that item shows. */
+  categoryId?: string;
   kinds?: MovementKind[];
   size?: "default" | "sm";
   primary?: MovementKind | null;
 }) {
-  const allowed = BUTTONS.filter((b) => kinds.includes(b.kind) && canRecord(access, b.kind));
+  const allowed = BUTTONS.filter((b) => kinds.includes(b.kind) && canRecord(access, b.kind, categoryId));
   if (allowed.length === 0) return null;
   return (
     <>

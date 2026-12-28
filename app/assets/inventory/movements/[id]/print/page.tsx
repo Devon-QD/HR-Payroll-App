@@ -6,7 +6,7 @@ import { formatDisplayDate, formatDisplayDateTime } from "@/src/lib/format";
 import { getApplicationChrome } from "@/src/modules/admin/data/get-application-chrome";
 import { money, movementDay } from "@/src/modules/inventory/components/inventory-ui";
 import { InventoryPrintToolbar } from "@/src/modules/inventory/components/print-toolbar";
-import { requireInventoryPage } from "@/src/modules/inventory/data/inventory-access";
+import { requireStockPage } from "@/src/modules/inventory/data/inventory-access";
 import { getMovement } from "@/src/modules/inventory/data/get-movements";
 import { quantityLabel } from "@/src/modules/inventory/lib/levels";
 import { isTransactionType } from "@/src/modules/inventory/lib/ledger-rules";
@@ -29,10 +29,10 @@ const SIGNATURES: Record<string, [string, string]> = {
  * saved as PDF from the browser, with lines to sign.
  */
 export default async function InventoryMovementPrintPage({ params }: { params: Promise<{ id: string }> }) {
-  const [access, { id }] = await Promise.all([requireInventoryPage(), params]);
-  const [m, chrome] = await Promise.all([getMovement(access.organizationId, id), getApplicationChrome()]);
+  const [access, { id }] = await Promise.all([requireStockPage(), params]);
+  const [m, chrome] = await Promise.all([getMovement(access.organizationId, id, access.within("inventory.view")), getApplicationChrome()]);
   if (!m || !isTransactionType(m.type) || !DOCUMENT_TITLE[m.type]) notFound();
-  const showCost = access.can("inventory.cost.view") && (m.type === "RECEIPT" || m.type === "OPENING");
+  const showCost = m.lines.every((l) => access.canFor("inventory.cost.view", l.item.categoryId)) && (m.type === "RECEIPT" || m.type === "OPENING");
   const anyBatch = m.lines.some((l) => l.batch);
   const [leftSign, rightSign] = SIGNATURES[m.type] ?? ["Signed", "Signed"];
 

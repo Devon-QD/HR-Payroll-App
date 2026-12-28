@@ -29,6 +29,8 @@ export type AssetAccess = {
   organizationId: string;
   grants: readonly AssetGrant[];
   groups: AssetGroupIndex;
+  /** A register they were given looks after some of the stock (shows Inventory; never an access check). */
+  registerStock?: boolean;
   /** Any grant for the action (opens the screen; rows are still filtered). */
   can: (action: AssetAction) => boolean;
   /** The action is allowed on every asset in the organisation. */
@@ -63,6 +65,7 @@ export function buildAssetAccess(input: {
   organizationId: string;
   grants: readonly AssetGrant[];
   groups?: AssetGroupIndex;
+  registerStock?: boolean;
 }): AssetAccess {
   const { grants } = input;
   const groups = input.groups ?? EMPTY_GROUP_INDEX;

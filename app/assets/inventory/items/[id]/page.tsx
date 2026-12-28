@@ -28,7 +28,7 @@ import { LevelsForm } from "@/src/modules/inventory/components/settings-forms";
 import { MovementList } from "@/src/modules/inventory/components/movement-list";
 import { MovementButtons } from "@/src/modules/inventory/components/movement-buttons";
 import { getFitOptions, listItemFits } from "@/src/modules/inventory/data/get-fits";
-import { requireInventoryPage } from "@/src/modules/inventory/data/inventory-access";
+import { requireStockPage } from "@/src/modules/inventory/data/inventory-access";
 import { getItemDetail, getItemHistory, listMergeCandidates, listSuppliers, listUnits } from "@/src/modules/inventory/data/get-inventory";
 import { quantityLabel, STOCK_STATUS_LABELS } from "@/src/modules/inventory/lib/levels";
 
@@ -38,13 +38,13 @@ export const dynamic = "force-dynamic";
 const SOURCE_LABEL = { location: "this location", item: "this item", category: "its category", organisation: "the organisation default" } as const;
 
 export default async function InventoryItemPage({ params }: { params: Promise<{ id: string }> }) {
-  const [access, { id }] = await Promise.all([requireInventoryPage(), params]);
-  const detail = await getItemDetail(access.organizationId, id);
+  const [access, { id }] = await Promise.all([requireStockPage(), params]);
+  const detail = await getItemDetail(access.organizationId, id, access.within("inventory.view"));
   if (!detail) notFound();
   const { item } = detail;
   const canEdit = access.can("inventory.items.manage");
   const canLevels = access.can("inventory.thresholds.manage");
-  const canCost = access.can("inventory.cost.view");
+  const canCost = access.canFor("inventory.cost.view", item.categoryId);
   const canMerge = canEdit && access.can("inventory.adjust") && item.status !== "ARCHIVED";
   const [history, units, suppliers, mergeCandidates, fits, fitOptions] = await Promise.all([
     access.can("inventory.audit.view") ? getItemHistory(access.organizationId, item.id) : Promise.resolve(null),
@@ -77,7 +77,7 @@ export default async function InventoryItemPage({ params }: { params: Promise<{ 
         }
         actions={
           <div className="flex flex-wrap gap-2">
-            {archived ? null : <MovementButtons access={access} itemId={item.id} kinds={["issue", "receive", "transfer", "return", "adjust"]} />}
+            {archived ? null : <MovementButtons access={access} itemId={item.id} categoryId={item.categoryId} kinds={["issue", "receive", "transfer", "return", "adjust"]} />}
             {canEdit ? (
             <>
               {archived ? null : (
@@ -151,6 +151,7 @@ export default async function InventoryItemPage({ params }: { params: Promise<{ 
               <DetailItem label="Brand" value={item.brand} />
               <DetailItem label="Model or part number" value={item.model} />
               <DetailItem label="Department" value={item.responsibleDepartment?.name} />
+              <DetailItem label="Looked after by" value={item.lookedAfterBy} />
               <DetailItem label="Batches" value={item.tracksBatches ? "Tracked" : "Not tracked"} />
               <DetailItem label="Expiry dates" value={item.tracksExpiry ? "Recorded" : "Not recorded"} />
               <DetailItem label="Added" value={formatDisplayDate(item.createdAt)} />

@@ -12,6 +12,7 @@ import {
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { isAssetAction, type AssetAction } from "@/src/modules/assets/authz/asset-actions";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
+import { wholeRegisters } from "@/src/modules/inventory/lib/stock-registers";
 import { groupFor } from "@/src/modules/assets/lib/asset-fields";
 import {
   NO_ASSET_WHERE,
@@ -201,7 +202,12 @@ async function loadAssetAccess(): Promise<AssetAccess | null> {
   if (!capabilities || !organizationId) return null;
   const groups = await loadAssetGroupIndex(organizationId);
   const stored = await loadStoredGrants(organizationId, capabilities, groups.departmentParents);
+  const registerIds = [...wholeRegisters(stored).view];
+  const registerStock =
+    registerIds.length > 0 &&
+    (await prisma.inventoryCategory.findFirst({ where: { organizationId, managementGroupId: { in: registerIds } }, select: { id: true } })) !== null;
   return buildAssetAccess({
+    registerStock,
     capabilities,
     organizationId,
     grants: [...permissionGrants(capabilities), ...stored],

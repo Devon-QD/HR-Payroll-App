@@ -12,8 +12,11 @@ import { WorkspaceEntityTabs } from "@/src/components/layout/workspace-entity-ta
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { MovementForm } from "@/src/modules/inventory/components/movement-form";
-import { requireInventoryPage, type InventoryAccess } from "@/src/modules/inventory/data/inventory-access";
+import { requireStockPage, type InventoryAccess } from "@/src/modules/inventory/data/inventory-access";
+import type { InventoryPermission } from "@/src/modules/inventory/lib/permissions";
+import { unionWithin, type Within } from "@/src/modules/inventory/lib/stock-registers";
 import { getMovementOptions } from "@/src/modules/inventory/data/get-movements";
+import { NO_ASSET_WHERE } from "@/src/modules/assets/authz/asset-scope";
 import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import { KIND_TITLE, type MovementKind } from "@/src/modules/inventory/lib/movements";
 
@@ -45,19 +48,28 @@ const CORRECTION_TABS: { kind: MovementKind; label: string }[] = [
   { kind: "writeoff", label: "Write off" },
 ];
 
-/** Who may record each movement (taking back: whoever issues or receives). */
-export function canRecord(access: InventoryAccess, kind: MovementKind): boolean {
-  if (kind === "receive") return access.can("inventory.receive");
-  if (kind === "issue") return access.can("inventory.issue");
-  if (kind === "transfer") return access.can("inventory.transfer");
-  if (kind === "return") return access.can("inventory.issue") || access.can("inventory.receive");
-  return access.can("inventory.adjust");
+/** Who may record each movement (taking back: whoever issues or receives), for one category when given. */
+export function canRecord(access: InventoryAccess, kind: MovementKind, categoryId?: string): boolean {
+  const may = (permission: InventoryPermission) => (categoryId ? access.canFor(permission, categoryId) : access.can(permission));
+  if (kind === "receive") return may("inventory.receive");
+  if (kind === "issue") return may("inventory.issue");
+  if (kind === "transfer") return may("inventory.transfer");
+  if (kind === "return") return may("inventory.issue") || may("inventory.receive");
+  return may("inventory.adjust");
+}
+
+/** The categories the movement is limited to for this person (null = all stock). */
+function recordWithin(access: InventoryAccess, kind: MovementKind): Within {
+  if (kind === "receive") return access.within("inventory.receive");
+  if (kind === "issue") return access.within("inventory.issue");
+  if (kind === "return") return unionWithin(access.within("inventory.issue"), access.within("inventory.receive"));
+  return access.within(kind === "transfer" ? "inventory.transfer" : "inventory.adjust");
 }
 
 export async function MovementPage({ kind, searchParams }: { kind: MovementKind; searchParams: Promise<{ item?: string; location?: string; asset?: string; employee?: string }> }) {
-  const [access, params] = await Promise.all([requireInventoryPage(), searchParams]);
+  const [access, params] = await Promise.all([requireStockPage(), searchParams]);
   if (!canRecord(access, kind)) notFound();
-  const [options, assetAccess] = await Promise.all([getMovementOptions(access.organizationId, kind), kind === "issue" || kind === "return" ? getAssetAccess() : null]);
+  const [options, assetAccess] = await Promise.all([getMovementOptions(access.organizationId, kind, { within: recordWithin(access, kind), visibleAssets: access.assets?.where("view") ?? NO_ASSET_WHERE }), kind === "issue" || kind === "return" ? getAssetAccess() : null]);
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: APP_TIME_ZONE }).format(new Date());
   return (
     <PageShell size="lg">

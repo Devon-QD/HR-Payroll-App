@@ -123,14 +123,25 @@ export type CategoryOption = { id: string; path: string; depth: number };
 export function CategoryForm({
   category,
   parents,
+  registers = null,
 }: {
-  category?: { id: string; name: string; parentId: string | null; description: string | null; isActive: boolean };
+  category?: {
+    id: string;
+    name: string;
+    parentId: string | null;
+    description: string | null;
+    isActive: boolean;
+    managementGroupId: string | null;
+    lookedAfterBy: { id: string; name: string } | null;
+  };
   parents: CategoryOption[];
+  /** The registers to choose from; null when this person may not change who looks after stock. */
+  registers?: { id: string; name: string }[] | null;
 }) {
   const [state, formAction, pending] = useInventoryAction(saveCategory, undefined, !category);
   const id = category?.id ?? "new";
   return (
-    <form onSubmit={formAction} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,14rem)_auto_auto] sm:items-end">
+    <form onSubmit={formAction} className={`grid gap-3 sm:items-end ${registers ? "sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,12rem)_minmax(0,14rem)_auto_auto]" : "sm:grid-cols-[minmax(0,1fr)_minmax(0,14rem)_auto_auto]"}`}>
       {category ? <input type="hidden" name="id" value={category.id} /> : null}
       <div>
         <label className={labelClass} htmlFor={`cat-name-${id}`}>
@@ -155,6 +166,27 @@ export function CategoryForm({
         </select>
         <FieldError state={state} name="parentId" />
       </div>
+      {registers ? (
+        <div>
+          <label className={labelClass} htmlFor={`cat-register-${id}`}>
+            Looked after by
+          </label>
+          <select id={`cat-register-${id}`} name="managementGroupId" defaultValue={category?.managementGroupId ?? ""} className={selectClass}>
+            <option value="">
+              {category?.parentId && !category.managementGroupId ? `Same as the category it is in (${category.lookedAfterBy?.name ?? "no register"})` : category?.parentId || !category ? "Same as the category it is in" : "No register"}
+            </option>
+            {category?.managementGroupId && category.lookedAfterBy && !registers.some((r) => r.id === category.managementGroupId) ? (
+              <option value={category.managementGroupId}>{category.lookedAfterBy.name} (not in use)</option>
+            ) : null}
+            {registers.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.name}
+              </option>
+            ))}
+          </select>
+          <FieldError state={state} name="managementGroupId" />
+        </div>
+      ) : null}
       {category ? (
         <label className="flex h-9 items-center gap-2 text-sm">
           <input type="checkbox" name="isActive" defaultChecked={category.isActive} /> In use

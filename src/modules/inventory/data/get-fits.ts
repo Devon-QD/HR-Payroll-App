@@ -62,6 +62,7 @@ export async function getFitOptions(organizationId: string) {
 
 export type AssetConsumableRow = {
   itemId: string;
+  categoryId: string;
   name: string;
   sku: string;
   available: number;
@@ -116,6 +117,7 @@ export async function listAssetConsumables(organizationId: string, asset: { id: 
     const model = rules.find((r) => r.itemId === item.id && !r.assetId);
     return {
       itemId: item.id,
+      categoryId: item.categoryId,
       name: item.name,
       sku: item.sku,
       available,

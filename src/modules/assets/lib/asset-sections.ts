@@ -15,6 +15,8 @@ export type AssetNavAccess = {
   canEverywhere(action: "view" | "verify" | "configure_categories" | "manage_permissions" | "edit"): boolean;
   /** Role permissions, for Inventory (inventory.view). */
   capabilities?: { can(permission: string): boolean };
+  /** Their register looks after some of the stock. */
+  registerStock?: boolean;
 };
 
 export function assetSetupLinks(access: AssetNavAccess): AssetNavLink<AssetSetupKey>[] {
@@ -42,7 +44,7 @@ export function assetSections(access: AssetNavAccess): AssetNavLink<AssetSection
   return [
     { key: "overview" as const, label: "Overview", href: "/assets/overview" },
     { key: "register" as const, label: "Asset register", href: "/assets" },
-    access.capabilities?.can("inventory.view")
+    access.capabilities?.can("inventory.view") || access.registerStock
       ? { key: "inventory" as const, label: "Inventory", href: "/assets/inventory" }
       : null,
     { key: "locations" as const, label: "Locations", href: "/assets/locations" },

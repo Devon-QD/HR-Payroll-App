@@ -40,6 +40,7 @@ export type InventoryCategoryMinAggregateOutputType = {
   parentId: string | null
   name: string | null
   description: string | null
+  managementGroupId: string | null
   isActive: boolean | null
   sortOrder: number | null
   createdAt: Date | null
@@ -52,6 +53,7 @@ export type InventoryCategoryMaxAggregateOutputType = {
   parentId: string | null
   name: string | null
   description: string | null
+  managementGroupId: string | null
   isActive: boolean | null
   sortOrder: number | null
   createdAt: Date | null
@@ -64,6 +66,7 @@ export type InventoryCategoryCountAggregateOutputType = {
   parentId: number
   name: number
   description: number
+  managementGroupId: number
   isActive: number
   sortOrder: number
   createdAt: number
@@ -86,6 +89,7 @@ export type InventoryCategoryMinAggregateInputType = {
   parentId?: true
   name?: true
   description?: true
+  managementGroupId?: true
   isActive?: true
   sortOrder?: true
   createdAt?: true
@@ -98,6 +102,7 @@ export type InventoryCategoryMaxAggregateInputType = {
   parentId?: true
   name?: true
   description?: true
+  managementGroupId?: true
   isActive?: true
   sortOrder?: true
   createdAt?: true
@@ -110,6 +115,7 @@ export type InventoryCategoryCountAggregateInputType = {
   parentId?: true
   name?: true
   description?: true
+  managementGroupId?: true
   isActive?: true
   sortOrder?: true
   createdAt?: true
@@ -209,6 +215,7 @@ export type InventoryCategoryGroupByOutputType = {
   parentId: string | null
   name: string
   description: string | null
+  managementGroupId: string | null
   isActive: boolean
   sortOrder: number
   createdAt: Date
@@ -244,12 +251,14 @@ export type InventoryCategoryWhereInput = {
   parentId?: Prisma.StringNullableFilter<"InventoryCategory"> | string | null
   name?: Prisma.StringFilter<"InventoryCategory"> | string
   description?: Prisma.StringNullableFilter<"InventoryCategory"> | string | null
+  managementGroupId?: Prisma.StringNullableFilter<"InventoryCategory"> | string | null
   isActive?: Prisma.BoolFilter<"InventoryCategory"> | boolean
   sortOrder?: Prisma.IntFilter<"InventoryCategory"> | number
   createdAt?: Prisma.DateTimeFilter<"InventoryCategory"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"InventoryCategory"> | Date | string
   parent?: Prisma.XOR<Prisma.InventoryCategoryNullableScalarRelationFilter, Prisma.InventoryCategoryWhereInput> | null
   children?: Prisma.InventoryCategoryListRelationFilter
+  managementGroup?: Prisma.XOR<Prisma.AssetManagementGroupNullableScalarRelationFilter, Prisma.AssetManagementGroupWhereInput> | null
   items?: Prisma.InventoryItemListRelationFilter
   fields?: Prisma.InventoryFieldDefinitionListRelationFilter
   policies?: Prisma.InventoryReorderPolicyListRelationFilter
@@ -261,12 +270,14 @@ export type InventoryCategoryOrderByWithRelationInput = {
   parentId?: Prisma.SortOrderInput | Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
+  managementGroupId?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   parent?: Prisma.InventoryCategoryOrderByWithRelationInput
   children?: Prisma.InventoryCategoryOrderByRelationAggregateInput
+  managementGroup?: Prisma.AssetManagementGroupOrderByWithRelationInput
   items?: Prisma.InventoryItemOrderByRelationAggregateInput
   fields?: Prisma.InventoryFieldDefinitionOrderByRelationAggregateInput
   policies?: Prisma.InventoryReorderPolicyOrderByRelationAggregateInput
@@ -282,12 +293,14 @@ export type InventoryCategoryWhereUniqueInput = Prisma.AtLeast<{
   parentId?: Prisma.StringNullableFilter<"InventoryCategory"> | string | null
   name?: Prisma.StringFilter<"InventoryCategory"> | string
   description?: Prisma.StringNullableFilter<"InventoryCategory"> | string | null
+  managementGroupId?: Prisma.StringNullableFilter<"InventoryCategory"> | string | null
   isActive?: Prisma.BoolFilter<"InventoryCategory"> | boolean
   sortOrder?: Prisma.IntFilter<"InventoryCategory"> | number
   createdAt?: Prisma.DateTimeFilter<"InventoryCategory"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"InventoryCategory"> | Date | string
   parent?: Prisma.XOR<Prisma.InventoryCategoryNullableScalarRelationFilter, Prisma.InventoryCategoryWhereInput> | null
   children?: Prisma.InventoryCategoryListRelationFilter
+  managementGroup?: Prisma.XOR<Prisma.AssetManagementGroupNullableScalarRelationFilter, Prisma.AssetManagementGroupWhereInput> | null
   items?: Prisma.InventoryItemListRelationFilter
   fields?: Prisma.InventoryFieldDefinitionListRelationFilter
   policies?: Prisma.InventoryReorderPolicyListRelationFilter
@@ -299,6 +312,7 @@ export type InventoryCategoryOrderByWithAggregationInput = {
   parentId?: Prisma.SortOrderInput | Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
+  managementGroupId?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -319,6 +333,7 @@ export type InventoryCategoryScalarWhereWithAggregatesInput = {
   parentId?: Prisma.StringNullableWithAggregatesFilter<"InventoryCategory"> | string | null
   name?: Prisma.StringWithAggregatesFilter<"InventoryCategory"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"InventoryCategory"> | string | null
+  managementGroupId?: Prisma.StringNullableWithAggregatesFilter<"InventoryCategory"> | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"InventoryCategory"> | boolean
   sortOrder?: Prisma.IntWithAggregatesFilter<"InventoryCategory"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"InventoryCategory"> | Date | string
@@ -336,6 +351,7 @@ export type InventoryCategoryCreateInput = {
   updatedAt?: Date | string
   parent?: Prisma.InventoryCategoryCreateNestedOneWithoutChildrenInput
   children?: Prisma.InventoryCategoryCreateNestedManyWithoutParentInput
+  managementGroup?: Prisma.AssetManagementGroupCreateNestedOneWithoutStockCategoriesInput
   items?: Prisma.InventoryItemCreateNestedManyWithoutCategoryInput
   fields?: Prisma.InventoryFieldDefinitionCreateNestedManyWithoutCategoryInput
   policies?: Prisma.InventoryReorderPolicyCreateNestedManyWithoutCategoryInput
@@ -347,6 +363,7 @@ export type InventoryCategoryUncheckedCreateInput = {
   parentId?: string | null
   name: string
   description?: string | null
+  managementGroupId?: string | null
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -368,6 +385,7 @@ export type InventoryCategoryUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   parent?: Prisma.InventoryCategoryUpdateOneWithoutChildrenNestedInput
   children?: Prisma.InventoryCategoryUpdateManyWithoutParentNestedInput
+  managementGroup?: Prisma.AssetManagementGroupUpdateOneWithoutStockCategoriesNestedInput
   items?: Prisma.InventoryItemUpdateManyWithoutCategoryNestedInput
   fields?: Prisma.InventoryFieldDefinitionUpdateManyWithoutCategoryNestedInput
   policies?: Prisma.InventoryReorderPolicyUpdateManyWithoutCategoryNestedInput
@@ -379,6 +397,7 @@ export type InventoryCategoryUncheckedUpdateInput = {
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managementGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -395,6 +414,7 @@ export type InventoryCategoryCreateManyInput = {
   parentId?: string | null
   name: string
   description?: string | null
+  managementGroupId?: string | null
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -418,15 +438,11 @@ export type InventoryCategoryUncheckedUpdateManyInput = {
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managementGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-}
-
-export type InventoryCategoryNullableScalarRelationFilter = {
-  is?: Prisma.InventoryCategoryWhereInput | null
-  isNot?: Prisma.InventoryCategoryWhereInput | null
 }
 
 export type InventoryCategoryListRelationFilter = {
@@ -437,6 +453,11 @@ export type InventoryCategoryListRelationFilter = {
 
 export type InventoryCategoryOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type InventoryCategoryNullableScalarRelationFilter = {
+  is?: Prisma.InventoryCategoryWhereInput | null
+  isNot?: Prisma.InventoryCategoryWhereInput | null
 }
 
 export type InventoryCategoryOrganizationIdParentIdNameCompoundUniqueInput = {
@@ -451,6 +472,7 @@ export type InventoryCategoryCountOrderByAggregateInput = {
   parentId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  managementGroupId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -467,6 +489,7 @@ export type InventoryCategoryMaxOrderByAggregateInput = {
   parentId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  managementGroupId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -479,6 +502,7 @@ export type InventoryCategoryMinOrderByAggregateInput = {
   parentId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  managementGroupId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -492,6 +516,48 @@ export type InventoryCategorySumOrderByAggregateInput = {
 export type InventoryCategoryScalarRelationFilter = {
   is?: Prisma.InventoryCategoryWhereInput
   isNot?: Prisma.InventoryCategoryWhereInput
+}
+
+export type InventoryCategoryCreateNestedManyWithoutManagementGroupInput = {
+  create?: Prisma.XOR<Prisma.InventoryCategoryCreateWithoutManagementGroupInput, Prisma.InventoryCategoryUncheckedCreateWithoutManagementGroupInput> | Prisma.InventoryCategoryCreateWithoutManagementGroupInput[] | Prisma.InventoryCategoryUncheckedCreateWithoutManagementGroupInput[]
+  connectOrCreate?: Prisma.InventoryCategoryCreateOrConnectWithoutManagementGroupInput | Prisma.InventoryCategoryCreateOrConnectWithoutManagementGroupInput[]
+  createMany?: Prisma.InventoryCategoryCreateManyManagementGroupInputEnvelope
+  connect?: Prisma.InventoryCategoryWhereUniqueInput | Prisma.InventoryCategoryWhereUniqueInput[]
+}
+
+export type InventoryCategoryUncheckedCreateNestedManyWithoutManagementGroupInput = {
+  create?: Prisma.XOR<Prisma.InventoryCategoryCreateWithoutManagementGroupInput, Prisma.InventoryCategoryUncheckedCreateWithoutManagementGroupInput> | Prisma.InventoryCategoryCreateWithoutManagementGroupInput[] | Prisma.InventoryCategoryUncheckedCreateWithoutManagementGroupInput[]
+  connectOrCreate?: Prisma.InventoryCategoryCreateOrConnectWithoutManagementGroupInput | Prisma.InventoryCategoryCreateOrConnectWithoutManagementGroupInput[]
+  createMany?: Prisma.InventoryCategoryCreateManyManagementGroupInputEnvelope
+  connect?: Prisma.InventoryCategoryWhereUniqueInput | Prisma.InventoryCategoryWhereUniqueInput[]
+}
+
+export type InventoryCategoryUpdateManyWithoutManagementGroupNestedInput = {
+  create?: Prisma.XOR<Prisma.InventoryCategoryCreateWithoutManagementGroupInput, Prisma.InventoryCategoryUncheckedCreateWithoutManagementGroupInput> | Prisma.InventoryCategoryCreateWithoutManagementGroupInput[] | Prisma.InventoryCategoryUncheckedCreateWithoutManagementGroupInput[]
+  connectOrCreate?: Prisma.InventoryCategoryCreateOrConnectWithoutManagementGroupInput | Prisma.InventoryCategoryCreateOrConnectWithoutManagementGroupInput[]
+  upsert?: Prisma.InventoryCategoryUpsertWithWhereUniqueWithoutManagementGroupInput | Prisma.InventoryCategoryUpsertWithWhereUniqueWithoutManagementGroupInput[]
+  createMany?: Prisma.InventoryCategoryCreateManyManagementGroupInputEnvelope
+  set?: Prisma.InventoryCategoryWhereUniqueInput | Prisma.InventoryCategoryWhereUniqueInput[]
+  disconnect?: Prisma.InventoryCategoryWhereUniqueInput | Prisma.InventoryCategoryWhereUniqueInput[]
+  delete?: Prisma.InventoryCategoryWhereUniqueInput | Prisma.InventoryCategoryWhereUniqueInput[]
+  connect?: Prisma.InventoryCategoryWhereUniqueInput | Prisma.InventoryCategoryWhereUniqueInput[]
+  update?: Prisma.InventoryCategoryUpdateWithWhereUniqueWithoutManagementGroupInput | Prisma.InventoryCategoryUpdateWithWhereUniqueWithoutManagementGroupInput[]
+  updateMany?: Prisma.InventoryCategoryUpdateManyWithWhereWithoutManagementGroupInput | Prisma.InventoryCategoryUpdateManyWithWhereWithoutManagementGroupInput[]
+  deleteMany?: Prisma.InventoryCategoryScalarWhereInput | Prisma.InventoryCategoryScalarWhereInput[]
+}
+
+export type InventoryCategoryUncheckedUpdateManyWithoutManagementGroupNestedInput = {
+  create?: Prisma.XOR<Prisma.InventoryCategoryCreateWithoutManagementGroupInput, Prisma.InventoryCategoryUncheckedCreateWithoutManagementGroupInput> | Prisma.InventoryCategoryCreateWithoutManagementGroupInput[] | Prisma.InventoryCategoryUncheckedCreateWithoutManagementGroupInput[]
+  connectOrCreate?: Prisma.InventoryCategoryCreateOrConnectWithoutManagementGroupInput | Prisma.InventoryCategoryCreateOrConnectWithoutManagementGroupInput[]
+  upsert?: Prisma.InventoryCategoryUpsertWithWhereUniqueWithoutManagementGroupInput | Prisma.InventoryCategoryUpsertWithWhereUniqueWithoutManagementGroupInput[]
+  createMany?: Prisma.InventoryCategoryCreateManyManagementGroupInputEnvelope
+  set?: Prisma.InventoryCategoryWhereUniqueInput | Prisma.InventoryCategoryWhereUniqueInput[]
+  disconnect?: Prisma.InventoryCategoryWhereUniqueInput | Prisma.InventoryCategoryWhereUniqueInput[]
+  delete?: Prisma.InventoryCategoryWhereUniqueInput | Prisma.InventoryCategoryWhereUniqueInput[]
+  connect?: Prisma.InventoryCategoryWhereUniqueInput | Prisma.InventoryCategoryWhereUniqueInput[]
+  update?: Prisma.InventoryCategoryUpdateWithWhereUniqueWithoutManagementGroupInput | Prisma.InventoryCategoryUpdateWithWhereUniqueWithoutManagementGroupInput[]
+  updateMany?: Prisma.InventoryCategoryUpdateManyWithWhereWithoutManagementGroupInput | Prisma.InventoryCategoryUpdateManyWithWhereWithoutManagementGroupInput[]
+  deleteMany?: Prisma.InventoryCategoryScalarWhereInput | Prisma.InventoryCategoryScalarWhereInput[]
 }
 
 export type InventoryCategoryCreateNestedOneWithoutChildrenInput = {
@@ -598,6 +664,80 @@ export type InventoryCategoryUpdateOneWithoutPoliciesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.InventoryCategoryUpdateToOneWithWhereWithoutPoliciesInput, Prisma.InventoryCategoryUpdateWithoutPoliciesInput>, Prisma.InventoryCategoryUncheckedUpdateWithoutPoliciesInput>
 }
 
+export type InventoryCategoryCreateWithoutManagementGroupInput = {
+  id?: string
+  organizationId: string
+  name: string
+  description?: string | null
+  isActive?: boolean
+  sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  parent?: Prisma.InventoryCategoryCreateNestedOneWithoutChildrenInput
+  children?: Prisma.InventoryCategoryCreateNestedManyWithoutParentInput
+  items?: Prisma.InventoryItemCreateNestedManyWithoutCategoryInput
+  fields?: Prisma.InventoryFieldDefinitionCreateNestedManyWithoutCategoryInput
+  policies?: Prisma.InventoryReorderPolicyCreateNestedManyWithoutCategoryInput
+}
+
+export type InventoryCategoryUncheckedCreateWithoutManagementGroupInput = {
+  id?: string
+  organizationId: string
+  parentId?: string | null
+  name: string
+  description?: string | null
+  isActive?: boolean
+  sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  children?: Prisma.InventoryCategoryUncheckedCreateNestedManyWithoutParentInput
+  items?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutCategoryInput
+  fields?: Prisma.InventoryFieldDefinitionUncheckedCreateNestedManyWithoutCategoryInput
+  policies?: Prisma.InventoryReorderPolicyUncheckedCreateNestedManyWithoutCategoryInput
+}
+
+export type InventoryCategoryCreateOrConnectWithoutManagementGroupInput = {
+  where: Prisma.InventoryCategoryWhereUniqueInput
+  create: Prisma.XOR<Prisma.InventoryCategoryCreateWithoutManagementGroupInput, Prisma.InventoryCategoryUncheckedCreateWithoutManagementGroupInput>
+}
+
+export type InventoryCategoryCreateManyManagementGroupInputEnvelope = {
+  data: Prisma.InventoryCategoryCreateManyManagementGroupInput | Prisma.InventoryCategoryCreateManyManagementGroupInput[]
+  skipDuplicates?: boolean
+}
+
+export type InventoryCategoryUpsertWithWhereUniqueWithoutManagementGroupInput = {
+  where: Prisma.InventoryCategoryWhereUniqueInput
+  update: Prisma.XOR<Prisma.InventoryCategoryUpdateWithoutManagementGroupInput, Prisma.InventoryCategoryUncheckedUpdateWithoutManagementGroupInput>
+  create: Prisma.XOR<Prisma.InventoryCategoryCreateWithoutManagementGroupInput, Prisma.InventoryCategoryUncheckedCreateWithoutManagementGroupInput>
+}
+
+export type InventoryCategoryUpdateWithWhereUniqueWithoutManagementGroupInput = {
+  where: Prisma.InventoryCategoryWhereUniqueInput
+  data: Prisma.XOR<Prisma.InventoryCategoryUpdateWithoutManagementGroupInput, Prisma.InventoryCategoryUncheckedUpdateWithoutManagementGroupInput>
+}
+
+export type InventoryCategoryUpdateManyWithWhereWithoutManagementGroupInput = {
+  where: Prisma.InventoryCategoryScalarWhereInput
+  data: Prisma.XOR<Prisma.InventoryCategoryUpdateManyMutationInput, Prisma.InventoryCategoryUncheckedUpdateManyWithoutManagementGroupInput>
+}
+
+export type InventoryCategoryScalarWhereInput = {
+  AND?: Prisma.InventoryCategoryScalarWhereInput | Prisma.InventoryCategoryScalarWhereInput[]
+  OR?: Prisma.InventoryCategoryScalarWhereInput[]
+  NOT?: Prisma.InventoryCategoryScalarWhereInput | Prisma.InventoryCategoryScalarWhereInput[]
+  id?: Prisma.StringFilter<"InventoryCategory"> | string
+  organizationId?: Prisma.StringFilter<"InventoryCategory"> | string
+  parentId?: Prisma.StringNullableFilter<"InventoryCategory"> | string | null
+  name?: Prisma.StringFilter<"InventoryCategory"> | string
+  description?: Prisma.StringNullableFilter<"InventoryCategory"> | string | null
+  managementGroupId?: Prisma.StringNullableFilter<"InventoryCategory"> | string | null
+  isActive?: Prisma.BoolFilter<"InventoryCategory"> | boolean
+  sortOrder?: Prisma.IntFilter<"InventoryCategory"> | number
+  createdAt?: Prisma.DateTimeFilter<"InventoryCategory"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"InventoryCategory"> | Date | string
+}
+
 export type InventoryCategoryCreateWithoutChildrenInput = {
   id?: string
   organizationId: string
@@ -608,6 +748,7 @@ export type InventoryCategoryCreateWithoutChildrenInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   parent?: Prisma.InventoryCategoryCreateNestedOneWithoutChildrenInput
+  managementGroup?: Prisma.AssetManagementGroupCreateNestedOneWithoutStockCategoriesInput
   items?: Prisma.InventoryItemCreateNestedManyWithoutCategoryInput
   fields?: Prisma.InventoryFieldDefinitionCreateNestedManyWithoutCategoryInput
   policies?: Prisma.InventoryReorderPolicyCreateNestedManyWithoutCategoryInput
@@ -619,6 +760,7 @@ export type InventoryCategoryUncheckedCreateWithoutChildrenInput = {
   parentId?: string | null
   name: string
   description?: string | null
+  managementGroupId?: string | null
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -643,6 +785,7 @@ export type InventoryCategoryCreateWithoutParentInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.InventoryCategoryCreateNestedManyWithoutParentInput
+  managementGroup?: Prisma.AssetManagementGroupCreateNestedOneWithoutStockCategoriesInput
   items?: Prisma.InventoryItemCreateNestedManyWithoutCategoryInput
   fields?: Prisma.InventoryFieldDefinitionCreateNestedManyWithoutCategoryInput
   policies?: Prisma.InventoryReorderPolicyCreateNestedManyWithoutCategoryInput
@@ -653,6 +796,7 @@ export type InventoryCategoryUncheckedCreateWithoutParentInput = {
   organizationId: string
   name: string
   description?: string | null
+  managementGroupId?: string | null
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -694,6 +838,7 @@ export type InventoryCategoryUpdateWithoutChildrenInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   parent?: Prisma.InventoryCategoryUpdateOneWithoutChildrenNestedInput
+  managementGroup?: Prisma.AssetManagementGroupUpdateOneWithoutStockCategoriesNestedInput
   items?: Prisma.InventoryItemUpdateManyWithoutCategoryNestedInput
   fields?: Prisma.InventoryFieldDefinitionUpdateManyWithoutCategoryNestedInput
   policies?: Prisma.InventoryReorderPolicyUpdateManyWithoutCategoryNestedInput
@@ -705,6 +850,7 @@ export type InventoryCategoryUncheckedUpdateWithoutChildrenInput = {
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managementGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -730,21 +876,6 @@ export type InventoryCategoryUpdateManyWithWhereWithoutParentInput = {
   data: Prisma.XOR<Prisma.InventoryCategoryUpdateManyMutationInput, Prisma.InventoryCategoryUncheckedUpdateManyWithoutParentInput>
 }
 
-export type InventoryCategoryScalarWhereInput = {
-  AND?: Prisma.InventoryCategoryScalarWhereInput | Prisma.InventoryCategoryScalarWhereInput[]
-  OR?: Prisma.InventoryCategoryScalarWhereInput[]
-  NOT?: Prisma.InventoryCategoryScalarWhereInput | Prisma.InventoryCategoryScalarWhereInput[]
-  id?: Prisma.StringFilter<"InventoryCategory"> | string
-  organizationId?: Prisma.StringFilter<"InventoryCategory"> | string
-  parentId?: Prisma.StringNullableFilter<"InventoryCategory"> | string | null
-  name?: Prisma.StringFilter<"InventoryCategory"> | string
-  description?: Prisma.StringNullableFilter<"InventoryCategory"> | string | null
-  isActive?: Prisma.BoolFilter<"InventoryCategory"> | boolean
-  sortOrder?: Prisma.IntFilter<"InventoryCategory"> | number
-  createdAt?: Prisma.DateTimeFilter<"InventoryCategory"> | Date | string
-  updatedAt?: Prisma.DateTimeFilter<"InventoryCategory"> | Date | string
-}
-
 export type InventoryCategoryCreateWithoutFieldsInput = {
   id?: string
   organizationId: string
@@ -756,6 +887,7 @@ export type InventoryCategoryCreateWithoutFieldsInput = {
   updatedAt?: Date | string
   parent?: Prisma.InventoryCategoryCreateNestedOneWithoutChildrenInput
   children?: Prisma.InventoryCategoryCreateNestedManyWithoutParentInput
+  managementGroup?: Prisma.AssetManagementGroupCreateNestedOneWithoutStockCategoriesInput
   items?: Prisma.InventoryItemCreateNestedManyWithoutCategoryInput
   policies?: Prisma.InventoryReorderPolicyCreateNestedManyWithoutCategoryInput
 }
@@ -766,6 +898,7 @@ export type InventoryCategoryUncheckedCreateWithoutFieldsInput = {
   parentId?: string | null
   name: string
   description?: string | null
+  managementGroupId?: string | null
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -802,6 +935,7 @@ export type InventoryCategoryUpdateWithoutFieldsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   parent?: Prisma.InventoryCategoryUpdateOneWithoutChildrenNestedInput
   children?: Prisma.InventoryCategoryUpdateManyWithoutParentNestedInput
+  managementGroup?: Prisma.AssetManagementGroupUpdateOneWithoutStockCategoriesNestedInput
   items?: Prisma.InventoryItemUpdateManyWithoutCategoryNestedInput
   policies?: Prisma.InventoryReorderPolicyUpdateManyWithoutCategoryNestedInput
 }
@@ -812,6 +946,7 @@ export type InventoryCategoryUncheckedUpdateWithoutFieldsInput = {
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managementGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -832,6 +967,7 @@ export type InventoryCategoryCreateWithoutItemsInput = {
   updatedAt?: Date | string
   parent?: Prisma.InventoryCategoryCreateNestedOneWithoutChildrenInput
   children?: Prisma.InventoryCategoryCreateNestedManyWithoutParentInput
+  managementGroup?: Prisma.AssetManagementGroupCreateNestedOneWithoutStockCategoriesInput
   fields?: Prisma.InventoryFieldDefinitionCreateNestedManyWithoutCategoryInput
   policies?: Prisma.InventoryReorderPolicyCreateNestedManyWithoutCategoryInput
 }
@@ -842,6 +978,7 @@ export type InventoryCategoryUncheckedCreateWithoutItemsInput = {
   parentId?: string | null
   name: string
   description?: string | null
+  managementGroupId?: string | null
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -878,6 +1015,7 @@ export type InventoryCategoryUpdateWithoutItemsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   parent?: Prisma.InventoryCategoryUpdateOneWithoutChildrenNestedInput
   children?: Prisma.InventoryCategoryUpdateManyWithoutParentNestedInput
+  managementGroup?: Prisma.AssetManagementGroupUpdateOneWithoutStockCategoriesNestedInput
   fields?: Prisma.InventoryFieldDefinitionUpdateManyWithoutCategoryNestedInput
   policies?: Prisma.InventoryReorderPolicyUpdateManyWithoutCategoryNestedInput
 }
@@ -888,6 +1026,7 @@ export type InventoryCategoryUncheckedUpdateWithoutItemsInput = {
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managementGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -908,6 +1047,7 @@ export type InventoryCategoryCreateWithoutPoliciesInput = {
   updatedAt?: Date | string
   parent?: Prisma.InventoryCategoryCreateNestedOneWithoutChildrenInput
   children?: Prisma.InventoryCategoryCreateNestedManyWithoutParentInput
+  managementGroup?: Prisma.AssetManagementGroupCreateNestedOneWithoutStockCategoriesInput
   items?: Prisma.InventoryItemCreateNestedManyWithoutCategoryInput
   fields?: Prisma.InventoryFieldDefinitionCreateNestedManyWithoutCategoryInput
 }
@@ -918,6 +1058,7 @@ export type InventoryCategoryUncheckedCreateWithoutPoliciesInput = {
   parentId?: string | null
   name: string
   description?: string | null
+  managementGroupId?: string | null
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -954,11 +1095,56 @@ export type InventoryCategoryUpdateWithoutPoliciesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   parent?: Prisma.InventoryCategoryUpdateOneWithoutChildrenNestedInput
   children?: Prisma.InventoryCategoryUpdateManyWithoutParentNestedInput
+  managementGroup?: Prisma.AssetManagementGroupUpdateOneWithoutStockCategoriesNestedInput
   items?: Prisma.InventoryItemUpdateManyWithoutCategoryNestedInput
   fields?: Prisma.InventoryFieldDefinitionUpdateManyWithoutCategoryNestedInput
 }
 
 export type InventoryCategoryUncheckedUpdateWithoutPoliciesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managementGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.InventoryCategoryUncheckedUpdateManyWithoutParentNestedInput
+  items?: Prisma.InventoryItemUncheckedUpdateManyWithoutCategoryNestedInput
+  fields?: Prisma.InventoryFieldDefinitionUncheckedUpdateManyWithoutCategoryNestedInput
+}
+
+export type InventoryCategoryCreateManyManagementGroupInput = {
+  id?: string
+  organizationId: string
+  parentId?: string | null
+  name: string
+  description?: string | null
+  isActive?: boolean
+  sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type InventoryCategoryUpdateWithoutManagementGroupInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  parent?: Prisma.InventoryCategoryUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.InventoryCategoryUpdateManyWithoutParentNestedInput
+  items?: Prisma.InventoryItemUpdateManyWithoutCategoryNestedInput
+  fields?: Prisma.InventoryFieldDefinitionUpdateManyWithoutCategoryNestedInput
+  policies?: Prisma.InventoryReorderPolicyUpdateManyWithoutCategoryNestedInput
+}
+
+export type InventoryCategoryUncheckedUpdateWithoutManagementGroupInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -971,6 +1157,19 @@ export type InventoryCategoryUncheckedUpdateWithoutPoliciesInput = {
   children?: Prisma.InventoryCategoryUncheckedUpdateManyWithoutParentNestedInput
   items?: Prisma.InventoryItemUncheckedUpdateManyWithoutCategoryNestedInput
   fields?: Prisma.InventoryFieldDefinitionUncheckedUpdateManyWithoutCategoryNestedInput
+  policies?: Prisma.InventoryReorderPolicyUncheckedUpdateManyWithoutCategoryNestedInput
+}
+
+export type InventoryCategoryUncheckedUpdateManyWithoutManagementGroupInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type InventoryCategoryCreateManyParentInput = {
@@ -978,6 +1177,7 @@ export type InventoryCategoryCreateManyParentInput = {
   organizationId: string
   name: string
   description?: string | null
+  managementGroupId?: string | null
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -994,6 +1194,7 @@ export type InventoryCategoryUpdateWithoutParentInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.InventoryCategoryUpdateManyWithoutParentNestedInput
+  managementGroup?: Prisma.AssetManagementGroupUpdateOneWithoutStockCategoriesNestedInput
   items?: Prisma.InventoryItemUpdateManyWithoutCategoryNestedInput
   fields?: Prisma.InventoryFieldDefinitionUpdateManyWithoutCategoryNestedInput
   policies?: Prisma.InventoryReorderPolicyUpdateManyWithoutCategoryNestedInput
@@ -1004,6 +1205,7 @@ export type InventoryCategoryUncheckedUpdateWithoutParentInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managementGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1019,6 +1221,7 @@ export type InventoryCategoryUncheckedUpdateManyWithoutParentInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managementGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1089,12 +1292,14 @@ export type InventoryCategorySelect<ExtArgs extends runtime.Types.Extensions.Int
   parentId?: boolean
   name?: boolean
   description?: boolean
+  managementGroupId?: boolean
   isActive?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   parent?: boolean | Prisma.InventoryCategory$parentArgs<ExtArgs>
   children?: boolean | Prisma.InventoryCategory$childrenArgs<ExtArgs>
+  managementGroup?: boolean | Prisma.InventoryCategory$managementGroupArgs<ExtArgs>
   items?: boolean | Prisma.InventoryCategory$itemsArgs<ExtArgs>
   fields?: boolean | Prisma.InventoryCategory$fieldsArgs<ExtArgs>
   policies?: boolean | Prisma.InventoryCategory$policiesArgs<ExtArgs>
@@ -1107,11 +1312,13 @@ export type InventoryCategorySelectCreateManyAndReturn<ExtArgs extends runtime.T
   parentId?: boolean
   name?: boolean
   description?: boolean
+  managementGroupId?: boolean
   isActive?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   parent?: boolean | Prisma.InventoryCategory$parentArgs<ExtArgs>
+  managementGroup?: boolean | Prisma.InventoryCategory$managementGroupArgs<ExtArgs>
 }, ExtArgs["result"]["inventoryCategory"]>
 
 export type InventoryCategorySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1120,11 +1327,13 @@ export type InventoryCategorySelectUpdateManyAndReturn<ExtArgs extends runtime.T
   parentId?: boolean
   name?: boolean
   description?: boolean
+  managementGroupId?: boolean
   isActive?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   parent?: boolean | Prisma.InventoryCategory$parentArgs<ExtArgs>
+  managementGroup?: boolean | Prisma.InventoryCategory$managementGroupArgs<ExtArgs>
 }, ExtArgs["result"]["inventoryCategory"]>
 
 export type InventoryCategorySelectScalar = {
@@ -1133,16 +1342,18 @@ export type InventoryCategorySelectScalar = {
   parentId?: boolean
   name?: boolean
   description?: boolean
+  managementGroupId?: boolean
   isActive?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type InventoryCategoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "parentId" | "name" | "description" | "isActive" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["inventoryCategory"]>
+export type InventoryCategoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "parentId" | "name" | "description" | "managementGroupId" | "isActive" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["inventoryCategory"]>
 export type InventoryCategoryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   parent?: boolean | Prisma.InventoryCategory$parentArgs<ExtArgs>
   children?: boolean | Prisma.InventoryCategory$childrenArgs<ExtArgs>
+  managementGroup?: boolean | Prisma.InventoryCategory$managementGroupArgs<ExtArgs>
   items?: boolean | Prisma.InventoryCategory$itemsArgs<ExtArgs>
   fields?: boolean | Prisma.InventoryCategory$fieldsArgs<ExtArgs>
   policies?: boolean | Prisma.InventoryCategory$policiesArgs<ExtArgs>
@@ -1150,9 +1361,11 @@ export type InventoryCategoryInclude<ExtArgs extends runtime.Types.Extensions.In
 }
 export type InventoryCategoryIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   parent?: boolean | Prisma.InventoryCategory$parentArgs<ExtArgs>
+  managementGroup?: boolean | Prisma.InventoryCategory$managementGroupArgs<ExtArgs>
 }
 export type InventoryCategoryIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   parent?: boolean | Prisma.InventoryCategory$parentArgs<ExtArgs>
+  managementGroup?: boolean | Prisma.InventoryCategory$managementGroupArgs<ExtArgs>
 }
 
 export type $InventoryCategoryPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1160,6 +1373,7 @@ export type $InventoryCategoryPayload<ExtArgs extends runtime.Types.Extensions.I
   objects: {
     parent: Prisma.$InventoryCategoryPayload<ExtArgs> | null
     children: Prisma.$InventoryCategoryPayload<ExtArgs>[]
+    managementGroup: Prisma.$AssetManagementGroupPayload<ExtArgs> | null
     items: Prisma.$InventoryItemPayload<ExtArgs>[]
     fields: Prisma.$InventoryFieldDefinitionPayload<ExtArgs>[]
     policies: Prisma.$InventoryReorderPolicyPayload<ExtArgs>[]
@@ -1170,6 +1384,10 @@ export type $InventoryCategoryPayload<ExtArgs extends runtime.Types.Extensions.I
     parentId: string | null
     name: string
     description: string | null
+    /**
+     * The register that looks after this kind of stock. Null = same as the parent, or none.
+     */
+    managementGroupId: string | null
     isActive: boolean
     sortOrder: number
     createdAt: Date
@@ -1570,6 +1788,7 @@ export interface Prisma__InventoryCategoryClient<T, Null = never, ExtArgs extend
   readonly [Symbol.toStringTag]: "PrismaPromise"
   parent<T extends Prisma.InventoryCategory$parentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryCategory$parentArgs<ExtArgs>>): Prisma.Prisma__InventoryCategoryClient<runtime.Types.Result.GetResult<Prisma.$InventoryCategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   children<T extends Prisma.InventoryCategory$childrenArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryCategory$childrenArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryCategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  managementGroup<T extends Prisma.InventoryCategory$managementGroupArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryCategory$managementGroupArgs<ExtArgs>>): Prisma.Prisma__AssetManagementGroupClient<runtime.Types.Result.GetResult<Prisma.$AssetManagementGroupPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   items<T extends Prisma.InventoryCategory$itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryCategory$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   fields<T extends Prisma.InventoryCategory$fieldsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryCategory$fieldsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryFieldDefinitionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   policies<T extends Prisma.InventoryCategory$policiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryCategory$policiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryReorderPolicyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -1607,6 +1826,7 @@ export interface InventoryCategoryFieldRefs {
   readonly parentId: Prisma.FieldRef<"InventoryCategory", 'String'>
   readonly name: Prisma.FieldRef<"InventoryCategory", 'String'>
   readonly description: Prisma.FieldRef<"InventoryCategory", 'String'>
+  readonly managementGroupId: Prisma.FieldRef<"InventoryCategory", 'String'>
   readonly isActive: Prisma.FieldRef<"InventoryCategory", 'Boolean'>
   readonly sortOrder: Prisma.FieldRef<"InventoryCategory", 'Int'>
   readonly createdAt: Prisma.FieldRef<"InventoryCategory", 'DateTime'>
@@ -2052,6 +2272,25 @@ export type InventoryCategory$childrenArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.InventoryCategoryScalarFieldEnum | Prisma.InventoryCategoryScalarFieldEnum[]
+}
+
+/**
+ * InventoryCategory.managementGroup
+ */
+export type InventoryCategory$managementGroupArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AssetManagementGroup
+   */
+  select?: Prisma.AssetManagementGroupSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AssetManagementGroup
+   */
+  omit?: Prisma.AssetManagementGroupOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AssetManagementGroupInclude<ExtArgs> | null
+  where?: Prisma.AssetManagementGroupWhereInput
 }
 
 /**

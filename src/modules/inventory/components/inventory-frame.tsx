@@ -17,7 +17,8 @@ export function inventoryTabs(access: InventoryAccess): { key: InventoryTabKey; 
   return [
     { key: "stock" as const, label: "Stock", href: "/assets/inventory" },
     { key: "movements" as const, label: "Movements", href: "/assets/inventory/movements" },
-    { key: "requests" as const, label: "Requests", href: "/assets/inventory/requests" },
+    // Requests are decided by people who issue all stock.
+    access.within("inventory.view") === null ? { key: "requests" as const, label: "Requests", href: "/assets/inventory/requests" } : null,
     access.can("inventory.stocktake") || access.can("inventory.stocktake.approve")
       ? { key: "stocktakes" as const, label: "Stocktakes", href: "/assets/inventory/stocktakes" }
       : null,

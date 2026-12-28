@@ -9190,6 +9190,7 @@ model AssetManagementGroup {
   members      AssetGroupMember[]
   categories   AssetCategoryDefinition[]
   grants       AssetAccessGrant[]
+  stockCategories InventoryCategory[] @relation("StockLookedAfterBy")
 
   @@unique([organizationId, code])
   @@map("asset_management_groups")
@@ -10735,6 +10736,8 @@ model InventoryCategory {
   parentId       String?
   name           String
   description    String?
+  /// The register that looks after this kind of stock. Null = same as the parent, or none.
+  managementGroupId String?
   isActive       Boolean  @default(true)
   sortOrder      Int      @default(0)
   createdAt      DateTime @default(now())
@@ -10742,6 +10745,7 @@ model InventoryCategory {
 
   parent   InventoryCategory?         @relation("InventoryCategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
   children InventoryCategory[]        @relation("InventoryCategoryTree")
+  managementGroup AssetManagementGroup? @relation("StockLookedAfterBy", fields: [managementGroupId], references: [id], onDelete: Restrict)
   items    InventoryItem[]
   fields   InventoryFieldDefinition[]
   policies InventoryReorderPolicy[]
@@ -10749,6 +10753,7 @@ model InventoryCategory {
   @@unique([organizationId, parentId, name])
   @@index([organizationId, isActive])
   @@index([parentId])
+  @@index([managementGroupId])
   @@map("categories")
   @@schema("inventory")
 }

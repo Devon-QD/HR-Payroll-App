@@ -8,7 +8,8 @@ import { EmptyState } from "@/src/components/app/states/states";
 import { movementDay } from "@/src/modules/inventory/components/inventory-ui";
 import { InventoryFrame } from "@/src/modules/inventory/components/inventory-frame";
 import { MovementButtons } from "@/src/modules/inventory/components/movement-buttons";
-import { requireInventoryPage } from "@/src/modules/inventory/data/inventory-access";
+import { NO_ASSET_WHERE } from "@/src/modules/assets/authz/asset-scope";
+import { requireStockPage } from "@/src/modules/inventory/data/inventory-access";
 import { getMovementFilterOptions, listMovements, MOVEMENT_TYPE_FILTERS } from "@/src/modules/inventory/data/get-movements";
 
 export const metadata: Metadata = { title: "Stock movements" };
@@ -19,9 +20,10 @@ type Search = Promise<{ type?: string; q?: string; from?: string; to?: string; i
 const inputClass = "h-9 rounded-md border border-input bg-card px-3 text-sm";
 
 export default async function InventoryMovementsPage({ searchParams }: { searchParams: Search }) {
-  const [access, params] = await Promise.all([requireInventoryPage(), searchParams]);
+  const [access, params] = await Promise.all([requireStockPage(), searchParams]);
   const filters = { type: params.type, q: params.q, from: params.from, to: params.to, item: params.item, asset: params.asset, department: params.department };
-  const [{ rows, total }, filterOptions] = await Promise.all([listMovements(access.organizationId, filters), getMovementFilterOptions(access.organizationId, params.asset)]);
+  const within = access.within("inventory.view");
+  const [{ rows, total }, filterOptions] = await Promise.all([listMovements(access.organizationId, filters, 200, within), getMovementFilterOptions(access.organizationId, params.asset, within ? (access.assets?.where("view") ?? NO_ASSET_WHERE) : {})]);
   const query = new URLSearchParams(Object.entries(filters).filter((e): e is [string, string] => Boolean(e[1])));
   const filtered = query.size > 0;
 

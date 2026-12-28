@@ -10,8 +10,8 @@ export type RegisterLevel = "VIEW" | "MANAGE";
 export const REGISTER_LEVEL_LABELS: Record<RegisterLevel, string> = { VIEW: "View only", MANAGE: "Manage" };
 
 export const REGISTER_LEVEL_HELP: Record<RegisterLevel, string> = {
-  VIEW: "See the list and each asset, without what it cost. Cannot change anything.",
-  MANAGE: "Add, edit, give out, take back, repair and retire assets in this register only.",
+  VIEW: "See the list and each asset, and the stock this register looks after, without what it cost. Cannot change anything.",
+  MANAGE: "Add, edit, give out, take back, repair and retire assets in this register only. Also receive, issue and count the stock it looks after.",
 };
 
 /** Cost is left out of VIEW on purpose (owner decision, 28 Dec 2026). */

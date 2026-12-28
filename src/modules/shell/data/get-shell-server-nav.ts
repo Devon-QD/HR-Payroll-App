@@ -5,7 +5,9 @@ import type { ShellServerNav } from "@/src/config/app-modules";
 import { canSubmitAssetDrafts, entersAnyAsset } from "@/src/modules/assets/authz/asset-draft-access";
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
 import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
+import { getStockAccess } from "@/src/modules/inventory/data/inventory-access";
 import { assetSections, assetSetupLinks } from "@/src/modules/assets/lib/asset-sections";
+import type { InventoryPermission } from "@/src/modules/inventory/lib/permissions";
 import type { UserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 
 const EMPTY: ShellServerNav = {
@@ -54,8 +56,9 @@ export const getShellServerNav = cache(
     if (assetsEnabled) {
       const access = await getAssetAccess().catch(() => null);
       const hasAssets = Boolean(access?.can("view"));
-      const can = (code: string) => capabilities.permissions.includes(code);
-      const hasStock = can("inventory.view");
+      const stock = capabilities.permissions.includes("inventory.view") || access?.registerStock ? await getStockAccess().catch(() => null) : null;
+      const hasStock = stock !== null;
+      const can = (code: InventoryPermission) => stock?.can(code) ?? false;
       if (hasAssets || hasStock) {
         const navAccess =
           hasAssets && access ? access : { can: () => false, canEverywhere: () => false, capabilities };
@@ -73,6 +76,7 @@ export const getShellServerNav = cache(
                 transfer: can("inventory.transfer"),
                 stocktake: can("inventory.stocktake") || can("inventory.stocktake.approve"),
                 settings: can("inventory.settings"),
+                requests: stock?.within("inventory.view") === null,
               }
             : null,
         };
