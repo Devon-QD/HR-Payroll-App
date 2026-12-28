@@ -23,6 +23,8 @@ import {
   SHORT_NOTICE_LABELS,
   SHORT_NOTICE_MINIMUM_DAYS_MAX,
   type ShortNoticeMode,
+  SICK_LEAVE_ENTRY_LABELS,
+  type SickLeaveEntry,
   PERSONAL_AFTER_FIRST_MONTHS_LABELS,
   PERSONAL_FIRST_MONTHS_MAX,
   PERSONAL_FIRST_MONTHS_MIN,
@@ -205,6 +207,40 @@ function ShortNoticeRule({ rules }: { rules: LeaveRulesSettings }) {
       <Button type="submit" disabled={pending}>
         <Save />
         {pending ? "Saving…" : "Save short-notice rule"}
+      </Button>
+    </form>
+  );
+}
+
+function SickLeaveEntryRule({ rules }: { rules: LeaveRulesSettings }) {
+  const [state, action, pending] = useKeepValuesFormAction(saveLeaveRules, idle);
+  useResult(state);
+  return (
+    <form onSubmit={action} className="space-y-4" data-testid="leave-rules-sick-form">
+      <input type="hidden" name="section" value="sick" />
+      <SectionHeading>Entering sick leave</SectionHeading>
+      <fieldset className="space-y-3">
+        <legend className="text-sm text-muted-foreground">When can a day of sick leave be entered?</legend>
+        {(Object.keys(SICK_LEAVE_ENTRY_LABELS) as SickLeaveEntry[]).map((option) => (
+          <label key={option} className="flex items-start gap-3">
+            <input
+              type="radio"
+              name="sickLeaveEntry"
+              value={option}
+              defaultChecked={rules.sickLeaveEntry === option}
+              className="mt-1 size-4"
+            />
+            <span className="text-sm font-medium">{SICK_LEAVE_ENTRY_LABELS[option]}</span>
+          </label>
+        ))}
+      </fieldset>
+      <p className="text-xs text-muted-foreground">
+        For several days, the last day decides. Applies to everyone, HR included, for new requests and for making
+        sick leave longer. Sick leave already entered stays as it is.
+      </p>
+      <Button type="submit" disabled={pending}>
+        <Save />
+        {pending ? "Saving…" : "Save sick leave rule"}
       </Button>
     </form>
   );
@@ -434,6 +470,9 @@ export function LeaveRulesSettingsPanel({
       </section>
       <section className="rounded-xl border border-border bg-card p-5">
         <ShortNoticeRule rules={rules} />
+      </section>
+      <section className="rounded-xl border border-border bg-card p-5">
+        <SickLeaveEntryRule rules={rules} />
       </section>
       <section className="rounded-xl border border-border bg-card p-5">
         <AbsenceGapRule rules={rules} />

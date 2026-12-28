@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "playwright/test";
 
 import { week } from "./governance-helpers";
+import { setSickLeaveEntry } from "./sick-leave-entry";
 
 /**
  * Employment profiles on STAGING (Leave Policy Studio, step 1): a profile is
@@ -20,6 +21,10 @@ const WEEKS_AHEAD = 19;
 test.skip(!/:3443\b/.test(process.env.PLAYWRIGHT_BASE_URL ?? "") || !ADMIN || !EMPLOYEE || !PASSWORD, "staging only");
 test.use({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 } });
 test.setTimeout(300_000);
+
+// These days are ahead: sick leave normally waits until the day has passed.
+test.beforeAll(({ browser }) => setSickLeaveEntry(browser, "ANY_TIME"));
+test.afterAll(({ browser }) => setSickLeaveEntry(browser, "AFTER_DAY"));
 
 async function signIn(page: Page, email: string) {
   await page.context().clearCookies();

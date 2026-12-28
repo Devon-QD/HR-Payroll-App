@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "playwright/test";
 
+import { setSickLeaveEntry } from "./sick-leave-entry";
+
 /**
  * Extended sick leave on STAGING (step 3): with a sick leave policy in force,
  * a sick request past the ordinary balance is accepted; only the ordinary
@@ -27,6 +29,10 @@ test.skip(!/:3443\b/.test(process.env.PLAYWRIGHT_BASE_URL ?? "") || !ADMIN || !E
 test.use({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 } });
 test.setTimeout(420_000);
 test.describe.configure({ mode: "serial" });
+
+// These days are ahead: sick leave normally waits until the day has passed.
+test.beforeAll(({ browser }) => setSickLeaveEntry(browser, "ANY_TIME"));
+test.afterAll(({ browser }) => setSickLeaveEntry(browser, "AFTER_DAY"));
 
 async function signIn(page: Page, email: string) {
   await page.context().clearCookies();

@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { checkLeaveNotice } from "@/src/modules/hr/lib/leave-rules";
+import { checkLeaveNotice, sickLeaveAheadMessage } from "@/src/modules/hr/lib/leave-rules";
 import { cn } from "@/lib/utils";
 import { formatDisplayDate } from "@/src/lib/format";
 import { FormBottomBar } from "@/src/components/layout/form-bottom-bar";
@@ -381,6 +381,10 @@ export function LeaveRequestForm({
     noticeCheck?.status === "SHORT_ACCEPTED";
   const noticeBlocks =
     noticeCheck?.status === "REFUSED" || noticeCheck?.status === "NEEDS_REASON";
+  // Sick leave is entered once the day has passed (Leave rules).
+  const sickAhead = endDate
+    ? sickLeaveAheadMessage({ category, entry: data.sickLeaveEntry, endDate, today: todayIso })
+    : null;
   // Only the answer for the dates now shown counts.
   const ownClashMessage =
     ownClash && ownClash.key === `${startDate}|${endDate}` ? ownClash.message : null;
@@ -399,6 +403,7 @@ export function LeaveRequestForm({
 
   const canSubmit =
     !noticeBlocks &&
+    !sickAhead &&
     eventReady &&
     !ownClashMessage &&
     data.balances.length > 0 &&
@@ -430,6 +435,7 @@ export function LeaveRequestForm({
       ? Boolean(selectedBalance) &&
         datesChosen &&
         !noticeBlocks &&
+        !sickAhead &&
         !ownClashMessage &&
         eventReady &&
         (workingDays > 0 || historicalRecord)
@@ -797,6 +803,15 @@ export function LeaveRequestForm({
                     ) : null}
                   </div>
                 </div>
+                {sickAhead ? (
+                  <p
+                    role="alert"
+                    className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm font-medium text-destructive"
+                    data-testid="leave-sick-ahead"
+                  >
+                    {sickAhead}
+                  </p>
+                ) : null}
                 {ownClashMessage ? (
                   <p
                     role="alert"

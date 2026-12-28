@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "playwright/test";
 
 import { week } from "./governance-helpers";
+import { setSickLeaveEntry } from "./sick-leave-entry";
 
 /** Exceptions, private medical details and the second check, on STAGING (Leave Policy Studio, step 8). What it adds, it removes. */
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
@@ -14,6 +15,10 @@ const REASON = "Browser test exception";
 test.skip(!/:3443\b/.test(process.env.PLAYWRIGHT_BASE_URL ?? "") || !ADMIN || !EMPLOYEE || !EMPLOYEE_ID || !PASSWORD, "staging only");
 test.use({ ignoreHTTPSErrors: true, actionTimeout: 30_000, viewport: { width: 1440, height: 900 } });
 test.setTimeout(240_000);
+
+// These days are ahead: sick leave normally waits until the day has passed.
+test.beforeAll(({ browser }) => setSickLeaveEntry(browser, "ANY_TIME"));
+test.afterAll(({ browser }) => setSickLeaveEntry(browser, "AFTER_DAY"));
 
 const picture = (page: Page, name: string) => page.screenshot({ path: `/out/exceptions-${name}.png`, fullPage: true });
 

@@ -1,6 +1,7 @@
 import { Prisma } from "@/generated/prisma/client";
 import { linkedLeaveRefusal, planLinkedLeave } from "@/src/modules/hr/lib/leave-balance-link";
 import { getLeaveRules, getWaivedWaitingPeriodLeaveTypeIds } from "@/src/modules/hr/data/get-leave-rules";
+import { todayIsoDate } from "@/src/lib/today";
 import {
   checkLeaveNotice,
   eachYearWaitMessage,
@@ -8,6 +9,7 @@ import {
   yearGrantsForBalance,
   personalAfterFirstMonthsMessage,
   personalFirstMonthsEnd,
+  sickLeaveAheadMessage,
   waitingPeriodMessage,
 } from "@/src/modules/hr/lib/leave-rules";
 import { prisma } from "@/lib/prisma";
@@ -374,6 +376,18 @@ export async function validateContractLeaveRequest({
     getLeaveRules(contract.employee.organizationId, db),
     getWaivedWaitingPeriodLeaveTypeIds(contractId, db, startDate),
   ]);
+
+  // Sick leave is entered once the day has passed (Leave rules). Giving days
+  // back is always fine, and trying a policy is about days ahead.
+  if (!shortens && !assume) {
+    const ahead = sickLeaveAheadMessage({
+      category: leaveType.category,
+      entry: leaveRules.sickLeaveEntry,
+      endDate: isoDay(endDate),
+      today: todayIsoDate(),
+    });
+    if (ahead) throw new Error(ahead);
+  }
 
   // Notice: too little is refused, or (Leave rules) allowed with a reason.
   let shortNotice: { reason: string; daysGiven: number } | null = null;

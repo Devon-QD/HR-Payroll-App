@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "playwright/test";
 
 import { week } from "./governance-helpers";
+import { setSickLeaveEntry } from "./sick-leave-entry";
 
 /**
  * Leave is never recorded twice for the same day (v0.235.0), on STAGING:
@@ -15,9 +16,13 @@ const PASSWORD = process.env.E2E_PASSWORD ?? "";
 const SETTLE = 30_000;
 const WEEKS_AHEAD = 15;
 
-test.skip(!/:3443\b/.test(process.env.PLAYWRIGHT_BASE_URL ?? "") || !EMPLOYEE || !PASSWORD, "staging only");
+test.skip(!/:3443\b/.test(process.env.PLAYWRIGHT_BASE_URL ?? "") || !process.env.E2E_ADMIN_EMAIL || !EMPLOYEE || !PASSWORD, "staging only");
 test.use({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 } });
 test.setTimeout(300_000);
+
+// These days are ahead: sick leave normally waits until the day has passed.
+test.beforeAll(({ browser }) => setSickLeaveEntry(browser, "ANY_TIME"));
+test.afterAll(({ browser }) => setSickLeaveEntry(browser, "AFTER_DAY"));
 
 async function signIn(page: Page) {
   await page.goto("/login");

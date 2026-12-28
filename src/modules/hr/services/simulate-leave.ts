@@ -1,3 +1,5 @@
+import { getLeaveRules } from "@/src/modules/hr/data/get-leave-rules";
+import { SICK_LEAVE_ENTRY_LABELS } from "@/src/modules/hr/lib/leave-rules";
 import { EmploymentType, Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { formatDisplayDate } from "@/src/lib/format";
@@ -66,6 +68,7 @@ async function run(tx: Tx, organizationId: string, input: SimulationInput) {
   });
   if (!type) throw new SimulationRefused("That leave type isn't available any more. Refresh the page.");
   const counting = await loadOrganizationLeaveCounting(tx, organizationId);
+  const leaveRules = await getLeaveRules(organizationId, tx);
   const reasons: SimulationResult["reasons"] = [];
   const warnings: string[] = [];
   const problems: string[] = [];
@@ -186,6 +189,7 @@ async function run(tx: Tx, organizationId: string, input: SimulationInput) {
     reasons.push({ label: "Days given", text: type.linkedLeaveType ? `This leave has no balance of its own; its days come from ${type.linkedLeaveType.name}.` : "This leave has no balance, so no days are taken from one." });
   }
   if (type.minimumNoticeDays > 0) reasons.push({ label: "Notice", text: `Needs ${days(type.minimumNoticeDays)} of notice, counted from today.` });
+  if (type.category === "SICK" && leaveRules.sickLeaveEntry !== "ANY_TIME") reasons.push({ label: "When it can be entered", text: `${SICK_LEAVE_ENTRY_LABELS[leaveRules.sickLeaveEntry]}.` });
   if (type.waitBeforeUseMonths) reasons.push({ label: "Waiting period", text: `Can be taken after ${type.waitBeforeUseMonths} months of ${type.waitCountsEachYear ? "each contract year" : "the contract"}.` });
   if (type.maximumConsecutiveDays) reasons.push({ label: "Longest leave", text: `At most ${days(Number(type.maximumConsecutiveDays))} at a time.` });
   if (eventKind) reasons.push({ label: "Event", text: `${eventKind.name}${eventKind.daysAllowed == null ? "" : `: up to ${days(eventKind.daysAllowed)}`}.` });

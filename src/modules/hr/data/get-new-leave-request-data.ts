@@ -671,6 +671,7 @@ export async function getNewLeaveRequestData(
     personalRuleText: describePersonalLeaveRule(leaveRules),
     shortNotice: leaveRules.shortNotice,
     shortNoticeMinimumDays: leaveRules.shortNoticeMinimumDays,
+    sickLeaveEntry: leaveRules.sickLeaveEntry,
     coverOptions,
     employee: {
       id: employee.id,

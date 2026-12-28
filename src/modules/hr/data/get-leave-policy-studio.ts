@@ -12,7 +12,7 @@ import { summariseLeaveDocumentRules } from "@/src/modules/hr/lib/leave-document
 import { describeLeaveEvent } from "@/src/modules/hr/lib/leave-event";
 import type { StudioContent, StudioRow, StudioSectionKey } from "@/src/modules/hr/lib/leave-policy-studio";
 import { versionTone } from "@/src/modules/hr/lib/leave-policy-studio";
-import { ABSENCE_GAP_BASIS_LABELS, PERSONAL_FROM_VACATION_LABELS, SHORT_NOTICE_LABELS } from "@/src/modules/hr/lib/leave-rules";
+import { ABSENCE_GAP_BASIS_LABELS, PERSONAL_FROM_VACATION_LABELS, SHORT_NOTICE_LABELS, SICK_LEAVE_ENTRY_LABELS } from "@/src/modules/hr/lib/leave-rules";
 import { describeProfileAmount } from "@/src/modules/hr/lib/profile-amount";
 import { describeSickStage } from "@/src/modules/hr/lib/sick-policy";
 import { leavePayStepsText } from "@/src/modules/payroll/lib/leave-pay-steps";
@@ -121,6 +121,7 @@ const SECTIONS: Record<StudioSectionKey, (ask: Ask) => Promise<StudioContent>> =
           lines: [
             `Personal leave taken from vacation: ${PERSONAL_FROM_VACATION_LABELS[rules.personalFromVacation]}`,
             `Short notice: ${SHORT_NOTICE_LABELS[rules.shortNotice]}`,
+            `Sick leave can be entered: ${SICK_LEAVE_ENTRY_LABELS[rules.sickLeaveEntry]}`,
             `One absence when back at work for ${plural(rules.absenceGapDays, "day")} or less. ${ABSENCE_GAP_BASIS_LABELS[rules.absenceGapBasis]}`,
           ],
         },

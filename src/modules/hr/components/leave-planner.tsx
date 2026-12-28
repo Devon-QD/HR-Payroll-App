@@ -27,6 +27,7 @@ import {
 import type { LeaveCalendarEntry, LeaveCalendarTeam } from "@/src/modules/hr/data/get-leave-calendar";
 import type { NewLeaveRequestData } from "@/src/modules/hr/data/get-new-leave-request-data";
 import type { LeavePlanAccess } from "@/src/modules/hr/data/get-leave-plan-access";
+import { sickLeaveAheadMessage } from "@/src/modules/hr/lib/leave-rules";
 import { previewLeaveDocuments } from "@/src/modules/hr/lib/leave-document-preview";
 import { forecastLeave } from "@/src/modules/hr/lib/leave-forecast";
 import { planCover, type PlanRange } from "@/src/modules/hr/lib/leave-plan";
@@ -228,10 +229,15 @@ export function LeavePlanner({
     return `${forSelf ? "/me/leave/new" : "/people/leave/new"}${qs ? `?${qs}` : ""}`;
   })();
 
+  const sickAhead =
+    data && range
+      ? sickLeaveAheadMessage({ category: balance?.leaveTypeCategory, entry: data.sickLeaveEntry, endDate: range.end, today })
+      : null;
+
   const blocker = !range
     ? null
-    : past
-      ? "Past dates are recorded on the full form."
+    : sickAhead || past
+      ? (sickAhead ?? "Past dates are recorded on the full form.")
       : charged <= 0
         ? "These days are all weekends or holidays, so there is nothing to book."
         : documentRequired

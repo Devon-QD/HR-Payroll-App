@@ -57,6 +57,43 @@ export const SHORT_NOTICE_LABELS: Record<ShortNoticeMode, string> = {
   WITH_REASON: "Yes, if they give a reason for the short notice",
 };
 
+/**
+ * When sick leave can be entered. Nobody knows ahead that they will be sick,
+ * so by default a sick day is entered only once it has passed.
+ */
+export type SickLeaveEntry = "AFTER_DAY" | "FROM_DAY" | "ANY_TIME";
+
+export const SICK_LEAVE_ENTRY_LABELS: Record<SickLeaveEntry, string> = {
+  AFTER_DAY: "Only after the day has passed",
+  FROM_DAY: "On the day itself, or after",
+  ANY_TIME: "At any time, also for days ahead",
+};
+
+export function isSickLeaveEntry(value: unknown): value is SickLeaveEntry {
+  return typeof value === "string" && Object.hasOwn(SICK_LEAVE_ENTRY_LABELS, value);
+}
+
+/**
+ * Null when leave ending on `endDate` can be entered on `today` (both
+ * YYYY-MM-DD, organisation time); otherwise why not. Only sick leave is asked.
+ */
+export function sickLeaveAheadMessage(input: {
+  category: string | null | undefined;
+  entry: SickLeaveEntry;
+  endDate: string;
+  today: string;
+}): string | null {
+  if (input.category !== "SICK" || input.entry === "ANY_TIME") return null;
+  if (input.entry === "FROM_DAY") {
+    return input.endDate > input.today
+      ? "Sick leave can't be entered for days ahead. The last day can be today at the latest."
+      : null;
+  }
+  return input.endDate >= input.today
+    ? "Sick leave can only be entered after the day has passed. The last day must be before today."
+    : null;
+}
+
 export const SHORT_NOTICE_REASON_MIN_LENGTH = 10;
 export const SHORT_NOTICE_REASON_MAX_LENGTH = 1000;
 export const SHORT_NOTICE_MINIMUM_DAYS_MAX = 365;
@@ -66,6 +103,8 @@ export type LeaveRulesSettings = {
   shortNotice: ShortNoticeMode;
   /** WITH_REASON: fewest days' notice accepted even with a reason (0 = any). */
   shortNoticeMinimumDays: number;
+  /** How soon a day of sick leave can be entered. */
+  sickLeaveEntry: SickLeaveEntry;
   personalFromVacation: PersonalFromVacationMode;
   /** FIRST_MONTHS only: how many months from the contract start. */
   personalFirstMonths: number;
@@ -109,6 +148,7 @@ export function parseAbsenceGapDays(value: unknown): number | null {
 export const DEFAULT_LEAVE_RULES: LeaveRulesSettings = {
   shortNotice: "REFUSE",
   shortNoticeMinimumDays: 0,
+  sickLeaveEntry: "AFTER_DAY",
   personalFromVacation: "CONTRACT",
   personalFirstMonths: PERSONAL_FIRST_MONTHS_DEFAULT,
   personalAfterFirstMonths: "NOT_ALLOWED",
@@ -157,6 +197,7 @@ export function parseLeaveRulesSettings(value: unknown): LeaveRulesSettings {
     shortNotice: isShortNoticeMode(record.shortNotice) ? record.shortNotice : DEFAULT_LEAVE_RULES.shortNotice,
     shortNoticeMinimumDays:
       parseShortNoticeMinimumDays(record.shortNoticeMinimumDays) ?? DEFAULT_LEAVE_RULES.shortNoticeMinimumDays,
+    sickLeaveEntry: isSickLeaveEntry(record.sickLeaveEntry) ? record.sickLeaveEntry : DEFAULT_LEAVE_RULES.sickLeaveEntry,
     personalFromVacation: isPersonalFromVacationMode(record.personalFromVacation)
       ? record.personalFromVacation
       : DEFAULT_LEAVE_RULES.personalFromVacation,

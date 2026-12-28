@@ -16,6 +16,7 @@ import {
   personalAfterFirstMonthsMessage,
   personalFirstMonthsEnd,
   planLeaveMove,
+  sickLeaveAheadMessage,
   validateOverrideText,
   waitingPeriodMessage,
 } from "@/src/modules/hr/lib/leave-rules";
@@ -265,6 +266,28 @@ describe("short notice", () => {
     expect(checkLeaveNotice({ requiredDays: 30, startDate: d("2027-05-08"), today, rules: floor, reason: "Family emergency abroad" }).status).toBe(
       "SHORT_ACCEPTED",
     );
+  });
+});
+
+describe("sick leave entered ahead", () => {
+  const ask = (entry: "AFTER_DAY" | "FROM_DAY" | "ANY_TIME", endDate: string, category = "SICK") =>
+    sickLeaveAheadMessage({ category, entry, endDate, today: "2026-12-28" });
+
+  it("waits for the day to pass unless the organisation chose otherwise", () => {
+    expect(parseLeaveRulesSettings(null).sickLeaveEntry).toBe("AFTER_DAY");
+    expect(parseLeaveRulesSettings({ shortNotice: "WITH_REASON", sickLeaveEntry: "NEVER" }).sickLeaveEntry).toBe("AFTER_DAY");
+    expect(parseLeaveRulesSettings({ sickLeaveEntry: "FROM_DAY" }).sickLeaveEntry).toBe("FROM_DAY");
+  });
+  it("after the day: refuses today and later, allows yesterday", () => {
+    expect(ask("AFTER_DAY", "2026-12-29")).toContain("after the day has passed");
+    expect(ask("AFTER_DAY", "2026-12-28")).toContain("after the day has passed");
+    expect(ask("AFTER_DAY", "2026-12-27")).toBeNull();
+  });
+  it("the other choices, and other leave", () => {
+    expect(ask("FROM_DAY", "2026-12-29")).toContain("days ahead");
+    expect(ask("FROM_DAY", "2026-12-28")).toBeNull();
+    expect(ask("ANY_TIME", "2027-03-01")).toBeNull();
+    expect(ask("AFTER_DAY", "2027-03-01", "VACATION")).toBeNull();
   });
 });
 

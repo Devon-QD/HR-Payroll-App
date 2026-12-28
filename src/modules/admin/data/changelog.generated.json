@@ -1,5 +1,50 @@
 [
   {
+    "version": "v0.282.0",
+    "title": "Sick leave is entered after the day",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "For everyone who asks for leave"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Sick leave waits for the day to pass.** A day of sick leave can be entered only once it is over. For several days in a row, the last day must be before today. The form says so as soon as the dates are chosen, and so does Plan my leave on the calendar.",
+                "children": []
+              },
+              {
+                "text": "**Off sick today?** Use Report an absence to tell your office, then enter the sick leave afterwards.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "For HR"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**A choice on Leave rules.** Under Settings → Leave → Leave rules, Entering sick leave says when sick leave can be entered: only after the day has passed (in use from this version), on the day itself or after, or at any time. It applies to everyone, HR included.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-28",
+    "live": false
+  },
+  {
     "version": "v0.281.0",
     "title": "Asset registers with their own managers",
     "sections": [

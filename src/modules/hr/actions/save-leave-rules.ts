@@ -15,6 +15,7 @@ import {
   isPersonalAfterFirstMonths,
   isPersonalFromVacationMode,
   isShortNoticeMode,
+  isSickLeaveEntry,
   LEAVE_RULES_SETTING_CODE,
   parseShortNoticeMinimumDays,
   SHORT_NOTICE_MINIMUM_DAYS_MAX,
@@ -48,6 +49,12 @@ export async function saveLeaveRules(
     value = { ...current, secondCheck: formData.get("secondCheck") === "on" };
   } else if (formData.get("section") === "medical") {
     value = { ...current, officersSeeSickDocuments: formData.get("officersSeeSickDocuments") === "on" };
+  } else if (formData.get("section") === "sick") {
+    const sickLeaveEntry = formData.get("sickLeaveEntry");
+    if (!isSickLeaveEntry(sickLeaveEntry)) {
+      return { status: "error", message: "Choose when sick leave can be entered." };
+    }
+    value = { ...current, sickLeaveEntry };
   } else if (formData.get("section") === "absences") {
     const absenceGapBasis = formData.get("absenceGapBasis");
     if (!isAbsenceGapBasis(absenceGapBasis)) {
@@ -112,7 +119,7 @@ export async function saveLeaveRules(
         settingCode: LEAVE_RULES_SETTING_CODE,
         moduleKey: "leave",
         name: "Leave rules",
-        description: "Personal leave and vacation, leave asked for at short notice, and when separate requests count as one absence.",
+        description: "Personal leave and vacation, leave asked for at short notice, when sick leave can be entered, and when separate requests count as one absence.",
         dataType: SettingDataType.JSON,
         value,
         status: ConfigurationStatus.ACTIVE,
