@@ -54,6 +54,7 @@ import {
   AssetReturnForm,
 } from "@/src/modules/assets/components/asset-assign-return-forms";
 import { AssetDeleteDialog } from "@/src/modules/assets/components/asset-delete-dialog";
+import { MoveRegisterDialog } from "@/src/modules/assets/components/move-register-dialog";
 import { AssetDisposeForm, AssetReinstateForm } from "@/src/modules/assets/components/asset-dispose-form";
 import { AssetDocumentsPanel } from "@/src/modules/assets/components/asset-documents-panel";
 import { AssetKitPanel } from "@/src/modules/assets/components/asset-kit-panel";
@@ -207,6 +208,7 @@ export function AssetDetailView({
   const deletionAllowed = useRecordDeletionAllowed();
   const canDelete = canDeleteProp && deletionAllowed;
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [moveOpen, setMoveOpen] = useState(false);
   const [section, setSection] = useState<AssetDetailSection>(
     visibleAssetDetailSection(initialSection, isSelfService),
   );
@@ -372,6 +374,9 @@ export function AssetDetailView({
       ? [{ key: "label", label: "Print label", href: `/assets/${asset.id}/label/print` }]
       : []),
     ...(canManage ? [{ key: "edit", label: "Edit asset", href: `/assets/${asset.id}/edit` }] : []),
+    ...(canManage && !isSelfService
+      ? [{ key: "move-register", label: "Move to another register", onSelect: () => setMoveOpen(true) }]
+      : []),
     ...(canDispose
       ? [
           {
@@ -1043,6 +1048,9 @@ export function AssetDetailView({
           title={`Delete ${asset.assetNumber}?`}
           onDeleted={() => router.push("/assets")}
         />
+      ) : null}
+      {canManage && !isSelfService ? (
+        <MoveRegisterDialog open={moveOpen} onOpenChange={setMoveOpen} ids={[asset.id]} onMoved={() => router.refresh()} />
       ) : null}
     </PageShell>
   );

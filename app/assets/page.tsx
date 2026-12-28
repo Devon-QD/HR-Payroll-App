@@ -341,7 +341,7 @@ export default async function AssetsPage({
             showTypeFilter={!register || registerLead(register.code) === "warranty"}
             previewQuery={keep.toString()}
             selectedId={preview?.id ?? null}
-            bulk={{ canExport: access.can("export"), canDelete: canDeleteAssets(access.capabilities) }}
+            bulk={{ canExport: access.can("export"), canMove: access.can("edit"), canDelete: canDeleteAssets(access.capabilities) }}
             empty={
               summary.totalCount === 0 && !params.query ? (
                 <HubEmptyState

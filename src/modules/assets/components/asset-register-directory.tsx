@@ -51,6 +51,7 @@ import {
 } from "@/src/modules/assets/lib/asset-holder";
 import { BoardHolderChip } from "@/src/modules/assets/components/board-holder-chip";
 import { BulkDeleteAssetsButton } from "@/src/modules/assets/components/asset-delete-dialog";
+import { BulkMoveRegisterButton } from "@/src/modules/assets/components/move-register-dialog";
 import {
   RegisterColumnsMenu,
   useRegisterColumns,
@@ -511,7 +512,7 @@ export function AssetRegisterDirectory({
   /** Asset shown in the side panel (highlighted). */
   selectedId?: string | null;
   /** Register only: tick rows to print their labels or export them. */
-  bulk?: { canExport: boolean; canDelete: boolean } | null;
+  bulk?: { canExport: boolean; canMove: boolean; canDelete: boolean } | null;
   /** Shown instead of "No assets match these filters." (for example the first-asset prompt). */
   empty?: ReactNode;
 }) {
@@ -732,6 +733,7 @@ export function AssetRegisterDirectory({
                           Export selected
                         </Button>
                       ) : null}
+                      {bulk.canMove ? <BulkMoveRegisterButton /> : null}
                       {bulk.canDelete ? <BulkDeleteAssetsButton /> : null}
                     </>
                   ),
