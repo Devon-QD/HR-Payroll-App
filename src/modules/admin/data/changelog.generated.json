@@ -1,5 +1,76 @@
 [
   {
+    "version": "v0.281.0",
+    "title": "Asset registers with their own managers",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "On the asset register"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**A list for each register.** Every asset group, such as ICT or Furniture, is a register of its own, with its own counts, filters and export. Everything still shows them together, with the register named on each line.",
+                "children": []
+              },
+              {
+                "text": "**A last column that fits.** ICT shows the warranty, furniture its condition, and vehicles, health and safety and facilities their next service.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "For whoever runs assets"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Who manages what.** Give a register to departments or to named people, to View only or to Manage. Department access follows the people working there now, sub-departments included.",
+                "children": []
+              },
+              {
+                "text": "**Manage** means adding, editing, giving out, taking back, repairing and retiring assets in that register only.",
+                "children": []
+              },
+              {
+                "text": "**View only** shows the list and each asset, without cost, repair costs or receipts.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "For the people who look after a register"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "They see only the registers they look after, and New asset offers only those categories.",
+                "children": []
+              },
+              {
+                "text": "Warranty, loan and service alerts for their assets reach them too.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-28",
+    "live": false
+  },
+  {
     "version": "v0.280.0",
     "title": "Leave that follows the Maternity Protection Act",
     "sections": [
