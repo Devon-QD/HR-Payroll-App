@@ -29,7 +29,7 @@ export function MoveRegisterDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto" data-testid="move-register-dialog">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg" data-testid="move-register-dialog">
         <DialogHeader>
           <DialogTitle>Move to another register</DialogTitle>
           <DialogDescription>Choose who looks after {ids.length === 1 ? "this asset" : `these ${ids.length} assets`}.</DialogDescription>
@@ -93,7 +93,7 @@ function MoveChoices({ options, onClose, onMoved }: { options: MoveOptions; onCl
   }
 
   return (
-    <form onSubmit={formAction} className="space-y-5">
+    <form onSubmit={formAction} className="min-w-0 space-y-5">
       {options.assets.map((asset) => <input key={asset.id} type="hidden" name="assetId" value={asset.id} />)}
       {options.kinds?.map((kind) => <input key={kind.id} type="hidden" name="kindId" value={kind.id} />)}
       <input type="hidden" name="registerId" value={registerId} />

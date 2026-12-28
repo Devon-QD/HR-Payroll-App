@@ -173,7 +173,7 @@ export function CategoryForm({
           </label>
           <select id={`cat-register-${id}`} name="managementGroupId" defaultValue={category?.managementGroupId ?? ""} className={selectClass}>
             <option value="">
-              {category?.parentId && !category.managementGroupId ? `Same as the category it is in (${category.lookedAfterBy?.name ?? "no register"})` : category?.parentId || !category ? "Same as the category it is in" : "No register"}
+              {!category ? "Not chosen" : !category.parentId ? "No register" : category.managementGroupId ? "Same as parent" : `Same as parent (${category.lookedAfterBy?.name ?? "none"})`}
             </option>
             {category?.managementGroupId && category.lookedAfterBy && !registers.some((r) => r.id === category.managementGroupId) ? (
               <option value={category.managementGroupId}>{category.lookedAfterBy.name} (not in use)</option>

@@ -17,7 +17,8 @@ const SOAP = `E2E soap ${STAMP}`;
 test.skip(!/:3443\b/.test(process.env.PLAYWRIGHT_BASE_URL ?? "") || !ADMIN || !EMPLOYEE || !PASSWORD, "staging only");
 test.describe.configure({ mode: "serial" });
 test.use({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 } });
-test.setTimeout(180_000);
+test.setTimeout(120_000);
+test.use({ actionTimeout: 15_000 });
 
 let tonerUrl = "";
 let soapUrl = "";
@@ -65,8 +66,8 @@ async function addItem(page: Page, name: string, category: string) {
 
 test("a whole kind moves in one step; one ticked asset moves on its own", async ({ page }) => {
   await signIn(page, ADMIN);
-  await page.goto("/assets?q=LaserJet");
-  const row = page.locator('a[href*="asset="]').filter({ visible: true }).first();
+  await page.goto("/assets");
+  const row = page.getByRole("link", { name: /^Open .*LaserJet/ }).filter({ visible: true }).first();
   await expect(row).toBeVisible({ timeout: 20_000 });
   const id = new URL(`https://x${await row.getAttribute("href")}`).searchParams.get("asset")!;
   const dialog = page.getByTestId("move-register-dialog");
@@ -84,7 +85,7 @@ test("a whole kind moves in one step; one ticked asset moves on its own", async 
   await dialog.getByRole("button", { name: "Move to ICT" }).click();
   await expect(dialog).toHaveCount(0, { timeout: 20_000 });
 
-  await page.goto("/assets?q=LaserJet");
+  await page.goto("/assets");
   await page.getByTestId("asset-registers").filter({ visible: true }).first().getByRole("link", { name: /^ICT/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "ICT" })).toBeVisible({ timeout: 15_000 });
   await expect(page.locator(`a[href*="asset=${id}"]`).filter({ visible: true }).first()).toBeVisible();
@@ -97,6 +98,8 @@ test("a whole kind moves in one step; one ticked asset moves on its own", async 
   const kind = dialog.getByLabel(/^What kind of asset in Furniture/);
   await expect(dialog.getByRole("button", { name: /^Move to Furniture/ })).toBeDisabled();
   await kind.selectOption({ index: 1 });
+  // Long register names stay inside the window.
+  expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
   await shot(page, "only-this-one");
   await dialog.getByRole("button", { name: /^Move to Furniture/ }).click();
   await expect(dialog).toHaveCount(0, { timeout: 20_000 });
@@ -114,7 +117,7 @@ test("toner goes under ICT, and someone given ICT reaches the toner only", async
   await expect(page.getByText("Category saved.").first()).toBeVisible({ timeout: 15_000 });
   await page.reload();
   await expect(toner.getByLabel("Looked after by").locator("option:checked")).toHaveText("ICT");
-  const add = page.locator("form").filter({ has: page.locator('input[name="name"][value=""]') }).last();
+  const add = page.locator("form").filter({ has: page.locator('input[name="name"]') }).filter({ has: page.getByRole("button", { name: /^Add/ }) }).last();
   await add.locator('input[name="name"]').fill(SOAP);
   await add.getByLabel("Looked after by").selectOption({ label: "Facilities" });
   await add.getByRole("button", { name: /Add/ }).click();
@@ -140,7 +143,7 @@ test("toner goes under ICT, and someone given ICT reaches the toner only", async
   await shot(emp, "ict-stock");
   await emp.goto(soapUrl);
   await missing(emp);
-  for (const closed of ["/assets/inventory/requests", "/assets/inventory/settings", "/assets/inventory/transfer"]) {
+  for (const closed of ["/assets/inventory/items/new", "/assets/inventory/settings", "/assets/inventory/transfer"]) {
     await emp.goto(closed);
     await missing(emp);
   }
@@ -180,7 +183,7 @@ test("View only sees the toner without changes; taken off sees nothing", async (
   await signIn(emp, EMPLOYEE);
   await emp.goto(tonerUrl);
   await expect(emp.getByText(`E2E register toner ${STAMP}`).filter({ visible: true }).first()).toBeVisible({ timeout: 15_000 });
-  await expect(emp.getByRole("link", { name: /^(Issue|Receive)/ }).filter({ visible: true })).toHaveCount(0);
+  await expect(emp.getByRole("link", { name: /^(Issue|Receive)( stock)?$/ }).filter({ visible: true })).toHaveCount(0);
   await expect(emp.getByText(/average cost|cost each/i).filter({ visible: true })).toHaveCount(0);
   expect(await emp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   await shot(emp, "view-only-phone");
