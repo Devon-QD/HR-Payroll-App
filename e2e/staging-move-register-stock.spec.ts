@@ -111,7 +111,7 @@ test("toner goes under ICT, and someone given ICT reaches the toner only", async
   const toner = formOf("Toner");
   await toner.getByLabel("Looked after by").selectOption({ label: "ICT" });
   await toner.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText("Saved.").first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText("Category saved.").first()).toBeVisible({ timeout: 15_000 });
   await page.reload();
   await expect(toner.getByLabel("Looked after by").locator("option:checked")).toHaveText("ICT");
   const add = page.locator("form").filter({ has: page.locator('input[name="name"][value=""]') }).last();
