@@ -5,10 +5,9 @@ import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
 import { RecordDraftQueue } from "@/src/modules/admin/components/record-draft-queue";
-import { getRecordDrafts } from "@/src/modules/admin/data/get-record-drafts";
-import { DRAFT_PERMISSIONS } from "@/src/modules/admin/lib/record-drafts";
-import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
-import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { canSubmitAssetDrafts } from "@/src/modules/assets/authz/asset-draft-access";
+import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
+import { getAssetDrafts } from "@/src/modules/assets/data/asset-drafts";
 
 export const metadata: Metadata = {
   title: "New assets to review",
@@ -17,16 +16,11 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function AssetDraftsPage({ searchParams }: { searchParams: Promise<{ submitted?: string }> }) {
-  const [enabled, capabilities, organizationId, params] = await Promise.all([
-    isFeatureEnabled("assets"),
-    getUserCapabilities(),
-    getSessionOrganizationId(),
-    searchParams,
-  ]);
+  const [enabled, access, params] = await Promise.all([isFeatureEnabled("assets"), getAssetAccess(), searchParams]);
   if (!enabled) notFound();
-  if (!capabilities) redirect("/login");
-  if (!organizationId || !capabilities.canAny(...DRAFT_PERMISSIONS.ASSET.submit)) notFound();
-  const drafts = await getRecordDrafts(organizationId, "ASSET", capabilities.userId);
+  if (!access) redirect("/login");
+  if (!canSubmitAssetDrafts(access)) notFound();
+  const drafts = await getAssetDrafts(access);
   return (
     <PageShell>
       <PageHeader
@@ -36,8 +30,9 @@ export default async function AssetDraftsPage({ searchParams }: { searchParams: 
       <RecordDraftQueue
         kind="ASSET"
         {...drafts}
-        canApprove={capabilities.can(DRAFT_PERMISSIONS.ASSET.approve)}
-        viewerUserId={capabilities.userId}
+        // Each entry says so itself: a register manager approves for their own registers.
+        canApprove={false}
+        viewerUserId={access.capabilities.userId}
         justSubmitted={params.submitted === "1"}
       />
     </PageShell>

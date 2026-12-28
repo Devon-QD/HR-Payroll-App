@@ -27,6 +27,9 @@ import {
 import type { ListUrlState } from "@/src/lib/collection-url";
 import { formatDisplayDate } from "@/src/lib/format";
 import { todayIsoDate } from "@/src/lib/today";
+import { dueState } from "@/src/modules/assets/lib/maintenance";
+import type { RegisterLead } from "@/src/modules/assets/lib/asset-registers";
+import { RegisterIcon } from "@/src/modules/assets/lib/register-icon";
 import { warrantyShortLabel } from "@/src/modules/assets/lib/asset-sections";
 import type {
   AssetRegisterData,
@@ -97,30 +100,78 @@ const WARRANTY_ICON = {
   expired: ShieldX,
 } as const satisfies Record<keyof typeof WARRANTY_TONE, unknown>;
 
-/**
- * Warranty on the first line, the last stock count under it. Colours are the
- * badge tones: green while covered, amber ending soon, red expired, grey not
- * recorded; the count gets a dot in the same tones as a status badge.
- */
-function WarrantyCountCell({ row, showCount }: { row: AssetRegisterRow; showCount: boolean }) {
+/** Under a register's own column: when the asset was last seen in a stock count. */
+function CountLine({ counted }: { counted: string | null | undefined }) {
+  return (
+    <span className="mt-0.5 flex items-start gap-1.5 text-xs text-muted-foreground">
+      <span
+        aria-hidden
+        className={cn("mt-[0.4rem] size-1.5 shrink-0 rounded-full", counted ? "bg-success" : "bg-warning")}
+      />
+      {counted ? `Counted ${formatDisplayDate(counted)}` : "Not counted yet"}
+    </span>
+  );
+}
+
+/** Green while covered, amber ending soon, red expired, grey not recorded. */
+function WarrantyLine({ row }: { row: AssetRegisterRow }) {
   const warranty = warrantyPresentation(row.warrantyEndsOn);
   const WarrantyIcon = WARRANTY_ICON[warranty.tone];
-  const counted = row.lastVerifiedAt;
+  return (
+    <span className={cn("flex items-start gap-1", warranty.className)} title={warranty.title}>
+      <WarrantyIcon aria-hidden className="mt-[0.2em] size-3.5 shrink-0" />
+      <span className="min-w-0">{warranty.label}</span>
+    </span>
+  );
+}
+
+function NextServiceLine({ row }: { row: AssetRegisterRow }) {
+  if (!row.nextServiceOn) return <span className="block text-muted-foreground">No schedule yet</span>;
+  const due = dueState(row.nextServiceOn, todayIsoDate());
+  return (
+    <span
+      className={cn("block", due.state === "overdue" ? "text-destructive" : due.state === "soon" ? "text-warning-ink" : "text-foreground")}
+      title={`Due ${formatDisplayDate(row.nextServiceOn)}`}
+    >
+      {due.label}
+    </span>
+  );
+}
+
+function RegisterLine({ row }: { row: AssetRegisterRow }) {
+  return (
+    <span className="flex min-w-0 items-center gap-1.5">
+      <RegisterIcon code={row.register?.code} className="size-3.5 shrink-0 text-muted-foreground" />
+      <span className={cn("min-w-0 truncate", row.register ? undefined : "text-muted-foreground")}>
+        {row.register?.name ?? "Not in a register"}
+      </span>
+    </span>
+  );
+}
+
+/** The last column: the register the asset is in, or what matters most in the open register. */
+export type RegisterLastColumn = RegisterLead | "register";
+
+const LAST_COLUMN_HEADER: Record<RegisterLastColumn, string> = {
+  warranty: "Warranty",
+  condition: "Condition",
+  nextService: "Next service",
+  register: "Register",
+};
+
+function LastColumnCell({ row, shows, showCount }: { row: AssetRegisterRow; shows: RegisterLastColumn; showCount: boolean }) {
   return (
     <span className="block min-w-0">
-      <span className={cn("flex items-start gap-1", warranty.className)} title={warranty.title}>
-        <WarrantyIcon aria-hidden className="mt-[0.2em] size-3.5 shrink-0" />
-        <span className="min-w-0">{warranty.label}</span>
-      </span>
-      {showCount ? (
-        <span className="mt-0.5 flex items-start gap-1.5 text-xs text-muted-foreground">
-          <span
-            aria-hidden
-            className={cn("mt-[0.4rem] size-1.5 shrink-0 rounded-full", counted ? "bg-success" : "bg-warning")}
-          />
-          {counted ? `Counted ${formatDisplayDate(counted)}` : "Not counted yet"}
-        </span>
-      ) : null}
+      {shows === "register" ? (
+        <RegisterLine row={row} />
+      ) : shows === "nextService" ? (
+        <NextServiceLine row={row} />
+      ) : shows === "condition" ? (
+        <span className={cn("block", conditionClass(row.condition))}>{labelAssetEnum(row.condition)}</span>
+      ) : (
+        <WarrantyLine row={row} />
+      )}
+      {showCount ? <CountLine counted={row.lastVerifiedAt} /> : null}
     </span>
   );
 }
@@ -284,8 +335,10 @@ function registerColumns({
   showEssReceiptBadges,
   showCounts,
   narrow,
+  lastColumn,
 }: {
-  /** Register pages: the warranty column also shows the last stock count. */
+  lastColumn: RegisterLastColumn;
+  /** Register pages: the last column also shows the last stock count. */
   showCounts: boolean;
   /** The preview is docked beside the list: cells get tighter widths. */
   narrow: boolean;
@@ -301,13 +354,17 @@ function registerColumns({
       cell: (row) => (
         <div className="flex items-center gap-3">
           <span className="nx-icon-badge size-8" data-tone="default" aria-hidden>
-            <AssetTypeIcon assetType={row.assetType} className="size-4" />
+            {row.assetType === "OTHER" && row.register?.code ? (
+              <RegisterIcon code={row.register.code} className="size-4" />
+            ) : (
+              <AssetTypeIcon assetType={row.assetType} className="size-4" />
+            )}
           </span>
           <div className={cn("min-w-0", narrow ? "max-w-[7rem] 2xl:max-w-[13rem]" : "max-w-[15rem] xl:max-w-[17rem]")}>
             <span className="block truncate font-medium" title={productLabel(row)}>{productLabel(row)}</span>
             <p className="mt-0.5 truncate font-mono text-xs text-muted-foreground">
               {row.assetNumber}
-              {` · ${labelAssetEnum(row.assetType)}`}
+              {` · ${row.assetType === "OTHER" && row.categoryName ? row.categoryName : labelAssetEnum(row.assetType)}`}
               {row.childCount > 0 ? ` · +${row.childCount} paired` : ""}
               {row.parentAsset ? ` · under ${row.parentAsset.assetNumber}` : ""}
             </p>
@@ -353,12 +410,20 @@ function registerColumns({
       cell: (row) => row.departmentName ?? <span className="text-muted-foreground">Not set</span>,
     });
   }
-  if (optional.has("condition")) {
+  if (optional.has("condition") && lastColumn !== "condition") {
     columns.push({
       id: "condition",
       header: "Condition",
       card: "hidden",
       cell: (row) => <span className={conditionClass(row.condition)}>{labelAssetEnum(row.condition)}</span>,
+    });
+  }
+  if (optional.has("warranty") && lastColumn !== "warranty") {
+    columns.push({
+      id: "warranty-extra",
+      header: "Warranty",
+      card: "hidden",
+      cell: (row) => <WarrantyLine row={row} />,
     });
   }
   if (optional.has("serial")) {
@@ -378,11 +443,11 @@ function registerColumns({
       cell: (row) => <StatusBadges row={row} showEssReceiptBadges={showEssReceiptBadges} />,
     },
     {
-      id: "warranty",
+      id: "last",
       // Self-service lists have no count date to show.
-      header: showCounts ? "Warranty / count" : "Warranty",
+      header: showCounts ? `${LAST_COLUMN_HEADER[lastColumn]} / count` : LAST_COLUMN_HEADER[lastColumn],
       card: "subtitle",
-      cell: (row) => <WarrantyCountCell row={row} showCount={showCounts} />,
+      cell: (row) => <LastColumnCell row={row} shows={lastColumn} showCount={showCounts} />,
     },
   );
   return columns;
@@ -401,6 +466,8 @@ export function AssetRegisterDirectory({
   filterOptions,
   bulk = null,
   empty,
+  lastColumn = "warranty",
+  showTypeFilter = true,
 }: {
   data: AssetRegisterData;
   filters: {
@@ -414,8 +481,14 @@ export function AssetRegisterDirectory({
     categoryId?: string;
     location?: string;
     department?: string;
+    /** The register open now. */
+    register?: string;
     page?: string;
   };
+  /** What the last column shows (each register has its own). */
+  lastColumn?: RegisterLastColumn;
+  /** The types are all ICT equipment, so other registers leave the filter out. */
+  showTypeFilter?: boolean;
   /** Register only: the configured trees to filter by (null categories = none set up yet). */
   filterOptions?: {
     categories: Array<{ value: string; label: string }> | null;
@@ -459,7 +532,9 @@ export function AssetRegisterDirectory({
     categoryId: filters.categoryId ?? "",
     location: filters.location ?? "",
     department: filters.department ?? "",
+    register: filters.register ?? "",
   };
+  const clearHref = filters.register ? `${basePath}?register=${encodeURIComponent(filters.register)}` : basePath;
   const optionLabel = (list: Array<{ value: string; label: string }> | null | undefined, value: string) =>
     list?.find((option) => option.value === value)?.label ?? value;
 
@@ -530,7 +605,7 @@ export function AssetRegisterDirectory({
       {showFilters ? (
         <ListSearchFilters
           basePath={basePath}
-          clearHref={basePath}
+          clearHref={clearHref}
           searchPlaceholder="Asset #, serial, device name, brand, assignee…"
           searchValue={filters.query ?? ""}
           values={filterValues}
@@ -553,16 +628,17 @@ export function AssetRegisterDirectory({
                 label: labelAssetEnum(value),
               })),
             },
-            {
-              type: "checkbox",
-              name: "assetType",
-              label: "Type",
-              multi: false,
-              options: ASSET_TYPES.map((value) => ({
-                value,
-                label: labelAssetEnum(value),
-              })),
-            },
+            ...(showTypeFilter
+              ? [
+                  {
+                    type: "checkbox" as const,
+                    name: "assetType",
+                    label: "Type",
+                    multi: false,
+                    options: ASSET_TYPES.map((value) => ({ value, label: labelAssetEnum(value) })),
+                  },
+                ]
+              : []),
             filterOptions?.categories
               ? { type: "checkbox" as const, name: "categoryId", label: "Category", multi: false, options: filterOptions.categories }
               : {
@@ -637,7 +713,7 @@ export function AssetRegisterDirectory({
           // Docked preview: the list scrolls sideways inside its own column instead.
           stickyHeader={showFilters && !selectedId}
           empty={empty ?? <HubEmptyState message="No assets match these filters." />}
-          columns={registerColumns({ optional, linkAssignees, showEssReceiptBadges, showCounts: showFilters, narrow: Boolean(selectedId) })}
+          columns={registerColumns({ optional, linkAssignees, showEssReceiptBadges, showCounts: showFilters, narrow: Boolean(selectedId), lastColumn })}
           // While one asset is open beside the list, the tick boxes give way so all four columns fit.
           selection={
             bulk && !selectedId

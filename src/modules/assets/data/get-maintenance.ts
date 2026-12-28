@@ -21,12 +21,13 @@ export type MaintenanceView = {
     scheduleTitle: string | null;
     recordedBy: string | null;
   }[];
-  total: number;
+  /** Null when the viewer may not see what assets cost. */
+  total: number | null;
   currency: string;
 };
 
 /** One asset's maintenance (the caller has read the asset with scope). */
-export async function getAssetMaintenance(organizationId: string, assetId: string, currency: string, today: string): Promise<MaintenanceView> {
+export async function getAssetMaintenance(organizationId: string, assetId: string, currency: string, today: string, showsCost = true): Promise<MaintenanceView> {
   const [schedules, visits] = await Promise.all([
     prisma.assetMaintenanceSchedule.findMany({ where: { organizationId, assetId }, orderBy: [{ isActive: "desc" }, { nextDueOn: "asc" }] }),
     prisma.assetMaintenance.findMany({
@@ -45,14 +46,14 @@ export async function getAssetMaintenance(organizationId: string, assetId: strin
       kind: v.kind as MaintenanceKind,
       title: v.title,
       performedOn: iso(v.performedOn),
-      cost: num(v.cost),
+      cost: showsCost ? num(v.cost) : null,
       supplierName: v.supplier?.name ?? null,
       reference: v.reference,
       notes: v.notes,
       scheduleTitle: v.schedule?.title ?? null,
       recordedBy: v.recordedByUserId ? (users.get(v.recordedByUserId) ?? null) : null,
     })),
-    total: Math.round(visits.reduce((n, v) => n + (num(v.cost) ?? 0), 0) * 100) / 100,
+    total: showsCost ? Math.round(visits.reduce((n, v) => n + (num(v.cost) ?? 0), 0) * 100) / 100 : null,
     currency,
   };
 }

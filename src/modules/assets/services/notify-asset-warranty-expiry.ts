@@ -1,7 +1,7 @@
 import { NotificationSeverity } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { addUtcDays, startOfUtcDay } from "@/src/modules/assets/lib/asset-loan";
-import { resolveRecipientsByPermissions } from "@/src/modules/notifications/lib/resolve-notification-recipients";
+import { assetAlertRecipients, assetScopeSelect } from "@/src/modules/assets/services/asset-alert-recipients";
 import { createSystemNotification } from "@/src/modules/notifications/services/create-system-notification";
 
 export type AssetWarrantyReminderResult = {
@@ -11,7 +11,7 @@ export type AssetWarrantyReminderResult = {
 };
 
 /**
- * Notifies assets managers when warrantyEndsOn is within 30/60/90 days or
+ * Notifies the assets team and whoever manages the asset's register when warrantyEndsOn is within 30/60/90 days or
  * already expired. Dedupes per asset + window label within 14 days.
  */
 export async function notifyAssetWarrantyExpiryReminders(): Promise<AssetWarrantyReminderResult> {
@@ -36,23 +36,11 @@ export async function notifyAssetWarrantyExpiryReminders(): Promise<AssetWarrant
       warrantyEndsOn: true,
       supplierName: true,
       supplierRef: true,
+      ...assetScopeSelect,
     },
   });
 
-  const recipientsByOrg = new Map<
-    string,
-    Awaited<ReturnType<typeof resolveRecipientsByPermissions>>
-  >();
-
-  async function managersForOrg(organizationId: string) {
-    const cached = recipientsByOrg.get(organizationId);
-    if (cached) return cached;
-    const recipients = await resolveRecipientsByPermissions(organizationId, [
-      "assets.manage",
-    ]);
-    recipientsByOrg.set(organizationId, recipients);
-    return recipients;
-  }
+  const recipientsFor = assetAlertRecipients(["assets.manage"]);
 
   let notified = 0;
   let skipped = 0;
@@ -83,7 +71,7 @@ export async function notifyAssetWarrantyExpiryReminders(): Promise<AssetWarrant
       continue;
     }
 
-    const recipients = await managersForOrg(asset.organizationId);
+    const recipients = await recipientsFor(asset.organizationId, asset);
     if (recipients.length === 0) {
       skipped += 1;
       continue;

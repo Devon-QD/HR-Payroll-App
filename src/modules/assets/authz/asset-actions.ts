@@ -41,12 +41,13 @@ export function isAssetAction(value: string): value is AssetAction {
 }
 
 /**
- * Actions a scoped grant opens today, with what each one does. Registering
- * new assets and the asset reports still go through role permissions (the
- * intake-draft flow and report catalogue); later slices move them onto grants.
+ * Actions a scoped grant opens today, with what each one does. The
+ * asset reports and receiving several at once still go through role
+ * permissions; later slices move them onto grants.
  */
 export const ENFORCED_ASSET_ACTIONS: Readonly<Partial<Record<AssetAction, string>>> = {
   view: "See assets in the register, search, scan lookups, labels and holder pages",
+  register: "Add new assets, and approve ones a colleague added",
   edit: "Edit asset details and pair or unpair kit items",
   assign: "Issue, return and assign assets from the pool",
   transfer: "Transfer an asset from one holder to another",

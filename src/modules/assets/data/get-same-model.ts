@@ -21,10 +21,11 @@ export async function getModelTemplate(access: AssetAccess, assetId: string): Pr
     where: { AND: [{ id: assetId, organizationId: access.organizationId }, access.where("view")] },
     select: {
       assetNumber: true, category: true, assetType: true, categoryDefinitionId: true, manufacturer: true, modelName: true, description: true,
-      supplierName: true, purchaseCost: true, purchaseCostCertainty: true, currencyCode: true, responsibleDepartmentId: true, attributes: true,
+      supplierName: true, purchaseCost: true, purchaseCostCertainty: true, currencyCode: true, responsibleDepartmentId: true, attributes: true, locationId: true,
     },
   });
   if (!a) return null;
+  const showsCost = access.canOn("view_cost", a);
   const payload: DraftPayload = { category: a.category, assetType: a.assetType, currencyCode: a.currencyCode };
   const put = (k: string, v: string | null | undefined) => {
     if (v !== null && v !== undefined && v !== "") payload[k] = v;
@@ -35,8 +36,8 @@ export async function getModelTemplate(access: AssetAccess, assetId: string): Pr
   put("description", a.description);
   put("supplierName", a.supplierName);
   put("responsibleDepartmentId", a.responsibleDepartmentId);
-  if (a.purchaseCost !== null) put("purchaseCost", a.purchaseCost.toString());
-  put("purchaseCostCertainty", a.purchaseCostCertainty);
+  if (showsCost && a.purchaseCost !== null) put("purchaseCost", a.purchaseCost.toString());
+  if (showsCost) put("purchaseCostCertainty", a.purchaseCostCertainty);
   const attributes = a.attributes && typeof a.attributes === "object" && !Array.isArray(a.attributes) ? (a.attributes as Record<string, unknown>) : {};
   for (const [key, value] of Object.entries(attributes)) {
     if (typeof value === "string" || typeof value === "number") put(attributeInputName(key), String(value));

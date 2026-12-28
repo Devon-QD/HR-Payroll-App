@@ -22,7 +22,7 @@ export const STARTER_GROUPS: ReadonlyArray<{ code: string; name: string; descrip
   { code: "ICT", name: "ICT", description: "Computers, phones, network and audio-visual equipment." },
   {
     code: "FURNITURE",
-    name: "Furniture & Office Equipment",
+    name: "Furniture & Appliances",
     description: "Desks, chairs, cabinets and general office equipment.",
   },
   { code: "FACILITIES", name: "Facilities", description: "Building plant: air conditioning, generators, fixtures." },
@@ -79,13 +79,15 @@ export const STARTER_CATEGORIES: ReadonlyArray<StarterCategory> = [
     ["MOBILE_PHONES", "Mobile phones", "MOBILE"],
     ["TABLETS", "Tablets", "MOBILE"],
   ]),
-  ...under("OFFICE_EQUIPMENT", null, [
+  ...under("OFFICE_EQUIPMENT", "ICT", [
     ["PRINTERS", "Printers", "PRINTER"],
     ["COPIERS", "Copiers and multifunction machines", "PRINTER"],
     ["SCANNERS", "Scanners"],
     ["PROJECTORS", "Projectors and screens"],
     ["TVS_DISPLAYS", "TVs and displays"],
     ["CONFERENCE_EQUIPMENT", "Conference equipment (webcams, speakerphones)"],
+  ]),
+  ...under("OFFICE_EQUIPMENT", "FURNITURE", [
     ["SHREDDERS", "Shredders"],
     ["LAMINATORS_BINDERS", "Laminators and binders"],
     ["KITCHEN_APPLIANCES", "Kitchen appliances (fridge, microwave, water dispenser)"],
@@ -98,10 +100,8 @@ export const STARTER_CATEGORIES: ReadonlyArray<StarterCategory> = [
     ["SHELVING", "Shelving and bookcases"],
     ["SAFES_LOCKERS", "Safes and lockers"],
   ]),
-  ...under("OTHER", "FACILITIES", [
-    ["AIR_CONDITIONERS", "Air conditioners", "AIR_CONDITIONING"],
-    ["GENERATORS", "Generators"],
-  ]),
+  ...under("OTHER", "FURNITURE", [["AIR_CONDITIONERS", "Air conditioners", "AIR_CONDITIONING"]]),
+  ...under("OTHER", "FACILITIES", [["GENERATORS", "Generators"]]),
   ...under("OTHER", "HSE", [
     ["FIRE_SAFETY", "Fire extinguishers and safety equipment"],
     ["FIRST_AID", "First aid kits"],

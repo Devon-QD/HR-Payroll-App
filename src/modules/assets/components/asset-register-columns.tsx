@@ -18,7 +18,7 @@ import {
  * it (and where), warranty and status; these can be added. Each browser
  * remembers the choice.
  */
-export const OPTIONAL_REGISTER_COLUMNS = ["category", "location", "department", "condition", "serial"] as const;
+export const OPTIONAL_REGISTER_COLUMNS = ["category", "location", "department", "condition", "warranty", "serial"] as const;
 export type OptionalRegisterColumn = (typeof OPTIONAL_REGISTER_COLUMNS)[number];
 
 export const OPTIONAL_REGISTER_COLUMN_LABELS: Record<OptionalRegisterColumn, string> = {
@@ -26,6 +26,7 @@ export const OPTIONAL_REGISTER_COLUMN_LABELS: Record<OptionalRegisterColumn, str
   location: "Location",
   department: "Department",
   condition: "Condition",
+  warranty: "Warranty",
   serial: "Serial number",
 };
 

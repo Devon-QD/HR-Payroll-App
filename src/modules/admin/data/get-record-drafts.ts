@@ -33,6 +33,8 @@ export type DraftRow = {
   /** Where the author fixes a returned draft (single or bulk form). */
   editHref: string;
   details: DraftDetail[];
+  /** Set when approving depends on the entry itself (assets, by register). */
+  canApprove?: boolean;
 };
 
 const EMPLOYEE_FIELDS: Array<[string, string]> = [
@@ -78,14 +80,18 @@ async function lookups(kind: DraftKind, payloads: DraftPayload[]) {
 }
 
 /** Waiting drafts, the viewer's returned ones, and the last 20 decided. */
-export async function getRecordDrafts(organizationId: string, kind: DraftKind, viewerUserId: string): Promise<{
+export async function getRecordDrafts(organizationId: string, kind: DraftKind, viewerUserId: string, rules: {
+  /** Leaves out entries this person has no part in. */
+  maySee?: (payload: DraftPayload, createdByUserId: string) => boolean;
+  mayApprove?: (payload: DraftPayload) => boolean;
+} = {}): Promise<{
   /** The viewer's own, not sent yet. */
   unsent: DraftRow[];
   waiting: DraftRow[];
   returned: DraftRow[];
   decided: DraftRow[];
 }> {
-  const [open, decided] = await Promise.all([
+  const [allOpen, allDecided] = await Promise.all([
     prisma.recordDraft.findMany({
       where: {
         organizationId,
@@ -99,9 +105,14 @@ export async function getRecordDrafts(organizationId: string, kind: DraftKind, v
       // entry already shows here, so the repeat does not.
       where: { organizationId, kind, OR: [{ status: "APPROVED" }, { status: "DISCARDED", resultId: null }] },
       orderBy: { decidedAt: "desc" },
-      take: 20,
+      // Some are left out below, so look further back for the last 20.
+      take: rules.maySee ? 200 : 20,
     }),
   ]);
+  const seen = (row: { payload: unknown; createdByUserId: string }) =>
+    !rules.maySee || rules.maySee(row.payload as DraftPayload, row.createdByUserId);
+  const open = allOpen.filter(seen);
+  const decided = allDecided.filter(seen).slice(0, 20);
   const all = [...open, ...decided];
   const userIds = [...new Set(all.flatMap((row) => [row.createdByUserId, row.reviewedByUserId]).filter((id): id is string => Boolean(id)))];
   const [users, names, people] = await Promise.all([
@@ -160,6 +171,7 @@ export async function getRecordDrafts(organizationId: string, kind: DraftKind, v
       resultHref: row.resultId ? (kind === "EMPLOYEE" ? `/people/employees/${row.resultId}` : `/assets/${row.resultId}`) : null,
       onFile: person ? { employeeNumber: person.employeeNumber, href: `/people/employees/${person.id}` } : null,
       details,
+      ...(rules.mayApprove ? { canApprove: rules.mayApprove(payload) } : {}),
     };
   };
 

@@ -1616,6 +1616,7 @@ model Department {
   names                   DepartmentName[]
   assetRoles              DepartmentAssetRole[]
   responsibleForAssets    Asset[]              @relation("AssetResponsibleDepartment")
+  assetAccessGrants       AssetAccessGrant[]   @relation("AssetAccessGrantDepartment")
   positions               Position[]
   subDepartmentPositions  Position[]           @relation("PositionSubDepartment")
   employees               Employee[]
@@ -8407,11 +8408,14 @@ model RecordComment {
 model AssetAccessGrant {
   id                   String    @id @default(cuid())
   organizationId       String
-  /// Subject: exactly one of userId / roleId / memberGroupId (CHECK constraint).
+  /// Subject: exactly one of userId / roleId / memberGroupId / subjectDepartmentId (CHECK constraint).
   userId               String?
   roleId               String?
   /// Subject: everyone who is an active member of this management group.
   memberGroupId        String?
+  /// Subject: everyone who works in this department or one under it now.
+  /// Not to be confused with `departmentIds`, which limits the assets.
+  subjectDepartmentId  String?
   /// Action codes from ASSET_ACTIONS (asset-actions.ts).
   actions              String[]
   /// True only for a grant that deliberately covers every category and
@@ -8443,6 +8447,7 @@ model AssetAccessGrant {
   user          User?              @relation("AssetAccessGrantSubject", fields: [userId], references: [id], onDelete: Cascade)
   role          Role?              @relation(fields: [roleId], references: [id], onDelete: Cascade)
   memberGroup   AssetManagementGroup? @relation(fields: [memberGroupId], references: [id], onDelete: Cascade)
+  subjectDepartment Department? @relation("AssetAccessGrantDepartment", fields: [subjectDepartmentId], references: [id], onDelete: Cascade)
   delegatedFrom AssetAccessGrant?  @relation("AssetAccessGrantDelegation", fields: [delegatedFromGrantId], references: [id], onDelete: Restrict)
   delegations   AssetAccessGrant[] @relation("AssetAccessGrantDelegation")
 
@@ -8450,6 +8455,7 @@ model AssetAccessGrant {
   @@index([userId, revokedAt])
   @@index([roleId, revokedAt])
   @@index([memberGroupId, revokedAt])
+  @@index([subjectDepartmentId, revokedAt])
   @@index([delegatedFromGrantId])
   @@map("asset_access_grants")
   @@schema("assets")

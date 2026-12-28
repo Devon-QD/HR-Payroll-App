@@ -2,7 +2,7 @@ import { NotificationSeverity } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { todayIsoDate } from "@/src/lib/today";
 import { dueState } from "@/src/modules/assets/lib/maintenance";
-import { resolveRecipientsByPermissions } from "@/src/modules/notifications/lib/resolve-notification-recipients";
+import { assetAlertRecipients, assetScopeSelect } from "@/src/modules/assets/services/asset-alert-recipients";
 import { createSystemNotification } from "@/src/modules/notifications/services/create-system-notification";
 
 /** Days ahead the reminder goes out (Home and the Overview show 30 days ahead). */
@@ -11,7 +11,7 @@ export const MAINTENANCE_REMINDER_DAYS = 7;
 export type MaintenanceReminderResult = { considered: number; notified: number; skipped: number };
 
 /**
- * Bell and email to asset managers when a maintenance schedule is due within
+ * Bell and email to the assets team and whoever manages the register when a maintenance schedule is due within
  * a week, and again once it is overdue. Once per schedule and stage until the
  * schedule changes (a visit recorded against it, or an edit, moves it on).
  */
@@ -20,18 +20,14 @@ export async function notifyMaintenanceDue(today = todayIsoDate()): Promise<Main
   until.setUTCDate(until.getUTCDate() + MAINTENANCE_REMINDER_DAYS);
   const schedules = await prisma.assetMaintenanceSchedule.findMany({
     where: { isActive: true, nextDueOn: { lte: until }, asset: { archivedAt: null, status: { notIn: ["RETIRED", "LOST", "STOLEN"] } } },
-    select: { id: true, organizationId: true, title: true, nextDueOn: true, updatedAt: true, asset: { select: { id: true, assetNumber: true } } },
+    select: { id: true, organizationId: true, title: true, nextDueOn: true, updatedAt: true, asset: { select: { id: true, assetNumber: true, ...assetScopeSelect } } },
     take: 1000,
   });
   const result: MaintenanceReminderResult = { considered: schedules.length, notified: 0, skipped: 0 };
-  const recipientsByOrg = new Map<string, Awaited<ReturnType<typeof resolveRecipientsByPermissions>>>();
+  const recipientsFor = assetAlertRecipients(["assets.manage"]);
 
   for (const s of schedules) {
-    let recipients = recipientsByOrg.get(s.organizationId);
-    if (!recipients) {
-      recipients = await resolveRecipientsByPermissions(s.organizationId, ["assets.manage"]);
-      recipientsByOrg.set(s.organizationId, recipients);
-    }
+    const recipients = await recipientsFor(s.organizationId, s.asset);
     if (recipients.length === 0) {
       result.skipped += 1;
       continue;

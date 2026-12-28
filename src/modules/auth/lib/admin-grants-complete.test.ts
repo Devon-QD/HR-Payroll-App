@@ -42,6 +42,7 @@ const NON_PERMISSION_KEYS = new Set([
   "people.self_service_profile_photo",
   // Client-only nav marker for scoped asset grants (get-asset-access.ts), never stored.
   "assets.scoped_view",
+  "assets.scoped_register",
   // Governance request types (src/modules/governance/lib/contexts.ts).
   "leave.vacation",
   "leave.sick",

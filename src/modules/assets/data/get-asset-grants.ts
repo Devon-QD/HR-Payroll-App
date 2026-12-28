@@ -8,7 +8,7 @@ import { departmentPathLabel } from "@/src/modules/assets/lib/department-tree";
 
 export type AssetGrantRow = {
   id: string;
-  subject: { kind: "user" | "role" | "group"; id: string; label: string };
+  subject: { kind: "user" | "role" | "group" | "department"; id: string; label: string };
   actions: string[];
   organisationWide: boolean;
   categoryCodes: string[];
@@ -50,6 +50,7 @@ export async function listAssetGrants(organizationId: string): Promise<AssetGran
         userId: true,
         roleId: true,
         memberGroupId: true,
+        subjectDepartmentId: true,
         actions: true,
         organisationWide: true,
         categoryCodes: true,
@@ -112,7 +113,13 @@ export async function listAssetGrants(organizationId: string): Promise<AssetGran
       ? { kind: "user", id: row.userId, label: name(row.user) ?? row.user?.email ?? "User" }
       : row.roleId
         ? { kind: "role", id: row.roleId, label: row.role?.name ?? "Role" }
-        : {
+        : row.subjectDepartmentId
+          ? {
+              kind: "department",
+              id: row.subjectDepartmentId,
+              label: departmentPathLabel(row.subjectDepartmentId, departmentNodes),
+            }
+          : {
             kind: "group",
             id: row.memberGroupId ?? "",
             label: row.memberGroup?.name ?? "Group",

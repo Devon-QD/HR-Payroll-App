@@ -4409,6 +4409,7 @@ export const AssetAccessGrantScalarFieldEnum = {
   userId: 'userId',
   roleId: 'roleId',
   memberGroupId: 'memberGroupId',
+  subjectDepartmentId: 'subjectDepartmentId',
   actions: 'actions',
   organisationWide: 'organisationWide',
   categoryCodes: 'categoryCodes',

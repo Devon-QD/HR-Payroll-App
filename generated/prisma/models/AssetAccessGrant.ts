@@ -38,6 +38,7 @@ export type AssetAccessGrantMinAggregateOutputType = {
   userId: string | null
   roleId: string | null
   memberGroupId: string | null
+  subjectDepartmentId: string | null
   organisationWide: boolean | null
   effectiveFrom: Date | null
   effectiveUntil: Date | null
@@ -57,6 +58,7 @@ export type AssetAccessGrantMaxAggregateOutputType = {
   userId: string | null
   roleId: string | null
   memberGroupId: string | null
+  subjectDepartmentId: string | null
   organisationWide: boolean | null
   effectiveFrom: Date | null
   effectiveUntil: Date | null
@@ -76,6 +78,7 @@ export type AssetAccessGrantCountAggregateOutputType = {
   userId: number
   roleId: number
   memberGroupId: number
+  subjectDepartmentId: number
   actions: number
   organisationWide: number
   categoryCodes: number
@@ -102,6 +105,7 @@ export type AssetAccessGrantMinAggregateInputType = {
   userId?: true
   roleId?: true
   memberGroupId?: true
+  subjectDepartmentId?: true
   organisationWide?: true
   effectiveFrom?: true
   effectiveUntil?: true
@@ -121,6 +125,7 @@ export type AssetAccessGrantMaxAggregateInputType = {
   userId?: true
   roleId?: true
   memberGroupId?: true
+  subjectDepartmentId?: true
   organisationWide?: true
   effectiveFrom?: true
   effectiveUntil?: true
@@ -140,6 +145,7 @@ export type AssetAccessGrantCountAggregateInputType = {
   userId?: true
   roleId?: true
   memberGroupId?: true
+  subjectDepartmentId?: true
   actions?: true
   organisationWide?: true
   categoryCodes?: true
@@ -237,6 +243,7 @@ export type AssetAccessGrantGroupByOutputType = {
   userId: string | null
   roleId: string | null
   memberGroupId: string | null
+  subjectDepartmentId: string | null
   actions: string[]
   organisationWide: boolean
   categoryCodes: string[]
@@ -282,6 +289,7 @@ export type AssetAccessGrantWhereInput = {
   userId?: Prisma.StringNullableFilter<"AssetAccessGrant"> | string | null
   roleId?: Prisma.StringNullableFilter<"AssetAccessGrant"> | string | null
   memberGroupId?: Prisma.StringNullableFilter<"AssetAccessGrant"> | string | null
+  subjectDepartmentId?: Prisma.StringNullableFilter<"AssetAccessGrant"> | string | null
   actions?: Prisma.StringNullableListFilter<"AssetAccessGrant">
   organisationWide?: Prisma.BoolFilter<"AssetAccessGrant"> | boolean
   categoryCodes?: Prisma.StringNullableListFilter<"AssetAccessGrant">
@@ -302,6 +310,7 @@ export type AssetAccessGrantWhereInput = {
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   role?: Prisma.XOR<Prisma.RoleNullableScalarRelationFilter, Prisma.RoleWhereInput> | null
   memberGroup?: Prisma.XOR<Prisma.AssetManagementGroupNullableScalarRelationFilter, Prisma.AssetManagementGroupWhereInput> | null
+  subjectDepartment?: Prisma.XOR<Prisma.DepartmentNullableScalarRelationFilter, Prisma.DepartmentWhereInput> | null
   delegatedFrom?: Prisma.XOR<Prisma.AssetAccessGrantNullableScalarRelationFilter, Prisma.AssetAccessGrantWhereInput> | null
   delegations?: Prisma.AssetAccessGrantListRelationFilter
 }
@@ -312,6 +321,7 @@ export type AssetAccessGrantOrderByWithRelationInput = {
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
   roleId?: Prisma.SortOrderInput | Prisma.SortOrder
   memberGroupId?: Prisma.SortOrderInput | Prisma.SortOrder
+  subjectDepartmentId?: Prisma.SortOrderInput | Prisma.SortOrder
   actions?: Prisma.SortOrder
   organisationWide?: Prisma.SortOrder
   categoryCodes?: Prisma.SortOrder
@@ -332,6 +342,7 @@ export type AssetAccessGrantOrderByWithRelationInput = {
   user?: Prisma.UserOrderByWithRelationInput
   role?: Prisma.RoleOrderByWithRelationInput
   memberGroup?: Prisma.AssetManagementGroupOrderByWithRelationInput
+  subjectDepartment?: Prisma.DepartmentOrderByWithRelationInput
   delegatedFrom?: Prisma.AssetAccessGrantOrderByWithRelationInput
   delegations?: Prisma.AssetAccessGrantOrderByRelationAggregateInput
 }
@@ -345,6 +356,7 @@ export type AssetAccessGrantWhereUniqueInput = Prisma.AtLeast<{
   userId?: Prisma.StringNullableFilter<"AssetAccessGrant"> | string | null
   roleId?: Prisma.StringNullableFilter<"AssetAccessGrant"> | string | null
   memberGroupId?: Prisma.StringNullableFilter<"AssetAccessGrant"> | string | null
+  subjectDepartmentId?: Prisma.StringNullableFilter<"AssetAccessGrant"> | string | null
   actions?: Prisma.StringNullableListFilter<"AssetAccessGrant">
   organisationWide?: Prisma.BoolFilter<"AssetAccessGrant"> | boolean
   categoryCodes?: Prisma.StringNullableListFilter<"AssetAccessGrant">
@@ -365,6 +377,7 @@ export type AssetAccessGrantWhereUniqueInput = Prisma.AtLeast<{
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   role?: Prisma.XOR<Prisma.RoleNullableScalarRelationFilter, Prisma.RoleWhereInput> | null
   memberGroup?: Prisma.XOR<Prisma.AssetManagementGroupNullableScalarRelationFilter, Prisma.AssetManagementGroupWhereInput> | null
+  subjectDepartment?: Prisma.XOR<Prisma.DepartmentNullableScalarRelationFilter, Prisma.DepartmentWhereInput> | null
   delegatedFrom?: Prisma.XOR<Prisma.AssetAccessGrantNullableScalarRelationFilter, Prisma.AssetAccessGrantWhereInput> | null
   delegations?: Prisma.AssetAccessGrantListRelationFilter
 }, "id">
@@ -375,6 +388,7 @@ export type AssetAccessGrantOrderByWithAggregationInput = {
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
   roleId?: Prisma.SortOrderInput | Prisma.SortOrder
   memberGroupId?: Prisma.SortOrderInput | Prisma.SortOrder
+  subjectDepartmentId?: Prisma.SortOrderInput | Prisma.SortOrder
   actions?: Prisma.SortOrder
   organisationWide?: Prisma.SortOrder
   categoryCodes?: Prisma.SortOrder
@@ -405,6 +419,7 @@ export type AssetAccessGrantScalarWhereWithAggregatesInput = {
   userId?: Prisma.StringNullableWithAggregatesFilter<"AssetAccessGrant"> | string | null
   roleId?: Prisma.StringNullableWithAggregatesFilter<"AssetAccessGrant"> | string | null
   memberGroupId?: Prisma.StringNullableWithAggregatesFilter<"AssetAccessGrant"> | string | null
+  subjectDepartmentId?: Prisma.StringNullableWithAggregatesFilter<"AssetAccessGrant"> | string | null
   actions?: Prisma.StringNullableListFilter<"AssetAccessGrant">
   organisationWide?: Prisma.BoolWithAggregatesFilter<"AssetAccessGrant"> | boolean
   categoryCodes?: Prisma.StringNullableListFilter<"AssetAccessGrant">
@@ -444,6 +459,7 @@ export type AssetAccessGrantCreateInput = {
   user?: Prisma.UserCreateNestedOneWithoutAssetAccessGrantsInput
   role?: Prisma.RoleCreateNestedOneWithoutAssetAccessGrantsInput
   memberGroup?: Prisma.AssetManagementGroupCreateNestedOneWithoutGrantsInput
+  subjectDepartment?: Prisma.DepartmentCreateNestedOneWithoutAssetAccessGrantsInput
   delegatedFrom?: Prisma.AssetAccessGrantCreateNestedOneWithoutDelegationsInput
   delegations?: Prisma.AssetAccessGrantCreateNestedManyWithoutDelegatedFromInput
 }
@@ -454,6 +470,7 @@ export type AssetAccessGrantUncheckedCreateInput = {
   userId?: string | null
   roleId?: string | null
   memberGroupId?: string | null
+  subjectDepartmentId?: string | null
   actions?: Prisma.AssetAccessGrantCreateactionsInput | string[]
   organisationWide?: boolean
   categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
@@ -494,6 +511,7 @@ export type AssetAccessGrantUpdateInput = {
   user?: Prisma.UserUpdateOneWithoutAssetAccessGrantsNestedInput
   role?: Prisma.RoleUpdateOneWithoutAssetAccessGrantsNestedInput
   memberGroup?: Prisma.AssetManagementGroupUpdateOneWithoutGrantsNestedInput
+  subjectDepartment?: Prisma.DepartmentUpdateOneWithoutAssetAccessGrantsNestedInput
   delegatedFrom?: Prisma.AssetAccessGrantUpdateOneWithoutDelegationsNestedInput
   delegations?: Prisma.AssetAccessGrantUpdateManyWithoutDelegatedFromNestedInput
 }
@@ -504,6 +522,7 @@ export type AssetAccessGrantUncheckedUpdateInput = {
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   memberGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subjectDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actions?: Prisma.AssetAccessGrantUpdateactionsInput | string[]
   organisationWide?: Prisma.BoolFieldUpdateOperationsInput | boolean
   categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
@@ -529,6 +548,7 @@ export type AssetAccessGrantCreateManyInput = {
   userId?: string | null
   roleId?: string | null
   memberGroupId?: string | null
+  subjectDepartmentId?: string | null
   actions?: Prisma.AssetAccessGrantCreateactionsInput | string[]
   organisationWide?: boolean
   categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
@@ -572,6 +592,7 @@ export type AssetAccessGrantUncheckedUpdateManyInput = {
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   memberGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subjectDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actions?: Prisma.AssetAccessGrantUpdateactionsInput | string[]
   organisationWide?: Prisma.BoolFieldUpdateOperationsInput | boolean
   categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
@@ -611,6 +632,7 @@ export type AssetAccessGrantCountOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   roleId?: Prisma.SortOrder
   memberGroupId?: Prisma.SortOrder
+  subjectDepartmentId?: Prisma.SortOrder
   actions?: Prisma.SortOrder
   organisationWide?: Prisma.SortOrder
   categoryCodes?: Prisma.SortOrder
@@ -635,6 +657,7 @@ export type AssetAccessGrantMaxOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   roleId?: Prisma.SortOrder
   memberGroupId?: Prisma.SortOrder
+  subjectDepartmentId?: Prisma.SortOrder
   organisationWide?: Prisma.SortOrder
   effectiveFrom?: Prisma.SortOrder
   effectiveUntil?: Prisma.SortOrder
@@ -654,6 +677,7 @@ export type AssetAccessGrantMinOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   roleId?: Prisma.SortOrder
   memberGroupId?: Prisma.SortOrder
+  subjectDepartmentId?: Prisma.SortOrder
   organisationWide?: Prisma.SortOrder
   effectiveFrom?: Prisma.SortOrder
   effectiveUntil?: Prisma.SortOrder
@@ -790,6 +814,48 @@ export type AssetAccessGrantUncheckedUpdateManyWithoutRoleNestedInput = {
   connect?: Prisma.AssetAccessGrantWhereUniqueInput | Prisma.AssetAccessGrantWhereUniqueInput[]
   update?: Prisma.AssetAccessGrantUpdateWithWhereUniqueWithoutRoleInput | Prisma.AssetAccessGrantUpdateWithWhereUniqueWithoutRoleInput[]
   updateMany?: Prisma.AssetAccessGrantUpdateManyWithWhereWithoutRoleInput | Prisma.AssetAccessGrantUpdateManyWithWhereWithoutRoleInput[]
+  deleteMany?: Prisma.AssetAccessGrantScalarWhereInput | Prisma.AssetAccessGrantScalarWhereInput[]
+}
+
+export type AssetAccessGrantCreateNestedManyWithoutSubjectDepartmentInput = {
+  create?: Prisma.XOR<Prisma.AssetAccessGrantCreateWithoutSubjectDepartmentInput, Prisma.AssetAccessGrantUncheckedCreateWithoutSubjectDepartmentInput> | Prisma.AssetAccessGrantCreateWithoutSubjectDepartmentInput[] | Prisma.AssetAccessGrantUncheckedCreateWithoutSubjectDepartmentInput[]
+  connectOrCreate?: Prisma.AssetAccessGrantCreateOrConnectWithoutSubjectDepartmentInput | Prisma.AssetAccessGrantCreateOrConnectWithoutSubjectDepartmentInput[]
+  createMany?: Prisma.AssetAccessGrantCreateManySubjectDepartmentInputEnvelope
+  connect?: Prisma.AssetAccessGrantWhereUniqueInput | Prisma.AssetAccessGrantWhereUniqueInput[]
+}
+
+export type AssetAccessGrantUncheckedCreateNestedManyWithoutSubjectDepartmentInput = {
+  create?: Prisma.XOR<Prisma.AssetAccessGrantCreateWithoutSubjectDepartmentInput, Prisma.AssetAccessGrantUncheckedCreateWithoutSubjectDepartmentInput> | Prisma.AssetAccessGrantCreateWithoutSubjectDepartmentInput[] | Prisma.AssetAccessGrantUncheckedCreateWithoutSubjectDepartmentInput[]
+  connectOrCreate?: Prisma.AssetAccessGrantCreateOrConnectWithoutSubjectDepartmentInput | Prisma.AssetAccessGrantCreateOrConnectWithoutSubjectDepartmentInput[]
+  createMany?: Prisma.AssetAccessGrantCreateManySubjectDepartmentInputEnvelope
+  connect?: Prisma.AssetAccessGrantWhereUniqueInput | Prisma.AssetAccessGrantWhereUniqueInput[]
+}
+
+export type AssetAccessGrantUpdateManyWithoutSubjectDepartmentNestedInput = {
+  create?: Prisma.XOR<Prisma.AssetAccessGrantCreateWithoutSubjectDepartmentInput, Prisma.AssetAccessGrantUncheckedCreateWithoutSubjectDepartmentInput> | Prisma.AssetAccessGrantCreateWithoutSubjectDepartmentInput[] | Prisma.AssetAccessGrantUncheckedCreateWithoutSubjectDepartmentInput[]
+  connectOrCreate?: Prisma.AssetAccessGrantCreateOrConnectWithoutSubjectDepartmentInput | Prisma.AssetAccessGrantCreateOrConnectWithoutSubjectDepartmentInput[]
+  upsert?: Prisma.AssetAccessGrantUpsertWithWhereUniqueWithoutSubjectDepartmentInput | Prisma.AssetAccessGrantUpsertWithWhereUniqueWithoutSubjectDepartmentInput[]
+  createMany?: Prisma.AssetAccessGrantCreateManySubjectDepartmentInputEnvelope
+  set?: Prisma.AssetAccessGrantWhereUniqueInput | Prisma.AssetAccessGrantWhereUniqueInput[]
+  disconnect?: Prisma.AssetAccessGrantWhereUniqueInput | Prisma.AssetAccessGrantWhereUniqueInput[]
+  delete?: Prisma.AssetAccessGrantWhereUniqueInput | Prisma.AssetAccessGrantWhereUniqueInput[]
+  connect?: Prisma.AssetAccessGrantWhereUniqueInput | Prisma.AssetAccessGrantWhereUniqueInput[]
+  update?: Prisma.AssetAccessGrantUpdateWithWhereUniqueWithoutSubjectDepartmentInput | Prisma.AssetAccessGrantUpdateWithWhereUniqueWithoutSubjectDepartmentInput[]
+  updateMany?: Prisma.AssetAccessGrantUpdateManyWithWhereWithoutSubjectDepartmentInput | Prisma.AssetAccessGrantUpdateManyWithWhereWithoutSubjectDepartmentInput[]
+  deleteMany?: Prisma.AssetAccessGrantScalarWhereInput | Prisma.AssetAccessGrantScalarWhereInput[]
+}
+
+export type AssetAccessGrantUncheckedUpdateManyWithoutSubjectDepartmentNestedInput = {
+  create?: Prisma.XOR<Prisma.AssetAccessGrantCreateWithoutSubjectDepartmentInput, Prisma.AssetAccessGrantUncheckedCreateWithoutSubjectDepartmentInput> | Prisma.AssetAccessGrantCreateWithoutSubjectDepartmentInput[] | Prisma.AssetAccessGrantUncheckedCreateWithoutSubjectDepartmentInput[]
+  connectOrCreate?: Prisma.AssetAccessGrantCreateOrConnectWithoutSubjectDepartmentInput | Prisma.AssetAccessGrantCreateOrConnectWithoutSubjectDepartmentInput[]
+  upsert?: Prisma.AssetAccessGrantUpsertWithWhereUniqueWithoutSubjectDepartmentInput | Prisma.AssetAccessGrantUpsertWithWhereUniqueWithoutSubjectDepartmentInput[]
+  createMany?: Prisma.AssetAccessGrantCreateManySubjectDepartmentInputEnvelope
+  set?: Prisma.AssetAccessGrantWhereUniqueInput | Prisma.AssetAccessGrantWhereUniqueInput[]
+  disconnect?: Prisma.AssetAccessGrantWhereUniqueInput | Prisma.AssetAccessGrantWhereUniqueInput[]
+  delete?: Prisma.AssetAccessGrantWhereUniqueInput | Prisma.AssetAccessGrantWhereUniqueInput[]
+  connect?: Prisma.AssetAccessGrantWhereUniqueInput | Prisma.AssetAccessGrantWhereUniqueInput[]
+  update?: Prisma.AssetAccessGrantUpdateWithWhereUniqueWithoutSubjectDepartmentInput | Prisma.AssetAccessGrantUpdateWithWhereUniqueWithoutSubjectDepartmentInput[]
+  updateMany?: Prisma.AssetAccessGrantUpdateManyWithWhereWithoutSubjectDepartmentInput | Prisma.AssetAccessGrantUpdateManyWithWhereWithoutSubjectDepartmentInput[]
   deleteMany?: Prisma.AssetAccessGrantScalarWhereInput | Prisma.AssetAccessGrantScalarWhereInput[]
 }
 
@@ -958,6 +1024,7 @@ export type AssetAccessGrantCreateWithoutOrganizationInput = {
   user?: Prisma.UserCreateNestedOneWithoutAssetAccessGrantsInput
   role?: Prisma.RoleCreateNestedOneWithoutAssetAccessGrantsInput
   memberGroup?: Prisma.AssetManagementGroupCreateNestedOneWithoutGrantsInput
+  subjectDepartment?: Prisma.DepartmentCreateNestedOneWithoutAssetAccessGrantsInput
   delegatedFrom?: Prisma.AssetAccessGrantCreateNestedOneWithoutDelegationsInput
   delegations?: Prisma.AssetAccessGrantCreateNestedManyWithoutDelegatedFromInput
 }
@@ -967,6 +1034,7 @@ export type AssetAccessGrantUncheckedCreateWithoutOrganizationInput = {
   userId?: string | null
   roleId?: string | null
   memberGroupId?: string | null
+  subjectDepartmentId?: string | null
   actions?: Prisma.AssetAccessGrantCreateactionsInput | string[]
   organisationWide?: boolean
   categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
@@ -1021,6 +1089,7 @@ export type AssetAccessGrantScalarWhereInput = {
   userId?: Prisma.StringNullableFilter<"AssetAccessGrant"> | string | null
   roleId?: Prisma.StringNullableFilter<"AssetAccessGrant"> | string | null
   memberGroupId?: Prisma.StringNullableFilter<"AssetAccessGrant"> | string | null
+  subjectDepartmentId?: Prisma.StringNullableFilter<"AssetAccessGrant"> | string | null
   actions?: Prisma.StringNullableListFilter<"AssetAccessGrant">
   organisationWide?: Prisma.BoolFilter<"AssetAccessGrant"> | boolean
   categoryCodes?: Prisma.StringNullableListFilter<"AssetAccessGrant">
@@ -1059,6 +1128,7 @@ export type AssetAccessGrantCreateWithoutUserInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutAssetAccessGrantsInput
   role?: Prisma.RoleCreateNestedOneWithoutAssetAccessGrantsInput
   memberGroup?: Prisma.AssetManagementGroupCreateNestedOneWithoutGrantsInput
+  subjectDepartment?: Prisma.DepartmentCreateNestedOneWithoutAssetAccessGrantsInput
   delegatedFrom?: Prisma.AssetAccessGrantCreateNestedOneWithoutDelegationsInput
   delegations?: Prisma.AssetAccessGrantCreateNestedManyWithoutDelegatedFromInput
 }
@@ -1068,6 +1138,7 @@ export type AssetAccessGrantUncheckedCreateWithoutUserInput = {
   organizationId: string
   roleId?: string | null
   memberGroupId?: string | null
+  subjectDepartmentId?: string | null
   actions?: Prisma.AssetAccessGrantCreateactionsInput | string[]
   organisationWide?: boolean
   categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
@@ -1133,6 +1204,7 @@ export type AssetAccessGrantCreateWithoutRoleInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutAssetAccessGrantsInput
   user?: Prisma.UserCreateNestedOneWithoutAssetAccessGrantsInput
   memberGroup?: Prisma.AssetManagementGroupCreateNestedOneWithoutGrantsInput
+  subjectDepartment?: Prisma.DepartmentCreateNestedOneWithoutAssetAccessGrantsInput
   delegatedFrom?: Prisma.AssetAccessGrantCreateNestedOneWithoutDelegationsInput
   delegations?: Prisma.AssetAccessGrantCreateNestedManyWithoutDelegatedFromInput
 }
@@ -1142,6 +1214,7 @@ export type AssetAccessGrantUncheckedCreateWithoutRoleInput = {
   organizationId: string
   userId?: string | null
   memberGroupId?: string | null
+  subjectDepartmentId?: string | null
   actions?: Prisma.AssetAccessGrantCreateactionsInput | string[]
   organisationWide?: boolean
   categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
@@ -1187,7 +1260,7 @@ export type AssetAccessGrantUpdateManyWithWhereWithoutRoleInput = {
   data: Prisma.XOR<Prisma.AssetAccessGrantUpdateManyMutationInput, Prisma.AssetAccessGrantUncheckedUpdateManyWithoutRoleInput>
 }
 
-export type AssetAccessGrantCreateWithoutDelegationsInput = {
+export type AssetAccessGrantCreateWithoutSubjectDepartmentInput = {
   id?: string
   actions?: Prisma.AssetAccessGrantCreateactionsInput | string[]
   organisationWide?: boolean
@@ -1209,6 +1282,83 @@ export type AssetAccessGrantCreateWithoutDelegationsInput = {
   role?: Prisma.RoleCreateNestedOneWithoutAssetAccessGrantsInput
   memberGroup?: Prisma.AssetManagementGroupCreateNestedOneWithoutGrantsInput
   delegatedFrom?: Prisma.AssetAccessGrantCreateNestedOneWithoutDelegationsInput
+  delegations?: Prisma.AssetAccessGrantCreateNestedManyWithoutDelegatedFromInput
+}
+
+export type AssetAccessGrantUncheckedCreateWithoutSubjectDepartmentInput = {
+  id?: string
+  organizationId: string
+  userId?: string | null
+  roleId?: string | null
+  memberGroupId?: string | null
+  actions?: Prisma.AssetAccessGrantCreateactionsInput | string[]
+  organisationWide?: boolean
+  categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
+  locationIds?: Prisma.AssetAccessGrantCreatelocationIdsInput | string[]
+  managementGroupIds?: Prisma.AssetAccessGrantCreatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantCreatedepartmentIdsInput | string[]
+  effectiveFrom?: Date | string
+  effectiveUntil?: Date | string | null
+  reason?: string | null
+  delegatedFromGrantId?: string | null
+  createdByUserId?: string | null
+  revokedAt?: Date | string | null
+  revokedByUserId?: string | null
+  revokeReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  delegations?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutDelegatedFromInput
+}
+
+export type AssetAccessGrantCreateOrConnectWithoutSubjectDepartmentInput = {
+  where: Prisma.AssetAccessGrantWhereUniqueInput
+  create: Prisma.XOR<Prisma.AssetAccessGrantCreateWithoutSubjectDepartmentInput, Prisma.AssetAccessGrantUncheckedCreateWithoutSubjectDepartmentInput>
+}
+
+export type AssetAccessGrantCreateManySubjectDepartmentInputEnvelope = {
+  data: Prisma.AssetAccessGrantCreateManySubjectDepartmentInput | Prisma.AssetAccessGrantCreateManySubjectDepartmentInput[]
+  skipDuplicates?: boolean
+}
+
+export type AssetAccessGrantUpsertWithWhereUniqueWithoutSubjectDepartmentInput = {
+  where: Prisma.AssetAccessGrantWhereUniqueInput
+  update: Prisma.XOR<Prisma.AssetAccessGrantUpdateWithoutSubjectDepartmentInput, Prisma.AssetAccessGrantUncheckedUpdateWithoutSubjectDepartmentInput>
+  create: Prisma.XOR<Prisma.AssetAccessGrantCreateWithoutSubjectDepartmentInput, Prisma.AssetAccessGrantUncheckedCreateWithoutSubjectDepartmentInput>
+}
+
+export type AssetAccessGrantUpdateWithWhereUniqueWithoutSubjectDepartmentInput = {
+  where: Prisma.AssetAccessGrantWhereUniqueInput
+  data: Prisma.XOR<Prisma.AssetAccessGrantUpdateWithoutSubjectDepartmentInput, Prisma.AssetAccessGrantUncheckedUpdateWithoutSubjectDepartmentInput>
+}
+
+export type AssetAccessGrantUpdateManyWithWhereWithoutSubjectDepartmentInput = {
+  where: Prisma.AssetAccessGrantScalarWhereInput
+  data: Prisma.XOR<Prisma.AssetAccessGrantUpdateManyMutationInput, Prisma.AssetAccessGrantUncheckedUpdateManyWithoutSubjectDepartmentInput>
+}
+
+export type AssetAccessGrantCreateWithoutDelegationsInput = {
+  id?: string
+  actions?: Prisma.AssetAccessGrantCreateactionsInput | string[]
+  organisationWide?: boolean
+  categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
+  locationIds?: Prisma.AssetAccessGrantCreatelocationIdsInput | string[]
+  managementGroupIds?: Prisma.AssetAccessGrantCreatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantCreatedepartmentIdsInput | string[]
+  effectiveFrom?: Date | string
+  effectiveUntil?: Date | string | null
+  reason?: string | null
+  createdByUserId?: string | null
+  revokedAt?: Date | string | null
+  revokedByUserId?: string | null
+  revokeReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutAssetAccessGrantsInput
+  user?: Prisma.UserCreateNestedOneWithoutAssetAccessGrantsInput
+  role?: Prisma.RoleCreateNestedOneWithoutAssetAccessGrantsInput
+  memberGroup?: Prisma.AssetManagementGroupCreateNestedOneWithoutGrantsInput
+  subjectDepartment?: Prisma.DepartmentCreateNestedOneWithoutAssetAccessGrantsInput
+  delegatedFrom?: Prisma.AssetAccessGrantCreateNestedOneWithoutDelegationsInput
 }
 
 export type AssetAccessGrantUncheckedCreateWithoutDelegationsInput = {
@@ -1217,6 +1367,7 @@ export type AssetAccessGrantUncheckedCreateWithoutDelegationsInput = {
   userId?: string | null
   roleId?: string | null
   memberGroupId?: string | null
+  subjectDepartmentId?: string | null
   actions?: Prisma.AssetAccessGrantCreateactionsInput | string[]
   organisationWide?: boolean
   categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
@@ -1261,6 +1412,7 @@ export type AssetAccessGrantCreateWithoutDelegatedFromInput = {
   user?: Prisma.UserCreateNestedOneWithoutAssetAccessGrantsInput
   role?: Prisma.RoleCreateNestedOneWithoutAssetAccessGrantsInput
   memberGroup?: Prisma.AssetManagementGroupCreateNestedOneWithoutGrantsInput
+  subjectDepartment?: Prisma.DepartmentCreateNestedOneWithoutAssetAccessGrantsInput
   delegations?: Prisma.AssetAccessGrantCreateNestedManyWithoutDelegatedFromInput
 }
 
@@ -1270,6 +1422,7 @@ export type AssetAccessGrantUncheckedCreateWithoutDelegatedFromInput = {
   userId?: string | null
   roleId?: string | null
   memberGroupId?: string | null
+  subjectDepartmentId?: string | null
   actions?: Prisma.AssetAccessGrantCreateactionsInput | string[]
   organisationWide?: boolean
   categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
@@ -1330,6 +1483,7 @@ export type AssetAccessGrantUpdateWithoutDelegationsInput = {
   user?: Prisma.UserUpdateOneWithoutAssetAccessGrantsNestedInput
   role?: Prisma.RoleUpdateOneWithoutAssetAccessGrantsNestedInput
   memberGroup?: Prisma.AssetManagementGroupUpdateOneWithoutGrantsNestedInput
+  subjectDepartment?: Prisma.DepartmentUpdateOneWithoutAssetAccessGrantsNestedInput
   delegatedFrom?: Prisma.AssetAccessGrantUpdateOneWithoutDelegationsNestedInput
 }
 
@@ -1339,6 +1493,7 @@ export type AssetAccessGrantUncheckedUpdateWithoutDelegationsInput = {
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   memberGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subjectDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actions?: Prisma.AssetAccessGrantUpdateactionsInput | string[]
   organisationWide?: Prisma.BoolFieldUpdateOperationsInput | boolean
   categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
@@ -1393,6 +1548,7 @@ export type AssetAccessGrantCreateWithoutMemberGroupInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutAssetAccessGrantsInput
   user?: Prisma.UserCreateNestedOneWithoutAssetAccessGrantsInput
   role?: Prisma.RoleCreateNestedOneWithoutAssetAccessGrantsInput
+  subjectDepartment?: Prisma.DepartmentCreateNestedOneWithoutAssetAccessGrantsInput
   delegatedFrom?: Prisma.AssetAccessGrantCreateNestedOneWithoutDelegationsInput
   delegations?: Prisma.AssetAccessGrantCreateNestedManyWithoutDelegatedFromInput
 }
@@ -1402,6 +1558,7 @@ export type AssetAccessGrantUncheckedCreateWithoutMemberGroupInput = {
   organizationId: string
   userId?: string | null
   roleId?: string | null
+  subjectDepartmentId?: string | null
   actions?: Prisma.AssetAccessGrantCreateactionsInput | string[]
   organisationWide?: boolean
   categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
@@ -1452,6 +1609,7 @@ export type AssetAccessGrantCreateManyOrganizationInput = {
   userId?: string | null
   roleId?: string | null
   memberGroupId?: string | null
+  subjectDepartmentId?: string | null
   actions?: Prisma.AssetAccessGrantCreateactionsInput | string[]
   organisationWide?: boolean
   categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
@@ -1490,6 +1648,7 @@ export type AssetAccessGrantUpdateWithoutOrganizationInput = {
   user?: Prisma.UserUpdateOneWithoutAssetAccessGrantsNestedInput
   role?: Prisma.RoleUpdateOneWithoutAssetAccessGrantsNestedInput
   memberGroup?: Prisma.AssetManagementGroupUpdateOneWithoutGrantsNestedInput
+  subjectDepartment?: Prisma.DepartmentUpdateOneWithoutAssetAccessGrantsNestedInput
   delegatedFrom?: Prisma.AssetAccessGrantUpdateOneWithoutDelegationsNestedInput
   delegations?: Prisma.AssetAccessGrantUpdateManyWithoutDelegatedFromNestedInput
 }
@@ -1499,6 +1658,7 @@ export type AssetAccessGrantUncheckedUpdateWithoutOrganizationInput = {
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   memberGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subjectDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actions?: Prisma.AssetAccessGrantUpdateactionsInput | string[]
   organisationWide?: Prisma.BoolFieldUpdateOperationsInput | boolean
   categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
@@ -1523,6 +1683,7 @@ export type AssetAccessGrantUncheckedUpdateManyWithoutOrganizationInput = {
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   memberGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subjectDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actions?: Prisma.AssetAccessGrantUpdateactionsInput | string[]
   organisationWide?: Prisma.BoolFieldUpdateOperationsInput | boolean
   categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
@@ -1546,6 +1707,7 @@ export type AssetAccessGrantCreateManyUserInput = {
   organizationId: string
   roleId?: string | null
   memberGroupId?: string | null
+  subjectDepartmentId?: string | null
   actions?: Prisma.AssetAccessGrantCreateactionsInput | string[]
   organisationWide?: boolean
   categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
@@ -1584,6 +1746,7 @@ export type AssetAccessGrantUpdateWithoutUserInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutAssetAccessGrantsNestedInput
   role?: Prisma.RoleUpdateOneWithoutAssetAccessGrantsNestedInput
   memberGroup?: Prisma.AssetManagementGroupUpdateOneWithoutGrantsNestedInput
+  subjectDepartment?: Prisma.DepartmentUpdateOneWithoutAssetAccessGrantsNestedInput
   delegatedFrom?: Prisma.AssetAccessGrantUpdateOneWithoutDelegationsNestedInput
   delegations?: Prisma.AssetAccessGrantUpdateManyWithoutDelegatedFromNestedInput
 }
@@ -1593,6 +1756,7 @@ export type AssetAccessGrantUncheckedUpdateWithoutUserInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   roleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   memberGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subjectDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actions?: Prisma.AssetAccessGrantUpdateactionsInput | string[]
   organisationWide?: Prisma.BoolFieldUpdateOperationsInput | boolean
   categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
@@ -1617,6 +1781,7 @@ export type AssetAccessGrantUncheckedUpdateManyWithoutUserInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   roleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   memberGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subjectDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actions?: Prisma.AssetAccessGrantUpdateactionsInput | string[]
   organisationWide?: Prisma.BoolFieldUpdateOperationsInput | boolean
   categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
@@ -1640,6 +1805,7 @@ export type AssetAccessGrantCreateManyRoleInput = {
   organizationId: string
   userId?: string | null
   memberGroupId?: string | null
+  subjectDepartmentId?: string | null
   actions?: Prisma.AssetAccessGrantCreateactionsInput | string[]
   organisationWide?: boolean
   categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
@@ -1678,6 +1844,7 @@ export type AssetAccessGrantUpdateWithoutRoleInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutAssetAccessGrantsNestedInput
   user?: Prisma.UserUpdateOneWithoutAssetAccessGrantsNestedInput
   memberGroup?: Prisma.AssetManagementGroupUpdateOneWithoutGrantsNestedInput
+  subjectDepartment?: Prisma.DepartmentUpdateOneWithoutAssetAccessGrantsNestedInput
   delegatedFrom?: Prisma.AssetAccessGrantUpdateOneWithoutDelegationsNestedInput
   delegations?: Prisma.AssetAccessGrantUpdateManyWithoutDelegatedFromNestedInput
 }
@@ -1687,6 +1854,7 @@ export type AssetAccessGrantUncheckedUpdateWithoutRoleInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   memberGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subjectDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actions?: Prisma.AssetAccessGrantUpdateactionsInput | string[]
   organisationWide?: Prisma.BoolFieldUpdateOperationsInput | boolean
   categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
@@ -1710,6 +1878,105 @@ export type AssetAccessGrantUncheckedUpdateManyWithoutRoleInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  memberGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subjectDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actions?: Prisma.AssetAccessGrantUpdateactionsInput | string[]
+  organisationWide?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
+  locationIds?: Prisma.AssetAccessGrantUpdatelocationIdsInput | string[]
+  managementGroupIds?: Prisma.AssetAccessGrantUpdatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantUpdatedepartmentIdsInput | string[]
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  delegatedFromGrantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  revokedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AssetAccessGrantCreateManySubjectDepartmentInput = {
+  id?: string
+  organizationId: string
+  userId?: string | null
+  roleId?: string | null
+  memberGroupId?: string | null
+  actions?: Prisma.AssetAccessGrantCreateactionsInput | string[]
+  organisationWide?: boolean
+  categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
+  locationIds?: Prisma.AssetAccessGrantCreatelocationIdsInput | string[]
+  managementGroupIds?: Prisma.AssetAccessGrantCreatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantCreatedepartmentIdsInput | string[]
+  effectiveFrom?: Date | string
+  effectiveUntil?: Date | string | null
+  reason?: string | null
+  delegatedFromGrantId?: string | null
+  createdByUserId?: string | null
+  revokedAt?: Date | string | null
+  revokedByUserId?: string | null
+  revokeReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type AssetAccessGrantUpdateWithoutSubjectDepartmentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  actions?: Prisma.AssetAccessGrantUpdateactionsInput | string[]
+  organisationWide?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
+  locationIds?: Prisma.AssetAccessGrantUpdatelocationIdsInput | string[]
+  managementGroupIds?: Prisma.AssetAccessGrantUpdatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantUpdatedepartmentIdsInput | string[]
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  revokedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutAssetAccessGrantsNestedInput
+  user?: Prisma.UserUpdateOneWithoutAssetAccessGrantsNestedInput
+  role?: Prisma.RoleUpdateOneWithoutAssetAccessGrantsNestedInput
+  memberGroup?: Prisma.AssetManagementGroupUpdateOneWithoutGrantsNestedInput
+  delegatedFrom?: Prisma.AssetAccessGrantUpdateOneWithoutDelegationsNestedInput
+  delegations?: Prisma.AssetAccessGrantUpdateManyWithoutDelegatedFromNestedInput
+}
+
+export type AssetAccessGrantUncheckedUpdateWithoutSubjectDepartmentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  memberGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actions?: Prisma.AssetAccessGrantUpdateactionsInput | string[]
+  organisationWide?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
+  locationIds?: Prisma.AssetAccessGrantUpdatelocationIdsInput | string[]
+  managementGroupIds?: Prisma.AssetAccessGrantUpdatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantUpdatedepartmentIdsInput | string[]
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  delegatedFromGrantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  revokedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  delegations?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutDelegatedFromNestedInput
+}
+
+export type AssetAccessGrantUncheckedUpdateManyWithoutSubjectDepartmentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   memberGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actions?: Prisma.AssetAccessGrantUpdateactionsInput | string[]
   organisationWide?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1735,6 +2002,7 @@ export type AssetAccessGrantCreateManyDelegatedFromInput = {
   userId?: string | null
   roleId?: string | null
   memberGroupId?: string | null
+  subjectDepartmentId?: string | null
   actions?: Prisma.AssetAccessGrantCreateactionsInput | string[]
   organisationWide?: boolean
   categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
@@ -1773,6 +2041,7 @@ export type AssetAccessGrantUpdateWithoutDelegatedFromInput = {
   user?: Prisma.UserUpdateOneWithoutAssetAccessGrantsNestedInput
   role?: Prisma.RoleUpdateOneWithoutAssetAccessGrantsNestedInput
   memberGroup?: Prisma.AssetManagementGroupUpdateOneWithoutGrantsNestedInput
+  subjectDepartment?: Prisma.DepartmentUpdateOneWithoutAssetAccessGrantsNestedInput
   delegations?: Prisma.AssetAccessGrantUpdateManyWithoutDelegatedFromNestedInput
 }
 
@@ -1782,6 +2051,7 @@ export type AssetAccessGrantUncheckedUpdateWithoutDelegatedFromInput = {
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   memberGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subjectDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actions?: Prisma.AssetAccessGrantUpdateactionsInput | string[]
   organisationWide?: Prisma.BoolFieldUpdateOperationsInput | boolean
   categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
@@ -1806,6 +2076,7 @@ export type AssetAccessGrantUncheckedUpdateManyWithoutDelegatedFromInput = {
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   memberGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subjectDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actions?: Prisma.AssetAccessGrantUpdateactionsInput | string[]
   organisationWide?: Prisma.BoolFieldUpdateOperationsInput | boolean
   categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
@@ -1828,6 +2099,7 @@ export type AssetAccessGrantCreateManyMemberGroupInput = {
   organizationId: string
   userId?: string | null
   roleId?: string | null
+  subjectDepartmentId?: string | null
   actions?: Prisma.AssetAccessGrantCreateactionsInput | string[]
   organisationWide?: boolean
   categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
@@ -1866,6 +2138,7 @@ export type AssetAccessGrantUpdateWithoutMemberGroupInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutAssetAccessGrantsNestedInput
   user?: Prisma.UserUpdateOneWithoutAssetAccessGrantsNestedInput
   role?: Prisma.RoleUpdateOneWithoutAssetAccessGrantsNestedInput
+  subjectDepartment?: Prisma.DepartmentUpdateOneWithoutAssetAccessGrantsNestedInput
   delegatedFrom?: Prisma.AssetAccessGrantUpdateOneWithoutDelegationsNestedInput
   delegations?: Prisma.AssetAccessGrantUpdateManyWithoutDelegatedFromNestedInput
 }
@@ -1875,6 +2148,7 @@ export type AssetAccessGrantUncheckedUpdateWithoutMemberGroupInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subjectDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actions?: Prisma.AssetAccessGrantUpdateactionsInput | string[]
   organisationWide?: Prisma.BoolFieldUpdateOperationsInput | boolean
   categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
@@ -1899,6 +2173,7 @@ export type AssetAccessGrantUncheckedUpdateManyWithoutMemberGroupInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subjectDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actions?: Prisma.AssetAccessGrantUpdateactionsInput | string[]
   organisationWide?: Prisma.BoolFieldUpdateOperationsInput | boolean
   categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
@@ -1954,6 +2229,7 @@ export type AssetAccessGrantSelect<ExtArgs extends runtime.Types.Extensions.Inte
   userId?: boolean
   roleId?: boolean
   memberGroupId?: boolean
+  subjectDepartmentId?: boolean
   actions?: boolean
   organisationWide?: boolean
   categoryCodes?: boolean
@@ -1974,6 +2250,7 @@ export type AssetAccessGrantSelect<ExtArgs extends runtime.Types.Extensions.Inte
   user?: boolean | Prisma.AssetAccessGrant$userArgs<ExtArgs>
   role?: boolean | Prisma.AssetAccessGrant$roleArgs<ExtArgs>
   memberGroup?: boolean | Prisma.AssetAccessGrant$memberGroupArgs<ExtArgs>
+  subjectDepartment?: boolean | Prisma.AssetAccessGrant$subjectDepartmentArgs<ExtArgs>
   delegatedFrom?: boolean | Prisma.AssetAccessGrant$delegatedFromArgs<ExtArgs>
   delegations?: boolean | Prisma.AssetAccessGrant$delegationsArgs<ExtArgs>
   _count?: boolean | Prisma.AssetAccessGrantCountOutputTypeDefaultArgs<ExtArgs>
@@ -1985,6 +2262,7 @@ export type AssetAccessGrantSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   userId?: boolean
   roleId?: boolean
   memberGroupId?: boolean
+  subjectDepartmentId?: boolean
   actions?: boolean
   organisationWide?: boolean
   categoryCodes?: boolean
@@ -2005,6 +2283,7 @@ export type AssetAccessGrantSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   user?: boolean | Prisma.AssetAccessGrant$userArgs<ExtArgs>
   role?: boolean | Prisma.AssetAccessGrant$roleArgs<ExtArgs>
   memberGroup?: boolean | Prisma.AssetAccessGrant$memberGroupArgs<ExtArgs>
+  subjectDepartment?: boolean | Prisma.AssetAccessGrant$subjectDepartmentArgs<ExtArgs>
   delegatedFrom?: boolean | Prisma.AssetAccessGrant$delegatedFromArgs<ExtArgs>
 }, ExtArgs["result"]["assetAccessGrant"]>
 
@@ -2014,6 +2293,7 @@ export type AssetAccessGrantSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   userId?: boolean
   roleId?: boolean
   memberGroupId?: boolean
+  subjectDepartmentId?: boolean
   actions?: boolean
   organisationWide?: boolean
   categoryCodes?: boolean
@@ -2034,6 +2314,7 @@ export type AssetAccessGrantSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   user?: boolean | Prisma.AssetAccessGrant$userArgs<ExtArgs>
   role?: boolean | Prisma.AssetAccessGrant$roleArgs<ExtArgs>
   memberGroup?: boolean | Prisma.AssetAccessGrant$memberGroupArgs<ExtArgs>
+  subjectDepartment?: boolean | Prisma.AssetAccessGrant$subjectDepartmentArgs<ExtArgs>
   delegatedFrom?: boolean | Prisma.AssetAccessGrant$delegatedFromArgs<ExtArgs>
 }, ExtArgs["result"]["assetAccessGrant"]>
 
@@ -2043,6 +2324,7 @@ export type AssetAccessGrantSelectScalar = {
   userId?: boolean
   roleId?: boolean
   memberGroupId?: boolean
+  subjectDepartmentId?: boolean
   actions?: boolean
   organisationWide?: boolean
   categoryCodes?: boolean
@@ -2061,12 +2343,13 @@ export type AssetAccessGrantSelectScalar = {
   updatedAt?: boolean
 }
 
-export type AssetAccessGrantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "userId" | "roleId" | "memberGroupId" | "actions" | "organisationWide" | "categoryCodes" | "locationIds" | "managementGroupIds" | "departmentIds" | "effectiveFrom" | "effectiveUntil" | "reason" | "delegatedFromGrantId" | "createdByUserId" | "revokedAt" | "revokedByUserId" | "revokeReason" | "createdAt" | "updatedAt", ExtArgs["result"]["assetAccessGrant"]>
+export type AssetAccessGrantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "userId" | "roleId" | "memberGroupId" | "subjectDepartmentId" | "actions" | "organisationWide" | "categoryCodes" | "locationIds" | "managementGroupIds" | "departmentIds" | "effectiveFrom" | "effectiveUntil" | "reason" | "delegatedFromGrantId" | "createdByUserId" | "revokedAt" | "revokedByUserId" | "revokeReason" | "createdAt" | "updatedAt", ExtArgs["result"]["assetAccessGrant"]>
 export type AssetAccessGrantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   user?: boolean | Prisma.AssetAccessGrant$userArgs<ExtArgs>
   role?: boolean | Prisma.AssetAccessGrant$roleArgs<ExtArgs>
   memberGroup?: boolean | Prisma.AssetAccessGrant$memberGroupArgs<ExtArgs>
+  subjectDepartment?: boolean | Prisma.AssetAccessGrant$subjectDepartmentArgs<ExtArgs>
   delegatedFrom?: boolean | Prisma.AssetAccessGrant$delegatedFromArgs<ExtArgs>
   delegations?: boolean | Prisma.AssetAccessGrant$delegationsArgs<ExtArgs>
   _count?: boolean | Prisma.AssetAccessGrantCountOutputTypeDefaultArgs<ExtArgs>
@@ -2076,6 +2359,7 @@ export type AssetAccessGrantIncludeCreateManyAndReturn<ExtArgs extends runtime.T
   user?: boolean | Prisma.AssetAccessGrant$userArgs<ExtArgs>
   role?: boolean | Prisma.AssetAccessGrant$roleArgs<ExtArgs>
   memberGroup?: boolean | Prisma.AssetAccessGrant$memberGroupArgs<ExtArgs>
+  subjectDepartment?: boolean | Prisma.AssetAccessGrant$subjectDepartmentArgs<ExtArgs>
   delegatedFrom?: boolean | Prisma.AssetAccessGrant$delegatedFromArgs<ExtArgs>
 }
 export type AssetAccessGrantIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2083,6 +2367,7 @@ export type AssetAccessGrantIncludeUpdateManyAndReturn<ExtArgs extends runtime.T
   user?: boolean | Prisma.AssetAccessGrant$userArgs<ExtArgs>
   role?: boolean | Prisma.AssetAccessGrant$roleArgs<ExtArgs>
   memberGroup?: boolean | Prisma.AssetAccessGrant$memberGroupArgs<ExtArgs>
+  subjectDepartment?: boolean | Prisma.AssetAccessGrant$subjectDepartmentArgs<ExtArgs>
   delegatedFrom?: boolean | Prisma.AssetAccessGrant$delegatedFromArgs<ExtArgs>
 }
 
@@ -2093,6 +2378,7 @@ export type $AssetAccessGrantPayload<ExtArgs extends runtime.Types.Extensions.In
     user: Prisma.$UserPayload<ExtArgs> | null
     role: Prisma.$RolePayload<ExtArgs> | null
     memberGroup: Prisma.$AssetManagementGroupPayload<ExtArgs> | null
+    subjectDepartment: Prisma.$DepartmentPayload<ExtArgs> | null
     delegatedFrom: Prisma.$AssetAccessGrantPayload<ExtArgs> | null
     delegations: Prisma.$AssetAccessGrantPayload<ExtArgs>[]
   }
@@ -2100,7 +2386,7 @@ export type $AssetAccessGrantPayload<ExtArgs extends runtime.Types.Extensions.In
     id: string
     organizationId: string
     /**
-     * Subject: exactly one of userId / roleId / memberGroupId (CHECK constraint).
+     * Subject: exactly one of userId / roleId / memberGroupId / subjectDepartmentId (CHECK constraint).
      */
     userId: string | null
     roleId: string | null
@@ -2108,6 +2394,11 @@ export type $AssetAccessGrantPayload<ExtArgs extends runtime.Types.Extensions.In
      * Subject: everyone who is an active member of this management group.
      */
     memberGroupId: string | null
+    /**
+     * Subject: everyone who works in this department or one under it now.
+     * Not to be confused with `departmentIds`, which limits the assets.
+     */
+    subjectDepartmentId: string | null
     /**
      * Action codes from ASSET_ACTIONS (asset-actions.ts).
      */
@@ -2546,6 +2837,7 @@ export interface Prisma__AssetAccessGrantClient<T, Null = never, ExtArgs extends
   user<T extends Prisma.AssetAccessGrant$userArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssetAccessGrant$userArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   role<T extends Prisma.AssetAccessGrant$roleArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssetAccessGrant$roleArgs<ExtArgs>>): Prisma.Prisma__RoleClient<runtime.Types.Result.GetResult<Prisma.$RolePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   memberGroup<T extends Prisma.AssetAccessGrant$memberGroupArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssetAccessGrant$memberGroupArgs<ExtArgs>>): Prisma.Prisma__AssetManagementGroupClient<runtime.Types.Result.GetResult<Prisma.$AssetManagementGroupPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  subjectDepartment<T extends Prisma.AssetAccessGrant$subjectDepartmentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssetAccessGrant$subjectDepartmentArgs<ExtArgs>>): Prisma.Prisma__DepartmentClient<runtime.Types.Result.GetResult<Prisma.$DepartmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   delegatedFrom<T extends Prisma.AssetAccessGrant$delegatedFromArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssetAccessGrant$delegatedFromArgs<ExtArgs>>): Prisma.Prisma__AssetAccessGrantClient<runtime.Types.Result.GetResult<Prisma.$AssetAccessGrantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   delegations<T extends Prisma.AssetAccessGrant$delegationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssetAccessGrant$delegationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetAccessGrantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -2582,6 +2874,7 @@ export interface AssetAccessGrantFieldRefs {
   readonly userId: Prisma.FieldRef<"AssetAccessGrant", 'String'>
   readonly roleId: Prisma.FieldRef<"AssetAccessGrant", 'String'>
   readonly memberGroupId: Prisma.FieldRef<"AssetAccessGrant", 'String'>
+  readonly subjectDepartmentId: Prisma.FieldRef<"AssetAccessGrant", 'String'>
   readonly actions: Prisma.FieldRef<"AssetAccessGrant", 'String[]'>
   readonly organisationWide: Prisma.FieldRef<"AssetAccessGrant", 'Boolean'>
   readonly categoryCodes: Prisma.FieldRef<"AssetAccessGrant", 'String[]'>
@@ -3053,6 +3346,25 @@ export type AssetAccessGrant$memberGroupArgs<ExtArgs extends runtime.Types.Exten
    */
   include?: Prisma.AssetManagementGroupInclude<ExtArgs> | null
   where?: Prisma.AssetManagementGroupWhereInput
+}
+
+/**
+ * AssetAccessGrant.subjectDepartment
+ */
+export type AssetAccessGrant$subjectDepartmentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Department
+   */
+  select?: Prisma.DepartmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Department
+   */
+  omit?: Prisma.DepartmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DepartmentInclude<ExtArgs> | null
+  where?: Prisma.DepartmentWhereInput
 }
 
 /**

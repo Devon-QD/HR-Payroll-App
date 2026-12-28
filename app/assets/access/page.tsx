@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Plus, ShieldCheck } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
+import Link from "@/src/components/app/link";
 import { DataTable } from "@/src/components/app/collection";
 import { EmptyState } from "@/src/components/app/states/states";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { formatDisplayDate } from "@/src/lib/format";
 import { ENFORCED_ASSET_ACTIONS } from "@/src/modules/assets/authz/asset-actions";
+import { RegisterAccessBoard } from "@/src/modules/assets/components/register-access-board";
+import { getRegisterAccess } from "@/src/modules/assets/data/get-register-access";
 import { AssetSectionTabs, AssetSetupTabs } from "@/src/modules/assets/components/asset-section-tabs";
 import { requireAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import {
@@ -22,7 +27,7 @@ import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
 import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 
 export const metadata: Metadata = {
-  title: "Asset access",
+  title: "Who manages what",
 };
 
 export const dynamic = "force-dynamic";
@@ -51,14 +56,17 @@ function statusLabel(row: AssetGrantRow): string {
 }
 
 /**
- * Scoped asset access. Role permissions (assets.view / assets.manage) still
- * give organisation-wide access; these grants add narrower access on top.
+ * Who looks after each asset register. Role permissions (assets.view /
+ * assets.manage) still give organisation-wide access; what is given here adds
+ * narrower access on top. Anything the register cards cannot show (some
+ * categories, places or dates only) is under Other access.
  */
 export default async function AssetAccessPage() {
   const access = await requireAssetAccess("manage_permissions");
   if (!access.canEverywhere("manage_permissions")) notFound();
 
-  const [rows, options] = await Promise.all([
+  const [registers, rows, options] = await Promise.all([
+    getRegisterAccess(access),
     listAssetGrants(access.organizationId),
     getAssetGrantOptions(access.organizationId),
   ]);
@@ -66,19 +74,35 @@ export default async function AssetAccessPage() {
   return (
     <PageShell size="lg">
       <PageHeader
-        title="Asset access"
-        description="Give people or roles access to some asset categories or locations only. Holders of the Assets view or manage permission keep organisation-wide access."
+        title="Who manages what"
+        description="Give each register to a department, to named people, or both."
+        icon={ShieldCheck}
+        actions={
+          access.canEverywhere("configure_categories") ? (
+            <Button variant="outline" nativeButton={false} render={<Link href="/assets/setup?add=1" />}>
+              <Plus />
+              New register
+            </Button>
+          ) : undefined
+        }
       />
       <AssetSectionTabs access={access} current="setup" />
       <AssetSetupTabs access={access} current="access" />
 
-      <section className="mt-6 space-y-3 rounded-lg border border-border/70 p-4">
-        <h2 className="text-sm font-semibold">Give access</h2>
-        <GiveAssetAccessForm options={options} actions={ACTION_OPTIONS} />
-      </section>
+      <RegisterAccessBoard {...registers} />
 
-      <section className="mt-8 space-y-3">
-        <h2 className="text-sm font-semibold">Access given</h2>
+      <details className="rounded-lg border border-border/70" data-testid="asset-access-other">
+        <summary className="cursor-pointer px-4 py-3 text-sm font-semibold">
+          Other access
+          <span className="ml-2 font-normal text-muted-foreground">Only some categories, places or dates, or a whole role</span>
+        </summary>
+        <div className="border-t border-border/70 p-4">
+          <GiveAssetAccessForm options={options} actions={ACTION_OPTIONS} />
+        </div>
+      </details>
+
+      <section className="space-y-3">
+        <h2 className="text-sm font-semibold">All access given, with past changes</h2>
         <DataTable
           caption="Asset access grants"
           rows={rows}
@@ -98,7 +122,7 @@ export default async function AssetAccessPage() {
                   {row.subject.label}
                   {row.subject.kind !== "user" ? (
                     <span className="ml-1 text-xs text-muted-foreground">
-                      ({row.subject.kind === "role" ? "role" : "group members"})
+                      ({row.subject.kind === "role" ? "role" : row.subject.kind === "department" ? "department" : "group members"})
                     </span>
                   ) : null}
                 </span>

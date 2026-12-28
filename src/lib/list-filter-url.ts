@@ -69,6 +69,8 @@ export function countActiveFilters(
       key === searchParam ||
       key === "page" ||
       key === "show" ||
+      // Which asset register is open: a place, not a filter.
+      key === "register" ||
       key === "sort" ||
       key === "order"
     ) {

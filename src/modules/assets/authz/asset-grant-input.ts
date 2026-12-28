@@ -11,7 +11,7 @@ import {
 } from "@/src/modules/assets/authz/asset-scope";
 
 export type AssetGrantInput = {
-  subjectKind: "user" | "role" | "group";
+  subjectKind: "user" | "role" | "group" | "department";
   subjectId: string;
   actions: string[];
   organisationWide: boolean;
@@ -107,7 +107,7 @@ export function validateAssetGrantInput(
   }
 
   if (!context.subjectExists) {
-    return { ok: false, message: "We couldn't find the person, role or group you chose. It may have been removed — refresh the page and choose again." };
+    return { ok: false, message: "We couldn't find the person, role, group or department you chose. It may have been removed — refresh the page and choose again." };
   }
 
   const grant: ValidGrant = {

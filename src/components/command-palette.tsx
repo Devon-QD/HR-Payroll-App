@@ -232,7 +232,7 @@ const ACTION_COMMANDS: PaletteCommand[] = [
     href: "/assets/new",
     group: "Actions",
     keywords: "create hardware receive register",
-    anyOf: ["assets.manage"],
+    anyOf: ["assets.manage", "assets.scoped_register"],
     icon: Plus,
   },
   {

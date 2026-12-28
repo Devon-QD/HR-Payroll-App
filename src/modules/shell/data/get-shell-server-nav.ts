@@ -2,7 +2,7 @@ import { cache } from "react";
 
 import { prisma } from "@/lib/prisma";
 import type { ShellServerNav } from "@/src/config/app-modules";
-import { DRAFT_PERMISSIONS } from "@/src/modules/admin/lib/record-drafts";
+import { canSubmitAssetDrafts, entersAnyAsset } from "@/src/modules/assets/authz/asset-draft-access";
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
 import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import { assetSections, assetSetupLinks } from "@/src/modules/assets/lib/asset-sections";
@@ -62,8 +62,8 @@ export const getShellServerNav = cache(
         assets = {
           sections: assetSections(navAccess),
           setup: hasAssets && access ? assetSetupLinks(access) : [],
-          canSubmitDrafts:
-            hasAssets && capabilities.permissions.some((code) => DRAFT_PERMISSIONS.ASSET.submit.includes(code)),
+          canSubmitDrafts: hasAssets && access !== null && canSubmitAssetDrafts(access),
+          canBulkReceive: hasAssets && access !== null && entersAnyAsset(access),
           canFindByTag: hasAssets,
           hasAssets,
           inventory: hasStock

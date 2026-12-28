@@ -156,6 +156,8 @@ test("a division-limited grant opens that asset for an employee, not others; rev
 }) => {
   await signIn(page, ADMIN);
   await page.goto("/assets/access");
+  // The detailed form sits folded under the register cards.
+  await page.getByTestId("asset-access-other").filter({ visible: true }).first().locator("summary").click();
   const form = byTestId(page, "asset-access-form");
   await selectByText(page, '[data-testid="asset-access-form"] select[name="userId"]', EMPLOYEE);
   await form.locator('input[name="actions"][value="view"]').check();

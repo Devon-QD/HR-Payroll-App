@@ -1,0 +1,300 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { AlertTriangle, Building2, Info, X } from "lucide-react";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import "@/components/ui/nx-icon-badge.css";
+import { cn } from "@/lib/utils";
+import Link from "@/src/components/app/link";
+import { personInitials } from "@/src/lib/person-initials";
+import { saveRegisterAccess } from "@/src/modules/assets/actions/save-register-access";
+import type { RegisterAccessCard, RegisterAccessLine, RegisterAccessView, RegisterSubjectOption } from "@/src/modules/assets/data/get-register-access";
+import { REGISTER_LEVEL_HELP, REGISTER_LEVEL_LABELS, type RegisterLevel } from "@/src/modules/assets/lib/asset-registers";
+import { RegisterIcon } from "@/src/modules/assets/lib/register-icon";
+
+type Line = Omit<RegisterAccessLine, "grantId">;
+
+const LEVELS = ["VIEW", "MANAGE"] as const;
+const selectClass = "mt-2 flex h-10 w-full rounded-md border border-input bg-transparent px-3 text-sm";
+
+function SubjectMark({ line }: { line: Line }) {
+  const [first = "", ...rest] = line.name.split(" ");
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "grid size-8 shrink-0 place-items-center rounded-full text-[0.6875rem] font-bold",
+        line.kind === "department" ? "bg-muted text-muted-foreground" : "bg-tint text-primary",
+      )}
+    >
+      {line.kind === "department" ? <Building2 className="size-3.5" /> : personInitials(first, rest.at(-1) ?? "")}
+    </span>
+  );
+}
+
+function RegisterCard({ register, onChange }: { register: RegisterAccessCard; onChange: () => void }) {
+  const nobody = register.lines.length === 0;
+  return (
+    <article className="flex flex-col rounded-xl border bg-card" data-testid="register-access-card" aria-label={register.name}>
+      <header className="flex items-center gap-3 border-b border-border px-4 py-3">
+        <span className="nx-icon-badge size-9" data-tone="default" aria-hidden>
+          <RegisterIcon code={register.code} className="size-4" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 className="font-semibold text-heading break-words">{register.name}</h2>
+          <p className="text-xs text-muted-foreground">
+            {register.assets} {register.assets === 1 ? "asset" : "assets"} · {register.categories} {register.categories === 1 ? "category" : "categories"}
+          </p>
+        </div>
+        <Button type="button" size="sm" variant={nobody ? "default" : "outline"} onClick={onChange} aria-label={`${nobody ? "Choose" : "Change"} who manages ${register.name}`}>
+          {nobody ? "Choose" : "Change"}
+        </Button>
+      </header>
+      {nobody ? (
+        <p className="flex items-start gap-2 px-4 py-4 text-sm text-warning-ink">
+          <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />
+          <span>
+            <span className="font-medium">Nobody chosen yet.</span> Only people with full access can see it.
+          </span>
+        </p>
+      ) : (
+        <ul className="divide-y divide-border px-4">
+          {register.lines.map((line) => (
+            <li key={line.grantId} className="flex items-center gap-3 py-2.5 text-sm">
+              <SubjectMark line={line} />
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium break-words">{line.name}</span>
+                <span className="block text-xs text-muted-foreground">{line.detail}</span>
+              </span>
+              <span
+                className={cn(
+                  "shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium",
+                  line.level === "MANAGE" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground",
+                )}
+              >
+                {REGISTER_LEVEL_LABELS[line.level]}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {register.otherCount > 0 ? (
+        <p className="border-t border-border px-4 py-2 text-xs text-muted-foreground">
+          {register.otherCount} more in the full list below, for a role or for part of this register.
+        </p>
+      ) : null}
+    </article>
+  );
+}
+
+function EditList({
+  title,
+  help,
+  kind,
+  lines,
+  options,
+  addLabel,
+  setLines,
+}: {
+  title: string;
+  help: string;
+  kind: Line["kind"];
+  lines: Line[];
+  options: RegisterSubjectOption[];
+  addLabel: string;
+  setLines: (next: Line[]) => void;
+}) {
+  const mine = lines.filter((line) => line.kind === kind);
+  const free = options.filter((option) => !mine.some((line) => line.id === option.id));
+  const setLevel = (id: string, level: RegisterLevel) =>
+    setLines(lines.map((line) => (line.kind === kind && line.id === id ? { ...line, level } : line)));
+  return (
+    <section>
+      <h3 className="text-sm font-semibold text-heading">{title}</h3>
+      {mine.length === 0 ? (
+        <p className="mt-1 text-sm text-muted-foreground">None yet</p>
+      ) : (
+        <ul className="mt-1 divide-y divide-border">
+          {mine.map((line) => (
+            <li key={line.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5" data-testid="register-access-line">
+              <SubjectMark line={line} />
+              <span className="min-w-0 flex-1 basis-32">
+                <span className="block font-medium break-words">{line.name}</span>
+                <span className="block text-xs text-muted-foreground">{line.detail}</span>
+              </span>
+              <span role="group" aria-label={`Access for ${line.name}`} className="inline-flex rounded-md border border-border p-0.5">
+                {LEVELS.map((level) => (
+                  <button
+                    key={level}
+                    type="button"
+                    aria-pressed={line.level === level}
+                    onClick={() => setLevel(line.id, level)}
+                    className={cn(
+                      "min-h-9 rounded px-2.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+                      line.level === level ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted",
+                    )}
+                  >
+                    {REGISTER_LEVEL_LABELS[level]}
+                  </button>
+                ))}
+              </span>
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                aria-label={`Remove ${line.name}`}
+                onClick={() => setLines(lines.filter((other) => !(other.kind === kind && other.id === line.id)))}
+              >
+                <X />
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <select
+        aria-label={addLabel}
+        className={selectClass}
+        value=""
+        onChange={(event) => {
+          const option = free.find((entry) => entry.id === event.target.value);
+          if (option) setLines([...lines, { ...option, kind, level: "VIEW" }]);
+        }}
+      >
+        <option value="">{addLabel}…</option>
+        {free.map((option) => (
+          <option key={option.id} value={option.id}>
+            {kind === "user" ? `${option.name} · ${option.detail}` : option.name}
+          </option>
+        ))}
+      </select>
+      <p className="mt-1.5 text-xs text-muted-foreground">{help}</p>
+    </section>
+  );
+}
+
+function AccessPanel({ register, view, onClose }: { register: RegisterAccessCard; view: RegisterAccessView; onClose: () => void }) {
+  const [lines, setLines] = useState<Line[]>(register.lines);
+  const [pending, startTransition] = useTransition();
+  const save = () =>
+    startTransition(async () => {
+      const result = await saveRegisterAccess({
+        registerId: register.id,
+        openedWith: register.lines.map((line) => line.grantId),
+        entries: JSON.stringify(lines.map(({ kind, id, level }) => ({ kind, id, level }))),
+      });
+      if (!result.ok) {
+        toast.error(result.message);
+        return;
+      }
+      toast.success(result.message);
+      onClose();
+    });
+  return (
+    <SheetContent className="gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-md" data-testid="register-access-panel">
+      <SheetHeader className="border-b border-border pr-14">
+        <SheetTitle>{register.name}</SheetTitle>
+        <SheetDescription>Who manages this register?</SheetDescription>
+      </SheetHeader>
+      <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-4 py-4">
+        <EditList
+          title="Departments"
+          kind="department"
+          lines={lines}
+          setLines={setLines}
+          options={view.departments}
+          addLabel="Add a department"
+          help="Anyone who joins the department gets this access. Anyone who leaves it loses it. Departments inside it are included."
+        />
+        <EditList
+          title="Named people"
+          kind="user"
+          lines={lines}
+          setLines={setLines}
+          options={view.people}
+          addLabel="Add a person"
+          help="For someone outside those departments."
+        />
+        <dl className="space-y-2 rounded-lg bg-muted/50 p-3 text-xs">
+          {LEVELS.map((level) => (
+            <div key={level}>
+              <dt className="font-semibold text-foreground">{REGISTER_LEVEL_LABELS[level]}</dt>
+              <dd className="text-muted-foreground">{REGISTER_LEVEL_HELP[level]}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <SheetFooter className="flex-row justify-end border-t border-border">
+        <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
+          Cancel
+        </Button>
+        <Button type="button" onClick={save} disabled={pending}>
+          {pending ? "Saving…" : "Save"}
+        </Button>
+      </SheetFooter>
+    </SheetContent>
+  );
+}
+
+/** One card per register with who looks after it, and a panel to change that. */
+export function RegisterAccessBoard(view: RegisterAccessView) {
+  const [openId, setOpenId] = useState<string | null>(null);
+  const open = view.registers.find((register) => register.id === openId) ?? null;
+  const count = view.fullAccess.length;
+  return (
+    <div className="space-y-4" data-testid="register-access">
+      {count > 0 ? (
+        <details className="rounded-xl border border-info/40 bg-info-bg text-sm" data-testid="register-full-access">
+          <summary className="flex cursor-pointer items-start gap-2 px-4 py-3">
+            <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
+            <span className="min-w-0 flex-1">
+              <span className="font-medium">
+                {count} {count === 1 ? "person has" : "people have"} full access through their role
+              </span>{" "}
+              and {count === 1 ? "sees" : "see"} every register whatever you choose here.{" "}
+              <span className="underline underline-offset-2">See who</span>
+            </span>
+          </summary>
+          <ul className="grid gap-x-6 gap-y-1 border-t border-info/40 px-4 py-3 sm:grid-cols-2">
+            {view.fullAccess.map((person) => (
+              <li key={person.id} className="flex justify-between gap-3">
+                <span className="min-w-0 break-words">{person.name}</span>
+                <span className="shrink-0 text-muted-foreground">{person.level === "MANAGE" ? "Manage" : "View, with cost"}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+      {view.loose > 0 ? (
+        <p className="flex items-start gap-2 rounded-xl border border-warning/40 px-4 py-3 text-sm">
+          <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0 text-warning-ink" />
+          <span>
+            {view.loose} {view.loose === 1 ? "asset is" : "assets are"} in no register, because {view.loose === 1 ? "its" : "their"} category has none.{" "}
+            <Link href="/assets/setup?view=categories" className="font-medium underline underline-offset-2">
+              Choose a register for each category
+            </Link>
+          </span>
+        </p>
+      ) : null}
+      {view.registers.length === 0 ? (
+        <p className="rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
+          No registers yet.{" "}
+          <Link href="/assets/setup" className="font-medium text-foreground underline underline-offset-2">
+            Add the suggested ones in Setup
+          </Link>
+        </p>
+      ) : (
+        <div className="grid items-start gap-4 lg:grid-cols-2">
+          {view.registers.map((register) => (
+            <RegisterCard key={register.id} register={register} onChange={() => setOpenId(register.id)} />
+          ))}
+        </div>
+      )}
+      <Sheet open={open !== null} onOpenChange={(next) => (next ? undefined : setOpenId(null))}>
+        {open ? <AccessPanel key={open.id} register={open} view={view} onClose={() => setOpenId(null)} /> : null}
+      </Sheet>
+    </div>
+  );
+}

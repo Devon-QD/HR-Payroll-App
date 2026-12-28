@@ -6,7 +6,10 @@ import { notFound, redirect } from "next/navigation";
 import { DraftPrefill } from "@/src/modules/admin/components/draft-prefill";
 import { getReturnedDraftForEdit } from "@/src/modules/admin/data/get-record-drafts";
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
-import { DRAFT_PERMISSIONS } from "@/src/modules/admin/lib/record-drafts";
+import { HubEmptyState } from "@/src/components/layout/hub-ui";
+import { PageHeader } from "@/src/components/layout/page-header";
+import { PageShell } from "@/src/components/layout/page-shell";
+import { canSubmitAssetDrafts, entersAnyAsset } from "@/src/modules/assets/authz/asset-draft-access";
 import { AssetForm } from "@/src/modules/assets/components/asset-form";
 import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import { getModelTemplate } from "@/src/modules/assets/data/get-same-model";
@@ -17,7 +20,6 @@ import {
   loadClassificationOptions,
 } from "@/src/modules/assets/data/get-asset-classifications";
 import { getDepartmentOptions } from "@/src/modules/assets/data/get-departments";
-import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 
 export const metadata: Metadata = {
@@ -26,33 +28,48 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-/** Asset managers and intake clerks enter new assets as drafts; a second person approves. */
-export default async function NewAssetPage({ searchParams }: { searchParams: Promise<{ draft?: string; like?: string }> }) {
-  const [enabled, capabilities, organizationId, params] = await Promise.all([
+/** The assets team and register managers enter new assets as drafts; a second person approves. */
+export default async function NewAssetPage({ searchParams }: { searchParams: Promise<{ draft?: string; like?: string; register?: string }> }) {
+  const [enabled, access, organizationId, params] = await Promise.all([
     isFeatureEnabled("assets"),
-    getUserCapabilities(),
+    getAssetAccess(),
     getSessionOrganizationId(),
     searchParams,
   ]);
   if (!enabled) notFound();
-  if (!capabilities) redirect("/login");
-  if (!capabilities.canAny(...DRAFT_PERMISSIONS.ASSET.submit)) notFound();
+  if (!access) redirect("/login");
+  if (!canSubmitAssetDrafts(access)) notFound();
+  const anyRegister = entersAnyAsset(access);
 
-  const [locations, categories, departments, classificationOptions, categoryDefaults, draft, supplierNames, modelNames] = await Promise.all([
+  const [locations, usable, departments, classificationOptions, categoryDefaults, draft, supplierNames, modelNames] = await Promise.all([
     getAssetLocations(),
-    organizationId ? getRegistrationCategories(organizationId) : Promise.resolve([]),
+    organizationId
+      ? getRegistrationCategories(organizationId, null, anyRegister ? undefined : (category) => access.canInCategory("register", category))
+      : Promise.resolve([]),
     organizationId ? getDepartmentOptions(organizationId) : Promise.resolve([]),
     organizationId ? loadClassificationOptions(organizationId) : Promise.resolve([]),
     organizationId ? loadCategoryClassificationDefaults(organizationId) : Promise.resolve({}),
     params.draft && organizationId
-      ? getReturnedDraftForEdit(organizationId, "ASSET", params.draft, capabilities.userId)
+      ? getReturnedDraftForEdit(organizationId, "ASSET", params.draft, access.capabilities.userId)
       : Promise.resolve(null),
     organizationId ? listSupplierNames(organizationId) : Promise.resolve([]),
     organizationId ? getModelNameOptions(organizationId) : Promise.resolve({ makes: [], models: [] }),
   ]);
   // "Add another of this model": the shared details of the machine named, scoped to what this person may see.
-  const access = !draft && params.like ? await getAssetAccess() : null;
-  const like = access && params.like ? await getModelTemplate(access, params.like) : null;
+  const like = !draft && params.like ? await getModelTemplate(access, params.like) : null;
+
+  // Opened from a register: its own categories. A returned or copied asset keeps every choice.
+  const own = !draft && !like && params.register ? usable.filter((category) => category.groupId === params.register) : [];
+  const categories = own.length > 0 ? own : usable;
+
+  if (categories.length === 0 && !anyRegister) {
+    return (
+      <PageShell>
+        <PageHeader title="New asset" description="Add an asset to a register you manage." />
+        <HubEmptyState message="Your registers have no categories yet. Ask an administrator to add one under Asset setup, then come back." />
+      </PageShell>
+    );
+  }
 
   return (
     <>

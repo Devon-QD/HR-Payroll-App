@@ -335,9 +335,11 @@ export function AssetMaintenanceCard({ assetId, view, canEdit, suppliers, today 
                 {view.visits.length} record{view.visits.length === 1 ? "" : "s"}
                 {view.visits.length > 8 ? " (latest 8 shown)" : ""}
               </span>
-              <span>
-                Maintenance to date <span className="font-semibold tabular-nums">{money(view.total, view.currency)}</span>
-              </span>
+              {view.total !== null ? (
+                <span>
+                  Maintenance to date <span className="font-semibold tabular-nums">{money(view.total, view.currency)}</span>
+                </span>
+              ) : null}
             </p>
           </div>
         ) : view.schedules.length === 0 ? (

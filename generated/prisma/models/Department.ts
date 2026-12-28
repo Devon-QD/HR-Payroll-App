@@ -295,6 +295,7 @@ export type DepartmentWhereInput = {
   names?: Prisma.DepartmentNameListRelationFilter
   assetRoles?: Prisma.DepartmentAssetRoleListRelationFilter
   responsibleForAssets?: Prisma.AssetListRelationFilter
+  assetAccessGrants?: Prisma.AssetAccessGrantListRelationFilter
   positions?: Prisma.PositionListRelationFilter
   subDepartmentPositions?: Prisma.PositionListRelationFilter
   employees?: Prisma.EmployeeListRelationFilter
@@ -329,6 +330,7 @@ export type DepartmentOrderByWithRelationInput = {
   names?: Prisma.DepartmentNameOrderByRelationAggregateInput
   assetRoles?: Prisma.DepartmentAssetRoleOrderByRelationAggregateInput
   responsibleForAssets?: Prisma.AssetOrderByRelationAggregateInput
+  assetAccessGrants?: Prisma.AssetAccessGrantOrderByRelationAggregateInput
   positions?: Prisma.PositionOrderByRelationAggregateInput
   subDepartmentPositions?: Prisma.PositionOrderByRelationAggregateInput
   employees?: Prisma.EmployeeOrderByRelationAggregateInput
@@ -368,6 +370,7 @@ export type DepartmentWhereUniqueInput = Prisma.AtLeast<{
   names?: Prisma.DepartmentNameListRelationFilter
   assetRoles?: Prisma.DepartmentAssetRoleListRelationFilter
   responsibleForAssets?: Prisma.AssetListRelationFilter
+  assetAccessGrants?: Prisma.AssetAccessGrantListRelationFilter
   positions?: Prisma.PositionListRelationFilter
   subDepartmentPositions?: Prisma.PositionListRelationFilter
   employees?: Prisma.EmployeeListRelationFilter
@@ -441,6 +444,7 @@ export type DepartmentCreateInput = {
   names?: Prisma.DepartmentNameCreateNestedManyWithoutDepartmentInput
   assetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutDepartmentInput
   responsibleForAssets?: Prisma.AssetCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutSubjectDepartmentInput
   positions?: Prisma.PositionCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutDepartmentInput
@@ -472,6 +476,7 @@ export type DepartmentUncheckedCreateInput = {
   names?: Prisma.DepartmentNameUncheckedCreateNestedManyWithoutDepartmentInput
   assetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutDepartmentInput
   responsibleForAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutSubjectDepartmentInput
   positions?: Prisma.PositionUncheckedCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutDepartmentInput
@@ -503,6 +508,7 @@ export type DepartmentUpdateInput = {
   names?: Prisma.DepartmentNameUpdateManyWithoutDepartmentNestedInput
   assetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutDepartmentNestedInput
   responsibleForAssets?: Prisma.AssetUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutSubjectDepartmentNestedInput
   positions?: Prisma.PositionUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutDepartmentNestedInput
@@ -534,6 +540,7 @@ export type DepartmentUncheckedUpdateInput = {
   names?: Prisma.DepartmentNameUncheckedUpdateManyWithoutDepartmentNestedInput
   assetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutDepartmentNestedInput
   responsibleForAssets?: Prisma.AssetUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutSubjectDepartmentNestedInput
   positions?: Prisma.PositionUncheckedUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUncheckedUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutDepartmentNestedInput
@@ -945,6 +952,22 @@ export type DepartmentUpdateOneWithoutResponsibleForAssetsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.DepartmentUpdateToOneWithWhereWithoutResponsibleForAssetsInput, Prisma.DepartmentUpdateWithoutResponsibleForAssetsInput>, Prisma.DepartmentUncheckedUpdateWithoutResponsibleForAssetsInput>
 }
 
+export type DepartmentCreateNestedOneWithoutAssetAccessGrantsInput = {
+  create?: Prisma.XOR<Prisma.DepartmentCreateWithoutAssetAccessGrantsInput, Prisma.DepartmentUncheckedCreateWithoutAssetAccessGrantsInput>
+  connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutAssetAccessGrantsInput
+  connect?: Prisma.DepartmentWhereUniqueInput
+}
+
+export type DepartmentUpdateOneWithoutAssetAccessGrantsNestedInput = {
+  create?: Prisma.XOR<Prisma.DepartmentCreateWithoutAssetAccessGrantsInput, Prisma.DepartmentUncheckedCreateWithoutAssetAccessGrantsInput>
+  connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutAssetAccessGrantsInput
+  upsert?: Prisma.DepartmentUpsertWithoutAssetAccessGrantsInput
+  disconnect?: Prisma.DepartmentWhereInput | boolean
+  delete?: Prisma.DepartmentWhereInput | boolean
+  connect?: Prisma.DepartmentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DepartmentUpdateToOneWithWhereWithoutAssetAccessGrantsInput, Prisma.DepartmentUpdateWithoutAssetAccessGrantsInput>, Prisma.DepartmentUncheckedUpdateWithoutAssetAccessGrantsInput>
+}
+
 export type DepartmentCreateNestedOneWithoutEmploymentRecordsInput = {
   create?: Prisma.XOR<Prisma.DepartmentCreateWithoutEmploymentRecordsInput, Prisma.DepartmentUncheckedCreateWithoutEmploymentRecordsInput>
   connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutEmploymentRecordsInput
@@ -1043,6 +1066,7 @@ export type DepartmentCreateWithoutOrganizationInput = {
   names?: Prisma.DepartmentNameCreateNestedManyWithoutDepartmentInput
   assetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutDepartmentInput
   responsibleForAssets?: Prisma.AssetCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutSubjectDepartmentInput
   positions?: Prisma.PositionCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutDepartmentInput
@@ -1073,6 +1097,7 @@ export type DepartmentUncheckedCreateWithoutOrganizationInput = {
   names?: Prisma.DepartmentNameUncheckedCreateNestedManyWithoutDepartmentInput
   assetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutDepartmentInput
   responsibleForAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutSubjectDepartmentInput
   positions?: Prisma.PositionUncheckedCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutDepartmentInput
@@ -1149,6 +1174,7 @@ export type DepartmentCreateWithoutChildrenInput = {
   names?: Prisma.DepartmentNameCreateNestedManyWithoutDepartmentInput
   assetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutDepartmentInput
   responsibleForAssets?: Prisma.AssetCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutSubjectDepartmentInput
   positions?: Prisma.PositionCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutDepartmentInput
@@ -1179,6 +1205,7 @@ export type DepartmentUncheckedCreateWithoutChildrenInput = {
   names?: Prisma.DepartmentNameUncheckedCreateNestedManyWithoutDepartmentInput
   assetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutDepartmentInput
   responsibleForAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutSubjectDepartmentInput
   positions?: Prisma.PositionUncheckedCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutDepartmentInput
@@ -1214,6 +1241,7 @@ export type DepartmentCreateWithoutParentInput = {
   names?: Prisma.DepartmentNameCreateNestedManyWithoutDepartmentInput
   assetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutDepartmentInput
   responsibleForAssets?: Prisma.AssetCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutSubjectDepartmentInput
   positions?: Prisma.PositionCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutDepartmentInput
@@ -1244,6 +1272,7 @@ export type DepartmentUncheckedCreateWithoutParentInput = {
   names?: Prisma.DepartmentNameUncheckedCreateNestedManyWithoutDepartmentInput
   assetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutDepartmentInput
   responsibleForAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutSubjectDepartmentInput
   positions?: Prisma.PositionUncheckedCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutDepartmentInput
@@ -1295,6 +1324,7 @@ export type DepartmentUpdateWithoutChildrenInput = {
   names?: Prisma.DepartmentNameUpdateManyWithoutDepartmentNestedInput
   assetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutDepartmentNestedInput
   responsibleForAssets?: Prisma.AssetUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutSubjectDepartmentNestedInput
   positions?: Prisma.PositionUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutDepartmentNestedInput
@@ -1325,6 +1355,7 @@ export type DepartmentUncheckedUpdateWithoutChildrenInput = {
   names?: Prisma.DepartmentNameUncheckedUpdateManyWithoutDepartmentNestedInput
   assetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutDepartmentNestedInput
   responsibleForAssets?: Prisma.AssetUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutSubjectDepartmentNestedInput
   positions?: Prisma.PositionUncheckedUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUncheckedUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutDepartmentNestedInput
@@ -1371,6 +1402,7 @@ export type DepartmentCreateWithoutNamesInput = {
   managerPosition?: Prisma.PositionCreateNestedOneWithoutManagedDepartmentsInput
   assetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutDepartmentInput
   responsibleForAssets?: Prisma.AssetCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutSubjectDepartmentInput
   positions?: Prisma.PositionCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutDepartmentInput
@@ -1401,6 +1433,7 @@ export type DepartmentUncheckedCreateWithoutNamesInput = {
   children?: Prisma.DepartmentUncheckedCreateNestedManyWithoutParentInput
   assetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutDepartmentInput
   responsibleForAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutSubjectDepartmentInput
   positions?: Prisma.PositionUncheckedCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutDepartmentInput
@@ -1447,6 +1480,7 @@ export type DepartmentUpdateWithoutNamesInput = {
   managerPosition?: Prisma.PositionUpdateOneWithoutManagedDepartmentsNestedInput
   assetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutDepartmentNestedInput
   responsibleForAssets?: Prisma.AssetUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutSubjectDepartmentNestedInput
   positions?: Prisma.PositionUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutDepartmentNestedInput
@@ -1477,6 +1511,7 @@ export type DepartmentUncheckedUpdateWithoutNamesInput = {
   children?: Prisma.DepartmentUncheckedUpdateManyWithoutParentNestedInput
   assetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutDepartmentNestedInput
   responsibleForAssets?: Prisma.AssetUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutSubjectDepartmentNestedInput
   positions?: Prisma.PositionUncheckedUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUncheckedUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutDepartmentNestedInput
@@ -1507,6 +1542,7 @@ export type DepartmentCreateWithoutAssetRolesInput = {
   managerPosition?: Prisma.PositionCreateNestedOneWithoutManagedDepartmentsInput
   names?: Prisma.DepartmentNameCreateNestedManyWithoutDepartmentInput
   responsibleForAssets?: Prisma.AssetCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutSubjectDepartmentInput
   positions?: Prisma.PositionCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutDepartmentInput
@@ -1537,6 +1573,7 @@ export type DepartmentUncheckedCreateWithoutAssetRolesInput = {
   children?: Prisma.DepartmentUncheckedCreateNestedManyWithoutParentInput
   names?: Prisma.DepartmentNameUncheckedCreateNestedManyWithoutDepartmentInput
   responsibleForAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutSubjectDepartmentInput
   positions?: Prisma.PositionUncheckedCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutDepartmentInput
@@ -1583,6 +1620,7 @@ export type DepartmentUpdateWithoutAssetRolesInput = {
   managerPosition?: Prisma.PositionUpdateOneWithoutManagedDepartmentsNestedInput
   names?: Prisma.DepartmentNameUpdateManyWithoutDepartmentNestedInput
   responsibleForAssets?: Prisma.AssetUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutSubjectDepartmentNestedInput
   positions?: Prisma.PositionUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutDepartmentNestedInput
@@ -1613,6 +1651,7 @@ export type DepartmentUncheckedUpdateWithoutAssetRolesInput = {
   children?: Prisma.DepartmentUncheckedUpdateManyWithoutParentNestedInput
   names?: Prisma.DepartmentNameUncheckedUpdateManyWithoutDepartmentNestedInput
   responsibleForAssets?: Prisma.AssetUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutSubjectDepartmentNestedInput
   positions?: Prisma.PositionUncheckedUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUncheckedUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutDepartmentNestedInput
@@ -1644,6 +1683,7 @@ export type DepartmentCreateWithoutPositionsInput = {
   names?: Prisma.DepartmentNameCreateNestedManyWithoutDepartmentInput
   assetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutDepartmentInput
   responsibleForAssets?: Prisma.AssetCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutSubjectDepartmentInput
   subDepartmentPositions?: Prisma.PositionCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutDepartmentInput
   employeeAssignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutDepartmentInput
@@ -1674,6 +1714,7 @@ export type DepartmentUncheckedCreateWithoutPositionsInput = {
   names?: Prisma.DepartmentNameUncheckedCreateNestedManyWithoutDepartmentInput
   assetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutDepartmentInput
   responsibleForAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutSubjectDepartmentInput
   subDepartmentPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutDepartmentInput
   employeeAssignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutDepartmentInput
@@ -1709,6 +1750,7 @@ export type DepartmentCreateWithoutSubDepartmentPositionsInput = {
   names?: Prisma.DepartmentNameCreateNestedManyWithoutDepartmentInput
   assetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutDepartmentInput
   responsibleForAssets?: Prisma.AssetCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutSubjectDepartmentInput
   positions?: Prisma.PositionCreateNestedManyWithoutDepartmentInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutDepartmentInput
   employeeAssignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutDepartmentInput
@@ -1739,6 +1781,7 @@ export type DepartmentUncheckedCreateWithoutSubDepartmentPositionsInput = {
   names?: Prisma.DepartmentNameUncheckedCreateNestedManyWithoutDepartmentInput
   assetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutDepartmentInput
   responsibleForAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutSubjectDepartmentInput
   positions?: Prisma.PositionUncheckedCreateNestedManyWithoutDepartmentInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutDepartmentInput
   employeeAssignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutDepartmentInput
@@ -1773,6 +1816,7 @@ export type DepartmentCreateWithoutManagerPositionInput = {
   names?: Prisma.DepartmentNameCreateNestedManyWithoutDepartmentInput
   assetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutDepartmentInput
   responsibleForAssets?: Prisma.AssetCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutSubjectDepartmentInput
   positions?: Prisma.PositionCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutDepartmentInput
@@ -1803,6 +1847,7 @@ export type DepartmentUncheckedCreateWithoutManagerPositionInput = {
   names?: Prisma.DepartmentNameUncheckedCreateNestedManyWithoutDepartmentInput
   assetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutDepartmentInput
   responsibleForAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutSubjectDepartmentInput
   positions?: Prisma.PositionUncheckedCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutDepartmentInput
@@ -1855,6 +1900,7 @@ export type DepartmentUpdateWithoutPositionsInput = {
   names?: Prisma.DepartmentNameUpdateManyWithoutDepartmentNestedInput
   assetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutDepartmentNestedInput
   responsibleForAssets?: Prisma.AssetUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutSubjectDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutDepartmentNestedInput
   employeeAssignments?: Prisma.EmployeeAssignmentUpdateManyWithoutDepartmentNestedInput
@@ -1885,6 +1931,7 @@ export type DepartmentUncheckedUpdateWithoutPositionsInput = {
   names?: Prisma.DepartmentNameUncheckedUpdateManyWithoutDepartmentNestedInput
   assetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutDepartmentNestedInput
   responsibleForAssets?: Prisma.AssetUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutSubjectDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUncheckedUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutDepartmentNestedInput
   employeeAssignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutDepartmentNestedInput
@@ -1926,6 +1973,7 @@ export type DepartmentUpdateWithoutSubDepartmentPositionsInput = {
   names?: Prisma.DepartmentNameUpdateManyWithoutDepartmentNestedInput
   assetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutDepartmentNestedInput
   responsibleForAssets?: Prisma.AssetUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutSubjectDepartmentNestedInput
   positions?: Prisma.PositionUpdateManyWithoutDepartmentNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutDepartmentNestedInput
   employeeAssignments?: Prisma.EmployeeAssignmentUpdateManyWithoutDepartmentNestedInput
@@ -1956,6 +2004,7 @@ export type DepartmentUncheckedUpdateWithoutSubDepartmentPositionsInput = {
   names?: Prisma.DepartmentNameUncheckedUpdateManyWithoutDepartmentNestedInput
   assetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutDepartmentNestedInput
   responsibleForAssets?: Prisma.AssetUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutSubjectDepartmentNestedInput
   positions?: Prisma.PositionUncheckedUpdateManyWithoutDepartmentNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutDepartmentNestedInput
   employeeAssignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutDepartmentNestedInput
@@ -2002,6 +2051,7 @@ export type DepartmentCreateWithoutEmployeesInput = {
   names?: Prisma.DepartmentNameCreateNestedManyWithoutDepartmentInput
   assetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutDepartmentInput
   responsibleForAssets?: Prisma.AssetCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutSubjectDepartmentInput
   positions?: Prisma.PositionCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionCreateNestedManyWithoutSubDepartmentInput
   employeeAssignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutDepartmentInput
@@ -2032,6 +2082,7 @@ export type DepartmentUncheckedCreateWithoutEmployeesInput = {
   names?: Prisma.DepartmentNameUncheckedCreateNestedManyWithoutDepartmentInput
   assetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutDepartmentInput
   responsibleForAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutSubjectDepartmentInput
   positions?: Prisma.PositionUncheckedCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutSubDepartmentInput
   employeeAssignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutDepartmentInput
@@ -2078,6 +2129,7 @@ export type DepartmentUpdateWithoutEmployeesInput = {
   names?: Prisma.DepartmentNameUpdateManyWithoutDepartmentNestedInput
   assetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutDepartmentNestedInput
   responsibleForAssets?: Prisma.AssetUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutSubjectDepartmentNestedInput
   positions?: Prisma.PositionUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUpdateManyWithoutSubDepartmentNestedInput
   employeeAssignments?: Prisma.EmployeeAssignmentUpdateManyWithoutDepartmentNestedInput
@@ -2108,6 +2160,7 @@ export type DepartmentUncheckedUpdateWithoutEmployeesInput = {
   names?: Prisma.DepartmentNameUncheckedUpdateManyWithoutDepartmentNestedInput
   assetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutDepartmentNestedInput
   responsibleForAssets?: Prisma.AssetUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutSubjectDepartmentNestedInput
   positions?: Prisma.PositionUncheckedUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUncheckedUpdateManyWithoutSubDepartmentNestedInput
   employeeAssignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutDepartmentNestedInput
@@ -2138,6 +2191,7 @@ export type DepartmentCreateWithoutEmployeeAssignmentsInput = {
   names?: Prisma.DepartmentNameCreateNestedManyWithoutDepartmentInput
   assetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutDepartmentInput
   responsibleForAssets?: Prisma.AssetCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutSubjectDepartmentInput
   positions?: Prisma.PositionCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutDepartmentInput
@@ -2168,6 +2222,7 @@ export type DepartmentUncheckedCreateWithoutEmployeeAssignmentsInput = {
   names?: Prisma.DepartmentNameUncheckedCreateNestedManyWithoutDepartmentInput
   assetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutDepartmentInput
   responsibleForAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutSubjectDepartmentInput
   positions?: Prisma.PositionUncheckedCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutDepartmentInput
@@ -2214,6 +2269,7 @@ export type DepartmentUpdateWithoutEmployeeAssignmentsInput = {
   names?: Prisma.DepartmentNameUpdateManyWithoutDepartmentNestedInput
   assetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutDepartmentNestedInput
   responsibleForAssets?: Prisma.AssetUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutSubjectDepartmentNestedInput
   positions?: Prisma.PositionUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutDepartmentNestedInput
@@ -2244,6 +2300,7 @@ export type DepartmentUncheckedUpdateWithoutEmployeeAssignmentsInput = {
   names?: Prisma.DepartmentNameUncheckedUpdateManyWithoutDepartmentNestedInput
   assetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutDepartmentNestedInput
   responsibleForAssets?: Prisma.AssetUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutSubjectDepartmentNestedInput
   positions?: Prisma.PositionUncheckedUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUncheckedUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutDepartmentNestedInput
@@ -2274,6 +2331,7 @@ export type DepartmentCreateWithoutEmploymentContractsInput = {
   names?: Prisma.DepartmentNameCreateNestedManyWithoutDepartmentInput
   assetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutDepartmentInput
   responsibleForAssets?: Prisma.AssetCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutSubjectDepartmentInput
   positions?: Prisma.PositionCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutDepartmentInput
@@ -2304,6 +2362,7 @@ export type DepartmentUncheckedCreateWithoutEmploymentContractsInput = {
   names?: Prisma.DepartmentNameUncheckedCreateNestedManyWithoutDepartmentInput
   assetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutDepartmentInput
   responsibleForAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutSubjectDepartmentInput
   positions?: Prisma.PositionUncheckedCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutDepartmentInput
@@ -2350,6 +2409,7 @@ export type DepartmentUpdateWithoutEmploymentContractsInput = {
   names?: Prisma.DepartmentNameUpdateManyWithoutDepartmentNestedInput
   assetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutDepartmentNestedInput
   responsibleForAssets?: Prisma.AssetUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutSubjectDepartmentNestedInput
   positions?: Prisma.PositionUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutDepartmentNestedInput
@@ -2380,6 +2440,7 @@ export type DepartmentUncheckedUpdateWithoutEmploymentContractsInput = {
   names?: Prisma.DepartmentNameUncheckedUpdateManyWithoutDepartmentNestedInput
   assetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutDepartmentNestedInput
   responsibleForAssets?: Prisma.AssetUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutSubjectDepartmentNestedInput
   positions?: Prisma.PositionUncheckedUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUncheckedUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutDepartmentNestedInput
@@ -2409,6 +2470,7 @@ export type DepartmentCreateWithoutResponsibleForAssetsInput = {
   managerPosition?: Prisma.PositionCreateNestedOneWithoutManagedDepartmentsInput
   names?: Prisma.DepartmentNameCreateNestedManyWithoutDepartmentInput
   assetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutSubjectDepartmentInput
   positions?: Prisma.PositionCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutDepartmentInput
@@ -2439,6 +2501,7 @@ export type DepartmentUncheckedCreateWithoutResponsibleForAssetsInput = {
   children?: Prisma.DepartmentUncheckedCreateNestedManyWithoutParentInput
   names?: Prisma.DepartmentNameUncheckedCreateNestedManyWithoutDepartmentInput
   assetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutSubjectDepartmentInput
   positions?: Prisma.PositionUncheckedCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutDepartmentInput
@@ -2485,6 +2548,7 @@ export type DepartmentUpdateWithoutResponsibleForAssetsInput = {
   managerPosition?: Prisma.PositionUpdateOneWithoutManagedDepartmentsNestedInput
   names?: Prisma.DepartmentNameUpdateManyWithoutDepartmentNestedInput
   assetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutSubjectDepartmentNestedInput
   positions?: Prisma.PositionUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutDepartmentNestedInput
@@ -2515,6 +2579,147 @@ export type DepartmentUncheckedUpdateWithoutResponsibleForAssetsInput = {
   children?: Prisma.DepartmentUncheckedUpdateManyWithoutParentNestedInput
   names?: Prisma.DepartmentNameUncheckedUpdateManyWithoutDepartmentNestedInput
   assetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutSubjectDepartmentNestedInput
+  positions?: Prisma.PositionUncheckedUpdateManyWithoutDepartmentNestedInput
+  subDepartmentPositions?: Prisma.PositionUncheckedUpdateManyWithoutSubDepartmentNestedInput
+  employees?: Prisma.EmployeeUncheckedUpdateManyWithoutDepartmentNestedInput
+  employeeAssignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutDepartmentNestedInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutDepartmentNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutDepartmentNestedInput
+  registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutDepartmentNestedInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
+  inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
+  inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientDepartmentNestedInput
+}
+
+export type DepartmentCreateWithoutAssetAccessGrantsInput = {
+  id?: string
+  name: string
+  code?: string | null
+  description?: string | null
+  isActive?: boolean
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
+  minimumOnDuty?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
+  parent?: Prisma.DepartmentCreateNestedOneWithoutChildrenInput
+  children?: Prisma.DepartmentCreateNestedManyWithoutParentInput
+  managerPosition?: Prisma.PositionCreateNestedOneWithoutManagedDepartmentsInput
+  names?: Prisma.DepartmentNameCreateNestedManyWithoutDepartmentInput
+  assetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutDepartmentInput
+  responsibleForAssets?: Prisma.AssetCreateNestedManyWithoutResponsibleDepartmentInput
+  positions?: Prisma.PositionCreateNestedManyWithoutDepartmentInput
+  subDepartmentPositions?: Prisma.PositionCreateNestedManyWithoutSubDepartmentInput
+  employees?: Prisma.EmployeeCreateNestedManyWithoutDepartmentInput
+  employeeAssignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutDepartmentInput
+  employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutDepartmentInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutDepartmentInput
+  registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutDepartmentInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput
+  inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutResponsibleDepartmentInput
+  inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientDepartmentInput
+}
+
+export type DepartmentUncheckedCreateWithoutAssetAccessGrantsInput = {
+  id?: string
+  organizationId: string
+  name: string
+  code?: string | null
+  description?: string | null
+  isActive?: boolean
+  parentId?: string | null
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
+  managerPositionId?: string | null
+  minimumOnDuty?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  children?: Prisma.DepartmentUncheckedCreateNestedManyWithoutParentInput
+  names?: Prisma.DepartmentNameUncheckedCreateNestedManyWithoutDepartmentInput
+  assetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutDepartmentInput
+  responsibleForAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
+  positions?: Prisma.PositionUncheckedCreateNestedManyWithoutDepartmentInput
+  subDepartmentPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutSubDepartmentInput
+  employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutDepartmentInput
+  employeeAssignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutDepartmentInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutDepartmentInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutDepartmentInput
+  registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutDepartmentInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
+  inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
+  inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientDepartmentInput
+}
+
+export type DepartmentCreateOrConnectWithoutAssetAccessGrantsInput = {
+  where: Prisma.DepartmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.DepartmentCreateWithoutAssetAccessGrantsInput, Prisma.DepartmentUncheckedCreateWithoutAssetAccessGrantsInput>
+}
+
+export type DepartmentUpsertWithoutAssetAccessGrantsInput = {
+  update: Prisma.XOR<Prisma.DepartmentUpdateWithoutAssetAccessGrantsInput, Prisma.DepartmentUncheckedUpdateWithoutAssetAccessGrantsInput>
+  create: Prisma.XOR<Prisma.DepartmentCreateWithoutAssetAccessGrantsInput, Prisma.DepartmentUncheckedCreateWithoutAssetAccessGrantsInput>
+  where?: Prisma.DepartmentWhereInput
+}
+
+export type DepartmentUpdateToOneWithWhereWithoutAssetAccessGrantsInput = {
+  where?: Prisma.DepartmentWhereInput
+  data: Prisma.XOR<Prisma.DepartmentUpdateWithoutAssetAccessGrantsInput, Prisma.DepartmentUncheckedUpdateWithoutAssetAccessGrantsInput>
+}
+
+export type DepartmentUpdateWithoutAssetAccessGrantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
+  parent?: Prisma.DepartmentUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.DepartmentUpdateManyWithoutParentNestedInput
+  managerPosition?: Prisma.PositionUpdateOneWithoutManagedDepartmentsNestedInput
+  names?: Prisma.DepartmentNameUpdateManyWithoutDepartmentNestedInput
+  assetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutDepartmentNestedInput
+  responsibleForAssets?: Prisma.AssetUpdateManyWithoutResponsibleDepartmentNestedInput
+  positions?: Prisma.PositionUpdateManyWithoutDepartmentNestedInput
+  subDepartmentPositions?: Prisma.PositionUpdateManyWithoutSubDepartmentNestedInput
+  employees?: Prisma.EmployeeUpdateManyWithoutDepartmentNestedInput
+  employeeAssignments?: Prisma.EmployeeAssignmentUpdateManyWithoutDepartmentNestedInput
+  employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutDepartmentNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutDepartmentNestedInput
+  registryRecords?: Prisma.RegistryRecordUpdateManyWithoutDepartmentNestedInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput
+  inventoryItems?: Prisma.InventoryItemUpdateManyWithoutResponsibleDepartmentNestedInput
+  inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientDepartmentNestedInput
+}
+
+export type DepartmentUncheckedUpdateWithoutAssetAccessGrantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.DepartmentUncheckedUpdateManyWithoutParentNestedInput
+  names?: Prisma.DepartmentNameUncheckedUpdateManyWithoutDepartmentNestedInput
+  assetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutDepartmentNestedInput
+  responsibleForAssets?: Prisma.AssetUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   positions?: Prisma.PositionUncheckedUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUncheckedUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutDepartmentNestedInput
@@ -2546,6 +2751,7 @@ export type DepartmentCreateWithoutEmploymentRecordsInput = {
   names?: Prisma.DepartmentNameCreateNestedManyWithoutDepartmentInput
   assetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutDepartmentInput
   responsibleForAssets?: Prisma.AssetCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutSubjectDepartmentInput
   positions?: Prisma.PositionCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutDepartmentInput
@@ -2576,6 +2782,7 @@ export type DepartmentUncheckedCreateWithoutEmploymentRecordsInput = {
   names?: Prisma.DepartmentNameUncheckedCreateNestedManyWithoutDepartmentInput
   assetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutDepartmentInput
   responsibleForAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutSubjectDepartmentInput
   positions?: Prisma.PositionUncheckedCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutDepartmentInput
@@ -2622,6 +2829,7 @@ export type DepartmentUpdateWithoutEmploymentRecordsInput = {
   names?: Prisma.DepartmentNameUpdateManyWithoutDepartmentNestedInput
   assetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutDepartmentNestedInput
   responsibleForAssets?: Prisma.AssetUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutSubjectDepartmentNestedInput
   positions?: Prisma.PositionUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutDepartmentNestedInput
@@ -2652,6 +2860,7 @@ export type DepartmentUncheckedUpdateWithoutEmploymentRecordsInput = {
   names?: Prisma.DepartmentNameUncheckedUpdateManyWithoutDepartmentNestedInput
   assetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutDepartmentNestedInput
   responsibleForAssets?: Prisma.AssetUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutSubjectDepartmentNestedInput
   positions?: Prisma.PositionUncheckedUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUncheckedUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutDepartmentNestedInput
@@ -2682,6 +2891,7 @@ export type DepartmentCreateWithoutRegistryRecordsInput = {
   names?: Prisma.DepartmentNameCreateNestedManyWithoutDepartmentInput
   assetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutDepartmentInput
   responsibleForAssets?: Prisma.AssetCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutSubjectDepartmentInput
   positions?: Prisma.PositionCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutDepartmentInput
@@ -2712,6 +2922,7 @@ export type DepartmentUncheckedCreateWithoutRegistryRecordsInput = {
   names?: Prisma.DepartmentNameUncheckedCreateNestedManyWithoutDepartmentInput
   assetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutDepartmentInput
   responsibleForAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutSubjectDepartmentInput
   positions?: Prisma.PositionUncheckedCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutDepartmentInput
@@ -2747,6 +2958,7 @@ export type DepartmentCreateWithoutResponsibleRegistryRecordsInput = {
   names?: Prisma.DepartmentNameCreateNestedManyWithoutDepartmentInput
   assetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutDepartmentInput
   responsibleForAssets?: Prisma.AssetCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutSubjectDepartmentInput
   positions?: Prisma.PositionCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutDepartmentInput
@@ -2777,6 +2989,7 @@ export type DepartmentUncheckedCreateWithoutResponsibleRegistryRecordsInput = {
   names?: Prisma.DepartmentNameUncheckedCreateNestedManyWithoutDepartmentInput
   assetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutDepartmentInput
   responsibleForAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutSubjectDepartmentInput
   positions?: Prisma.PositionUncheckedCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutDepartmentInput
@@ -2823,6 +3036,7 @@ export type DepartmentUpdateWithoutRegistryRecordsInput = {
   names?: Prisma.DepartmentNameUpdateManyWithoutDepartmentNestedInput
   assetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutDepartmentNestedInput
   responsibleForAssets?: Prisma.AssetUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutSubjectDepartmentNestedInput
   positions?: Prisma.PositionUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutDepartmentNestedInput
@@ -2853,6 +3067,7 @@ export type DepartmentUncheckedUpdateWithoutRegistryRecordsInput = {
   names?: Prisma.DepartmentNameUncheckedUpdateManyWithoutDepartmentNestedInput
   assetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutDepartmentNestedInput
   responsibleForAssets?: Prisma.AssetUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutSubjectDepartmentNestedInput
   positions?: Prisma.PositionUncheckedUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUncheckedUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutDepartmentNestedInput
@@ -2894,6 +3109,7 @@ export type DepartmentUpdateWithoutResponsibleRegistryRecordsInput = {
   names?: Prisma.DepartmentNameUpdateManyWithoutDepartmentNestedInput
   assetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutDepartmentNestedInput
   responsibleForAssets?: Prisma.AssetUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutSubjectDepartmentNestedInput
   positions?: Prisma.PositionUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutDepartmentNestedInput
@@ -2924,6 +3140,7 @@ export type DepartmentUncheckedUpdateWithoutResponsibleRegistryRecordsInput = {
   names?: Prisma.DepartmentNameUncheckedUpdateManyWithoutDepartmentNestedInput
   assetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutDepartmentNestedInput
   responsibleForAssets?: Prisma.AssetUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutSubjectDepartmentNestedInput
   positions?: Prisma.PositionUncheckedUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUncheckedUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutDepartmentNestedInput
@@ -2954,6 +3171,7 @@ export type DepartmentCreateWithoutInventoryItemsInput = {
   names?: Prisma.DepartmentNameCreateNestedManyWithoutDepartmentInput
   assetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutDepartmentInput
   responsibleForAssets?: Prisma.AssetCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutSubjectDepartmentInput
   positions?: Prisma.PositionCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutDepartmentInput
@@ -2984,6 +3202,7 @@ export type DepartmentUncheckedCreateWithoutInventoryItemsInput = {
   names?: Prisma.DepartmentNameUncheckedCreateNestedManyWithoutDepartmentInput
   assetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutDepartmentInput
   responsibleForAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutSubjectDepartmentInput
   positions?: Prisma.PositionUncheckedCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutDepartmentInput
@@ -3030,6 +3249,7 @@ export type DepartmentUpdateWithoutInventoryItemsInput = {
   names?: Prisma.DepartmentNameUpdateManyWithoutDepartmentNestedInput
   assetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutDepartmentNestedInput
   responsibleForAssets?: Prisma.AssetUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutSubjectDepartmentNestedInput
   positions?: Prisma.PositionUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutDepartmentNestedInput
@@ -3060,6 +3280,7 @@ export type DepartmentUncheckedUpdateWithoutInventoryItemsInput = {
   names?: Prisma.DepartmentNameUncheckedUpdateManyWithoutDepartmentNestedInput
   assetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutDepartmentNestedInput
   responsibleForAssets?: Prisma.AssetUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutSubjectDepartmentNestedInput
   positions?: Prisma.PositionUncheckedUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUncheckedUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutDepartmentNestedInput
@@ -3090,6 +3311,7 @@ export type DepartmentCreateWithoutInventoryIssuedToInput = {
   names?: Prisma.DepartmentNameCreateNestedManyWithoutDepartmentInput
   assetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutDepartmentInput
   responsibleForAssets?: Prisma.AssetCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutSubjectDepartmentInput
   positions?: Prisma.PositionCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutDepartmentInput
@@ -3120,6 +3342,7 @@ export type DepartmentUncheckedCreateWithoutInventoryIssuedToInput = {
   names?: Prisma.DepartmentNameUncheckedCreateNestedManyWithoutDepartmentInput
   assetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutDepartmentInput
   responsibleForAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutSubjectDepartmentInput
   positions?: Prisma.PositionUncheckedCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutDepartmentInput
@@ -3166,6 +3389,7 @@ export type DepartmentUpdateWithoutInventoryIssuedToInput = {
   names?: Prisma.DepartmentNameUpdateManyWithoutDepartmentNestedInput
   assetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutDepartmentNestedInput
   responsibleForAssets?: Prisma.AssetUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutSubjectDepartmentNestedInput
   positions?: Prisma.PositionUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutDepartmentNestedInput
@@ -3196,6 +3420,7 @@ export type DepartmentUncheckedUpdateWithoutInventoryIssuedToInput = {
   names?: Prisma.DepartmentNameUncheckedUpdateManyWithoutDepartmentNestedInput
   assetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutDepartmentNestedInput
   responsibleForAssets?: Prisma.AssetUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutSubjectDepartmentNestedInput
   positions?: Prisma.PositionUncheckedUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUncheckedUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutDepartmentNestedInput
@@ -3241,6 +3466,7 @@ export type DepartmentUpdateWithoutOrganizationInput = {
   names?: Prisma.DepartmentNameUpdateManyWithoutDepartmentNestedInput
   assetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutDepartmentNestedInput
   responsibleForAssets?: Prisma.AssetUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutSubjectDepartmentNestedInput
   positions?: Prisma.PositionUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutDepartmentNestedInput
@@ -3271,6 +3497,7 @@ export type DepartmentUncheckedUpdateWithoutOrganizationInput = {
   names?: Prisma.DepartmentNameUncheckedUpdateManyWithoutDepartmentNestedInput
   assetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutDepartmentNestedInput
   responsibleForAssets?: Prisma.AssetUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutSubjectDepartmentNestedInput
   positions?: Prisma.PositionUncheckedUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUncheckedUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutDepartmentNestedInput
@@ -3333,6 +3560,7 @@ export type DepartmentUpdateWithoutParentInput = {
   names?: Prisma.DepartmentNameUpdateManyWithoutDepartmentNestedInput
   assetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutDepartmentNestedInput
   responsibleForAssets?: Prisma.AssetUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutSubjectDepartmentNestedInput
   positions?: Prisma.PositionUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutDepartmentNestedInput
@@ -3363,6 +3591,7 @@ export type DepartmentUncheckedUpdateWithoutParentInput = {
   names?: Prisma.DepartmentNameUncheckedUpdateManyWithoutDepartmentNestedInput
   assetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutDepartmentNestedInput
   responsibleForAssets?: Prisma.AssetUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutSubjectDepartmentNestedInput
   positions?: Prisma.PositionUncheckedUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUncheckedUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutDepartmentNestedInput
@@ -3425,6 +3654,7 @@ export type DepartmentUpdateWithoutManagerPositionInput = {
   names?: Prisma.DepartmentNameUpdateManyWithoutDepartmentNestedInput
   assetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutDepartmentNestedInput
   responsibleForAssets?: Prisma.AssetUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutSubjectDepartmentNestedInput
   positions?: Prisma.PositionUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutDepartmentNestedInput
@@ -3455,6 +3685,7 @@ export type DepartmentUncheckedUpdateWithoutManagerPositionInput = {
   names?: Prisma.DepartmentNameUncheckedUpdateManyWithoutDepartmentNestedInput
   assetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutDepartmentNestedInput
   responsibleForAssets?: Prisma.AssetUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutSubjectDepartmentNestedInput
   positions?: Prisma.PositionUncheckedUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUncheckedUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutDepartmentNestedInput
@@ -3493,6 +3724,7 @@ export type DepartmentCountOutputType = {
   names: number
   assetRoles: number
   responsibleForAssets: number
+  assetAccessGrants: number
   positions: number
   subDepartmentPositions: number
   employees: number
@@ -3510,6 +3742,7 @@ export type DepartmentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extens
   names?: boolean | DepartmentCountOutputTypeCountNamesArgs
   assetRoles?: boolean | DepartmentCountOutputTypeCountAssetRolesArgs
   responsibleForAssets?: boolean | DepartmentCountOutputTypeCountResponsibleForAssetsArgs
+  assetAccessGrants?: boolean | DepartmentCountOutputTypeCountAssetAccessGrantsArgs
   positions?: boolean | DepartmentCountOutputTypeCountPositionsArgs
   subDepartmentPositions?: boolean | DepartmentCountOutputTypeCountSubDepartmentPositionsArgs
   employees?: boolean | DepartmentCountOutputTypeCountEmployeesArgs
@@ -3558,6 +3791,13 @@ export type DepartmentCountOutputTypeCountAssetRolesArgs<ExtArgs extends runtime
  */
 export type DepartmentCountOutputTypeCountResponsibleForAssetsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.AssetWhereInput
+}
+
+/**
+ * DepartmentCountOutputType without action
+ */
+export type DepartmentCountOutputTypeCountAssetAccessGrantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AssetAccessGrantWhereInput
 }
 
 /**
@@ -3653,6 +3893,7 @@ export type DepartmentSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   names?: boolean | Prisma.Department$namesArgs<ExtArgs>
   assetRoles?: boolean | Prisma.Department$assetRolesArgs<ExtArgs>
   responsibleForAssets?: boolean | Prisma.Department$responsibleForAssetsArgs<ExtArgs>
+  assetAccessGrants?: boolean | Prisma.Department$assetAccessGrantsArgs<ExtArgs>
   positions?: boolean | Prisma.Department$positionsArgs<ExtArgs>
   subDepartmentPositions?: boolean | Prisma.Department$subDepartmentPositionsArgs<ExtArgs>
   employees?: boolean | Prisma.Department$employeesArgs<ExtArgs>
@@ -3732,6 +3973,7 @@ export type DepartmentInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   names?: boolean | Prisma.Department$namesArgs<ExtArgs>
   assetRoles?: boolean | Prisma.Department$assetRolesArgs<ExtArgs>
   responsibleForAssets?: boolean | Prisma.Department$responsibleForAssetsArgs<ExtArgs>
+  assetAccessGrants?: boolean | Prisma.Department$assetAccessGrantsArgs<ExtArgs>
   positions?: boolean | Prisma.Department$positionsArgs<ExtArgs>
   subDepartmentPositions?: boolean | Prisma.Department$subDepartmentPositionsArgs<ExtArgs>
   employees?: boolean | Prisma.Department$employeesArgs<ExtArgs>
@@ -3765,6 +4007,7 @@ export type $DepartmentPayload<ExtArgs extends runtime.Types.Extensions.Internal
     names: Prisma.$DepartmentNamePayload<ExtArgs>[]
     assetRoles: Prisma.$DepartmentAssetRolePayload<ExtArgs>[]
     responsibleForAssets: Prisma.$AssetPayload<ExtArgs>[]
+    assetAccessGrants: Prisma.$AssetAccessGrantPayload<ExtArgs>[]
     positions: Prisma.$PositionPayload<ExtArgs>[]
     subDepartmentPositions: Prisma.$PositionPayload<ExtArgs>[]
     employees: Prisma.$EmployeePayload<ExtArgs>[]
@@ -4204,6 +4447,7 @@ export interface Prisma__DepartmentClient<T, Null = never, ExtArgs extends runti
   names<T extends Prisma.Department$namesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$namesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DepartmentNamePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assetRoles<T extends Prisma.Department$assetRolesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$assetRolesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DepartmentAssetRolePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   responsibleForAssets<T extends Prisma.Department$responsibleForAssetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$responsibleForAssetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assetAccessGrants<T extends Prisma.Department$assetAccessGrantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$assetAccessGrantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetAccessGrantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   positions<T extends Prisma.Department$positionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$positionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PositionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   subDepartmentPositions<T extends Prisma.Department$subDepartmentPositionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$subDepartmentPositionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PositionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   employees<T extends Prisma.Department$employeesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$employeesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -4789,6 +5033,30 @@ export type Department$responsibleForAssetsArgs<ExtArgs extends runtime.Types.Ex
   take?: number
   skip?: number
   distinct?: Prisma.AssetScalarFieldEnum | Prisma.AssetScalarFieldEnum[]
+}
+
+/**
+ * Department.assetAccessGrants
+ */
+export type Department$assetAccessGrantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AssetAccessGrant
+   */
+  select?: Prisma.AssetAccessGrantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AssetAccessGrant
+   */
+  omit?: Prisma.AssetAccessGrantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AssetAccessGrantInclude<ExtArgs> | null
+  where?: Prisma.AssetAccessGrantWhereInput
+  orderBy?: Prisma.AssetAccessGrantOrderByWithRelationInput | Prisma.AssetAccessGrantOrderByWithRelationInput[]
+  cursor?: Prisma.AssetAccessGrantWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AssetAccessGrantScalarFieldEnum | Prisma.AssetAccessGrantScalarFieldEnum[]
 }
 
 /**

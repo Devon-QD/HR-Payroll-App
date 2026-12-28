@@ -21,13 +21,15 @@ import {
   payloadToFormData,
 } from "@/src/modules/admin/lib/record-drafts";
 import { createAsset } from "@/src/modules/assets/actions/manage-asset";
-import { checkSubmittedCategoryValues } from "@/src/modules/assets/data/get-asset-categories";
-import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
+import { canApproveAssetDraft, canSubmitAssetDraft, draftAssetFacts } from "@/src/modules/assets/authz/asset-draft-access";
+import { loadAssetAudience } from "@/src/modules/assets/data/asset-audience";
+import { checkSubmittedCategoryValues, loadCategoryCatalogue } from "@/src/modules/assets/data/get-asset-categories";
+import { getAssetAccess, requireAssetActor } from "@/src/modules/assets/authz/get-asset-access";
 import { describeIdentifierMatch, findIdentifierMatches, findSerialBatchMatches } from "@/src/modules/assets/data/find-identifier-matches";
 import { batchSerialProblems, parseSerialLines } from "@/src/modules/assets/lib/serial-lines";
 import { bulkReceiveAssets } from "@/src/modules/assets/actions/pair-and-bulk";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
-import { getUserCapabilities, requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { getUserCapabilities, requireActor, type UserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { notifyWithPreferences } from "@/src/modules/communication/inbox/services/notification-preference-service";
 import { METHOD_LABEL, registrationMethod, registrationProblems } from "@/src/modules/hr/lib/registration";
@@ -71,11 +73,25 @@ function requiredFieldErrors(kind: DraftKind, payload: DraftPayload): Record<str
   return errors;
 }
 
+/** The assets team, or anyone who manages a register. */
+async function requireAssetEntry(): Promise<{ ok: true; actor: UserCapabilities } | { ok: false; message: string }> {
+  const team = await requireActor(...DRAFT_PERMISSIONS.ASSET.submit);
+  return team.ok ? team : requireAssetActor("register");
+}
+
+/** Whether this person may approve or return the entry (see draftReviewBlocker). */
+async function reviewerCan(draft: { kind: DraftKind; payload: unknown; organizationId: string }, capabilities: UserCapabilities): Promise<(code: string) => boolean> {
+  if (draft.kind !== "ASSET") return (code) => capabilities.can(code);
+  const [access, { nodes }] = await Promise.all([getAssetAccess(), loadCategoryCatalogue(draft.organizationId)]);
+  const allowed = access !== null && canApproveAssetDraft(access, draft.payload as DraftPayload, nodes);
+  return () => allowed;
+}
+
 /** Enter a new person or asset for review (or resubmit one that was returned). */
 export async function submitRecordDraft(_previous: DraftFormState, formData: FormData): Promise<DraftFormState> {
   const kind = parseKind(formData.get("draftKind"));
   if (!kind) return { status: "error", message: "Unknown draft type." };
-  const session = await requireActor(...DRAFT_PERMISSIONS[kind].submit);
+  const session = kind === "ASSET" ? await requireAssetEntry() : await requireActor(...DRAFT_PERMISSIONS[kind].submit);
   if (!session.ok) return { status: "error", message: session.message };
   const organizationId = await getSessionOrganizationId();
   if (!organizationId) return { status: "error", message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };
@@ -130,6 +146,16 @@ export async function submitRecordDraft(_previous: DraftFormState, formData: For
     const prepared = await prepareReturn(organizationId, payload);
     if (!prepared.ok) return { status: "error", message: prepared.message, fieldErrors: prepared.fieldErrors };
     payload = prepared.payload;
+  }
+
+  // Someone who manages a register adds to that register only.
+  const assetNodes = kind === "ASSET" ? (await loadCategoryCatalogue(organizationId)).nodes : [];
+  if (kind === "ASSET") {
+    const access = await getAssetAccess();
+    if (!access || !canSubmitAssetDraft(access, payload, assetNodes)) {
+      const message = "You can add assets to the registers you manage. Choose one of their categories.";
+      return { status: "error", message, fieldErrors: { categoryDefinitionId: message } };
+    }
   }
 
   const title = draftTitle(kind, payload);
@@ -193,10 +219,13 @@ export async function submitRecordDraft(_previous: DraftFormState, formData: For
   }).catch((error: unknown) => (error instanceof Error ? error : new Error("The draft could not be saved.")));
   if (draft instanceof Error) return { status: "error", message: draft.message };
 
-  const approvers = await findUsersWithPermission(organizationId, DRAFT_PERMISSIONS[kind].approve);
+  const approvers: { id: string }[] = await findUsersWithPermission(organizationId, DRAFT_PERMISSIONS[kind].approve);
+  if (kind === "ASSET" && !isBulkReceiveDraft(payload)) {
+    approvers.push(...(await loadAssetAudience(organizationId))("register", draftAssetFacts(payload, assetNodes)));
+  }
   await notifyWithPreferences({
     type: kind === "EMPLOYEE" ? "profile_changes" : "reminders",
-    userIds: approvers.map((user) => user.id).filter((id) => id !== session.actor.userId),
+    userIds: [...new Set(approvers.map((user) => user.id))].filter((id) => id !== session.actor.userId),
     title: kind === "EMPLOYEE" ? "New person to review" : "New asset to review",
     message: `"${title}" was entered and needs a second person to approve it.`,
     actionUrl: DRAFT_HOME[kind],
@@ -437,7 +466,7 @@ export async function approveRecordDraft(_previous: DraftFormState, formData: Fo
   if (!draft) return { status: "error", message: "We couldn't find this draft. It may have been deleted — refresh the page." };
   const blocker = draftReviewBlocker(draft, {
     userId: capabilities.userId,
-    can: (code) => capabilities.can(code),
+    can: await reviewerCan(draft, capabilities),
     onlyApprover: draft.kind === "EMPLOYEE" && draft.createdByUserId === capabilities.userId && (await isOnlyPeopleApprover(draft.organizationId, capabilities.userId)),
   });
   if (blocker) return { status: "error", message: blocker };
@@ -518,7 +547,7 @@ export async function returnRecordDraft(_previous: DraftFormState, formData: For
   if (!note) return { status: "error", message: "Say what needs fixing.", fieldErrors: { returnNote: "Required." } };
   const draft = await prisma.recordDraft.findFirst({ where: { id, organizationId: organizationId ?? "" } });
   if (!draft) return { status: "error", message: "We couldn't find this draft. It may have been deleted — refresh the page." };
-  const blocker = draftReviewBlocker(draft, { userId: capabilities.userId, can: (code) => capabilities.can(code) });
+  const blocker = draftReviewBlocker(draft, { userId: capabilities.userId, can: await reviewerCan(draft, capabilities) });
   if (blocker) return { status: "error", message: blocker };
 
   const metadata = await getAuditRequestMetadata(formData);

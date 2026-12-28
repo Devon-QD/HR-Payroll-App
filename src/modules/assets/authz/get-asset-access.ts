@@ -11,6 +11,7 @@ import {
 } from "@/src/modules/auth/data/get-user-capabilities";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { isAssetAction, type AssetAction } from "@/src/modules/assets/authz/asset-actions";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { groupFor } from "@/src/modules/assets/lib/asset-fields";
 import {
   NO_ASSET_WHERE,
@@ -77,15 +78,52 @@ export async function loadAssetGroupIndex(organizationId: string): Promise<Asset
 }
 
 /**
+ * The department a person works in now and every one above it: access given
+ * to any of these reaches them. Empty for a leaver, a Board member or a
+ * sign-in with no employee record.
+ */
+async function departmentsReaching(
+  organizationId: string,
+  employeeId: string | null | undefined,
+  departmentParents: AssetGroupIndex["departmentParents"],
+): Promise<string[]> {
+  if (!employeeId) return [];
+  const employee = await prisma.employee.findFirst({
+    where: { id: employeeId, organizationId, ...worksHereWhere() },
+    select: { departmentId: true },
+  });
+  const chain: string[] = [];
+  let current: string | null | undefined = employee?.departmentId;
+  while (current && !chain.includes(current)) {
+    chain.push(current);
+    current = departmentParents?.get(current);
+  }
+  return chain;
+}
+
+/** Staff who work here now, on leave included but not suspended: department access follows this. */
+export function worksHereWhere() {
+  return {
+    ...staffOnlyEmployeeWhere(),
+    isArchived: false,
+    deletedAt: null,
+    employmentStatus: { in: ["ACTIVE", "ON_LEAVE"] },
+  } satisfies Prisma.EmployeeWhereInput;
+}
+
+/**
  * Active stored grants for a user: directly, through a role they hold now,
- * or through a management group they are an active member of.
+ * through a management group they are an active member of, or through the
+ * department they work in.
  */
 export async function loadStoredGrants(
   organizationId: string,
-  capabilities: Pick<UserCapabilities, "userId" | "roleCodes">,
+  capabilities: Pick<UserCapabilities, "userId" | "roleCodes" | "employeeId">,
+  departmentParents?: AssetGroupIndex["departmentParents"],
 ): Promise<AssetGrant[]> {
   const now = new Date();
   const active = activeGrantWhere(now);
+  const departmentIds = await departmentsReaching(organizationId, capabilities.employeeId, departmentParents);
   const rows = await prisma.assetAccessGrant.findMany({
     where: {
       organizationId,
@@ -114,6 +152,9 @@ export async function loadStoredGrants(
                 members: { some: { userId: capabilities.userId, ...activeMembershipWhere(now) } },
               },
             },
+            ...(departmentIds.length > 0
+              ? [{ subjectDepartmentId: { in: departmentIds }, subjectDepartment: { isActive: true } }]
+              : []),
           ],
         },
         // A delegated grant lapses with its parent.
@@ -124,6 +165,7 @@ export async function loadStoredGrants(
       id: true,
       userId: true,
       roleId: true,
+      subjectDepartmentId: true,
       actions: true,
       organisationWide: true,
       categoryCodes: true,
@@ -135,7 +177,13 @@ export async function loadStoredGrants(
 
   return rows.map((row) => ({
     id: row.id,
-    source: row.userId ? ("user" as const) : row.roleId ? ("role" as const) : ("group" as const),
+    source: row.userId
+      ? ("user" as const)
+      : row.roleId
+        ? ("role" as const)
+        : row.subjectDepartmentId
+          ? ("department" as const)
+          : ("group" as const),
     actions: row.actions.filter(isAssetAction),
     organisationWide: row.organisationWide,
     categoryCodes: row.categoryCodes,
@@ -151,10 +199,8 @@ async function loadAssetAccess(): Promise<AssetAccess | null> {
     getSessionOrganizationId(),
   ]);
   if (!capabilities || !organizationId) return null;
-  const [stored, groups] = await Promise.all([
-    loadStoredGrants(organizationId, capabilities),
-    loadAssetGroupIndex(organizationId),
-  ]);
+  const groups = await loadAssetGroupIndex(organizationId);
+  const stored = await loadStoredGrants(organizationId, capabilities, groups.departmentParents);
   return buildAssetAccess({
     capabilities,
     organizationId,
@@ -233,9 +279,12 @@ export async function assetWhereFor(action: AssetAction): Promise<Prisma.AssetWh
 
 /** Client-only nav marker for users who see assets through scoped grants. */
 export const SCOPED_ASSET_NAV_PERMISSION = "assets.scoped_view";
+/** Client-only marker: may add assets to a register they manage (shows New asset). */
+export const SCOPED_ASSET_REGISTER_PERMISSION = "assets.scoped_register";
 
 export async function getScopedAssetNavPermissions(): Promise<string[]> {
   if (!(await isFeatureEnabled("assets"))) return [];
   const access = await getAssetAccess();
-  return access?.can("view") ? [SCOPED_ASSET_NAV_PERMISSION] : [];
+  if (!access?.can("view")) return [];
+  return [SCOPED_ASSET_NAV_PERMISSION, ...(access.can("register") ? [SCOPED_ASSET_REGISTER_PERMISSION] : [])];
 }

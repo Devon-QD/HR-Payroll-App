@@ -77,9 +77,12 @@ const EMPTY_METRICS: AssetAttentionMetrics = {
 /**
  * Real register attention counts for the Assets hub and operational home.
  * Org-scoped; archived assets excluded. No placeholder numbers.
+ * `register` narrows the counts to one register.
  */
 export const getAssetAttentionMetrics = cache(
-  async function getAssetAttentionMetrics(): Promise<AssetAttentionMetrics> {
+  async function getAssetAttentionMetrics(
+    register: Prisma.AssetWhereInput | null = null,
+  ): Promise<AssetAttentionMetrics> {
     const organizationId = await getSessionOrganizationId();
     if (!organizationId) {
       return EMPTY_METRICS;
@@ -91,7 +94,7 @@ export const getAssetAttentionMetrics = cache(
     const base = {
       organizationId,
       archivedAt: null,
-      AND: [scope],
+      AND: register ? [scope, register] : [scope],
     } satisfies Prisma.AssetWhereInput;
 
     const today = new Date();
@@ -199,7 +202,9 @@ const EMPTY_SUMMARY: AssetRegisterSummary = {
  * Separate from attention metrics so the home dashboard query stays unchanged.
  */
 export const getAssetRegisterSummary = cache(
-  async function getAssetRegisterSummary(): Promise<AssetRegisterSummary> {
+  async function getAssetRegisterSummary(
+    register: Prisma.AssetWhereInput | null = null,
+  ): Promise<AssetRegisterSummary> {
     const organizationId = await getSessionOrganizationId();
     if (!organizationId) {
       return EMPTY_SUMMARY;
@@ -211,7 +216,7 @@ export const getAssetRegisterSummary = cache(
     const base = {
       organizationId,
       archivedAt: null,
-      AND: [scope],
+      AND: register ? [scope, register] : [scope],
     } satisfies Prisma.AssetWhereInput;
 
     const today = new Date();

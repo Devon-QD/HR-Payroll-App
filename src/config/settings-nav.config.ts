@@ -672,9 +672,9 @@ export const settingsGroups: readonly SettingsGroup[] = [
         allOf: ["identity.role.manage"],
       },
       {
-        label: "Asset access",
+        label: "Who manages what",
         description:
-          "Give a person or role access to some asset categories or locations only.",
+          "Give each asset register, such as ICT, furniture or vehicles, to a department or named people.",
         href: "/assets/access",
         icon: ShieldCheck,
         anyOf: ASSETS_MANAGE,

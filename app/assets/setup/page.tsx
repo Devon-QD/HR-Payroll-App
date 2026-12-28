@@ -142,11 +142,11 @@ export default async function AssetSetupPage({
           <AddMemberForm groupId={pickedGroup.id} users={setup.users} />
         ) : null}
         <p className="text-xs text-muted-foreground">
-          Being in a group gives no access on its own. Give access to a group&apos;s members on the{" "}
+          Each group is a register of its own. Being in it gives no access: choose who looks after it on{" "}
           <Link href="/assets/access" className="underline">
-            Access
-          </Link>{" "}
-          page.
+            Who manages what
+          </Link>
+          .
         </p>
       </section>
       <section className="space-y-1">
@@ -317,7 +317,7 @@ export default async function AssetSetupPage({
         <section className="mt-6 space-y-3 rounded-xl border border-dashed border-border p-5" data-testid="asset-setup-suggested">
           <p className="text-sm text-muted-foreground">
             {empty
-              ? "Nothing is set up yet, so registration uses the built-in categories. Start with the suggested set, then adjust it: the groups (ICT, Furniture & Office Equipment, Facilities, Fleet, Health & Safety) and the categories a typical office has, such as Laptops, Printers, Copiers and multifunction machines, Desks and Air conditioners."
+              ? "Nothing is set up yet, so registration uses the built-in categories. Start with the suggested set, then adjust it: the groups (ICT, Furniture & Appliances, Facilities, Fleet, Health & Safety) and the categories a typical office has, such as Laptops, Printers, Copiers and multifunction machines, Desks and Air conditioners."
               : `${missingSuggested} suggested categor${missingSuggested === 1 ? "y is" : "ies are"} not added yet, such as the usual office kinds (Printers, Copiers and multifunction machines, Desks …). Adding them never changes a category you have.`}{" "}
             Anything else you need, add with Add category.
           </p>

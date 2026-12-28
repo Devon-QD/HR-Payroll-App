@@ -20,7 +20,7 @@ import type { AssetCategory, Prisma } from "@/generated/prisma/client";
 
 import type { AssetAction } from "@/src/modules/assets/authz/asset-actions";
 
-export type AssetGrantSource = "permission" | "user" | "role" | "group";
+export type AssetGrantSource = "permission" | "user" | "role" | "group" | "department";
 
 export type AssetGrant = {
   /** Row id, or `permission:<code>` for grants derived from role permissions. */
@@ -219,8 +219,41 @@ export function hasUnrestrictedGrantFor(
   return grantsForAction(grants, action).some(grantIsUnrestricted);
 }
 
+/** Filter for "in no group": the assets no register holds yet. */
+export function noGroupWhere(index: AssetGroupIndex): Prisma.AssetWhereInput {
+  const grouped = [...index.definitionGroups].filter(([, groupId]) => groupId !== null).map(([id]) => id);
+  const legacy = [...index.legacyCategoryGroups]
+    .filter(([code, groupId]) => groupId !== null && isKnownCategoryCode(code))
+    .map(([code]) => code as AssetCategory);
+  return {
+    OR: [
+      { AND: [{ categoryDefinitionId: { not: null } }, { categoryDefinitionId: { notIn: grouped } }] },
+      { categoryDefinitionId: null, category: { notIn: legacy } },
+    ],
+  };
+}
+
+/**
+ * True when the action could be allowed on an asset in this category
+ * somewhere: decides which categories a form offers. Location and department
+ * are checked when it is saved.
+ */
+export function couldActInCategory(
+  grants: readonly AssetGrant[],
+  action: AssetAction,
+  category: { category: string; categoryDefinitionId: string | null },
+  index: AssetGroupIndex = EMPTY_GROUP_INDEX,
+): boolean {
+  return grantsForAction(grants, action).some((grant) => {
+    if (grant.categoryCodes.length > 0 && !grant.categoryCodes.includes(category.category)) return false;
+    if (grant.managementGroupIds.length === 0) return true;
+    const groupId = effectiveGroupId({ ...category, locationId: null, responsibleDepartmentId: null }, index);
+    return groupId !== null && grant.managementGroupIds.includes(groupId);
+  });
+}
+
 /** Filter for "the asset's effective group is one of these" (see AssetGroupIndex). */
-function groupWhere(
+export function groupWhere(
   groupIds: readonly string[],
   index: AssetGroupIndex,
 ): Prisma.AssetWhereInput | null {

@@ -30,9 +30,10 @@ test("tabs and counts, then an asset opens over the list and closes", async ({ p
   for (const label of ["All", "Assigned", "Available", "In repair", "Overdue loans", "Needs attention"]) {
     await expect(counts.getByRole("link", { name: new RegExp(`^${label} \\d+$`) })).toBeVisible();
   }
-  // Core columns; holder and location share "Held by"; warranty and the last count share a column.
-  const header = (name: string) => page.getByRole("columnheader", { name, exact: true }).filter({ visible: true });
-  for (const name of ["Asset", "Held by", "Status", "Warranty / count"]) {
+  // Core columns; holder and location share "Held by"; the last count shares a column with the
+  // register (once registers are set up) or the warranty.
+  const header = (name: string | RegExp) => page.getByRole("columnheader", { name, exact: true }).filter({ visible: true });
+  for (const name of ["Asset", "Held by", "Status", /^(Register|Warranty) \/ count$/]) {
     await expect(header(name).first()).toBeVisible();
   }
   await expect(header("Holder")).toHaveCount(0);
@@ -79,7 +80,7 @@ test("tabs and counts, then an asset opens over the list and closes", async ({ p
   expect(listBox!.x + listBox!.width).toBeLessThanOrEqual(panelBox!.x + 1);
   await expect(header("Department")).toHaveCount(0);
   // The four core columns stay while docked, all inside the list (no sideways scroll needed).
-  for (const name of ["Asset", "Held by", "Status", "Warranty / count"]) {
+  for (const name of ["Asset", "Held by", "Status", /^(Register|Warranty) \/ count$/]) {
     const box = await header(name).first().boundingBox();
     expect(box, `${name} column`).not.toBeNull();
     expect(box!.x + box!.width, `${name} column fits beside the panel`).toBeLessThanOrEqual(panelBox!.x + 1);

@@ -147,6 +147,8 @@ export type ShellServerNav = {
     sections: { key: string; label: string; href: string }[];
     setup: { key: string; label: string; href: string }[];
     canSubmitDrafts: boolean;
+    /** Several at once: the assets team only, not a register's managers. */
+    canBulkReceive?: boolean;
     canFindByTag: boolean;
     /** False when the viewer sees stock only, not the asset register. */
     hasAssets?: boolean;
@@ -726,7 +728,7 @@ export const APP_MODULES: readonly AppModuleDefinition[] = [
       const assets = pick([
         hasAssets && link("assets-register", "Asset register", "/assets", Boxes),
         hasAssets && verification && link("assets-verification", "Verification", verification.href, PackageCheck),
-        hasAssets && nav.canSubmitDrafts && link("assets-receive", "Bulk receive", "/assets/receive", PackagePlus),
+        hasAssets && nav.canBulkReceive && link("assets-receive", "Bulk receive", "/assets/receive", PackagePlus),
         hasAssets && nav.canSubmitDrafts && link("assets-drafts", "Drafts", "/assets/drafts", FilePlus2),
       ]);
       const inventory = pick([

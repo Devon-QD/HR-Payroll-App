@@ -91,7 +91,7 @@ export function draftReviewBlocker(
 ): string | null {
   if (draft.status !== "SUBMITTED") return "This draft isn't waiting for review.";
   if (!reviewer.can(DRAFT_PERMISSIONS[draft.kind].approve)) {
-    return draft.kind === "EMPLOYEE" ? "Only HR can approve new people." : "Only asset managers can approve new assets.";
+    return draft.kind === "EMPLOYEE" ? "Only HR can approve new people." : "Only people who manage this register can approve new assets in it.";
   }
   // The first people on a new install: there is nobody else to ask yet.
   if (draft.kind === "EMPLOYEE" && reviewer.onlyApprover) return null;

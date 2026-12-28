@@ -28,7 +28,7 @@ import { getAssetSetAside, listStarters } from "@/src/modules/assets/data/get-se
 import { AssetConsumablesCard } from "@/src/modules/inventory/components/asset-consumables-card";
 import { getInventoryAccess } from "@/src/modules/inventory/data/inventory-access";
 import { getAssetConsumableSpend, listAssetConsumables } from "@/src/modules/inventory/data/get-fits";
-import { DRAFT_PERMISSIONS } from "@/src/modules/admin/lib/record-drafts";
+import { entersAnyAsset } from "@/src/modules/assets/authz/asset-draft-access";
 import { SameModelCard } from "@/src/modules/assets/components/same-model-card";
 import { listSameModel } from "@/src/modules/assets/data/get-same-model";
 import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
@@ -67,7 +67,7 @@ export default async function AssetDetailPage({
   const initialSection = resolveAssetDetailSection(query.section ?? query.tab);
 
   const organizationId = await getSessionOrganizationId();
-  const [asset, documents, comments] = await Promise.all([
+  const [asset, allDocuments, comments] = await Promise.all([
     getAssetById(id),
     getAssetDocuments(id),
     organizationId
@@ -85,6 +85,9 @@ export default async function AssetDetailPage({
 
   // Management controls follow this asset's scope; each action re-checks.
   const canManage = access.canOn("edit", asset);
+  // What it cost is for those allowed to see it: repair costs and receipts too.
+  const showsCost = access.canOn("view_cost", asset);
+  const documents = showsCost ? allDocuments : allDocuments.filter((row) => row.kind !== "RECEIPT");
   const [options, pairableChildren, categoryDisplay, departments, verification, history, classificationOptions, inventory, keptFor, starters, maintenance, supplierNames] = await Promise.all([
     canManage ? getAssetAssignOptions() : Promise.resolve(null),
     canManage ? getPairableChildAssets(id) : Promise.resolve([]),
@@ -104,12 +107,12 @@ export default async function AssetDetailPage({
     ),
     getAssetSetAside(access.organizationId, asset.id),
     access.canOn("assign", asset) && asset.status === "AVAILABLE" ? listStarters(access.organizationId) : Promise.resolve([]),
-    getAssetMaintenance(access.organizationId, asset.id, asset.currencyCode, todayIsoDate()),
+    getAssetMaintenance(access.organizationId, asset.id, asset.currencyCode, todayIsoDate(), showsCost),
     canManage ? listSupplierNames(access.organizationId) : Promise.resolve([]),
   ]);
   // Every machine of this model, where each is and the stock issued to it.
   const sameModel = await listSameModel(access, asset, inventory ? { showsCost: inventory.access.can("inventory.cost.view") } : null);
-  const canAddAssets = access.capabilities.canAny(...DRAFT_PERMISSIONS.ASSET.submit);
+  const canAddAssets = entersAnyAsset(access) || access.canOn("register", asset);
   const responsibleDepartment = asset.responsibleDepartmentId
     ? {
         id: asset.responsibleDepartmentId,
@@ -153,7 +156,7 @@ export default async function AssetDetailPage({
               canIssue={inventory.access.can("inventory.issue")}
               canManage={inventory.access.can("inventory.items.manage")}
               spend={inventory.spend}
-              maintenanceTotal={maintenance.total}
+              maintenanceTotal={maintenance.total ?? 0}
               purchase={{
                 amount: asset.purchaseCostCertainty === "CONFIRMED_ZERO" ? 0 : asset.purchaseCost !== null ? Number(asset.purchaseCost.toString()) : null,
                 currency: asset.currencyCode,

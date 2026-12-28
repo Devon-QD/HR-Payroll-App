@@ -75,6 +75,9 @@ export type RegistrationCategory = {
   id: string;
   name: string;
   depth: number;
+  code: string;
+  groupId: string | null;
+  groupCode: string | null;
   groupName: string | null;
   legacyCategory: AssetCategoryValue;
   fields: FieldDefinition[];
@@ -88,25 +91,37 @@ export async function getRegistrationCategories(
   organizationId: string,
   /** The asset's current category, offered even if since retired. */
   keepCategoryId: string | null = null,
+  /** Leaves out categories this person may not add to. */
+  mayUse: (category: { category: string; categoryDefinitionId: string }) => boolean = () => true,
 ): Promise<RegistrationCategory[]> {
   const [catalogue, groups] = await Promise.all([
     loadCategoryCatalogue(organizationId),
     prisma.assetManagementGroup.findMany({
       where: { organizationId },
-      select: { id: true, name: true },
+      select: { id: true, code: true, name: true },
     }),
   ]);
-  const groupName = new Map(groups.map((g) => [g.id, g.name]));
+  const groupById = new Map(groups.map((g) => [g.id, g]));
   const offered = catalogue.nodes.filter((node) => node.isActive || node.id === keepCategoryId);
   // Nothing active: registration keeps the built-in list.
   if (!offered.some((node) => node.isActive)) return [];
-  return categoryTreeOrder(offered).map((node) => {
+  const codeById = new Map(catalogue.nodes.map((node) => [node.id, node.code]));
+  const usable = categoryTreeOrder(offered).filter(
+    (node) =>
+      node.id === keepCategoryId ||
+      mayUse({ category: legacyCategoryFor(node.id, catalogue.nodes), categoryDefinitionId: node.id }),
+  );
+  return usable.map((node) => {
     const groupId = groupFor(node.id, catalogue.nodes);
+    const group = groupId ? groupById.get(groupId) : undefined;
     return {
       id: node.id,
       name: node.name,
       depth: node.depth,
-      groupName: groupId ? (groupName.get(groupId) ?? null) : null,
+      code: codeById.get(node.id) ?? "",
+      groupId,
+      groupCode: group?.code ?? null,
+      groupName: group?.name ?? null,
       legacyCategory: legacyCategoryFor(node.id, catalogue.nodes),
       fields: effectiveFields(node.id, catalogue.nodes, catalogue.fields),
     };

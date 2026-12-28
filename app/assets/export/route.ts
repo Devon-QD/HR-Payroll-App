@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 
 import { getAssetRegisterExportRows } from "@/src/modules/assets/data/get-assets";
 import { checkAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
+import { getAssetRegisters } from "@/src/modules/assets/data/get-asset-registers";
 import { resolveRegisterTreeFilters } from "@/src/modules/assets/data/register-tree-filters";
 import {
   labelAssetEnum,
@@ -82,6 +83,8 @@ export async function GET(request: NextRequest) {
     department: searchParams.get("department") ?? undefined,
   });
 
+  const registers = await getAssetRegisters(access.access, searchParams.get("register") ?? undefined);
+
   // Picked rows ("Export selected"); capped, and still limited to the export scope.
   const ids = [...new Set(searchParams.getAll("id"))].filter((id) => /^[a-z0-9]{10,40}$/.test(id)).slice(0, 500);
   const rows = await getAssetRegisterExportRows({
@@ -95,13 +98,14 @@ export async function GET(request: NextRequest) {
     overdueLoansOnly: searchParams.get("loan") === "overdue",
     attentionRequiredOnly: searchParams.get("attention") === "required",
     ...tree.filters,
+    register: registers.where,
   });
 
   return reportXlsxResponse({
     fileNameBase: `asset-register-${todayIsoDate()}`,
     tables: [
       {
-        title: "Asset register",
+        title: registers.current ? `${registers.current.name} register` : "Asset register",
         metadata: [{ label: "Assets", value: String(rows.length) }],
         groups: {
           assetNumber: "Asset",

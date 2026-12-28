@@ -12,6 +12,7 @@ import { ClearLinks } from "@/src/core/dashboard/dashboard-spotlight";
 import { DecideButton, DecisionQueue } from "@/src/core/dashboard/decision-queue";
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
 import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
+import { canSubmitAssetDrafts } from "@/src/modules/assets/authz/asset-draft-access";
 import { AssetSectionTabs } from "@/src/modules/assets/components/asset-section-tabs";
 import { getAssetOverview, getStockOverview } from "@/src/modules/assets/data/get-resource-overview";
 import { ASSETS_SHELL_SIZE } from "@/src/modules/assets/lib/assets-shell";
@@ -95,7 +96,7 @@ export default async function ResourceOverviewPage() {
                 Receive
               </Button>
             ) : null}
-            {capabilities.can("assets.manage") ? (
+            {assetAccess && canSubmitAssetDrafts(assetAccess) ? (
               <Button variant="outline" nativeButton={false} render={<Link href="/assets/new" />}>
                 Register an asset
               </Button>

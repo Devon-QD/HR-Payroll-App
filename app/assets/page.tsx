@@ -29,6 +29,12 @@ import { getClassificationCounts } from "@/src/modules/assets/data/get-classific
 import { resolveRegisterTreeFilters } from "@/src/modules/assets/data/register-tree-filters";
 import { sinceLabel, trendHint } from "@/src/modules/assets/lib/asset-trend";
 import { getAssetMonthBaseline } from "@/src/modules/assets/services/asset-count-snapshot";
+import { AssetRegisterSwitcher } from "@/src/modules/assets/components/asset-register-switcher";
+import { getAssetRegisters, NO_REGISTER } from "@/src/modules/assets/data/get-asset-registers";
+import { effectiveGroupId } from "@/src/modules/assets/authz/asset-scope";
+import { canSubmitAssetDrafts, entersAnyAsset } from "@/src/modules/assets/authz/asset-draft-access";
+import { registerLead } from "@/src/modules/assets/lib/asset-registers";
+import { registerIcon } from "@/src/modules/assets/lib/register-icon";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { AssetRegisterDirectory } from "@/src/modules/assets/components/asset-register-directory";
 import { AssetRegisterWorkspace } from "@/src/modules/assets/components/asset-register-workspace";
@@ -75,6 +81,8 @@ type SearchParams = Promise<{
   location?: string;
   /** Responsible department id (with its sub-departments), or "none". */
   department?: string;
+  /** Asset register (management group id), or "none"; empty = every one the viewer may see. */
+  register?: string;
 }>;
 
 function parseWarrantyFilter(value: string | undefined): {
@@ -103,11 +111,12 @@ export default async function AssetsPage({
 }: {
   searchParams: SearchParams;
 }) {
-  const [access, params, attention, summary] = await Promise.all([
-    requireAssetAccess("view"),
-    searchParams,
-    getAssetAttentionMetrics(),
-    getAssetRegisterSummary(),
+  const [access, params] = await Promise.all([requireAssetAccess("view"), searchParams]);
+  const registers = await getAssetRegisters(access, params.register);
+  const register = registers.current;
+  const [attention, summary] = await Promise.all([
+    getAssetAttentionMetrics(registers.where),
+    getAssetRegisterSummary(registers.where),
   ]);
   const status = parseAssetStatus(params.status);
   const assetType = parseAssetType(params.assetType);
@@ -121,7 +130,8 @@ export default async function AssetsPage({
     access.can("edit") ? getClassificationCounts(access) : Promise.resolve(null),
   ]);
 
-  const data = await getAssetRegister({
+  const loaded = await getAssetRegister({
+    register: registers.where,
     query: params.query,
     status,
     assetType,
@@ -133,6 +143,20 @@ export default async function AssetsPage({
     ...tree.filters,
     page,
   });
+  // Which register each asset is in: shown when they are listed together, and used for the row icon.
+  const tabById = new Map(registers.tabs.map((tab) => [tab.id, tab]));
+  const data = {
+    ...loaded,
+    rows: loaded.rows.map((row) => {
+      const tab = tabById.get(
+        effectiveGroupId(
+          { category: row.category, categoryDefinitionId: row.categoryDefinitionId ?? null, locationId: null, responsibleDepartmentId: null },
+          access.groups,
+        ) ?? "",
+      );
+      return { ...row, register: tab ? { code: tab.code, name: tab.name } : null };
+    }),
+  };
   const preview = params.asset ? await getAssetPreview(params.asset) : null;
   // Return or move in the panel uses the asset page's own assign form.
   const custodyOptions = preview && access.can("edit") ? await getAssetAssignOptions() : null;
@@ -141,14 +165,16 @@ export default async function AssetsPage({
   // The snapshot is organisation-wide, so a trend against it would reveal
   // totals outside a scoped viewer's access: only whole-register viewers get it.
   const baseline =
-    organizationId && access.canEverywhere("view")
+    organizationId && access.canEverywhere("view") && !register
       ? await getAssetMonthBaseline(organizationId)
       : null;
   const since = baseline ? sinceLabel(baseline.takenAt) : null;
   const trend = (current: number, key: "total" | "assigned" | "available" | "inRepair" | "overdueLoans") =>
     trendHint(current, baseline?.[key], since) ?? undefined;
 
+  const registerParam = register?.id;
   const exportQuery = new URLSearchParams();
+  if (registerParam) exportQuery.set("register", registerParam);
   if (params.query) exportQuery.set("query", params.query);
   if (params.status) exportQuery.set("status", params.status);
   if (params.assetType) exportQuery.set("assetType", params.assetType);
@@ -161,10 +187,9 @@ export default async function AssetsPage({
   if (params.department) exportQuery.set("department", params.department);
   const exportHref = `/assets/export${exportQuery.toString() ? `?${exportQuery}` : ""}`;
 
-  // New / bulk receive still go through the intake-draft path (assets.manage).
-  const canManage = access.capabilities.can("assets.manage");
+  const canAdd = canSubmitAssetDrafts(access);
   // Every other destination is a tab now (AssetSectionTabs).
-  const addItems = canManage
+  const addItems = entersAnyAsset(access)
     ? [{ key: "bulk-receive", label: "Bulk receive (several at once)", href: "/assets/receive" }]
     : [];
   if (access.can("assign")) addItems.push({ key: "deploy", label: "Deploy from store (several at once)", href: "/assets/deploy" });
@@ -180,9 +205,10 @@ export default async function AssetsPage({
     categoryId: params.categoryId,
     location: params.location,
     department: params.department,
+    register: registerParam,
   };
 
-  const tileQuery = { query: params.query };
+  const tileQuery = { query: params.query, register: registerParam };
   // The list's own query string, so opening / closing the panel keeps filters and page.
   const keep = new URLSearchParams();
   for (const [key, value] of Object.entries({ ...listFilters, page: params.page })) {
@@ -199,7 +225,20 @@ export default async function AssetsPage({
     !params.location &&
     !params.department &&
     !attentionRequiredOnly;
-  const filterOptions = tree.options;
+  const newHref = registerParam && registerParam !== NO_REGISTER ? `/assets/new?register=${encodeURIComponent(registerParam)}` : "/assets/new";
+  // An open register offers its own categories only.
+  const filterOptions =
+    register && tree.options.categories
+      ? {
+          ...tree.options,
+          categories: tree.options.categories.filter((option) =>
+            register.id === NO_REGISTER
+              ? option.value === "none" || !access.groups.definitionGroups.get(option.value)
+              : access.groups.definitionGroups.get(option.value) === register.id,
+          ),
+        }
+      : tree.options;
+  const exportLabel = register ? "Export this register" : "Export";
   const reviewParts = [
     toClassify && toClassify.category > 0
       ? `${toClassify.category} asset${toClassify.category === 1 ? " has" : "s have"} no category`
@@ -220,9 +259,15 @@ export default async function AssetsPage({
   return (
     <PageShell size={ASSETS_SHELL_SIZE}>
       <PageHeader
-        title="Asset register"
-        description="Company equipment, who holds it and where it is."
-        icon={Package}
+        title={register?.name ?? "Asset register"}
+        description={
+          register
+            ? (register.description ?? "Who holds each asset and where it is.")
+            : registers.seesAll || registers.tabs.length === 0
+              ? "Company equipment, who holds it and where it is."
+              : "The registers you look after."
+        }
+        icon={register ? registerIcon(register.code) : Package}
         actions={
           <div className={ASSETS_HEADER_ACTIONS_SLOT_CLASS}>
             <PageActionsEnd>
@@ -238,11 +283,11 @@ export default async function AssetsPage({
               </Button>
               <Button variant="outline" className="hidden sm:inline-flex" nativeButton={false} render={<Link href={exportHref} />}>
                 <Download />
-                Export
+                {exportLabel}
               </Button>
-              {canManage ? (
+              {canAdd ? (
                 <span className="inline-flex items-center">
-                  <Button nativeButton={false} render={<Link href="/assets/new" />}>
+                  <Button nativeButton={false} render={<Link href={newHref} />}>
                     <Plus />
                     New asset
                   </Button>
@@ -258,6 +303,11 @@ export default async function AssetsPage({
         }
       />
       <AssetSectionTabs access={access} current="register" />
+      <AssetRegisterSwitcher
+        tabs={registers.tabs}
+        currentId={registerParam ?? null}
+        allLabel={registers.seesAll ? "Everything" : "All mine"}
+      />
 
       {reviewParts.length > 0 ? (
         <PageAlert severity="warning" title={`${reviewParts.join("; ")}.`} data-testid="asset-review-banner">
@@ -283,19 +333,22 @@ export default async function AssetsPage({
               loan: params.loan,
               attention: attentionRequiredOnly ? "required" : undefined,
               ...tree.applied,
+              register: registerParam,
               page: params.page,
             }}
             filterOptions={filterOptions}
+            lastColumn={register ? registerLead(register.code) : registers.tabs.length > 0 ? "register" : "warranty"}
+            showTypeFilter={!register || registerLead(register.code) === "warranty"}
             previewQuery={keep.toString()}
             selectedId={preview?.id ?? null}
             bulk={{ canExport: access.can("export"), canDelete: canDeleteAssets(access.capabilities) }}
             empty={
               summary.totalCount === 0 && !params.query ? (
                 <HubEmptyState
-                  message={canManage ? "No assets yet. Add the first with New asset." : "No assets have been added yet."}
+                  message={canAdd ? "No assets yet. Add the first with New asset." : "No assets have been added yet."}
                   action={
-                    canManage ? (
-                      <Button nativeButton={false} render={<Link href="/assets/new" />}>
+                    canAdd ? (
+                      <Button nativeButton={false} render={<Link href={newHref} />}>
                         <Plus />
                         New asset
                       </Button>

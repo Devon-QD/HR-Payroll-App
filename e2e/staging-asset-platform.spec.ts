@@ -12,6 +12,8 @@ const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
 const APPROVER = process.env.E2E_ASSET_APPROVER_EMAIL ?? "";
 const EMPLOYEE = process.env.E2E_EMPLOYEE_EMAIL ?? "";
 const PASSWORD = process.env.E2E_PASSWORD ?? "";
+/** Staging copies production, where the group may have its older name. */
+const FURNITURE = /Furniture & (Office Equipment|Appliances)/;
 const SHOTS = process.env.E2E_BASELINE_DIR ?? "";
 
 test.skip(
@@ -70,7 +72,7 @@ test("setup: starter set, then a required field on Computer equipment", async ({
   await page.goto("/assets/setup");
   await page.getByRole("button", { name: "Add suggested groups and categories" }).click();
   const groups = page.getByTestId("asset-group-list");
-  await expect(groups.getByText("Furniture & Office Equipment").first()).toBeVisible({ timeout: 15_000 });
+  await expect(groups.getByText(FURNITURE).first()).toBeVisible({ timeout: 15_000 });
   for (const name of ["ICT", "Facilities", "Fleet", "Health & Safety"]) {
     await expect(groups.getByText(name, { exact: true })).toBeVisible();
   }
@@ -164,10 +166,12 @@ test("category-aware registration: draft, approval, details on the asset page", 
 test("a Furniture-group grant opens Assets for an employee but shows no ICT asset; revoke removes it", async ({ page, browser }) => {
   await signIn(page, ADMIN);
   await page.goto("/assets/access");
+  // The detailed form sits folded under the register cards.
+  await page.getByTestId("asset-access-other").filter({ visible: true }).first().locator("summary").click();
   const form = page.getByTestId("asset-access-form").filter({ visible: true });
   await selectByText(page, '[data-testid="asset-access-form"] select[name="userId"]', EMPLOYEE);
   await form.locator('input[name="actions"][value="view"]').check();
-  await form.locator("label").filter({ hasText: "Furniture & Office Equipment" }).locator('input[name="managementGroupIds"]').check();
+  await form.locator("label").filter({ hasText: FURNITURE }).locator('input[name="managementGroupIds"]').check();
   await form.locator('input[name="reason"]').fill("E2E scoped check");
   await form.getByRole("button", { name: "Give access" }).click();
   await expect(page.getByText("Access given.").first()).toBeVisible({ timeout: 15_000 });
@@ -186,11 +190,11 @@ test("a Furniture-group grant opens Assets for an employee but shows no ICT asse
 
   // Revoke as admin; the employee loses the screen again.
   await page.reload();
-  const row = page.locator("tr").filter({ hasText: "Furniture & Office Equipment" }).first();
+  const row = page.locator("tr").filter({ hasText: FURNITURE }).first();
   await row.locator('input[name="reason"]').fill("E2E done");
   await row.getByRole("button", { name: "Revoke" }).click();
   // The row's form goes once it is revoked, so the status is the confirmation.
-  await expect(page.locator("tr").filter({ hasText: "Furniture & Office Equipment" }).first()).toContainText("Revoked", {
+  await expect(page.locator("tr").filter({ hasText: FURNITURE }).first()).toContainText("Revoked", {
     timeout: 15_000,
   });
   await expectAssetsRefused(emp);

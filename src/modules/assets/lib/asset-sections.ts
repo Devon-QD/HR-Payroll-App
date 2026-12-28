@@ -26,7 +26,7 @@ export function assetSetupLinks(access: AssetNavAccess): AssetNavLink<AssetSetup
       ? { key: "lists" as const, label: "Usage and ownership", href: "/assets/setup/lists" }
       : null,
     access.canEverywhere("manage_permissions")
-      ? { key: "access" as const, label: "Access", href: "/assets/access" }
+      ? { key: "access" as const, label: "Who manages what", href: "/assets/access" }
       : null,
     access.can("edit")
       ? { key: "classify" as const, label: "Classify records", href: "/assets/setup/classify" }

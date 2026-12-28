@@ -46,8 +46,8 @@ const ALLOWED_UNSCOPED: Record<string, string> = {
   "src/modules/assets/lib/asset-kit.ts": "In-transaction helper; callers check every kit child is in scope first.",
   "src/modules/assets/lib/employee-open-custody.ts": "Clearance obligation count (offboarding must see every open item).",
   "src/modules/assets/services/asset-count-snapshot.ts": "Background job (no session); organisation totals, shown only to whole-register viewers.",
-  "src/modules/assets/services/notify-asset-loan-overdue.ts": "Background job notifying organisation-wide permission holders.",
-  "src/modules/assets/services/notify-asset-warranty-expiry.ts": "Background job notifying organisation-wide permission holders.",
+  "src/modules/assets/services/notify-asset-loan-overdue.ts": "Background job; each alert goes to the assets team and to people whose access covers that asset.",
+  "src/modules/assets/services/notify-asset-warranty-expiry.ts": "Background job; each alert goes to the assets team and to people whose access covers that asset.",
   "src/modules/assets/services/notify-board-asset-returns.ts": "Background job notifying organisation-wide permission holders.",
   "src/modules/inventory/data/get-movements.ts":
     "Inventory issue form: lists asset numbers and descriptions only, so stock (toner, parts) can be issued to any of the organisation's machines; gated by inventory.issue.",

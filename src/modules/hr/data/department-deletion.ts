@@ -57,7 +57,12 @@ export async function loadDepartmentDeletion(organizationId: string, departmentI
     prisma.policy.count({ where: { organizationId, departmentId: department.id } }),
     prisma.registryAction.count({ where: { organizationId, ownerDepartmentId: department.id } }),
     prisma.registryReferenceType.count({ where: { organizationId, issuingDepartmentIds: { has: department.id } } }),
-    prisma.assetAccessGrant.count({ where: { organizationId, departmentIds: { has: department.id } } }),
+    prisma.assetAccessGrant.count({
+      where: {
+        organizationId,
+        OR: [{ departmentIds: { has: department.id } }, { subjectDepartmentId: department.id, revokedAt: null }],
+      },
+    }),
     // One position at a time, so a big department does not flood the database.
     inSequence(department.positions, async (position) => {
         const [counts, anyAssignmentCount, currentAssignmentCount, reportingOverrideCount, appraisalCount, governanceLinkCount, outsideReports] =

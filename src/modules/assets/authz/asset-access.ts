@@ -12,6 +12,7 @@ import {
   assetScopeWhere,
   canActOnAsset,
   canMoveAsset,
+  couldActInCategory,
   compileAssetScope,
   hasAnyGrantFor,
   hasUnrestrictedGrantFor,
@@ -36,6 +37,8 @@ export type AssetAccess = {
   /** Prisma filter to AND into any asset query for the action. */
   where: (action: AssetAction) => Prisma.AssetWhereInput;
   canOn: (action: AssetAction, asset: AssetScopeFacts) => boolean;
+  /** The action could be allowed on an asset in this category (which categories a form offers). */
+  canInCategory: (action: AssetAction, category: { category: string; categoryDefinitionId: string | null }) => boolean;
   canMove: (action: AssetAction, before: AssetScopeFacts, after: AssetScopeFacts) => boolean;
 };
 
@@ -80,6 +83,7 @@ export function buildAssetAccess(input: {
     scope,
     where: (action) => assetScopeWhere(scope(action)),
     canOn: (action, asset) => canActOnAsset(grants, action, asset, groups),
+    canInCategory: (action, category) => couldActInCategory(grants, action, category, groups),
     canMove: (action, before, after) => canMoveAsset(grants, action, before, after, groups),
   };
 }

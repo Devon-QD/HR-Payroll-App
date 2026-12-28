@@ -5,7 +5,7 @@ import {
   daysPastDue,
   startOfUtcDay,
 } from "@/src/modules/assets/lib/asset-loan";
-import { resolveRecipientsByPermissions } from "@/src/modules/notifications/lib/resolve-notification-recipients";
+import { assetAlertRecipients, assetScopeSelect } from "@/src/modules/assets/services/asset-alert-recipients";
 import { createSystemNotification } from "@/src/modules/notifications/services/create-system-notification";
 
 export type AssetLoanOverdueReminderResult = {
@@ -15,7 +15,8 @@ export type AssetLoanOverdueReminderResult = {
 };
 
 /**
- * Notifies assets.manage / assets.view holders when an open assignment’s
+ * Notifies assets.manage / assets.view holders, and whoever manages the
+ * asset's register, when an open assignment’s
  * expectedReturnAt is past today. Dedupes per assignment within 7 days.
  *
  * Reads AssetAssignment.expectedReturnAt (open rows only) — same field hub
@@ -41,6 +42,7 @@ export async function notifyAssetLoanOverdueReminders(): Promise<AssetLoanOverdu
           assetNumber: true,
           manufacturer: true,
           modelName: true,
+          ...assetScopeSelect,
         },
       },
       employee: {
@@ -57,21 +59,7 @@ export async function notifyAssetLoanOverdueReminders(): Promise<AssetLoanOverdu
     },
   });
 
-  const recipientsByOrg = new Map<
-    string,
-    Awaited<ReturnType<typeof resolveRecipientsByPermissions>>
-  >();
-
-  async function managersForOrg(organizationId: string) {
-    const cached = recipientsByOrg.get(organizationId);
-    if (cached) return cached;
-    const recipients = await resolveRecipientsByPermissions(organizationId, [
-      "assets.manage",
-      "assets.view",
-    ]);
-    recipientsByOrg.set(organizationId, recipients);
-    return recipients;
-  }
+  const recipientsFor = assetAlertRecipients(["assets.manage", "assets.view"]);
 
   let notified = 0;
   let skipped = 0;
@@ -83,7 +71,7 @@ export async function notifyAssetLoanOverdueReminders(): Promise<AssetLoanOverdu
       continue;
     }
 
-    const recipients = await managersForOrg(loan.organizationId);
+    const recipients = await recipientsFor(loan.organizationId, loan.asset);
     if (recipients.length === 0) {
       skipped += 1;
       continue;

@@ -12,6 +12,7 @@ import {
   loadAssetGroupIndex,
 } from "@/src/modules/assets/authz/get-asset-access";
 import { isAssetAction } from "@/src/modules/assets/authz/asset-actions";
+import { revokeGrantTree } from "@/src/modules/assets/services/revoke-grant-tree";
 import { validateAssetGrantInput } from "@/src/modules/assets/authz/asset-grant-input";
 
 export type AssetGrantFormState = {
@@ -73,6 +74,7 @@ export async function createAssetAccessGrant(
   const actorUserId = access.capabilities.userId;
   const organizationId = access.organizationId;
 
+  // Departments are given access on the registers (save-register-access.ts).
   const kindRaw = text(formData, "subjectKind");
   const subjectKind = kindRaw === "role" ? "role" : kindRaw === "group" ? "group" : "user";
   const subjectId = text(
@@ -272,6 +274,7 @@ export async function revokeAssetAccessGrant(
       userId: true,
       roleId: true,
       memberGroupId: true,
+      subjectDepartmentId: true,
       actions: true,
       categoryCodes: true,
       locationIds: true,
@@ -293,21 +296,7 @@ export async function revokeAssetAccessGrant(
   const audit = await getAuditRequestMetadata(formData);
   const now = new Date();
   const revoked = await prisma.$transaction(async (tx) => {
-    // Walk the delegation tree so no child outlives its parent.
-    const ids: string[] = [];
-    let frontier = [target.id];
-    while (frontier.length > 0) {
-      ids.push(...frontier);
-      const children = await tx.assetAccessGrant.findMany({
-        where: { delegatedFromGrantId: { in: frontier }, revokedAt: null },
-        select: { id: true },
-      });
-      frontier = children.map((child) => child.id).filter((id) => !ids.includes(id));
-    }
-    await tx.assetAccessGrant.updateMany({
-      where: { id: { in: ids }, revokedAt: null },
-      data: { revokedAt: now, revokedByUserId: actorUserId, revokeReason: reason },
-    });
+    const ids = await revokeGrantTree(tx, [target.id], { at: now, byUserId: actorUserId, reason });
     await tx.auditEvent.createMany({
       data: ids.map((id) => ({
         userId: actorUserId,
@@ -324,6 +313,7 @@ export async function revokeAssetAccessGrant(
                 userId: target.userId,
                 roleId: target.roleId,
                 memberGroupId: target.memberGroupId,
+                subjectDepartmentId: target.subjectDepartmentId,
                 actions: target.actions,
                 organisationWide: target.organisationWide,
                 categoryCodes: target.categoryCodes,

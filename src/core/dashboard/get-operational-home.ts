@@ -19,12 +19,13 @@ import { lastReminderDays, type ExpiringDocument } from "@/src/modules/hr/data/g
 import { asksSomething } from "@/src/modules/hr/lib/lifecycle-task-rules";
 import { cache } from "react";
 
-import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import { listMaintenanceDue } from "@/src/modules/assets/data/get-maintenance";
 import { prisma } from "@/lib/prisma";
 import { noticesWaitingOn } from "@/src/modules/governance/data/absence-notices";
 import { governedLeaveIds } from "@/src/modules/governance/data/my-tasks";
 import { getLastAccessReview } from "@/src/modules/admin/data/get-access-review";
+import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
+import { countAssetDraftsToApprove } from "@/src/modules/assets/data/asset-drafts";
 import { countWaitingDrafts } from "@/src/modules/admin/data/get-record-drafts";
 import { isReviewDue } from "@/src/modules/admin/lib/access-review";
 import type { Prisma } from "@/generated/prisma/client";
@@ -447,7 +448,10 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
       if (!organizationId) return;
       const [employee, asset] = await Promise.all([
         capabilities.can("people.manage") ? countWaitingDrafts(organizationId, "EMPLOYEE", user.id) : 0,
-        capabilities.can("assets.manage") ? countWaitingDrafts(organizationId, "ASSET", user.id) : 0,
+        isFeatureEnabled("assets").then(async (on) => {
+          const access = on ? await getAssetAccess() : null;
+          return access ? countAssetDraftsToApprove(access) : 0;
+        }),
       ]);
       draftsWaiting.employee = employee;
       draftsWaiting.asset = asset;

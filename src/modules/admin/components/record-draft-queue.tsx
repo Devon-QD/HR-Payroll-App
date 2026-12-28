@@ -212,7 +212,7 @@ function WaitingRow({ row, canApprove, approvesOwn, viewerUserId }: { row: Draft
         ) : null}
         <Details row={row} />
       </div>
-      <ReviewActions row={row} canApprove={canApprove} approvesOwn={approvesOwn} viewerUserId={viewerUserId} />
+      <ReviewActions row={row} canApprove={row.canApprove ?? canApprove} approvesOwn={approvesOwn} viewerUserId={viewerUserId} />
     </li>
   );
 }

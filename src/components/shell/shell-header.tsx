@@ -76,7 +76,7 @@ export function ShellHeader() {
       ? { href: "/messages/r/new?desk=HR&category=CONFIDENTIAL_GRIEVANCE", label: "Raise a grievance", icon: Scale }
       : null,
     can("payroll.manage") ? { href: "/payroll/runs/new", label: "New pay period", icon: Wallet } : null,
-    can("assets.manage") ? { href: "/assets/new", label: "New asset", icon: PackagePlus } : null,
+    canAny("assets.manage", "assets.scoped_register") ? { href: "/assets/new", label: "New asset", icon: PackagePlus } : null,
     chrome.registry.enabled && can("registry.generate")
       ? { href: "/registry/new", label: "Generate reference", icon: BookMarked }
       : null,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Save } from "lucide-react";
 import { toast } from "sonner";
@@ -42,6 +42,7 @@ import {
   labelAssetEnum,
   type AssetTypeValue,
 } from "@/src/modules/assets/lib/asset-enums";
+import { suggestedAssetType } from "@/src/modules/assets/lib/asset-registers";
 import { isAssetDisposalStatus } from "@/src/modules/assets/lib/asset-loan";
 import { pageShellClassName } from "@/src/components/layout/page-shell";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
@@ -155,10 +156,16 @@ export function AssetForm({
     MOBILITY: asset?.mobilityClassificationId ?? "",
     OWNERSHIP: asset?.ownershipClassificationId ?? "",
   }));
+  // The types are all ICT equipment: a register of anything else has no use for them.
+  const usesType = (category: RegistrationCategory) => category.groupCode === null || category.groupCode === "ICT";
+  const showType = Boolean(asset && asset.assetType !== "OTHER") || !useDefinitions || (selectedCategory ? usesType(selectedCategory) : categories.some(usesType));
+  const typeChosen = useRef(false);
   const changeCategory = (nextId: string) => {
     setCategoryId(nextId);
     // A new asset takes the category's defaults; an existing one keeps its values.
     if (asset) return;
+    const next = categories.find((category) => category.id === nextId);
+    if (next && !typeChosen.current) setAssetType(suggestedAssetType(next.code));
     const defaults = categoryDefaults[nextId];
     if (!defaults) return;
     setClassification((current) => {
@@ -273,22 +280,29 @@ export function AssetForm({
         <div className="grid min-w-0 gap-6">
           <EntryModeSwitch mode={mode} onChange={setMode} hiddenFilled={hiddenFilled} />
           <FormSection id="asset-identity" title="Identity">
-            <label className="grid gap-1.5 text-sm">
-              <span className="font-medium">Type</span>
-              <select
-                name="assetType"
-                required
-                value={assetType}
-                onChange={(event) => setAssetType(event.target.value as AssetTypeValue)}
-                className={selectClass}
-              >
-                {ASSET_TYPES.map((value) => (
-                  <option key={value} value={value}>
-                    {labelAssetEnum(value)}
-                  </option>
-                ))}
-              </select>
-            </label>
+            {showType ? (
+              <label className="grid gap-1.5 text-sm">
+                <span className="font-medium">Type</span>
+                <select
+                  name="assetType"
+                  required
+                  value={assetType}
+                  onChange={(event) => {
+                    typeChosen.current = true;
+                    setAssetType(event.target.value as AssetTypeValue);
+                  }}
+                  className={selectClass}
+                >
+                  {ASSET_TYPES.map((value) => (
+                    <option key={value} value={value}>
+                      {labelAssetEnum(value)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <input type="hidden" name="assetType" value="OTHER" />
+            )}
 
             <ModelNameFields
               options={modelNames}

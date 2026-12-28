@@ -42,6 +42,8 @@ export async function GET(
       assetId,
       organizationId: user.organizationId,
       asset: { AND: [{ archivedAt: null }, access.where("view")] },
+      // A receipt says what the asset cost.
+      OR: [{ kind: { not: "RECEIPT" } }, { asset: access.where("view_cost") }],
     },
     select: {
       storedFile: {
