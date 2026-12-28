@@ -117,8 +117,9 @@ test("Furniture goes to a department: someone in it sees, adds and nothing else"
   await emp.goto("/assets/new");
   const form = shown(emp, "asset-form");
   const category = form.locator('select[name="categoryDefinitionId"]');
+  // The page streams: wait for the list before reading it.
+  await expect(category.locator("option", { hasText: "Office chairs" })).toHaveCount(1, { timeout: 15_000 });
   const offered = (await category.locator("option").allTextContents()).map((text) => text.trim());
-  expect(offered).toContain("Office chairs");
   expect(offered).not.toContain("Laptops");
   await expect(form.locator('select[name="assetType"]')).toHaveCount(0);
   await expect(async () => {

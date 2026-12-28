@@ -9,7 +9,7 @@ import { EmptyState } from "@/src/components/app/states/states";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { formatDisplayDate } from "@/src/lib/format";
-import { ENFORCED_ASSET_ACTIONS } from "@/src/modules/assets/authz/asset-actions";
+import { describeAssetActions, ENFORCED_ASSET_ACTIONS } from "@/src/modules/assets/authz/asset-actions";
 import { RegisterAccessBoard } from "@/src/modules/assets/components/register-access-board";
 import { getRegisterAccess } from "@/src/modules/assets/data/get-register-access";
 import { AssetSectionTabs, AssetSetupTabs } from "@/src/modules/assets/components/asset-section-tabs";
@@ -23,6 +23,7 @@ import {
   listAssetGrants,
   type AssetGrantRow,
 } from "@/src/modules/assets/data/get-asset-grants";
+import { REGISTER_LEVEL_LABELS, registerLevelOf } from "@/src/modules/assets/lib/asset-registers";
 import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
 import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 
@@ -131,7 +132,10 @@ export default async function AssetAccessPage() {
             {
               id: "actions",
               header: "May",
-              cell: (row) => row.actions.join(", "),
+              cell: (row) => {
+                const level = registerLevelOf(row.actions);
+                return level ? REGISTER_LEVEL_LABELS[level] : describeAssetActions(row.actions);
+              },
             },
             {
               id: "scope",

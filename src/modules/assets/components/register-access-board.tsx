@@ -57,7 +57,7 @@ function RegisterCard({ register, onChange }: { register: RegisterAccessCard; on
         <p className="flex items-start gap-2 px-4 py-4 text-sm text-warning-ink">
           <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />
           <span>
-            <span className="font-medium">Nobody chosen yet.</span> Only people with full access can see it.
+            <span className="font-medium">Nobody chosen yet.</span> Only people who see every register can see it.
           </span>
         </p>
       ) : (
@@ -251,9 +251,9 @@ export function RegisterAccessBoard(view: RegisterAccessView) {
             <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
             <span className="min-w-0 flex-1">
               <span className="font-medium">
-                {count} {count === 1 ? "person has" : "people have"} full access through their role
-              </span>{" "}
-              and {count === 1 ? "sees" : "see"} every register whatever you choose here.{" "}
+                {count} {count === 1 ? "person already sees" : "people already see"} every register
+              </span>
+              , whatever you choose here.{" "}
               <span className="underline underline-offset-2">See who</span>
             </span>
           </summary>
@@ -261,7 +261,7 @@ export function RegisterAccessBoard(view: RegisterAccessView) {
             {view.fullAccess.map((person) => (
               <li key={person.id} className="flex justify-between gap-3">
                 <span className="min-w-0 break-words">{person.name}</span>
-                <span className="shrink-0 text-muted-foreground">{person.level === "MANAGE" ? "Manage" : "View, with cost"}</span>
+                <span className="shrink-0 text-muted-foreground">{person.may}</span>
               </li>
             ))}
           </ul>

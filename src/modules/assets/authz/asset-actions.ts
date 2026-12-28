@@ -58,6 +58,25 @@ export const ENFORCED_ASSET_ACTIONS: Readonly<Partial<Record<AssetAction, string
   manage_documents: "Upload and remove asset documents",
 };
 
+/** Short names for the list of access given. */
+const ACTION_NAMES: Readonly<Partial<Record<AssetAction, string>>> = {
+  view: "see",
+  register: "add",
+  edit: "edit",
+  assign: "give out and take back",
+  transfer: "move between people",
+  view_cost: "see cost",
+  edit_financial: "change cost",
+  approve_disposal: "retire",
+  export: "export",
+  manage_documents: "manage documents",
+};
+
+export function describeAssetActions(actions: readonly string[]): string {
+  const text = actions.map((action) => (isAssetAction(action) && ACTION_NAMES[action]) || action.replaceAll("_", " ")).join(", ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 /** Read-only actions; everything else changes data. */
 export const READ_ONLY_ASSET_ACTIONS: ReadonlySet<AssetAction> = new Set([
   "view",

@@ -7,7 +7,7 @@ import { activeGrantWhere } from "@/src/modules/assets/authz/get-asset-access";
 import { usersInDepartments } from "@/src/modules/assets/data/asset-audience";
 import { getAssetRegisters, NO_REGISTER } from "@/src/modules/assets/data/get-asset-registers";
 import { getDepartmentOptions, loadDepartmentNodes } from "@/src/modules/assets/data/get-departments";
-import { type RegisterLevel, simpleRegisterGrant } from "@/src/modules/assets/lib/asset-registers";
+import { registerLevelOf, type RegisterLevel, simpleRegisterGrant } from "@/src/modules/assets/lib/asset-registers";
 import { departmentPathLabel } from "@/src/modules/assets/lib/department-tree";
 import { findUsersWithPermission } from "@/src/modules/hr/data/find-users-with-permission";
 import { staffOnlyUserWhere } from "@/src/modules/hr/lib/staff-only";
@@ -39,14 +39,21 @@ export type RegisterAccessView = {
   registers: RegisterAccessCard[];
   departments: RegisterSubjectOption[];
   people: RegisterSubjectOption[];
-  /** People whose role or access already covers every register. */
-  fullAccess: Array<{ id: string; name: string; level: RegisterLevel }>;
+  /** People whose role, or access to every asset, already covers every register. */
+  fullAccess: Array<{ id: string; name: string; may: string }>;
   /** Assets in no register. */
   loose: number;
 };
 
 const people = (count: number) => (count === 0 ? "Nobody with a sign-in yet" : `${count} ${count === 1 ? "person" : "people"}`);
 const fullName = (user: { firstName: string; lastName: string }) => `${user.firstName} ${user.lastName}`.trim();
+
+/** What access to every asset lets a person do, in a word or two. */
+function everywhereLabel(actions: string[]): string {
+  if (registerLevelOf(actions) === "MANAGE") return "Manage";
+  if (actions.includes("edit")) return "View and edit";
+  return actions.includes("view_cost") ? "View, with cost" : "View only";
+}
 
 /** Everything the Who manages what page shows (the page checks manage_permissions). */
 export async function getRegisterAccess(access: AssetAccess): Promise<RegisterAccessView> {
@@ -96,6 +103,7 @@ export async function getRegisterAccess(access: AssetAccess): Promise<RegisterAc
 
   const lines = new Map<string, RegisterAccessLine[]>();
   const others = new Map<string, number>();
+  const everywhere = new Map<string, string>();
   for (const grant of grants) {
     const kind = grant.userId ? "user" : grant.roleId ? "role" : grant.subjectDepartmentId ? "department" : "group";
     const simple = simpleRegisterGrant({ ...grant, subjectKind: kind });
@@ -113,15 +121,19 @@ export async function getRegisterAccess(access: AssetAccess): Promise<RegisterAc
     } else if (simple && person) {
       const line: RegisterAccessLine = { grantId: grant.id, kind: "user", ...person, level: simple.level };
       lines.set(simple.groupId, [...(lines.get(simple.groupId) ?? []), line]);
+    } else if (grant.organisationWide && person) {
+      if (grant.actions.includes("view")) everywhere.set(person.id, everywhereLabel([...grant.actions]));
     } else {
-      for (const groupId of grant.managementGroupIds) others.set(groupId, (others.get(groupId) ?? 0) + 1);
+      const covered = grant.organisationWide ? groups.map((group) => group.id) : grant.managementGroupIds;
+      for (const groupId of covered) others.set(groupId, (others.get(groupId) ?? 0) + 1);
     }
   }
 
   const count = new Map(registers.tabs.map((tab) => [tab.id, tab.count]));
-  const full = new Map<string, { id: string; name: string; level: RegisterLevel }>();
-  for (const user of viewers) full.set(user.id, { id: user.id, name: fullName(user), level: "VIEW" });
-  for (const user of managers) full.set(user.id, { id: user.id, name: fullName(user), level: "MANAGE" });
+  const full = new Map<string, { id: string; name: string; may: string }>();
+  for (const user of viewers) full.set(user.id, { id: user.id, name: fullName(user), may: "View, with cost" });
+  for (const [id, may] of everywhere) full.set(id, { id, name: personById.get(id)?.name ?? "", may });
+  for (const user of managers) full.set(user.id, { id: user.id, name: fullName(user), may: "Manage" });
 
   return {
     registers: groups.map((group) => ({
