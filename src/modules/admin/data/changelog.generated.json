@@ -1,5 +1,40 @@
 [
   {
+    "version": "v0.296.0",
+    "title": "One Registers page",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**One page to set up a register.** Assets → Setup → Who manages what now shows, for each register, what belongs to it, how each kind is tracked and who manages it. Press Change to set all of it in one panel.",
+                "children": []
+              },
+              {
+                "text": "**Equipment and supplies together.** Equipment has a record each. Supplies are counted by quantity, and you choose \"Staff just take it\" or \"Record who gets it\" for each kind.",
+                "children": []
+              },
+              {
+                "text": "**Suggestions for the gaps.** Kinds that are in no register, and paper and stationery when they are not set up, are offered at the top. Untick any you don't want, then press Use these.",
+                "children": []
+              },
+              {
+                "text": "**Less used settings** are in one list at the bottom of the page.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-29",
+    "live": false
+  },
+  {
     "version": "v0.295.0",
     "title": "One place to choose who manages what",
     "sections": [
