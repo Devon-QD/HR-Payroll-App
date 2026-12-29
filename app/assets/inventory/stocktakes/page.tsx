@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { DataTable } from "@/src/components/app/collection";
@@ -6,6 +7,7 @@ import { EmptyState } from "@/src/components/app/states/states";
 import { CalmCard } from "@/src/components/record/detail";
 import { Term } from "@/src/components/ui/term";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { formatDisplayDate } from "@/src/lib/format";
 import { isoDateInTimeZone } from "@/src/lib/today";
 import { InventoryFrame } from "@/src/modules/inventory/components/inventory-frame";
@@ -43,6 +45,13 @@ export default async function InventoryStocktakesPage() {
           <Term code="STOCKTAKE">Count what is on the shelves</Term>. Differences are explained, approved, and then the
           stock is set to the count in one movement.
         </>
+      }
+      actions={
+        canCount ? (
+          <Button nativeButton={false} render={<Link href="/assets/inventory/stocktakes/quick" />}>
+            Quick count
+          </Button>
+        ) : null
       }
     >
       {canCount ? (

@@ -14,7 +14,7 @@ export const STOCKTAKE_STATUS_LABELS: Record<StocktakeStatus, string> = {
   CANCELLED: "Cancelled",
 };
 
-export const VARIANCE_REASONS = ["MISCOUNT", "DAMAGED", "LOST", "UNRECORDED_ISSUE", "UNRECORDED_RECEIPT", "OTHER"] as const;
+export const VARIANCE_REASONS = ["MISCOUNT", "DAMAGED", "LOST", "UNRECORDED_ISSUE", "UNRECORDED_RECEIPT", "USED", "OTHER"] as const;
 export type VarianceReason = (typeof VARIANCE_REASONS)[number];
 
 export const VARIANCE_REASON_LABELS: Record<VarianceReason, string> = {
@@ -23,6 +23,7 @@ export const VARIANCE_REASON_LABELS: Record<VarianceReason, string> = {
   LOST: "Lost or missing",
   UNRECORDED_ISSUE: "Handed out without being recorded",
   UNRECORDED_RECEIPT: "Delivered without being recorded",
+  USED: "Used (staff just take it)",
   OTHER: "Other (say in the note)",
 };
 
@@ -74,7 +75,8 @@ export function submitProblems(lines: CountLine[]): string[] {
   if (uncounted) problems.push(`${uncounted} line${uncounted === 1 ? " is" : "s are"} not counted yet. Enter 0 for anything not there.`);
   const noReason = lines.filter((l) => {
     const v = variance(l);
-    return v !== null && v !== 0 && !isVarianceReason(l.reason);
+    // More than expected can't have been used up.
+    return v !== null && v !== 0 && (!isVarianceReason(l.reason) || (l.reason === "USED" && v > 0));
   }).length;
   if (noReason) problems.push(`${noReason} difference${noReason === 1 ? " needs" : "s need"} a reason.`);
   const otherWithoutNote = lines.filter((l) => l.reason === "OTHER" && variance(l) !== 0 && !l.note?.trim()).length;
@@ -82,7 +84,7 @@ export function submitProblems(lines: CountLine[]): string[] {
   return problems;
 }
 
-export type PostingLine = { lineId: string; itemId: string; locationId: string; batchId: string | null; quantity: number; direction: "add" | "remove"; reason: string | null };
+export type PostingLine = { lineId: string; itemId: string; locationId: string; batchId: string | null; quantity: number; direction: "add" | "remove"; reason: string | null; used: boolean };
 
 /** The stock changes approving the count makes: one per line that differs. */
 export function postingLines(lines: CountLine[]): PostingLine[] {
@@ -98,6 +100,7 @@ export function postingLines(lines: CountLine[]): PostingLine[] {
       quantity: Math.abs(v),
       direction: v > 0 ? "add" : "remove",
       reason: isVarianceReason(line.reason) ? VARIANCE_REASON_LABELS[line.reason] : null,
+      used: v < 0 && line.reason === "USED",
     });
   }
   return out;

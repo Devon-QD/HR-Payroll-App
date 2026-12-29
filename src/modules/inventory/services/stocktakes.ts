@@ -6,6 +6,7 @@ import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-even
 import { formatNumber } from "@/src/modules/inventory/lib/ledger-rules";
 import { fromMilli, toMilli } from "@/src/modules/inventory/lib/quantity";
 import { isVarianceReason, postingLines, scopesOverlap, staleLines, submitProblems, type CountLine } from "@/src/modules/inventory/lib/stocktakes";
+import { SELF_SERVE_RECIPIENT, selfServeCategoryIds } from "@/src/modules/inventory/lib/issue-style";
 import { isWithin, type Within } from "@/src/modules/inventory/lib/stock-registers";
 import { averageCosts } from "@/src/modules/inventory/services/costing";
 import { InventoryRefusal, postStockInTx } from "@/src/modules/inventory/services/stock-engine";
@@ -305,6 +306,51 @@ export async function refreshStaleLines(actor: Actor, stocktakeId: string): Prom
   });
 }
 
+/**
+ * Sets stock to the count. What staff took is posted as an issue, so every
+ * report of use counts it; any other difference is a stocktake correction.
+ */
+async function postCount(
+  tx: Tx,
+  actor: Actor,
+  count: { id: string; number: string; title: string },
+  lines: CountLine[],
+  unitOf: Map<string, string>,
+  note: string | null,
+): Promise<{ transactionId: string; number: string } | null> {
+  const changes = postingLines(lines);
+  if (!changes.length) return null;
+  const costs = await averageCosts(actor.organizationId, changes.map((c) => c.itemId), tx);
+  const post = async (type: "ISSUE" | "STOCKTAKE", part: typeof changes) =>
+    part.length
+      ? postStockInTx(tx, {
+          organizationId: actor.organizationId,
+          actorUserId: actor.userId,
+          type,
+          idempotencyKey: type === "ISSUE" ? `stocktake-used:${count.id}` : `stocktake:${count.id}`,
+          reference: count.number,
+          reason: `Stocktake ${count.number}: ${count.title}`,
+          notes: note,
+          audit: actor.audit,
+          ...(type === "ISSUE" ? { recipient: { type: "OTHER" as const, text: SELF_SERVE_RECIPIENT } } : {}),
+          lines: part.map((c) => ({
+            itemId: c.itemId,
+            batchId: c.batchId,
+            fromLocationId: c.direction === "remove" ? c.locationId : null,
+            toLocationId: c.direction === "add" ? c.locationId : null,
+            enteredQuantity: c.quantity,
+            enteredUnitId: unitOf.get(c.itemId)!,
+            unitCost: costs.has(c.itemId) ? costs.get(c.itemId)!.toFixed(4) : null,
+            reason: c.reason,
+          })),
+        })
+      : null;
+  const used = await post("ISSUE", changes.filter((c) => c.used));
+  const corrected = await post("STOCKTAKE", changes.filter((c) => !c.used));
+  if (!used || !corrected) return used ?? corrected;
+  return { transactionId: corrected.transactionId, number: `${corrected.number} and ${used.number}` };
+}
+
 export async function approveStocktake(actor: Actor, stocktakeId: string, note: string | null): Promise<{ transactionId: string | null; number: string | null }> {
   return prisma.$transaction(
     async (tx) => {
@@ -322,32 +368,7 @@ export async function approveStocktake(actor: Actor, stocktakeId: string, note: 
         throw new InventoryRefusal(`Stock moved during the count for ${stale.length} line${stale.length === 1 ? "" : "s"} (${names}). Count those again first.`);
       }
 
-      const changes = postingLines(lines);
-      let posted: { transactionId: string; number: string } | null = null;
-      if (changes.length) {
-        const costs = await averageCosts(actor.organizationId, changes.map((c) => c.itemId), tx);
-        const unitOf = new Map(rows.map((r) => [r.itemId, r.item.baseUnitId]));
-        posted = await postStockInTx(tx, {
-          organizationId: actor.organizationId,
-          actorUserId: actor.userId,
-          type: "STOCKTAKE",
-          idempotencyKey: `stocktake:${stocktakeId}`,
-          reference: stocktake.number,
-          reason: `Stocktake ${stocktake.number}: ${stocktake.title}`,
-          notes: note,
-          audit: actor.audit,
-          lines: changes.map((c) => ({
-            itemId: c.itemId,
-            batchId: c.batchId,
-            fromLocationId: c.direction === "remove" ? c.locationId : null,
-            toLocationId: c.direction === "add" ? c.locationId : null,
-            enteredQuantity: c.quantity,
-            enteredUnitId: unitOf.get(c.itemId)!,
-            unitCost: costs.has(c.itemId) ? costs.get(c.itemId)!.toFixed(4) : null,
-            reason: c.reason,
-          })),
-        });
-      }
+      const posted = await postCount(tx, actor, { id: stocktakeId, number: stocktake.number, title: stocktake.title }, lines, new Map(rows.map((r) => [r.itemId, r.item.baseUnitId])), note);
       await tx.inventoryStocktake.update({
         where: { id: stocktakeId },
         data: { status: "APPROVED", decidedAt: new Date(), decidedByUserId: actor.userId, decisionNote: note, transactionId: posted?.transactionId ?? null },
@@ -358,7 +379,7 @@ export async function approveStocktake(actor: Actor, stocktakeId: string, note: 
         stocktakeId,
         "INVENTORY_STOCKTAKE_APPROVED",
         `Approved ${stocktake.number}${posted ? `; stock set to the count by ${posted.number}` : "; everything matched"}.`,
-        { number: stocktake.number, changes: changes.length, movement: posted?.number ?? null, countedBy: stocktake.submittedByUserId, selfApproved: stocktake.submittedByUserId === actor.userId },
+        { number: stocktake.number, changes: postingLines(lines).length, movement: posted?.number ?? null, countedBy: stocktake.submittedByUserId, selfApproved: stocktake.submittedByUserId === actor.userId },
       );
       return { transactionId: posted?.transactionId ?? null, number: posted?.number ?? null };
     },
@@ -372,4 +393,86 @@ export async function cancelStocktake(actor: Actor, stocktakeId: string, reason:
     await tx.inventoryStocktake.update({ where: { id: stocktakeId }, data: { status: "CANCELLED", decidedAt: new Date(), decidedByUserId: actor.userId, decisionNote: reason } });
     await audit(tx, actor, stocktakeId, "INVENTORY_STOCKTAKE_CANCELLED", `Cancelled ${stocktake.number}: ${reason}.`);
   });
+}
+
+export type QuickCountEntry = { itemId: string; seen: number; left: number };
+
+/**
+ * What is left of the things staff just take: one save, no second person.
+ * Kept as a count like any other. Fewer than before is what was used.
+ */
+export async function saveQuickCount(actor: Actor, input: { locationId: string; entries: QuickCountEntry[] }): Promise<{ id: string; number: string; counted: number; used: number; more: number }> {
+  const entries = [...new Map(input.entries.map((e) => [e.itemId, e])).values()];
+  if (entries.length === 0) throw new InventoryRefusal("Type how many are left of at least one item.");
+  if (entries.length > 500) throw new InventoryRefusal("Up to 500 items at a time.");
+  return prisma.$transaction(
+    async (tx) => {
+      const org = actor.organizationId;
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`inventory-stocktake:${org}`}))`;
+      const place = await tx.inventoryLocationSetting.findFirst({ where: { organizationId: org, locationId: input.locationId, holdsStock: true }, select: { location: { select: { name: true } } } });
+      if (!place) throw new InventoryRefusal("Choose a place that holds stock.");
+      const itemIds = entries.map((e) => e.itemId);
+      const [categories, items, open] = await Promise.all([
+        tx.inventoryCategory.findMany({ where: { organizationId: org }, select: { id: true, parentId: true, issueStyle: true } }),
+        tx.inventoryItem.findMany({
+          where: { id: { in: itemIds }, organizationId: org, status: "ACTIVE" },
+          select: { id: true, name: true, categoryId: true, baseUnitId: true, tracksBatches: true, baseUnit: { select: { name: true, allowsFraction: true } }, _count: { select: { compatibility: true } } },
+        }),
+        tx.inventoryStocktakeLine.findFirst({
+          where: { locationId: input.locationId, itemId: { in: itemIds }, stocktake: { organizationId: org, status: { in: OPEN } } },
+          select: { stocktake: { select: { number: true } } },
+        }),
+      ]);
+      if (open) throw new InventoryRefusal(`${open.stocktake.number} is still open for some of these items. Finish or cancel it first.`);
+      const selfServe = new Set(selfServeCategoryIds(categories));
+      const byId = new Map(items.map((i) => [i.id, i]));
+      const current = await currentOnHand(tx, org, itemIds.map((itemId) => ({ itemId, locationId: input.locationId })), true);
+      const lines: CountLine[] = entries.map((e) => {
+        const item = byId.get(e.itemId);
+        if (!item) throw new InventoryRefusal("We couldn't find one of these items. It may have been deleted — refresh the page.");
+        if (!isWithin(actor.within ?? null, item.categoryId)) throw new InventoryRefusal(`Your register does not look after ${item.name}.`);
+        if (!selfServe.has(item.categoryId) || item.tracksBatches || item._count.compatibility > 0) throw new InventoryRefusal(`${item.name} needs a full count. Use Start a count.`);
+        if (!Number.isInteger(e.left) || e.left < 0) throw new InventoryRefusal(`${item.name}: enter zero or more.`);
+        if (!item.baseUnit.allowsFraction && e.left % 1000 !== 0) throw new InventoryRefusal(`${item.name} is counted in whole ${item.baseUnit.name.toLowerCase()}.`);
+        const onHand = current.get(lineKey({ itemId: e.itemId, locationId: input.locationId, batchId: null })) ?? 0;
+        if (onHand !== e.seen) throw new InventoryRefusal(`Stock of ${item.name} changed while you were counting. Refresh the page and check it again.`);
+        const v = e.left - onHand;
+        return { id: e.itemId, itemId: e.itemId, locationId: input.locationId, batchId: null, expected: onHand, counted: e.left, reason: v === 0 ? null : v < 0 ? "USED" : "MISCOUNT" };
+      });
+      const number = await nextCountNumber(tx, org);
+      const title = `Quick count, ${place.location.name}`.slice(0, 120);
+      const now = new Date();
+      const stocktake = await tx.inventoryStocktake.create({
+        data: {
+          organizationId: org,
+          number,
+          title,
+          status: "APPROVED",
+          locationIds: [input.locationId],
+          startedAt: now,
+          startedByUserId: actor.userId,
+          submittedAt: now,
+          submittedByUserId: actor.userId,
+          decidedAt: now,
+          decidedByUserId: actor.userId,
+          lines: {
+            create: lines.map((l) => ({ itemId: l.itemId, locationId: l.locationId, expected: fromMilli(l.expected), counted: fromMilli(l.counted ?? 0), countedAt: now, countedByUserId: actor.userId, reason: l.reason })),
+          },
+        },
+        select: { id: true },
+      });
+      const posted = await postCount(tx, actor, { id: stocktake.id, number, title }, lines, new Map(items.map((i) => [i.id, i.baseUnitId])), null);
+      if (posted) await tx.inventoryStocktake.update({ where: { id: stocktake.id }, data: { transactionId: posted.transactionId } });
+      const changes = postingLines(lines);
+      const used = changes.filter((c) => c.used).length;
+      await audit(tx, actor, stocktake.id, "INVENTORY_QUICK_COUNT", `Quick count ${number}: ${lines.length} item${lines.length === 1 ? "" : "s"}${posted ? `; stock set to the count by ${posted.number}` : "; everything matched"}.`, {
+        number,
+        items: lines.length,
+        used,
+        movement: posted?.number ?? null,
+      });
+      return { id: stocktake.id, number, counted: lines.length, used, more: changes.length - used };
+    },
+    { timeout: 30_000, maxWait: 10_000 },
+  );
 }

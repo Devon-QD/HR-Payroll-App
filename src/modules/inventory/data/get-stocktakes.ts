@@ -3,6 +3,7 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import { locationPathLabel } from "@/src/modules/assets/lib/location-tree";
 import { listLocationTree } from "@/src/modules/inventory/data/get-inventory";
+import { selfServeCategoryIds } from "@/src/modules/inventory/lib/issue-style";
 import type { Within } from "@/src/modules/inventory/lib/stock-registers";
 import { toMilli } from "@/src/modules/inventory/lib/quantity";
 import { staleLines, summarize, type CountLine, type StocktakeStatus } from "@/src/modules/inventory/lib/stocktakes";
@@ -68,22 +69,32 @@ export async function listStocktakes(organizationId: string, within: Within = nu
 }
 
 export async function getStocktake(organizationId: string, id: string, within: Within = null) {
-  const [s, tree] = await Promise.all([
+  const [s, tree, categories] = await Promise.all([
     prisma.inventoryStocktake.findFirst({
       where: { id, organizationId, ...countWithin(within) },
       include: {
-        transaction: { select: { id: true, number: true } },
         lines: {
           include: {
-            item: { select: { id: true, name: true, sku: true, barcode: true, baseUnit: { select: { name: true, plural: true, allowsFraction: true } }, units: { select: { barcode: true } } } },
+            item: { select: { id: true, name: true, sku: true, categoryId: true, barcode: true, baseUnit: { select: { name: true, plural: true, allowsFraction: true } }, units: { select: { barcode: true } } } },
             batch: { select: { batchNumber: true, expiresOn: true } },
           },
         },
       },
     }),
     listLocationTree(organizationId),
+    prisma.inventoryCategory.findMany({ where: { organizationId }, select: { id: true, parentId: true, issueStyle: true } }),
   ]);
   if (!s) return null;
+  const selfServe = new Set(selfServeCategoryIds(categories));
+  // What was used and what was corrected are two movements.
+  const movements =
+    s.status === "APPROVED"
+      ? await prisma.inventoryTransaction.findMany({
+          where: { organizationId, idempotencyKey: { in: [`stocktake:${s.id}`, `stocktake-used:${s.id}`] } },
+          orderBy: { type: "desc" },
+          select: { id: true, number: true },
+        })
+      : [];
   const people = await names([s.startedByUserId, s.submittedByUserId, s.decidedByUserId, ...s.lines.map((l) => l.countedByUserId)]);
   const lines = s.lines
     .map((l) => ({
@@ -104,6 +115,7 @@ export async function getStocktake(organizationId: string, id: string, within: W
         barcodes: [l.item.barcode, ...l.item.units.map((u) => u.barcode)].filter((b): b is string => Boolean(b)),
         unit: { name: l.item.baseUnit.name, plural: l.item.baseUnit.plural },
         allowsFraction: l.item.baseUnit.allowsFraction,
+        selfServe: selfServe.has(l.item.categoryId),
       },
       place: locationPathLabel(l.locationId, tree),
       batch: l.batch ? { number: l.batch.batchNumber, expiresOn: l.batch.expiresOn ? l.batch.expiresOn.toISOString().slice(0, 10) : null } : null,
@@ -141,7 +153,7 @@ export async function getStocktake(organizationId: string, id: string, within: W
     decidedAt: s.decidedAt,
     decidedBy: s.decidedByUserId ? (people.get(s.decidedByUserId) ?? null) : null,
     decisionNote: s.decisionNote,
-    transaction: s.transaction,
+    movements,
     lines,
     summary: summarize(lines as CountLine[]),
     stale,

@@ -15,6 +15,7 @@ import {
 import { TRANSACTION_LABELS, isTransactionType } from "@/src/modules/inventory/lib/ledger-rules";
 import { issueTargetLabel } from "@/src/modules/inventory/lib/issue-chain";
 import { isWithin, stockRegisterOf, type Within } from "@/src/modules/inventory/lib/stock-registers";
+import { isIssueStyle, issueStyleOf, type IssueStyle } from "@/src/modules/inventory/lib/issue-style";
 
 const num = (v: { toString(): string } | null | undefined): number | null => (v === null || v === undefined ? null : Number(v.toString()));
 const num0 = (v: { toString(): string } | null | undefined): number => num(v) ?? 0;
@@ -35,6 +36,9 @@ export type CategoryRow = {
   /** The register set on this category itself, and the one that looks after it (its own or a parent's). */
   managementGroupId: string | null;
   lookedAfterBy: { id: string; name: string } | null;
+  /** How it is given out: chosen here, and what applies (its own or a parent's). */
+  issueStyle: IssueStyle | null;
+  givenOut: IssueStyle;
 };
 
 export async function listCategories(organizationId: string): Promise<CategoryRow[]> {
@@ -48,6 +52,7 @@ export async function listCategories(organizationId: string): Promise<CategoryRo
       description: true,
       isActive: true,
       managementGroupId: true,
+      issueStyle: true,
       managementGroup: { select: { id: true, name: true } },
       _count: { select: { items: true, children: true } },
     },
@@ -59,7 +64,7 @@ export async function listCategories(organizationId: string): Promise<CategoryRo
   const walk = (parentId: string | null, depth: number, prefix: string) => {
     for (const r of byParent.get(parentId) ?? []) {
       const path = prefix ? `${prefix} › ${r.name}` : r.name;
-      out.push({ id: r.id, parentId: r.parentId, name: r.name, description: r.description, isActive: r.isActive, depth, path, itemCount: r._count.items, childCount: r._count.children, managementGroupId: r.managementGroupId, lookedAfterBy: registers.get(stockRegisterOf(r.id, rows) ?? "") ?? null });
+      out.push({ id: r.id, parentId: r.parentId, name: r.name, description: r.description, isActive: r.isActive, depth, path, itemCount: r._count.items, childCount: r._count.children, managementGroupId: r.managementGroupId, lookedAfterBy: registers.get(stockRegisterOf(r.id, rows) ?? "") ?? null, issueStyle: isIssueStyle(r.issueStyle) ? r.issueStyle : null, givenOut: issueStyleOf(r.id, rows) });
       if (depth < 6) walk(r.id, depth + 1, path);
     }
   };

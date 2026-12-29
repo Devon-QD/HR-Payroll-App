@@ -8,6 +8,7 @@ import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { requireInventoryActor, type InventoryPermission } from "@/src/modules/inventory/data/inventory-access";
+import { isIssueStyle } from "@/src/modules/inventory/lib/issue-style";
 import { checked, fail, FormError, quantity, required, text, wholeNumber, type InventoryFormState } from "@/src/modules/inventory/lib/form-state";
 import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import { levelsError } from "@/src/modules/inventory/lib/levels";
@@ -118,8 +119,11 @@ export async function saveCategory(_prev: InventoryFormState, formData: FormData
         throw new FormError("Choose a register from the list.", "managementGroupId");
       }
     }
+    // Empty: the same as its parent, or recorded as today.
+    const chosenStyle = text(formData, "issueStyle", 20);
+    if (chosenStyle && !isIssueStyle(chosenStyle)) throw new FormError("Choose how it is given out from the list.", "issueStyle");
     // The description has no box on this form: one saved earlier is kept.
-    const data = { name, parentId, ...(formData.has("description") ? { description } : {}), isActive, ...(managementGroupId === undefined ? {} : { managementGroupId }) };
+    const data = { name, parentId, ...(formData.has("description") ? { description } : {}), ...(formData.has("issueStyle") ? { issueStyle: chosenStyle } : {}), isActive, ...(managementGroupId === undefined ? {} : { managementGroupId }) };
     if (id) {
       const updated = await prisma.inventoryCategory.updateMany({ where: { id, organizationId: actor.organizationId }, data });
       if (updated.count === 0) return { status: "error", message: "We couldn't find this category. It may have been deleted — refresh the page." };
