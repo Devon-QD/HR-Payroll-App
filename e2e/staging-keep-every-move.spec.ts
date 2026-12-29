@@ -42,6 +42,12 @@ test("each move shows once, with where from and who", async ({ page }) => {
   await expect(row).toBeVisible({ timeout: 20_000 });
   const id = new URL(`https://x${await row.getAttribute("href")}`).searchParams.get("asset")!;
 
+  // An earlier run may have moved it already: count from here.
+  await page.goto(`/assets/${id}?section=custody`);
+  await expect(timeline(page)).toBeVisible({ timeout: 20_000 });
+  const moves = timeline(page).getByTestId("asset-place-move");
+  const before = await moves.count();
+
   await page.goto(`/assets/${id}/edit`);
   const options = await page.locator('select[name="locationId"] option:not([value=""])').evaluateAll((all) =>
     all.map((o) => ({ value: (o as HTMLOptionElement).value, label: o.textContent?.trim() ?? "" })),
@@ -53,8 +59,7 @@ test("each move shows once, with where from and who", async ({ page }) => {
   await moveTo(page, id, (second ?? options.find((o) => o.value === now)!).value);
 
   await page.goto(`/assets/${id}?section=custody`);
-  const moves = timeline(page).getByTestId("asset-place-move");
-  await expect(moves).toHaveCount(2, { timeout: 20_000 });
+  await expect(moves).toHaveCount(before + 2, { timeout: 20_000 });
   await expect(moves.first()).toContainText(/^Moved to /);
   await expect(moves.first()).toContainText(/From .+ · by /);
   // Saving without changing the place adds nothing.
@@ -62,7 +67,7 @@ test("each move shows once, with where from and who", async ({ page }) => {
   await page.getByRole("button", { name: /^Save/ }).filter({ visible: true }).first().click();
   await page.waitForURL((url) => !url.pathname.endsWith("/edit"), { timeout: 30_000 });
   await page.goto(`/assets/${id}?section=custody`);
-  await expect(moves).toHaveCount(2);
+  await expect(moves).toHaveCount(before + 2);
   await expect(timeline(page)).toContainText("Where it has been");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/keep-every-move.png`, fullPage: true });
 
