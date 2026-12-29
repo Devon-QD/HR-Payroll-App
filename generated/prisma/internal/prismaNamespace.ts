@@ -28034,6 +28034,9 @@ export const AssetManagementGroupScalarFieldEnum = {
   description: 'description',
   isActive: 'isActive',
   sortOrder: 'sortOrder',
+  countSelfServeMonths: 'countSelfServeMonths',
+  countSuppliesMonths: 'countSuppliesMonths',
+  checkEquipmentMonths: 'checkEquipmentMonths',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
