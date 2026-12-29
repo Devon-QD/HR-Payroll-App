@@ -589,6 +589,8 @@ test("old /help and /desk links land on the same place in Messages", async ({ br
   await page.goto("/desk?desk=HR&tab=resolved");
   await page.waitForURL(/\/messages\?filter=queue&desk=HR&tab=resolved/);
   await expect(listRow(page, ticketId)).toBeVisible({ timeout: SETTLE_MS });
+  // The list opens its first row by itself; a page load started during that is cancelled.
+  await page.waitForURL(/\/messages\/r\//, { timeout: SETTLE_MS });
   await page.goto("/help");
   await page.waitForURL(/\/messages\?filter=mine/);
   await page.goto("/help/new?desk=ASSETS");
