@@ -57,30 +57,30 @@ export default async function ResourceOverviewPage() {
   const [capabilities, enabled, organizationId] = await Promise.all([getUserCapabilities(), isFeatureEnabled("assets"), getSessionOrganizationId()]);
   if (!capabilities) redirect("/login");
   if (!enabled || !organizationId) notFound();
-  const assetAccess = await getAssetAccess();
+  const [assetAccess, stockAccess] = await Promise.all([getAssetAccess(), getStockAccess()]);
   const hasAssets = Boolean(assetAccess?.can("view"));
-  const hasStock = capabilities.can("inventory.view");
+  // From a stock role, for everything; or from a register, for the stock it looks after.
+  const hasStock = stockAccess !== null;
   if (!hasAssets && !hasStock) notFound();
 
-  const canIssue = capabilities.can("inventory.issue");
-  const canReceive = capabilities.can("inventory.receive");
-  const canCount = capabilities.can("inventory.stocktake") || Boolean(assetAccess?.can("edit"));
+  const canIssue = (stockAccess?.can("inventory.issue") ?? false) || (assetAccess?.can("assign") ?? false);
+  const canReceive = stockAccess?.can("inventory.receive") ?? false;
+  const canCount = (stockAccess?.can("inventory.stocktake") ?? false) || Boolean(assetAccess?.can("edit"));
   const equipment = assetAccess !== null && entersAnyAsset(assetAccess);
   const [assets, stock, requests, requisitionTypeId, orders] = await Promise.all([
     hasAssets && assetAccess ? getAssetOverview(organizationId, assetAccess) : null,
-    hasStock ? getStockOverview(organizationId) : null,
+    stockAccess ? getStockOverview(organizationId, stockAccess.within("inventory.view")) : null,
     hasStock ? requireRequestViewer().then(listRequests) : null,
     hasStock ? getRequisitionTypeId() : null,
-    hasStock || equipment ? listOpenOrders(organizationId, { within: hasStock ? null : [], equipment }) : [],
+    hasStock || equipment ? listOpenOrders(organizationId, { within: stockAccess ? stockAccess.within("inventory.view") : [], equipment }) : [],
   ]);
 
-  const stockAccess = assetAccess ? await getStockAccess() : null;
   const cards = hasAssets && assetAccess ? await getRegisterCards(assetAccess, stockAccess, await getRegisterSupplies(stockAccess)) : [];
 
   const reorder = stock?.reorder ?? [];
   // Oldest first, as on Stock requests.
   const toDecide = (requests ?? []).filter((r) => r.waitingOnMe).reverse();
-  const toIssue = canIssue ? (requests ?? []).filter((r) => r.status === "APPROVED").reverse() : [];
+  const toIssue = (requests ?? []).filter((r) => r.status === "APPROVED" && r.handles).reverse();
   const waiting: { request: RequestRow; step: RequestStep }[] = [
     ...toDecide.map((request) => ({ request, step: "decide" as const })),
     ...toIssue.map((request) => ({ request, step: "give out" as const })),

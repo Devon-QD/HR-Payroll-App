@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
+import { maintainWhere } from "@/src/modules/assets/authz/maintain";
 import { requireAssetActor } from "@/src/modules/assets/authz/get-asset-access";
 import { getDefaultOrganizationId } from "@/src/modules/assets/data/get-assets";
 import { isMaintenanceKind } from "@/src/modules/assets/lib/maintenance";
@@ -48,16 +49,17 @@ const money = (fd: FormData, name: string) => {
   return Math.round(n * 100) / 100;
 };
 
-/** Edit access on the asset (scoped), the same as editing its details. */
-async function actorFor(formData: FormData, assetId: string | null) {
+/** Whoever may edit the asset, or was given its repairs (scoped). Removing records needs edit. A cost is taken only from someone who may see it. */
+async function actorFor(formData: FormData, assetId: string | null, remove = false) {
   if (!(await isFeatureEnabled("assets")) || !assetId) return null;
-  const gate = await requireAssetActor("edit");
+  const gate = await requireAssetActor("view");
   if (!gate.ok) return null;
   const organizationId = await getDefaultOrganizationId();
   if (!organizationId) return null;
-  const inScope = await prisma.asset.count({ where: { AND: [{ id: assetId, organizationId }, gate.access.where("edit")] } });
+  const inScope = await prisma.asset.count({ where: { AND: [{ id: assetId, organizationId }, remove ? gate.access.where("edit") : maintainWhere(gate.access)] } });
   if (inScope !== 1) return null;
-  return { organizationId, userId: gate.actor.userId, audit: await getAuditRequestMetadata(formData) };
+  const seesCost = (await prisma.asset.count({ where: { AND: [{ id: assetId, organizationId }, gate.access.where("view_cost")] } })) === 1;
+  return { organizationId, userId: gate.actor.userId, seesCost, audit: await getAuditRequestMetadata(formData) };
 }
 
 const DENIED: MaintenanceFormState = { status: "error", message: "You don't have access to change this asset. Ask an administrator if you need it." };
@@ -76,14 +78,14 @@ function failed(error: unknown, fallback: string): MaintenanceFormState {
   return { status: "error", message: fallback };
 }
 
-function visitInput(fd: FormData) {
+function visitInput(fd: FormData, seesCost: boolean) {
   const kind = fd.get("kind");
   if (!isMaintenanceKind(kind)) throw new Bad("Choose what kind of work it was.", "kind");
   return {
     kind,
     title: required(fd, "title", "what was done", 160),
     performedOn: date(fd, "performedOn", "the date it was done"),
-    cost: money(fd, "cost"),
+    cost: seesCost ? money(fd, "cost") : undefined,
     supplierName: text(fd, "supplierName", 160),
     reference: text(fd, "reference", 120),
     notes: text(fd, "notes", 2000),
@@ -108,7 +110,7 @@ export async function recordMaintenance(_s: MaintenanceFormState, fd: FormData):
   const actor = await actorFor(fd, assetId);
   if (!actor) return DENIED;
   try {
-    return done(await svc.recordVisit(actor, assetId, { ...visitInput(fd), scheduleId: text(fd, "scheduleId", 40) }), assetId);
+    return done(await svc.recordVisit(actor, assetId, { ...visitInput(fd, actor.seesCost), scheduleId: text(fd, "scheduleId", 40) }), assetId);
   } catch (e) {
     return failed(e, "It could not be recorded. Try again.");
   }
@@ -120,7 +122,7 @@ export async function updateMaintenance(_s: MaintenanceFormState, fd: FormData):
   const actor = await actorFor(fd, assetId);
   if (!actor || !assetId) return DENIED;
   try {
-    return done(await svc.editVisit(actor, id, visitInput(fd)), assetId);
+    return done(await svc.editVisit(actor, id, visitInput(fd, actor.seesCost)), assetId);
   } catch (e) {
     return failed(e, "It could not be saved. Try again.");
   }
@@ -129,7 +131,7 @@ export async function updateMaintenance(_s: MaintenanceFormState, fd: FormData):
 export async function deleteMaintenance(_s: MaintenanceFormState, fd: FormData): Promise<MaintenanceFormState> {
   const id = String(fd.get("id") ?? "");
   const assetId = await assetOfVisit(id);
-  const actor = await actorFor(fd, assetId);
+  const actor = await actorFor(fd, assetId, true);
   if (!actor || !assetId) return DENIED;
   const deletion = await assertSessionRecordDeletionAllowed();
   if (!deletion.ok) return { status: "error", message: deletion.message };
@@ -166,7 +168,7 @@ export async function updateMaintenanceSchedule(_s: MaintenanceFormState, fd: Fo
 export async function deleteMaintenanceSchedule(_s: MaintenanceFormState, fd: FormData): Promise<MaintenanceFormState> {
   const id = String(fd.get("id") ?? "");
   const assetId = await assetOfSchedule(id);
-  const actor = await actorFor(fd, assetId);
+  const actor = await actorFor(fd, assetId, true);
   if (!actor || !assetId) return DENIED;
   try {
     return done(await svc.deleteSchedule(actor, id), assetId);
@@ -184,7 +186,7 @@ function repairDetails(fd: FormData) {
   return { fault: required(fd, "fault", "what is wrong", 300), supplierName: text(fd, "supplierName", 160), reference: text(fd, "reference", 120), dueBackOn: text(fd, "dueBackOn", 10) ? date(fd, "dueBackOn", "when it is due back") : null };
 }
 
-async function repairAction(fd: FormData, work: (actor: svc.MaintenanceActor, assetId: string) => Promise<svc.MaintenanceResult>): Promise<MaintenanceFormState> {
+async function repairAction(fd: FormData, work: (actor: svc.MaintenanceActor & { seesCost: boolean }, assetId: string) => Promise<svc.MaintenanceResult>): Promise<MaintenanceFormState> {
   const assetId = String(fd.get("assetId") ?? "");
   const actor = await actorFor(fd, assetId);
   if (!actor) return DENIED;
@@ -218,7 +220,7 @@ export async function assetBackFromRepair(_s: MaintenanceFormState, fd: FormData
       result,
       backOn: notLater(date(fd, "backOn", "the day it came back"), "backOn"),
       done: text(fd, "done", 160),
-      cost: money(fd, "cost"),
+      cost: actor.seesCost ? money(fd, "cost") : null,
       condition: parseAssetCondition(text(fd, "condition", 20) ?? "") ?? null,
     });
   });

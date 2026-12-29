@@ -12,6 +12,7 @@ import { todayIsoDate } from "@/src/lib/today";
 import { WARRANTY_EXPIRING_SOON_DAYS } from "@/src/modules/assets/lib/asset-attention-rules";
 import { warrantyFilterCutoff } from "@/src/modules/assets/lib/asset-enums";
 import { getRegister } from "@/src/modules/inventory/data/get-inventory";
+import type { Within } from "@/src/modules/inventory/lib/stock-registers";
 import { STATUS_ORDER, type StockStatus } from "@/src/modules/inventory/lib/levels";
 import { utcDay, type AttentionRow } from "@/src/modules/assets/lib/resource-overview";
 
@@ -100,8 +101,8 @@ export async function getAssetOverview(organizationId: string, access: AssetAcce
   };
 }
 
-export async function getStockOverview(organizationId: string) {
-  const { rows, counts } = await getRegister(organizationId);
+export async function getStockOverview(organizationId: string, within: Within = null) {
+  const { rows, counts } = await getRegister(organizationId, {}, within);
   const needing = rows
     // What is ordered already waits under On order instead.
     .filter((r) => NEEDS_ORDER.includes(r.stock) && !r.onTheWay)

@@ -10,6 +10,7 @@ import {
   parseRegisterEntries,
   planRegisterAccess,
   REGISTER_LEVEL_ACTIONS,
+  REGISTER_LEVEL_LABELS,
   type RegisterAccessEntry,
   simpleRegisterGrant,
 } from "@/src/modules/assets/lib/asset-registers";
@@ -125,7 +126,7 @@ export async function saveRegisterAccess(input: {
           action: "ASSET_ACCESS_GRANTED",
           entityType: "AssetAccessGrant",
           entityId: created.id,
-          description: `Gave ${entry.level === "MANAGE" ? "Manage" : "View only"} access to the ${register.name} register.`,
+          description: `Gave ${REGISTER_LEVEL_LABELS[entry.level]} access to the ${register.name} register.`,
           newValues: { subjectKind: entry.kind, subjectId: entry.id, level: entry.level, actions, managementGroupIds: [registerId] },
           ...audit,
         },

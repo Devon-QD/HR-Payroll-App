@@ -117,9 +117,9 @@ export default async function StockRequestsPage() {
   const rows = await listRequests(viewer);
   if (!viewer.canAsk && !viewer.seesAll && rows.length === 0) notFound();
   const waiting = rows.filter((r) => r.waitingOnMe).reverse();
-  const toIssue = viewer.canIssue ? rows.filter((r) => r.status === "APPROVED").reverse() : [];
+  const toIssue = viewer.canIssue ? rows.filter((r) => r.status === "APPROVED" && r.handles).reverse() : [];
   const mine = rows.filter((r) => r.mine);
-  const others = viewer.seesAll ? rows.filter((r) => !r.mine && !r.waitingOnMe && !(viewer.canIssue && r.status === "APPROVED")) : [];
+  const others = viewer.seesAll ? rows.filter((r) => !r.mine && !r.waitingOnMe && !(r.handles && r.status === "APPROVED")) : [];
 
   const stock = await getRequestStock(viewer.organizationId, [...waiting, ...toIssue].map((r) => r.id));
 

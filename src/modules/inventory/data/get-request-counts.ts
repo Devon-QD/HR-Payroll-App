@@ -3,6 +3,7 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import { listGovernedTasks } from "@/src/modules/governance/data/my-tasks";
 import { itemsSummary, requestPersonName } from "@/src/modules/inventory/lib/requests";
+import type { Within } from "@/src/modules/inventory/lib/stock-registers";
 import { INVENTORY_REQUEST } from "@/src/modules/inventory/services/request-subject";
 
 /** Listed one by one on Home; any more are counted together. */
@@ -34,7 +35,7 @@ export const NO_STOCK_REQUESTS: StockRequestsWaiting = { total: 0, toIssue: 0, t
  * steps, and (inventory.issue) requests with no route to decide or approved
  * ones to give out. The person's own requests never count.
  */
-export async function getStockRequestsWaiting(viewer: { userId: string; organizationId: string; permissions: readonly string[]; canIssue: boolean }): Promise<StockRequestsWaiting> {
+export async function getStockRequestsWaiting(viewer: { userId: string; organizationId: string; permissions: readonly string[]; canIssue: boolean; /** The kinds of stock that is for; null = all. */ within: Within }): Promise<StockRequestsWaiting> {
   const tasks = (await listGovernedTasks(viewer, "mine")).filter((t) => t.subjectType === INVENTORY_REQUEST).map((t) => t.subjectId);
   if (tasks.length === 0 && !viewer.canIssue) return NO_STOCK_REQUESTS;
   const rows = await prisma.inventoryRequest.findMany({
@@ -43,7 +44,7 @@ export async function getStockRequestsWaiting(viewer: { userId: string; organiza
       OR: [
         { id: { in: tasks } },
         ...(viewer.canIssue
-          ? [{ requestedByUserId: { not: viewer.userId }, OR: [{ status: "PENDING", governed: false }, { status: "APPROVED" }] }]
+          ? [{ requestedByUserId: { not: viewer.userId }, OR: [{ status: "PENDING", governed: false }, { status: "APPROVED" }], ...(viewer.within ? { lines: { some: {}, every: { item: { categoryId: { in: [...viewer.within] } } } } } : {}) }]
           : []),
       ],
     },

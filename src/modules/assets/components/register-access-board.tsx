@@ -19,12 +19,11 @@ import { kindChanges, openKindChoice, RegisterKindsEditor, RegisterKindsList, Re
 import type { RegisterKindsView } from "@/src/modules/assets/data/get-register-kinds";
 import { saveRegisterAccess } from "@/src/modules/assets/actions/save-register-access";
 import type { RegisterAccessCard, RegisterAccessLine, RegisterAccessView, RegisterSubjectOption } from "@/src/modules/assets/data/get-register-access";
-import { alreadyCovered, REGISTER_LEVEL_HELP, REGISTER_LEVEL_LABELS, registerIsEmpty, type RegisterLevel } from "@/src/modules/assets/lib/asset-registers";
+import { alreadyCovered, REGISTER_LEVEL_HELP, REGISTER_LEVEL_LABELS, REGISTER_LEVELS, registerIsEmpty, type RegisterLevel } from "@/src/modules/assets/lib/asset-registers";
 import { RegisterIcon } from "@/src/modules/assets/lib/register-icon";
 
 type Line = Omit<RegisterAccessLine, "grantId">;
 
-const LEVELS = ["VIEW", "MANAGE"] as const;
 const selectClass = "mt-2 flex h-10 w-full rounded-md border border-input bg-transparent px-3 text-sm";
 
 function SubjectMark({ line }: { line: Line }) {
@@ -272,8 +271,8 @@ function EditList({
                 <span className="block font-medium break-words">{line.name}</span>
                 <span className="block text-xs text-muted-foreground">{line.detail}</span>
               </span>
-              <span role="group" aria-label={`Access for ${line.name}`} className="inline-flex rounded-md border border-border p-0.5">
-                {LEVELS.map((level) => (
+              <span role="group" aria-label={`Access for ${line.name}`} className="inline-flex flex-wrap rounded-md border border-border p-0.5">
+                {REGISTER_LEVELS.map((level) => (
                   <button
                     key={level}
                     type="button"
@@ -395,7 +394,7 @@ function AccessPanel({ register, view, kinds, giveTo, onClose }: { register: Reg
         />
         <CoverSection register={register} people={view.people} today={view.today} onDone={onClose} />
         <dl className="space-y-2 rounded-lg bg-muted/50 p-3 text-xs">
-          {LEVELS.map((level) => (
+          {REGISTER_LEVELS.map((level) => (
             <div key={level}>
               <dt className="font-semibold text-foreground">{REGISTER_LEVEL_LABELS[level]}</dt>
               <dd className="text-muted-foreground">{REGISTER_LEVEL_HELP[level]}</dd>

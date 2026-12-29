@@ -270,10 +270,12 @@ export const getHomePersonalChanges = requestCache(async (): Promise<HomePersona
 export const getHomeStockRequests = requestCache(async (): Promise<StockRequestsWaiting> => {
   const viewer = await getHomeViewer();
   if (!viewer?.organizationId || !(await isFeatureEnabled("assets"))) return NO_STOCK_REQUESTS;
+  const stock = await getStockAccess();
   return getStockRequestsWaiting({
     userId: viewer.capabilities.userId,
     organizationId: viewer.organizationId,
     permissions: viewer.capabilities.permissions,
-    canIssue: viewer.capabilities.can("inventory.issue"),
+    canIssue: viewer.capabilities.can("inventory.issue") || (stock?.can("inventory.issue") ?? false),
+    within: viewer.capabilities.can("inventory.issue") ? null : (stock?.within("inventory.issue") ?? []),
   }).catch(() => NO_STOCK_REQUESTS);
 });

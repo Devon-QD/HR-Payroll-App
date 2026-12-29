@@ -4,6 +4,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
+import { getStockAccess } from "@/src/modules/inventory/data/inventory-access";
 import { getRegister } from "@/src/modules/inventory/data/get-inventory";
 import { reorderIds, reorderText } from "@/src/modules/inventory/lib/reorder";
 import { getGenerateSetup } from "@/src/modules/registry/data/get-registry";
@@ -22,8 +23,9 @@ export async function getRequisitionTypeId(): Promise<string | null> {
 /** The low stock being ordered. Only for people who see stock. */
 async function reorderRows(organizationId: string, value: string | undefined) {
   const ids = reorderIds(value);
-  if (ids.length === 0 || !(await getUserCapabilities())?.can("inventory.view")) return [];
-  const { rows } = await getRegister(organizationId);
+  const access = ids.length > 0 ? await getStockAccess() : null;
+  if (!access || access.organizationId !== organizationId) return [];
+  const { rows } = await getRegister(organizationId, {}, access.within("inventory.view"));
   return rows.filter((row) => ids.includes(row.id));
 }
 

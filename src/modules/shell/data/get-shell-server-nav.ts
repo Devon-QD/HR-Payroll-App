@@ -76,7 +76,7 @@ export const getShellServerNav = cache(
                 transfer: can("inventory.transfer"),
                 stocktake: can("inventory.stocktake") || can("inventory.stocktake.approve"),
                 settings: can("inventory.settings"),
-                requests: stock?.within("inventory.view") === null,
+                requests: true,
               }
             : null,
         };

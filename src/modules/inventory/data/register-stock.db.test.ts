@@ -13,7 +13,7 @@ vi.mock("@/src/modules/auth/lib/organization-scope", () => ({ getSessionOrganiza
 vi.mock("@/src/modules/auth/data/get-user-capabilities", () => {
   const can = (code: string) => session.permissions.includes(code);
   const read = async () => ({ userId: session.userId, employeeId: null, roleCodes: [], permissions: session.permissions, can, canAny: (...codes: string[]) => codes.some(can) });
-  return { getUserCapabilities: read, requireCapability: read };
+  return { getUserCapabilities: read, requireCapability: read, requireActor: async () => ({ ok: true, actor: await read() }) };
 });
 
 describe.skipIf(!process.env.HR_TEST_DATABASE_URL)("register people and stock (database)", () => {
@@ -28,6 +28,9 @@ describe.skipIf(!process.env.HR_TEST_DATABASE_URL)("register people and stock (d
   let access: typeof import("@/src/modules/assets/data/get-register-access");
   let assetGate: typeof import("@/src/modules/assets/authz/get-asset-access");
   let setup: typeof import("@/src/modules/assets/actions/manage-asset-setup");
+  let asks: typeof import("./get-requests");
+  let requestActions: typeof import("../actions/manage-requests");
+  let service: typeof import("../services/requests");
   let t: Awaited<ReturnType<typeof ready>>;
   const idle = { status: "idle" } as never;
   const form = (values: Record<string, string>) => {
@@ -38,6 +41,7 @@ describe.skipIf(!process.env.HR_TEST_DATABASE_URL)("register people and stock (d
 
   beforeAll(async () => {
     prisma = (await import("@/lib/prisma")).prisma;
+    [asks, requestActions, service] = await Promise.all([import("./get-requests"), import("../actions/manage-requests"), import("../services/requests")]);
     [gate, stock, moves, counts, post, countActions, settings, access, assetGate, setup] = await Promise.all([
       import("./inventory-access"), import("./get-inventory"), import("./get-movements"), import("./get-stocktakes"),
       import("../actions/post-movements"), import("../actions/manage-stocktakes"), import("../actions/manage-settings"),
@@ -59,7 +63,7 @@ describe.skipIf(!process.env.HR_TEST_DATABASE_URL)("register people and stock (d
     const [cyan, handSoap] = [await item("Cyan", toner.id), await item("Hand soap", soap.id)];
     const place = await prisma.location.create({ data: { organizationId, name: `Store ${stamp}`, code: `L${stamp}`, locationType: "STORE" } as never });
     await prisma.inventoryLocationSetting.create({ data: { organizationId, locationId: place.id, holdsStock: true, isDefault: true } });
-    const user = async (level?: "VIEW" | "MANAGE") => {
+    const user = async (level?: "VIEW" | "REPAIR" | "MANAGE") => {
       const row = await prisma.user.create({ data: { organizationId, email: `s-${stamp}-${level ?? "none"}-${Math.random()}@example.test`, firstName: "St", lastName: "Ock" } as never });
       if (level) await prisma.assetAccessGrant.create({ data: { organizationId, userId: row.id, actions: [...REGISTER_LEVEL_ACTIONS[level]], managementGroupIds: [ict.id] } });
       return row.id;
@@ -221,6 +225,38 @@ describe.skipIf(!process.env.HR_TEST_DATABASE_URL)("register people and stock (d
     t.as(await t.user("MANAGE"));
     expect(await counts.getStocktake(t.organizationId, all.id, within)).toBeNull();
     expect((await countActions.decideCount(idle, form({ stocktakeId: all.id, decision: "cancel", note: "No" }))).status).toBe("error");
+  });
+
+  it("a manager sees and handles requests for their register's stock only; repairs only just looks", async () => {
+    const asker = await prisma.employee.create({ data: { organizationId: t.organizationId, employeeNumber: `Q${Date.now()}`, firstName: "As", lastName: "Ker", employmentType: "PERMANENT", hireDate: new Date("2020-01-01") } });
+    const ask = async (...items: string[]) => {
+      const made = await service.createRequest({ organizationId: t.organizationId, userId: t.admin, audit: {} as never }, { employeeId: asker.id, lines: items.map((itemId) => ({ itemId, quantity: 1000 })) });
+      if (!made.ok) throw new Error(made.message);
+      return made.requestId;
+    };
+    const manager = await t.user("MANAGE");
+    const [toner, soap, both] = [await ask(t.cyan.id), await ask(t.handSoap.id), await ask(t.cyan.id, t.handSoap.id)];
+    // The manager of that stock is told, and only about theirs.
+    expect(await prisma.notification.findMany({ where: { userId: manager, relatedType: "InventoryRequest" }, select: { relatedId: true } })).toEqual([{ relatedId: toner }]);
+
+    t.as(manager);
+    const viewer = await asks.requireRequestViewer();
+    expect((await asks.listRequests(viewer)).map((r) => [r.id, r.waitingOnMe])).toEqual([[toner, true]]);
+    expect((await asks.getRequestDetail(viewer, toner))?.may.decide).toBe(true);
+    for (const other of [soap, both]) {
+      expect(await asks.getRequestDetail(viewer, other)).toBeNull();
+      expect(await requestActions.decideStockRequest(idle, form({ requestId: other, decision: "approve" }))).toMatchObject({ status: "error" });
+    }
+    expect(await requestActions.decideStockRequest(idle, form({ requestId: toner, decision: "approve" }))).toMatchObject({ status: "success" });
+
+    t.as(await t.user("REPAIR"));
+    const looks = await asks.requireRequestViewer();
+    expect((await asks.listRequests(looks)).map((r) => [r.id, r.handles])).toEqual([[toner, false]]);
+    expect(await requestActions.closeStockRequest(idle, form({ requestId: toner, mode: "close", note: "No" }))).toMatchObject({ status: "error" });
+    expect((await gate.getStockAccess())!.can("inventory.cost.view")).toBe(false);
+
+    t.as(t.admin, t.roles);
+    expect(await asks.listRequests(await asks.requireRequestViewer())).toHaveLength(3);
   });
 
   it("nobody loses access: a stock role still reaches everything", async () => {

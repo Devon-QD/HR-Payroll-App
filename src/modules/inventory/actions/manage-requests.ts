@@ -8,6 +8,7 @@ import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
+import { mayHandleRequest, requireRequestViewer } from "@/src/modules/inventory/data/get-requests";
 import { fail, FormError, text, type InventoryFormState } from "@/src/modules/inventory/lib/form-state";
 import { closeRequest, createRequest, decideRequest, issueRequest, reserveForRequest, type NewRequestLine } from "@/src/modules/inventory/services/requests";
 
@@ -27,6 +28,13 @@ async function actorFor(formData: FormData, ...permissions: string[]) {
   if (!organizationId) return null;
   const capabilities = gate.actor;
   return { actor: { organizationId, userId: capabilities.userId, audit: await getAuditRequestMetadata(formData) }, capabilities };
+}
+
+/** Whoever issues all stock, or manages the register everything on this request belongs to. */
+async function handlerFor(formData: FormData) {
+  const gate = await actorFor(formData);
+  if (!gate) return null;
+  return (await mayHandleRequest(await requireRequestViewer(), String(formData.get("requestId") ?? ""))) ? gate : null;
 }
 
 function refresh(id?: string) {
@@ -82,7 +90,7 @@ export async function askForStock(_state: InventoryFormState, formData: FormData
 
 /** Approve or decline a request that has no Workflow Studio route. */
 export async function decideStockRequest(_state: InventoryFormState, formData: FormData): Promise<InventoryFormState> {
-  const gate = await actorFor(formData, "inventory.issue");
+  const gate = await handlerFor(formData);
   if (!gate) return DENIED;
   const id = String(formData.get("requestId") ?? "");
   try {
@@ -96,7 +104,7 @@ export async function decideStockRequest(_state: InventoryFormState, formData: F
 
 /** Hold back what has come in since. */
 export async function holdStockForRequest(_state: InventoryFormState, formData: FormData): Promise<InventoryFormState> {
-  const gate = await actorFor(formData, "inventory.issue");
+  const gate = await handlerFor(formData);
   if (!gate) return DENIED;
   const id = String(formData.get("requestId") ?? "");
   try {
@@ -110,7 +118,7 @@ export async function holdStockForRequest(_state: InventoryFormState, formData: 
 
 /** Give out what is held to the person it is for. */
 export async function issueStockRequest(_state: InventoryFormState, formData: FormData): Promise<InventoryFormState> {
-  const gate = await actorFor(formData, "inventory.issue");
+  const gate = await handlerFor(formData);
   if (!gate) return DENIED;
   const id = String(formData.get("requestId") ?? "");
   try {
@@ -125,7 +133,7 @@ export async function issueStockRequest(_state: InventoryFormState, formData: Fo
 /** Withdraw your own request, or (inventory.issue) close what is left of one. */
 export async function closeStockRequest(_state: InventoryFormState, formData: FormData): Promise<InventoryFormState> {
   const mode = formData.get("mode") === "close" ? "close" : "withdraw";
-  const gate = await actorFor(formData, ...(mode === "close" ? ["inventory.issue"] : []));
+  const gate = mode === "close" ? await handlerFor(formData) : await actorFor(formData);
   if (!gate) return DENIED;
   const id = String(formData.get("requestId") ?? "");
   try {

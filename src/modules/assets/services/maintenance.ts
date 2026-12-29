@@ -10,7 +10,8 @@ export type VisitInput = {
   kind: MaintenanceKind;
   title: string;
   performedOn: string;
-  cost: number | null;
+  /** Undefined: this person may not see cost, so what is recorded stays. */
+  cost?: number | null;
   supplierName: string | null;
   reference: string | null;
   notes: string | null;

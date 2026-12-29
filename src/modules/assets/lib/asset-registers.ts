@@ -1,22 +1,28 @@
 /**
  * Asset registers: each management group (ICT, Furniture…) shown as its own
- * list, and the two levels of access given to it. Client-safe and pure.
+ * list, and the three levels of access given to it. Client-safe and pure.
  */
 import type { AssetAction } from "@/src/modules/assets/authz/asset-actions";
 import type { AssetTypeValue } from "@/src/modules/assets/lib/asset-enums";
 
-export type RegisterLevel = "VIEW" | "MANAGE";
+export type RegisterLevel = "VIEW" | "REPAIR" | "MANAGE";
 
-export const REGISTER_LEVEL_LABELS: Record<RegisterLevel, string> = { VIEW: "View only", MANAGE: "Manage" };
+/** From least to most. */
+export const REGISTER_LEVELS = ["VIEW", "REPAIR", "MANAGE"] as const satisfies readonly RegisterLevel[];
+
+export const REGISTER_LEVEL_LABELS: Record<RegisterLevel, string> = { VIEW: "View only", REPAIR: "Repairs only", MANAGE: "Manage" };
 
 export const REGISTER_LEVEL_HELP: Record<RegisterLevel, string> = {
   VIEW: "See the list and each asset, and the stock this register looks after, without what it cost. Cannot change anything.",
+  REPAIR: "Everything View only sees. Also send an asset for repair, record it back, and record servicing. Cannot see or enter what it cost, give anything out, or change anything else.",
   MANAGE: "Add, edit, give out, take back, repair and retire assets in this register only. Also do every job on the stock it looks after: receive, issue, move, correct, count and set when to reorder. Someone else approves new assets and full counts.",
 };
 
 /** Cost is left out of VIEW on purpose (owner decision, 28 Dec 2026). */
 export const REGISTER_LEVEL_ACTIONS: Record<RegisterLevel, readonly AssetAction[]> = {
   VIEW: ["view", "export"],
+  REPAIR: ["view", "export", "maintain"],
+  // Whoever may edit may also repair. Kept as it was: access already given is recognised by exactly these.
   MANAGE: [
     "view",
     "view_cost",
@@ -32,13 +38,13 @@ export const REGISTER_LEVEL_ACTIONS: Record<RegisterLevel, readonly AssetAction[
 };
 
 export function isRegisterLevel(value: unknown): value is RegisterLevel {
-  return value === "VIEW" || value === "MANAGE";
+  return (REGISTER_LEVELS as readonly unknown[]).includes(value);
 }
 
 /** The level a set of actions is exactly, or null for a hand-made mix. */
 export function registerLevelOf(actions: readonly string[]): RegisterLevel | null {
   const have = new Set(actions);
-  for (const level of ["VIEW", "MANAGE"] as const) {
+  for (const level of REGISTER_LEVELS) {
     const want = REGISTER_LEVEL_ACTIONS[level];
     if (have.size === want.length && want.every((action) => have.has(action))) return level;
   }
@@ -59,7 +65,7 @@ export type RegisterGrantFacts = {
 
 /**
  * The register this grant is about, when it is one the register panel can
- * show and change: one whole register, one of the two levels, a person or a
+ * show and change: one whole register, one of the three levels, a person or a
  * department, no end date. Anything else is listed under Other access.
  */
 export function simpleRegisterGrant(grant: RegisterGrantFacts): { groupId: string; level: RegisterLevel } | null {

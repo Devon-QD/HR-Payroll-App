@@ -56,7 +56,7 @@ function money(n: number, currency: string) {
 type Visit = MaintenanceView["visits"][number];
 type Schedule = MaintenanceView["schedules"][number];
 
-function VisitForm({ assetId, visit, schedules, suppliers, today, onClose }: { assetId: string; visit?: Visit; schedules: Schedule[]; suppliers: string[]; today: string; onClose: () => void }) {
+function VisitForm({ assetId, visit, schedules, suppliers, today, showsCost, onClose }: { assetId: string; visit?: Visit; schedules: Schedule[]; suppliers: string[]; today: string; showsCost: boolean; onClose: () => void }) {
   const [state, formAction, pending] = useToastAction(visit ? updateMaintenance : recordMaintenance, onClose);
   const key = visit?.id ?? "new";
   return (
@@ -91,13 +91,15 @@ function VisitForm({ assetId, visit, schedules, suppliers, today, onClose }: { a
         <FieldError state={state} name="title" />
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <div>
-          <label htmlFor={`mt-cost-${key}`} className={labelClass}>
-            Cost (optional)
-          </label>
-          <Input id={`mt-cost-${key}`} name="cost" inputMode="decimal" defaultValue={visit?.cost ?? ""} />
-          <FieldError state={state} name="cost" />
-        </div>
+        {showsCost ? (
+          <div>
+            <label htmlFor={`mt-cost-${key}`} className={labelClass}>
+              Cost (optional)
+            </label>
+            <Input id={`mt-cost-${key}`} name="cost" inputMode="decimal" defaultValue={visit?.cost ?? ""} />
+            <FieldError state={state} name="cost" />
+          </div>
+        ) : null}
         <div>
           <label htmlFor={`mt-supplier-${key}`} className={labelClass}>
             Done by (optional)
@@ -215,6 +217,7 @@ function RowMenu({
   description,
   onEdit,
   deletesRecord = false,
+  canDelete,
 }: {
   id: string;
   action: Action;
@@ -224,7 +227,15 @@ function RowMenu({
   onEdit: () => void;
   /** Recorded work: hidden while deleting is switched off (Settings → Security switches). */
   deletesRecord?: boolean;
+  canDelete: boolean;
 }) {
+  if (!canDelete) {
+    return (
+      <Button type="button" size="sm" variant="ghost" aria-label={`Edit ${name}`} onClick={onEdit}>
+        Edit
+      </Button>
+    );
+  }
   return (
     <RowDeleteMenu
       label={`More for ${name}`}
@@ -245,10 +256,11 @@ function RowMenu({
 }
 
 /** On an asset's page: its schedules, work done and what it cost. */
-export function AssetMaintenanceCard({ assetId, view, canEdit, suppliers, today }: { assetId: string; view: MaintenanceView; canEdit: boolean; suppliers: string[]; today: string }) {
+export function AssetMaintenanceCard({ assetId, view, canEdit, canDelete, suppliers, today }: { assetId: string; view: MaintenanceView; canEdit: boolean; /** Removing a record needs edit access, not only repairs. */ canDelete: boolean; suppliers: string[]; today: string }) {
   const [open, setOpen] = useState<string | null>(null);
   if (!canEdit && view.schedules.length === 0 && view.visits.length === 0) return null;
   const close = () => setOpen(null);
+  const showsCost = view.total !== null;
 
   return (
     <CalmCard icon={Wrench} title="Maintenance" headingLevel={3}>
@@ -274,7 +286,7 @@ export function AssetMaintenanceCard({ assetId, view, canEdit, suppliers, today 
                   <span className="flex shrink-0 items-center gap-1">
                     {s.isActive ? <Badge variant={TONE[s.due.state]}>{s.due.label}</Badge> : <Badge variant="secondary">Off</Badge>}
                     {canEdit ? (
-                      <RowMenu id={s.id} action={deleteMaintenanceSchedule} noun="schedule" name={s.title} onEdit={() => setOpen(`s:${s.id}`)} description="The schedule goes; work already recorded is kept." />
+                      <RowMenu canDelete={canDelete} id={s.id} action={deleteMaintenanceSchedule} noun="schedule" name={s.title} onEdit={() => setOpen(`s:${s.id}`)} description="The schedule goes; work already recorded is kept." />
                     ) : null}
                   </span>
                 </li>
@@ -285,7 +297,7 @@ export function AssetMaintenanceCard({ assetId, view, canEdit, suppliers, today 
 
         {canEdit ? (
           open === "record" ? (
-            <VisitForm assetId={assetId} schedules={view.schedules} suppliers={suppliers} today={today} onClose={close} />
+            <VisitForm showsCost={showsCost} assetId={assetId} schedules={view.schedules} suppliers={suppliers} today={today} onClose={close} />
           ) : open === "schedule" ? (
             <ScheduleForm assetId={assetId} today={today} onClose={close} />
           ) : (
@@ -308,7 +320,7 @@ export function AssetMaintenanceCard({ assetId, view, canEdit, suppliers, today 
               {view.visits.slice(0, 8).map((v) =>
                 open === `v:${v.id}` ? (
                   <li key={v.id} className="py-2">
-                    <VisitForm assetId={assetId} visit={v} schedules={view.schedules} suppliers={suppliers} today={today} onClose={close} />
+                    <VisitForm showsCost={showsCost} assetId={assetId} visit={v} schedules={view.schedules} suppliers={suppliers} today={today} onClose={close} />
                   </li>
                 ) : (
                   <li key={v.id} className="flex items-start justify-between gap-2 py-2" data-testid="maintenance-visit">
@@ -323,7 +335,7 @@ export function AssetMaintenanceCard({ assetId, view, canEdit, suppliers, today 
                     <span className="flex shrink-0 items-center gap-1">
                       {v.cost !== null ? <span className="tabular-nums">{money(v.cost, view.currency)}</span> : null}
                       {canEdit ? (
-                        <RowMenu deletesRecord id={v.id} action={deleteMaintenance} noun="work record" name={v.title} onEdit={() => setOpen(`v:${v.id}`)} description="The record and its cost are removed. A schedule it counted for keeps its next due date." />
+                        <RowMenu canDelete={canDelete} deletesRecord id={v.id} action={deleteMaintenance} noun="work record" name={v.title} onEdit={() => setOpen(`v:${v.id}`)} description="The record and its cost are removed. A schedule it counted for keeps its next due date." />
                       ) : null}
                     </span>
                   </li>
