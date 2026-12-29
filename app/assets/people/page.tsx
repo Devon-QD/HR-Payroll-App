@@ -17,6 +17,7 @@ import { getPeopleHolding } from "@/src/modules/assets/data/get-people-holding";
 import { ASSETS_SHELL_SIZE } from "@/src/modules/assets/lib/assets-shell";
 import { assetHolderAssetsHref } from "@/src/modules/assets/lib/asset-holder";
 import { findPeople, itemsLine } from "@/src/modules/assets/lib/people-holding";
+import { REPORT_CATEGORY_PERMISSIONS } from "@/src/config/app-modules";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { money } from "@/src/modules/inventory/components/inventory-ui";
 import { getInventoryAccess } from "@/src/modules/inventory/data/inventory-access";
