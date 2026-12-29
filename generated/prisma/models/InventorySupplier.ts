@@ -284,6 +284,7 @@ export type InventorySupplierWhereInput = {
   transactions?: Prisma.InventoryTransactionListRelationFilter
   assets?: Prisma.AssetListRelationFilter
   maintenance?: Prisma.AssetMaintenanceListRelationFilter
+  repairs?: Prisma.AssetRepairListRelationFilter
 }
 
 export type InventorySupplierOrderByWithRelationInput = {
@@ -304,6 +305,7 @@ export type InventorySupplierOrderByWithRelationInput = {
   transactions?: Prisma.InventoryTransactionOrderByRelationAggregateInput
   assets?: Prisma.AssetOrderByRelationAggregateInput
   maintenance?: Prisma.AssetMaintenanceOrderByRelationAggregateInput
+  repairs?: Prisma.AssetRepairOrderByRelationAggregateInput
 }
 
 export type InventorySupplierWhereUniqueInput = Prisma.AtLeast<{
@@ -328,6 +330,7 @@ export type InventorySupplierWhereUniqueInput = Prisma.AtLeast<{
   transactions?: Prisma.InventoryTransactionListRelationFilter
   assets?: Prisma.AssetListRelationFilter
   maintenance?: Prisma.AssetMaintenanceListRelationFilter
+  repairs?: Prisma.AssetRepairListRelationFilter
 }, "id" | "organizationId_name">
 
 export type InventorySupplierOrderByWithAggregationInput = {
@@ -388,6 +391,7 @@ export type InventorySupplierCreateInput = {
   transactions?: Prisma.InventoryTransactionCreateNestedManyWithoutSupplierInput
   assets?: Prisma.AssetCreateNestedManyWithoutSupplierInput
   maintenance?: Prisma.AssetMaintenanceCreateNestedManyWithoutSupplierInput
+  repairs?: Prisma.AssetRepairCreateNestedManyWithoutSupplierInput
 }
 
 export type InventorySupplierUncheckedCreateInput = {
@@ -408,6 +412,7 @@ export type InventorySupplierUncheckedCreateInput = {
   transactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutSupplierInput
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutSupplierInput
   maintenance?: Prisma.AssetMaintenanceUncheckedCreateNestedManyWithoutSupplierInput
+  repairs?: Prisma.AssetRepairUncheckedCreateNestedManyWithoutSupplierInput
 }
 
 export type InventorySupplierUpdateInput = {
@@ -428,6 +433,7 @@ export type InventorySupplierUpdateInput = {
   transactions?: Prisma.InventoryTransactionUpdateManyWithoutSupplierNestedInput
   assets?: Prisma.AssetUpdateManyWithoutSupplierNestedInput
   maintenance?: Prisma.AssetMaintenanceUpdateManyWithoutSupplierNestedInput
+  repairs?: Prisma.AssetRepairUpdateManyWithoutSupplierNestedInput
 }
 
 export type InventorySupplierUncheckedUpdateInput = {
@@ -448,6 +454,7 @@ export type InventorySupplierUncheckedUpdateInput = {
   transactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutSupplierNestedInput
   assets?: Prisma.AssetUncheckedUpdateManyWithoutSupplierNestedInput
   maintenance?: Prisma.AssetMaintenanceUncheckedUpdateManyWithoutSupplierNestedInput
+  repairs?: Prisma.AssetRepairUncheckedUpdateManyWithoutSupplierNestedInput
 }
 
 export type InventorySupplierCreateManyInput = {
@@ -601,6 +608,22 @@ export type InventorySupplierUpdateOneWithoutMaintenanceNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.InventorySupplierUpdateToOneWithWhereWithoutMaintenanceInput, Prisma.InventorySupplierUpdateWithoutMaintenanceInput>, Prisma.InventorySupplierUncheckedUpdateWithoutMaintenanceInput>
 }
 
+export type InventorySupplierCreateNestedOneWithoutRepairsInput = {
+  create?: Prisma.XOR<Prisma.InventorySupplierCreateWithoutRepairsInput, Prisma.InventorySupplierUncheckedCreateWithoutRepairsInput>
+  connectOrCreate?: Prisma.InventorySupplierCreateOrConnectWithoutRepairsInput
+  connect?: Prisma.InventorySupplierWhereUniqueInput
+}
+
+export type InventorySupplierUpdateOneWithoutRepairsNestedInput = {
+  create?: Prisma.XOR<Prisma.InventorySupplierCreateWithoutRepairsInput, Prisma.InventorySupplierUncheckedCreateWithoutRepairsInput>
+  connectOrCreate?: Prisma.InventorySupplierCreateOrConnectWithoutRepairsInput
+  upsert?: Prisma.InventorySupplierUpsertWithoutRepairsInput
+  disconnect?: Prisma.InventorySupplierWhereInput | boolean
+  delete?: Prisma.InventorySupplierWhereInput | boolean
+  connect?: Prisma.InventorySupplierWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.InventorySupplierUpdateToOneWithWhereWithoutRepairsInput, Prisma.InventorySupplierUpdateWithoutRepairsInput>, Prisma.InventorySupplierUncheckedUpdateWithoutRepairsInput>
+}
+
 export type InventorySupplierCreateNestedOneWithoutItemsInput = {
   create?: Prisma.XOR<Prisma.InventorySupplierCreateWithoutItemsInput, Prisma.InventorySupplierUncheckedCreateWithoutItemsInput>
   connectOrCreate?: Prisma.InventorySupplierCreateOrConnectWithoutItemsInput
@@ -648,6 +671,7 @@ export type InventorySupplierCreateWithoutAssetsInput = {
   items?: Prisma.InventoryItemSupplierCreateNestedManyWithoutSupplierInput
   transactions?: Prisma.InventoryTransactionCreateNestedManyWithoutSupplierInput
   maintenance?: Prisma.AssetMaintenanceCreateNestedManyWithoutSupplierInput
+  repairs?: Prisma.AssetRepairCreateNestedManyWithoutSupplierInput
 }
 
 export type InventorySupplierUncheckedCreateWithoutAssetsInput = {
@@ -667,6 +691,7 @@ export type InventorySupplierUncheckedCreateWithoutAssetsInput = {
   items?: Prisma.InventoryItemSupplierUncheckedCreateNestedManyWithoutSupplierInput
   transactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutSupplierInput
   maintenance?: Prisma.AssetMaintenanceUncheckedCreateNestedManyWithoutSupplierInput
+  repairs?: Prisma.AssetRepairUncheckedCreateNestedManyWithoutSupplierInput
 }
 
 export type InventorySupplierCreateOrConnectWithoutAssetsInput = {
@@ -702,6 +727,7 @@ export type InventorySupplierUpdateWithoutAssetsInput = {
   items?: Prisma.InventoryItemSupplierUpdateManyWithoutSupplierNestedInput
   transactions?: Prisma.InventoryTransactionUpdateManyWithoutSupplierNestedInput
   maintenance?: Prisma.AssetMaintenanceUpdateManyWithoutSupplierNestedInput
+  repairs?: Prisma.AssetRepairUpdateManyWithoutSupplierNestedInput
 }
 
 export type InventorySupplierUncheckedUpdateWithoutAssetsInput = {
@@ -721,6 +747,7 @@ export type InventorySupplierUncheckedUpdateWithoutAssetsInput = {
   items?: Prisma.InventoryItemSupplierUncheckedUpdateManyWithoutSupplierNestedInput
   transactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutSupplierNestedInput
   maintenance?: Prisma.AssetMaintenanceUncheckedUpdateManyWithoutSupplierNestedInput
+  repairs?: Prisma.AssetRepairUncheckedUpdateManyWithoutSupplierNestedInput
 }
 
 export type InventorySupplierCreateWithoutMaintenanceInput = {
@@ -740,6 +767,7 @@ export type InventorySupplierCreateWithoutMaintenanceInput = {
   items?: Prisma.InventoryItemSupplierCreateNestedManyWithoutSupplierInput
   transactions?: Prisma.InventoryTransactionCreateNestedManyWithoutSupplierInput
   assets?: Prisma.AssetCreateNestedManyWithoutSupplierInput
+  repairs?: Prisma.AssetRepairCreateNestedManyWithoutSupplierInput
 }
 
 export type InventorySupplierUncheckedCreateWithoutMaintenanceInput = {
@@ -759,6 +787,7 @@ export type InventorySupplierUncheckedCreateWithoutMaintenanceInput = {
   items?: Prisma.InventoryItemSupplierUncheckedCreateNestedManyWithoutSupplierInput
   transactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutSupplierInput
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutSupplierInput
+  repairs?: Prisma.AssetRepairUncheckedCreateNestedManyWithoutSupplierInput
 }
 
 export type InventorySupplierCreateOrConnectWithoutMaintenanceInput = {
@@ -794,6 +823,7 @@ export type InventorySupplierUpdateWithoutMaintenanceInput = {
   items?: Prisma.InventoryItemSupplierUpdateManyWithoutSupplierNestedInput
   transactions?: Prisma.InventoryTransactionUpdateManyWithoutSupplierNestedInput
   assets?: Prisma.AssetUpdateManyWithoutSupplierNestedInput
+  repairs?: Prisma.AssetRepairUpdateManyWithoutSupplierNestedInput
 }
 
 export type InventorySupplierUncheckedUpdateWithoutMaintenanceInput = {
@@ -813,6 +843,103 @@ export type InventorySupplierUncheckedUpdateWithoutMaintenanceInput = {
   items?: Prisma.InventoryItemSupplierUncheckedUpdateManyWithoutSupplierNestedInput
   transactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutSupplierNestedInput
   assets?: Prisma.AssetUncheckedUpdateManyWithoutSupplierNestedInput
+  repairs?: Prisma.AssetRepairUncheckedUpdateManyWithoutSupplierNestedInput
+}
+
+export type InventorySupplierCreateWithoutRepairsInput = {
+  id?: string
+  organizationId: string
+  name: string
+  contactName?: string | null
+  phone?: string | null
+  email?: string | null
+  website?: string | null
+  address?: string | null
+  leadTimeDays?: number | null
+  notes?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  items?: Prisma.InventoryItemSupplierCreateNestedManyWithoutSupplierInput
+  transactions?: Prisma.InventoryTransactionCreateNestedManyWithoutSupplierInput
+  assets?: Prisma.AssetCreateNestedManyWithoutSupplierInput
+  maintenance?: Prisma.AssetMaintenanceCreateNestedManyWithoutSupplierInput
+}
+
+export type InventorySupplierUncheckedCreateWithoutRepairsInput = {
+  id?: string
+  organizationId: string
+  name: string
+  contactName?: string | null
+  phone?: string | null
+  email?: string | null
+  website?: string | null
+  address?: string | null
+  leadTimeDays?: number | null
+  notes?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  items?: Prisma.InventoryItemSupplierUncheckedCreateNestedManyWithoutSupplierInput
+  transactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutSupplierInput
+  assets?: Prisma.AssetUncheckedCreateNestedManyWithoutSupplierInput
+  maintenance?: Prisma.AssetMaintenanceUncheckedCreateNestedManyWithoutSupplierInput
+}
+
+export type InventorySupplierCreateOrConnectWithoutRepairsInput = {
+  where: Prisma.InventorySupplierWhereUniqueInput
+  create: Prisma.XOR<Prisma.InventorySupplierCreateWithoutRepairsInput, Prisma.InventorySupplierUncheckedCreateWithoutRepairsInput>
+}
+
+export type InventorySupplierUpsertWithoutRepairsInput = {
+  update: Prisma.XOR<Prisma.InventorySupplierUpdateWithoutRepairsInput, Prisma.InventorySupplierUncheckedUpdateWithoutRepairsInput>
+  create: Prisma.XOR<Prisma.InventorySupplierCreateWithoutRepairsInput, Prisma.InventorySupplierUncheckedCreateWithoutRepairsInput>
+  where?: Prisma.InventorySupplierWhereInput
+}
+
+export type InventorySupplierUpdateToOneWithWhereWithoutRepairsInput = {
+  where?: Prisma.InventorySupplierWhereInput
+  data: Prisma.XOR<Prisma.InventorySupplierUpdateWithoutRepairsInput, Prisma.InventorySupplierUncheckedUpdateWithoutRepairsInput>
+}
+
+export type InventorySupplierUpdateWithoutRepairsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leadTimeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  items?: Prisma.InventoryItemSupplierUpdateManyWithoutSupplierNestedInput
+  transactions?: Prisma.InventoryTransactionUpdateManyWithoutSupplierNestedInput
+  assets?: Prisma.AssetUpdateManyWithoutSupplierNestedInput
+  maintenance?: Prisma.AssetMaintenanceUpdateManyWithoutSupplierNestedInput
+}
+
+export type InventorySupplierUncheckedUpdateWithoutRepairsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leadTimeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  items?: Prisma.InventoryItemSupplierUncheckedUpdateManyWithoutSupplierNestedInput
+  transactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutSupplierNestedInput
+  assets?: Prisma.AssetUncheckedUpdateManyWithoutSupplierNestedInput
+  maintenance?: Prisma.AssetMaintenanceUncheckedUpdateManyWithoutSupplierNestedInput
 }
 
 export type InventorySupplierCreateWithoutItemsInput = {
@@ -832,6 +959,7 @@ export type InventorySupplierCreateWithoutItemsInput = {
   transactions?: Prisma.InventoryTransactionCreateNestedManyWithoutSupplierInput
   assets?: Prisma.AssetCreateNestedManyWithoutSupplierInput
   maintenance?: Prisma.AssetMaintenanceCreateNestedManyWithoutSupplierInput
+  repairs?: Prisma.AssetRepairCreateNestedManyWithoutSupplierInput
 }
 
 export type InventorySupplierUncheckedCreateWithoutItemsInput = {
@@ -851,6 +979,7 @@ export type InventorySupplierUncheckedCreateWithoutItemsInput = {
   transactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutSupplierInput
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutSupplierInput
   maintenance?: Prisma.AssetMaintenanceUncheckedCreateNestedManyWithoutSupplierInput
+  repairs?: Prisma.AssetRepairUncheckedCreateNestedManyWithoutSupplierInput
 }
 
 export type InventorySupplierCreateOrConnectWithoutItemsInput = {
@@ -886,6 +1015,7 @@ export type InventorySupplierUpdateWithoutItemsInput = {
   transactions?: Prisma.InventoryTransactionUpdateManyWithoutSupplierNestedInput
   assets?: Prisma.AssetUpdateManyWithoutSupplierNestedInput
   maintenance?: Prisma.AssetMaintenanceUpdateManyWithoutSupplierNestedInput
+  repairs?: Prisma.AssetRepairUpdateManyWithoutSupplierNestedInput
 }
 
 export type InventorySupplierUncheckedUpdateWithoutItemsInput = {
@@ -905,6 +1035,7 @@ export type InventorySupplierUncheckedUpdateWithoutItemsInput = {
   transactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutSupplierNestedInput
   assets?: Prisma.AssetUncheckedUpdateManyWithoutSupplierNestedInput
   maintenance?: Prisma.AssetMaintenanceUncheckedUpdateManyWithoutSupplierNestedInput
+  repairs?: Prisma.AssetRepairUncheckedUpdateManyWithoutSupplierNestedInput
 }
 
 export type InventorySupplierCreateWithoutTransactionsInput = {
@@ -924,6 +1055,7 @@ export type InventorySupplierCreateWithoutTransactionsInput = {
   items?: Prisma.InventoryItemSupplierCreateNestedManyWithoutSupplierInput
   assets?: Prisma.AssetCreateNestedManyWithoutSupplierInput
   maintenance?: Prisma.AssetMaintenanceCreateNestedManyWithoutSupplierInput
+  repairs?: Prisma.AssetRepairCreateNestedManyWithoutSupplierInput
 }
 
 export type InventorySupplierUncheckedCreateWithoutTransactionsInput = {
@@ -943,6 +1075,7 @@ export type InventorySupplierUncheckedCreateWithoutTransactionsInput = {
   items?: Prisma.InventoryItemSupplierUncheckedCreateNestedManyWithoutSupplierInput
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutSupplierInput
   maintenance?: Prisma.AssetMaintenanceUncheckedCreateNestedManyWithoutSupplierInput
+  repairs?: Prisma.AssetRepairUncheckedCreateNestedManyWithoutSupplierInput
 }
 
 export type InventorySupplierCreateOrConnectWithoutTransactionsInput = {
@@ -978,6 +1111,7 @@ export type InventorySupplierUpdateWithoutTransactionsInput = {
   items?: Prisma.InventoryItemSupplierUpdateManyWithoutSupplierNestedInput
   assets?: Prisma.AssetUpdateManyWithoutSupplierNestedInput
   maintenance?: Prisma.AssetMaintenanceUpdateManyWithoutSupplierNestedInput
+  repairs?: Prisma.AssetRepairUpdateManyWithoutSupplierNestedInput
 }
 
 export type InventorySupplierUncheckedUpdateWithoutTransactionsInput = {
@@ -997,6 +1131,7 @@ export type InventorySupplierUncheckedUpdateWithoutTransactionsInput = {
   items?: Prisma.InventoryItemSupplierUncheckedUpdateManyWithoutSupplierNestedInput
   assets?: Prisma.AssetUncheckedUpdateManyWithoutSupplierNestedInput
   maintenance?: Prisma.AssetMaintenanceUncheckedUpdateManyWithoutSupplierNestedInput
+  repairs?: Prisma.AssetRepairUncheckedUpdateManyWithoutSupplierNestedInput
 }
 
 
@@ -1009,6 +1144,7 @@ export type InventorySupplierCountOutputType = {
   transactions: number
   assets: number
   maintenance: number
+  repairs: number
 }
 
 export type InventorySupplierCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1016,6 +1152,7 @@ export type InventorySupplierCountOutputTypeSelect<ExtArgs extends runtime.Types
   transactions?: boolean | InventorySupplierCountOutputTypeCountTransactionsArgs
   assets?: boolean | InventorySupplierCountOutputTypeCountAssetsArgs
   maintenance?: boolean | InventorySupplierCountOutputTypeCountMaintenanceArgs
+  repairs?: boolean | InventorySupplierCountOutputTypeCountRepairsArgs
 }
 
 /**
@@ -1056,6 +1193,13 @@ export type InventorySupplierCountOutputTypeCountMaintenanceArgs<ExtArgs extends
   where?: Prisma.AssetMaintenanceWhereInput
 }
 
+/**
+ * InventorySupplierCountOutputType without action
+ */
+export type InventorySupplierCountOutputTypeCountRepairsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AssetRepairWhereInput
+}
+
 
 export type InventorySupplierSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1075,6 +1219,7 @@ export type InventorySupplierSelect<ExtArgs extends runtime.Types.Extensions.Int
   transactions?: boolean | Prisma.InventorySupplier$transactionsArgs<ExtArgs>
   assets?: boolean | Prisma.InventorySupplier$assetsArgs<ExtArgs>
   maintenance?: boolean | Prisma.InventorySupplier$maintenanceArgs<ExtArgs>
+  repairs?: boolean | Prisma.InventorySupplier$repairsArgs<ExtArgs>
   _count?: boolean | Prisma.InventorySupplierCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["inventorySupplier"]>
 
@@ -1132,6 +1277,7 @@ export type InventorySupplierInclude<ExtArgs extends runtime.Types.Extensions.In
   transactions?: boolean | Prisma.InventorySupplier$transactionsArgs<ExtArgs>
   assets?: boolean | Prisma.InventorySupplier$assetsArgs<ExtArgs>
   maintenance?: boolean | Prisma.InventorySupplier$maintenanceArgs<ExtArgs>
+  repairs?: boolean | Prisma.InventorySupplier$repairsArgs<ExtArgs>
   _count?: boolean | Prisma.InventorySupplierCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type InventorySupplierIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1144,6 +1290,7 @@ export type $InventorySupplierPayload<ExtArgs extends runtime.Types.Extensions.I
     transactions: Prisma.$InventoryTransactionPayload<ExtArgs>[]
     assets: Prisma.$AssetPayload<ExtArgs>[]
     maintenance: Prisma.$AssetMaintenancePayload<ExtArgs>[]
+    repairs: Prisma.$AssetRepairPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1557,6 +1704,7 @@ export interface Prisma__InventorySupplierClient<T, Null = never, ExtArgs extend
   transactions<T extends Prisma.InventorySupplier$transactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventorySupplier$transactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assets<T extends Prisma.InventorySupplier$assetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventorySupplier$assetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   maintenance<T extends Prisma.InventorySupplier$maintenanceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventorySupplier$maintenanceArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetMaintenancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  repairs<T extends Prisma.InventorySupplier$repairsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventorySupplier$repairsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetRepairPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2085,6 +2233,30 @@ export type InventorySupplier$maintenanceArgs<ExtArgs extends runtime.Types.Exte
   take?: number
   skip?: number
   distinct?: Prisma.AssetMaintenanceScalarFieldEnum | Prisma.AssetMaintenanceScalarFieldEnum[]
+}
+
+/**
+ * InventorySupplier.repairs
+ */
+export type InventorySupplier$repairsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AssetRepair
+   */
+  select?: Prisma.AssetRepairSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AssetRepair
+   */
+  omit?: Prisma.AssetRepairOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AssetRepairInclude<ExtArgs> | null
+  where?: Prisma.AssetRepairWhereInput
+  orderBy?: Prisma.AssetRepairOrderByWithRelationInput | Prisma.AssetRepairOrderByWithRelationInput[]
+  cursor?: Prisma.AssetRepairWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AssetRepairScalarFieldEnum | Prisma.AssetRepairScalarFieldEnum[]
 }
 
 /**

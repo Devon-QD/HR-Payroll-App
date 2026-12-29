@@ -819,6 +819,12 @@ export type Asset = Prisma.AssetModel
  */
 export type AssetMaintenance = Prisma.AssetMaintenanceModel
 /**
+ * Model AssetRepair
+ * Out for repair (v0.301.0): one open row per asset (backOn null). A database
+ * trigger ends it when the asset leaves IN_REPAIR any other way.
+ */
+export type AssetRepair = Prisma.AssetRepairModel
+/**
  * Model AssetMaintenanceSchedule
  * Maintenance that repeats: every N months from the last visit (v0.200.0).
  */
