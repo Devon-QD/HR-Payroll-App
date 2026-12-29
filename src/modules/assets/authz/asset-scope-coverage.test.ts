@@ -25,6 +25,8 @@ const ALLOWED_UNSCOPED: Record<string, string> = {
   "src/modules/admin/actions/record-comments.ts":
     "Existence check only; asset comments are gated by the assets.view / assets.manage permissions (organisation-wide).",
   "src/modules/notifications/data/gone-notifications.ts": "Existence check (ids only) to hide notifications for deleted records.",
+  "src/modules/assets/actions/asset-sightings.ts":
+    "Reads by id, then refuses unless access.canOn covers each asset (view to say it was seen; edit or verify to check a place).",
   "src/modules/assets/data/get-asset-categories.ts":
     "Asset count per category on the setup page (organisation-wide configure_categories only).",
   "src/modules/assets/actions/manage-locations.ts":
