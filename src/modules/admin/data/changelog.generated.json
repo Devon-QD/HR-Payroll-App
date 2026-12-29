@@ -1,5 +1,48 @@
 [
   {
+    "version": "v0.300.0",
+    "title": "Nothing is lost when something changes hands",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Both notes are kept.** What you write when you take something back no longer replaces what was written when it was given out.",
+                "children": []
+              },
+              {
+                "text": "**Where is it going?** Taking something back now asks where you are putting it, on the asset, on the register, at the counter and when someone leaves.",
+                "children": []
+              },
+              {
+                "text": "**Names on every hand-over.** The asset's history says who gave it out and who took it back.",
+                "children": []
+              },
+              {
+                "text": "**Damage reports reach someone.** When staff report damage from My assets, the people who look after that register are told, with what was said.",
+                "children": []
+              },
+              {
+                "text": "**In repair stays in repair.** Changing other details of something a person has no longer takes it out of repair, and it can now be taken back from an office while it is in repair.",
+                "children": []
+              },
+              {
+                "text": "**Tidier registers.** An empty register says \"Nothing in it yet.\" instead of \"0 equipment\", and the amounts left line up in the Supplies list.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-29",
+    "live": false
+  },
+  {
     "version": "v0.299.0",
     "title": "One view for each register",
     "sections": [
