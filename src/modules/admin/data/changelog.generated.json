@@ -1,5 +1,36 @@
 [
   {
+    "version": "v0.304.0",
+    "title": "Roles by register",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Register managers see their own stock work.** Someone who manages a register now sees, for that register's stock only, what to reorder, what is on order and who asked for something. They can decide the request and give it out. Before, only people with a stock role could.",
+                "children": []
+              },
+              {
+                "text": "**They are told about it.** A request for their stock, or an item running low, now reaches them too.",
+                "children": []
+              },
+              {
+                "text": "**Repairs only.** A new level in Who manages what: see the register, send assets for repair, record them back and record servicing. No costs, no giving out, no deleting.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-29",
+    "live": false
+  },
+  {
     "version": "v0.303.0",
     "title": "One set of actions",
     "sections": [
