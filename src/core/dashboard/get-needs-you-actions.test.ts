@@ -232,8 +232,8 @@ describe("stock to reorder", () => {
 describe("stock requests waiting", () => {
   it("adds one row and counts it under Resources, opening the requests", async () => {
     const result = await getNeedsYouActions(dashboard({ stockRequestsWaiting: { total: 2, toIssue: 2, toDecide: [] } }));
-    expect(result.actions.find((a) => a.id === "stock-requests")).toMatchObject({ title: "2 stock requests waiting for you", shortTitle: "Give out 2 stock requests", href: "/assets/inventory/requests" });
-    expect(result.categories.find((c) => c.id === "assets")).toMatchObject({ count: 2, href: "/assets/inventory/requests" });
+    expect(result.actions.find((a) => a.id === "stock-requests")).toMatchObject({ title: "2 stock requests waiting for you", shortTitle: "Give out 2 stock requests", href: "/assets/attention?view=requests" });
+    expect(result.categories.find((c) => c.id === "assets")).toMatchObject({ count: 2, href: "/assets/attention?view=requests" });
   });
 
   it("lists the ones to decide by person, and counts each request once", async () => {

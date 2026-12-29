@@ -10,6 +10,7 @@ import { lockAdvisoryXact } from "@/src/lib/db-concurrency";
 import { findLeaverOnFile, findOpenPersonDrafts, findPersonOnFile } from "@/src/modules/admin/data/find-person-duplicates";
 import {
   DRAFT_HOME,
+  DRAFT_PATH,
   DRAFT_PERMISSIONS,
   draftReviewBlocker,
   draftTitle,
@@ -242,8 +243,8 @@ export async function submitRecordDraft(_previous: DraftFormState, formData: For
     relatedId: draft.id,
   }).catch((error) => console.error("[drafts] notify failed:", error));
 
-  revalidatePath(DRAFT_HOME[kind]);
-  redirect(`${DRAFT_HOME[kind]}?submitted=1`);
+  revalidatePath(DRAFT_PATH[kind]);
+  redirect(`${DRAFT_HOME[kind]}${DRAFT_HOME[kind].includes("?") ? "&" : "?"}submitted=1`);
 }
 
 /** Close a repeat entry, pointing it at the person's record. Nothing is erased. */
@@ -290,7 +291,7 @@ export async function removeDuplicateDraft(_previous: DraftFormState, formData: 
     closeDuplicateDraft(tx, draft, onFile.id, session.actor.userId, metadata),
   );
   if (!closed) return { status: "error", message: "This draft has already been decided." };
-  revalidatePath(DRAFT_HOME.EMPLOYEE);
+  revalidatePath(DRAFT_PATH.EMPLOYEE);
   return { status: "success", message: "Repeat entry removed." };
 }
 
@@ -481,7 +482,7 @@ export async function approveDraftBatch(batchId: string, skipIds: string[]): Pro
     }).catch((error) => console.error("[drafts] notify failed:", error));
   }
   revalidatePath(kind === "EMPLOYEE" ? "/people" : "/assets");
-  revalidatePath(DRAFT_HOME[kind]);
+  revalidatePath(DRAFT_PATH[kind]);
   return { ok: true, message: "", approved, left: Math.max(0, left), failed };
 }
 
@@ -494,8 +495,8 @@ export async function discardDraftBatch(batchId: string): Promise<{ ok: boolean;
     data: { status: "DISCARDED", decidedAt: new Date() },
   });
   if (result.count === 0) return { ok: false, message: "Nothing in this list can be discarded." };
-  revalidatePath(DRAFT_HOME.EMPLOYEE);
-  revalidatePath(DRAFT_HOME.ASSET);
+  revalidatePath(DRAFT_PATH.EMPLOYEE);
+  revalidatePath(DRAFT_PATH.ASSET);
   return { ok: true, message: `${result.count} ${result.count === 1 ? "entry" : "entries"} discarded.` };
 }
 
@@ -560,13 +561,13 @@ export async function approveRecordDraft(_previous: DraftFormState, formData: Fo
     const result = await approvePerson(draft, capabilities.userId, await getAuditRequestMetadata(formData));
     if (!result.ok) return { status: "error", message: result.message };
     revalidatePath("/people");
-    revalidatePath(DRAFT_HOME.EMPLOYEE);
+    revalidatePath(DRAFT_PATH.EMPLOYEE);
     redirect(result.href);
   }
 
   const result = await approveAsset(draft, capabilities.userId, await getAuditRequestMetadata(formData));
   if (!result.ok) return { status: "error", message: result.message };
-  revalidatePath(DRAFT_HOME.ASSET);
+  revalidatePath(DRAFT_PATH.ASSET);
   redirect(result.href);
 }
 
@@ -614,7 +615,7 @@ export async function returnRecordDraft(_previous: DraftFormState, formData: For
     relatedType: "RecordDraft",
     relatedId: draft.id,
   }).catch((error) => console.error("[drafts] notify failed:", error));
-  revalidatePath(DRAFT_HOME[draft.kind]);
+  revalidatePath(DRAFT_PATH[draft.kind]);
   return { status: "success", message: "Returned with your note." };
 }
 
@@ -628,7 +629,7 @@ export async function discardRecordDraft(_previous: DraftFormState, formData: Fo
   if (draft.status === "DRAFT") {
     // Never sent, so nobody else has seen it and there is nothing to keep.
     await prisma.recordDraft.deleteMany({ where: { id, createdByUserId: capabilities.userId, status: "DRAFT" } });
-    revalidatePath(DRAFT_HOME[draft.kind]);
+    revalidatePath(DRAFT_PATH[draft.kind]);
     return { status: "success", message: "Entry discarded." };
   }
   const result = await prisma.recordDraft.updateMany({
@@ -636,6 +637,6 @@ export async function discardRecordDraft(_previous: DraftFormState, formData: Fo
     data: { status: "DISCARDED", decidedAt: new Date() },
   });
   if (result.count !== 1) return { status: "error", message: "This draft can no longer be discarded." };
-  revalidatePath(DRAFT_HOME[draft.kind]);
+  revalidatePath(DRAFT_PATH[draft.kind]);
   return { status: "success", message: "Draft discarded." };
 }

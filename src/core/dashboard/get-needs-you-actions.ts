@@ -268,7 +268,7 @@ export async function getNeedsYouActions(
         title: "Asset maintenance due",
         shortTitle: `Arrange maintenance for ${count(maintenance.due, "asset", "assets")}`,
         reason: [maintenance.overdue ? `${maintenance.overdue} overdue` : null, soon ? `${soon} due within 30 days` : null].filter(Boolean).join(", "),
-        href: "/assets/overview",
+        href: "/assets/attention",
         urgency: maintenance.overdue > 0 ? "high" : "medium",
         category: "assets",
       });
@@ -315,7 +315,7 @@ export async function getNeedsYouActions(
       title: `${count(otherRequests, "stock request", "stock requests")} waiting for you`,
       shortTitle: `${onlyToGiveOut ? "Give out" : "Go through"} ${count(otherRequests, "stock request", "stock requests")}`,
       reason: onlyToGiveOut ? "Approved, ready to give out" : "To approve or give out",
-      href: "/assets/inventory/requests",
+      href: "/assets/attention?view=requests",
       urgency: "medium",
       category: "assets",
       actionLabel: "Open",
@@ -441,7 +441,7 @@ export async function getNeedsYouActions(
       title: "New assets to approve",
       shortTitle: `Approve ${count(drafts.asset, "new asset", "new assets")}`,
       reason: `${drafts.asset} entered by someone else, waiting for approval`,
-      href: "/assets/drafts",
+      href: "/assets/attention?view=entries",
       urgency: "medium",
       category: "changes",
     });
@@ -658,11 +658,11 @@ export async function getNeedsYouActions(
         count: assetCount + stockCount,
         href:
           assetCount > 0 && stockCount > 0
-            ? "/assets/overview"
+            ? "/assets/attention"
             : stockAlerts.length > 0
               ? "/assets?part=supplies&stock=attention"
               : requestsWaiting > 0
-                ? "/assets/inventory/requests"
+                ? "/assets/attention?view=requests"
               : overdueLoanCount > 0
                 ? "/assets?loan=overdue"
                 : warrantyWithin90Count > 0

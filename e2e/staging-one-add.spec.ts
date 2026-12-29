@@ -61,7 +61,7 @@ test("chairs become separate records for approval, from the Overview", async ({ 
   await entry.getByRole("button", { name: "Send for approval" }).click();
   await expect(page.getByText("3 assets sent for review.").first()).toBeVisible({ timeout: 20_000 });
   await expect(entry).toHaveCount(0);
-  await page.goto("/assets/drafts?submitted=1");
+  await page.goto("/assets/attention?view=entries&submitted=1");
   // Sent together, so they wait as one entry; opening it shows each chair.
   const batch = page.getByRole("listitem").filter({ hasText: CHAIR }).first();
   await expect(batch).toContainText("3 assets from a list", { timeout: 15_000 });

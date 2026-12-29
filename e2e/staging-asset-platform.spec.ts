@@ -154,12 +154,12 @@ test("category-aware registration: draft, approval, details on the asset page", 
   await ram.fill("16");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/asset-new-category.png`, fullPage: true });
   await form.getByRole("button", { name: "Submit for review" }).first().click();
-  await page.waitForURL(/\/assets\/drafts\?submitted=1/, { timeout: 30_000 });
+  await page.waitForURL(/submitted=1/, { timeout: 30_000 });
 
   const approverContext = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 } });
   const approver = await approverContext.newPage();
   await signIn(approver, APPROVER);
-  await approver.goto("/assets/drafts");
+  await approver.goto("/assets/attention?view=entries");
   const row = approver.getByTestId("draft-row").filter({ hasText: MODEL, visible: true }).first();
   await row.getByRole("button", { name: "Approve and create" }).click();
   await approver.waitForURL(/\/assets\/c[a-z0-9]+/, { timeout: 30_000 });

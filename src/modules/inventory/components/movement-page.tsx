@@ -100,7 +100,7 @@ export async function MovementPage({ kind, searchParams }: { kind: MovementKind;
         icon={ICON[kind]}
         actions={
           kind === "receive" && !order && orders.length > 0 ? (
-            <Button nativeButton={false} render={<Link href="/assets/inventory/orders" />}>
+            <Button nativeButton={false} render={<Link href="/assets/attention?view=orders" />}>
               <Truck data-icon="inline-start" />
               Receive an order
             </Button>

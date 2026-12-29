@@ -117,10 +117,10 @@ test("order a stock item and a laptop, receive part, and close the rest", async 
   const supplies = page.getByTestId("order-line").first();
   await expect(supplies).toContainText("to come", { timeout: SETTLE });
   await expect(supplies).toContainText("arrived");
-  await page.goto("/assets/overview");
-  await expect(page.getByTestId("overview-orders")).toBeVisible({ timeout: SETTLE });
-  await shot(page, "overview");
-  await phone(page, "overview");
+  await page.goto("/assets/attention?view=orders");
+  await expect(page.getByTestId("open-order").first()).toBeVisible({ timeout: SETTLE });
+  await shot(page, "all-orders");
+  await phone(page, "all-orders");
 
   // The laptop is entered from the order, already filled in.
   await page.goto(`/assets/inventory/orders?order=${recordId}`);
@@ -131,7 +131,7 @@ test("order a stock item and a laptop, receive part, and close the rest", async 
   await bulk.locator('input[name="modelName"]').fill(`Order laptop ${RUN}`);
   await bulk.locator('textarea[name="serialNumbers"]').fill(`ORD-${RUN}-1`);
   await bulk.getByRole("button", { name: "Submit for review" }).click();
-  await page.waitForURL(/\/assets\/drafts/, { timeout: SETTLE });
+  await page.waitForURL(/\/assets\/(drafts|attention\?view=entries)/, { timeout: SETTLE });
   await page.goto(`/assets/inventory/orders?order=${recordId}`);
   await expect(page.getByTestId("order-line").nth(1)).toContainText("waiting for a second person", { timeout: SETTLE });
 

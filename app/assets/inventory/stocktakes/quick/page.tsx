@@ -27,7 +27,7 @@ export default async function QuickCountPage({ searchParams }: { searchParams: P
   const canSetUp = access.can("inventory.items.manage");
 
   return (
-    <InventoryFrame access={access} current="stocktakes" title="Quick count" description="Type how many are left. Anything missing since last time is recorded as used.">
+    <InventoryFrame access={access} title="Quick count" description="Type how many are left. Anything missing since last time is recorded as used.">
       {count.place && count.items.length ? (
         <CalmCard title={count.place.label}>
           {count.places.length > 1 ? (

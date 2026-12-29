@@ -11,7 +11,7 @@ export function OnOrderNote({ onOrder, unit, className }: { onOrder: OnOrder | n
       {onOrder.orders.map((order, index) => (
         <li key={`${order.recordId}-${index}`} className="text-sm">
           {quantityLabel(order.left, unit)} {order.approved ? "on order" : "waiting for approval"},{" "}
-          <Link href={order.approved ? `/assets/inventory/orders?order=${order.recordId}` : `/registry/approvals/${order.recordId}`} className="font-medium text-primary underline-offset-4 hover:underline">
+          <Link href={order.approved ? `/assets/attention?view=orders&order=${order.recordId}` : `/registry/approvals/${order.recordId}`} className="font-medium text-primary underline-offset-4 hover:underline">
             {order.reference}
           </Link>
           {order.neededBy ? <span className="text-muted-foreground"> · needed by {formatDisplayDate(order.neededBy)}</span> : null}

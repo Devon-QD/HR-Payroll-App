@@ -6,6 +6,7 @@ import {
   Banknote,
   Calculator,
   Clock,
+  BellRing,
   BookMarked,
   BookOpen,
   Boxes,
@@ -110,6 +111,8 @@ export type ShellNavItem = {
   badge?: NavBadge;
   /** How many the link holds, shown quietly beside it (read with the page, not live). */
   total?: number;
+  /** Address that returns this link's own live count, asked for only while its menu shows. */
+  countUrl?: string;
   /** Organisation feature that must be on. */
   feature?: "messages" | "registry";
   /** Registry capability that must be on (Settings → Registry). */
@@ -307,7 +310,8 @@ function meGroups(viewer: ShellNavViewer): ShellNavGroup[] {
                 // stock also find it under Resources → Inventory.
                 id: "me-stock-requests",
                 label: "Stock requests",
-                href: "/assets/inventory/requests",
+                href: "/assets/attention?view=requests",
+                match: ["/assets/attention", "/assets/inventory/requests"],
                 icon: ClipboardList,
                 anyOf: ["inventory.request"],
                 hideIfAny: ["inventory.view"],
@@ -726,6 +730,7 @@ export const APP_MODULES: readonly AppModuleDefinition[] = [
       const main = pick([
         link("assets-overview", "Overview", "/assets/overview", LayoutDashboard),
         link("assets-items", "All items", "/assets", Boxes, { total: nav.allItems }),
+        link("assets-attention", "Needs attention", "/assets/attention", BellRing, { countUrl: "/api/assets/attention-count", match: ["/assets/inventory/requests"] }),
       ]);
       const registers = (nav.registers ?? []).map((register) =>
         link(`assets-register-${register.id}`, register.name, `/assets?register=${encodeURIComponent(register.id)}`, registerIcon(register.code), {
@@ -745,8 +750,6 @@ export const APP_MODULES: readonly AppModuleDefinition[] = [
         inv?.receive && link("assets-inventory-receive", "Receive stock", "/assets/inventory/receive", PackagePlus),
         inv?.issue && link("assets-inventory-issue", "Issue stock", "/assets/inventory/issue", PackageMinus),
         inv?.transfer && link("assets-inventory-transfer", "Move stock", "/assets/inventory/transfer", ArrowLeftRight),
-        inv?.requests && link("assets-inventory-requests", "Stock requests", "/assets/inventory/requests", ClipboardList),
-        hasAssets && nav.canSubmitDrafts && link("assets-drafts", "Drafts", "/assets/drafts", FilePlus2),
       ]);
       const setupFirst = nav.setup[0];
       const manage = pick([

@@ -42,7 +42,6 @@ export default async function InventoryStocktakesPage({ searchParams }: { search
   return (
     <InventoryFrame
       access={access}
-      current="stocktakes"
       description={
         <>
           <Term code="STOCKTAKE">Count what is on the shelves</Term>. Differences are explained, approved, and then the

@@ -30,7 +30,6 @@ export default async function InventoryMovementsPage({ searchParams }: { searchP
   return (
     <InventoryFrame
       access={access}
-      current="movements"
       description="Every delivery, issue, move and return, newest first. Each one has its own note to print."
       actions={<MovementButtons access={access} />}
     >

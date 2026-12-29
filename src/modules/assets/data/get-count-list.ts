@@ -24,6 +24,14 @@ export type CountListRow = CountRow & {
 export type StartedCount = { id: string; title: string; href: string; done: number; total: number; waiting: boolean };
 export type CountList = { started: StartedCount[]; due: CountListRow[]; later: CountListRow[] };
 
+/** Where one line of the list is counted. */
+export function countHref(row: Pick<CountListRow, "kind" | "registerId" | "places">): string {
+  const register = encodeURIComponent(row.registerId);
+  if (row.kind === "selfServe") return `/assets/inventory/stocktakes/quick?register=${register}`;
+  if (row.kind === "supplies") return `/assets/inventory/stocktakes?register=${register}`;
+  return row.places[0] ? `/assets/locations/${row.places[0].id}/check` : `/assets?register=${register}`;
+}
+
 /** Everything this person may count, by register, with what is late first. */
 export async function getCountList(organizationId: string, stock: InventoryAccess | null, access: AssetAccess | null, now = new Date()): Promise<CountList> {
   const today = isoDateInTimeZone(now);

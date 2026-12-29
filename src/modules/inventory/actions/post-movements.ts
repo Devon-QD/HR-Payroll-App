@@ -62,7 +62,7 @@ export async function postMovement(_state: InventoryFormState, formData: FormDat
       { timeout: 20_000 },
     );
     if (orderId) {
-      revalidatePath("/assets/overview");
+      revalidatePath("/assets", "layout");
       revalidatePath(`/registry/${orderId}`);
       revalidatePath(`/registry/approvals/${orderId}`);
     }
