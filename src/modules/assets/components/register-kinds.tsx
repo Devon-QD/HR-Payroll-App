@@ -244,7 +244,7 @@ export function RegisterKindsEditor({
           {COUNT_KINDS.map((kind) => (
             <label key={kind} className="block text-xs text-muted-foreground">
               {COUNT_KIND_LABELS[kind]}
-              <select className={cn(selectClass, "mt-1 text-foreground")} value={chosen.every[kind]} onChange={(event) => setChosen({ ...chosen, every: { ...chosen.every, [kind]: Number(event.target.value) } })}>
+              <select aria-label={`How often to count ${COUNT_KIND_LABELS[kind].toLowerCase()}`} className={cn(selectClass, "mt-1 text-foreground")} value={chosen.every[kind]} onChange={(event) => setChosen({ ...chosen, every: { ...chosen.every, [kind]: Number(event.target.value) } })}>
                 {COUNT_EVERY.map((months) => (
                   <option key={months} value={months}>
                     {everyText(months)}
