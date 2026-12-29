@@ -5,6 +5,7 @@ import {
   CalendarClock,
   ChevronDown,
   Download,
+  EyeOff,
   Layers,
   Package,
   PackageOpen,
@@ -55,6 +56,12 @@ import {
   ASSETS_HEADER_ACTIONS_SLOT_CLASS,
   ASSETS_SHELL_SIZE,
 } from "@/src/modules/assets/lib/assets-shell";
+import { prisma } from "@/lib/prisma";
+import { AssetRegisterGroups, AssetShowBy } from "@/src/modules/assets/components/asset-register-groups";
+import { listNotSeenIds } from "@/src/modules/assets/data/get-last-seen";
+import { getRegisterGroups } from "@/src/modules/assets/data/get-register-groups";
+import { parseAssetGroupBy } from "@/src/modules/assets/lib/register-groups";
+import { NOT_SEEN_MONTHS } from "@/src/modules/assets/lib/asset-seen";
 
 export const metadata: Metadata = {
   title: "Asset register",
@@ -81,6 +88,10 @@ type SearchParams = Promise<{
   location?: string;
   /** Responsible department id (with its sub-departments), or "none". */
   department?: string;
+  /** "old": nobody has seen it for six months. */
+  seen?: string;
+  /** Shown by place, person or department instead of a list. */
+  show?: string;
   /** Asset register (management group id), or "none"; empty = every one the viewer may see. */
   register?: string;
 }>;
@@ -130,7 +141,10 @@ export default async function AssetsPage({
     access.can("edit") ? getClassificationCounts(access) : Promise.resolve(null),
   ]);
 
-  const loaded = await getAssetRegister({
+  const notSeenIds = await listNotSeenIds(access.organizationId);
+  const notSeenOnly = params.seen === "old";
+  const groupBy = parseAssetGroupBy(params.show);
+  const listed = {
     register: registers.where,
     query: params.query,
     status,
@@ -141,8 +155,15 @@ export default async function AssetsPage({
     overdueLoansOnly,
     attentionRequiredOnly,
     ...tree.filters,
-    page,
-  });
+    notSeenIds: notSeenOnly ? notSeenIds : null,
+  };
+  const [loaded, notSeenCount, groups] = await Promise.all([
+    getAssetRegister({ ...listed, page }),
+    notSeenIds.length
+      ? prisma.asset.count({ where: { AND: [{ id: { in: notSeenIds }, organizationId: access.organizationId, archivedAt: null }, access.where("view"), registers.where ?? {}] } })
+      : Promise.resolve(0),
+    groupBy ? getRegisterGroups(access.organizationId, listed, groupBy) : Promise.resolve(null),
+  ]);
   // Which register each asset is in: shown when they are listed together, and used for the row icon.
   const tabById = new Map(registers.tabs.map((tab) => [tab.id, tab]));
   const data = {
@@ -185,6 +206,7 @@ export default async function AssetsPage({
   if (params.categoryId) exportQuery.set("categoryId", params.categoryId);
   if (params.location) exportQuery.set("location", params.location);
   if (params.department) exportQuery.set("department", params.department);
+  if (notSeenOnly) exportQuery.set("seen", "old");
   const exportHref = `/assets/export${exportQuery.toString() ? `?${exportQuery}` : ""}`;
 
   const canAdd = canSubmitAssetDrafts(access);
@@ -206,9 +228,11 @@ export default async function AssetsPage({
     location: params.location,
     department: params.department,
     register: registerParam,
+    seen: notSeenOnly ? "old" : undefined,
+    show: groupBy ?? undefined,
   };
 
-  const tileQuery = { query: params.query, register: registerParam };
+  const tileQuery = { query: params.query, register: registerParam, show: groupBy ?? undefined };
   // The list's own query string, so opening / closing the panel keeps filters and page.
   const keep = new URLSearchParams();
   for (const [key, value] of Object.entries({ ...listFilters, page: params.page })) {
@@ -224,6 +248,7 @@ export default async function AssetsPage({
     !params.categoryId &&
     !params.location &&
     !params.department &&
+    !notSeenOnly &&
     !attentionRequiredOnly;
   const newHref = registerParam && registerParam !== NO_REGISTER ? `/assets/new?register=${encodeURIComponent(registerParam)}` : "/assets/new";
   // An open register offers its own categories only.
@@ -254,6 +279,9 @@ export default async function AssetsPage({
     { key: "repair", tone: "warning", icon: Wrench, label: "In repair", count: summary.statusCounts.IN_REPAIR, href: buildListFilterUrl("/assets", { ...tileQuery, status: "IN_REPAIR" }), active: status === "IN_REPAIR" && !attentionRequiredOnly, hint: trend(summary.statusCounts.IN_REPAIR, "inRepair"), attention: true },
     { key: "overdue", tone: "danger", icon: CalendarClock, label: "Overdue loans", count: attention.overdueLoanCount, href: buildListFilterUrl("/assets", { ...tileQuery, loan: "overdue" }), active: overdueLoansOnly, hint: trend(attention.overdueLoanCount, "overdueLoans"), attention: true },
     { key: "attention", tone: "warning", icon: AlertTriangle, label: "Needs attention", count: summary.attentionRequiredCount, href: buildListFilterUrl("/assets", { ...tileQuery, attention: "required" }), active: attentionRequiredOnly, hint: "Warranty expired or ending within 90 days, or a loan overdue", attention: true },
+    ...(notSeenCount > 0 || notSeenOnly
+      ? [{ key: "not-seen", tone: "warning" as const, icon: EyeOff, label: `Not seen for ${NOT_SEEN_MONTHS} months`, count: notSeenCount, href: buildListFilterUrl("/assets", { ...tileQuery, seen: "old" }), active: notSeenOnly, hint: "Not given out, taken back, moved, verified or marked as seen", attention: true }]
+      : []),
   ];
 
   return (
@@ -319,6 +347,7 @@ export default async function AssetsPage({
       ) : null}
 
       <AssetCountFilters items={countItems} variant="strip" />
+      <AssetShowBy current={groupBy} hrefFor={(by) => buildListFilterUrl("/assets", { ...listFilters, show: by ?? undefined })} />
 
       <AssetRegisterWorkspace
         main={
@@ -334,8 +363,15 @@ export default async function AssetsPage({
               attention: attentionRequiredOnly ? "required" : undefined,
               ...tree.applied,
               register: registerParam,
+              seen: notSeenOnly ? "old" : undefined,
+              show: groupBy ?? undefined,
               page: params.page,
             }}
+            grouped={
+              groups && groupBy ? (
+                <AssetRegisterGroups groups={groups} by={groupBy} hrefFor={(assetId) => `/assets?${keep.toString() ? `${keep.toString()}&` : ""}asset=${encodeURIComponent(assetId)}`} />
+              ) : null
+            }
             filterOptions={filterOptions}
             lastColumn={register ? registerLead(register.code) : registers.tabs.length > 0 ? "register" : "warranty"}
             showTypeFilter={!register || registerLead(register.code) === "warranty"}

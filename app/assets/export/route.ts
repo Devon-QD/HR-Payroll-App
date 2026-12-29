@@ -14,6 +14,7 @@ import {
 import { isBoardHolder } from "@/src/modules/assets/lib/asset-holder";
 import { reportXlsxResponse } from "@/src/modules/reports/lib/export-response";
 import type { ReportExportColumn } from "@/src/modules/reports/lib/report-export-table";
+import { listNotSeenIds } from "@/src/modules/assets/data/get-last-seen";
 
 export const dynamic = "force-dynamic";
 
@@ -98,6 +99,7 @@ export async function GET(request: NextRequest) {
     overdueLoansOnly: searchParams.get("loan") === "overdue",
     attentionRequiredOnly: searchParams.get("attention") === "required",
     ...tree.filters,
+    notSeenIds: searchParams.get("seen") === "old" ? await listNotSeenIds(access.access.organizationId) : null,
     register: registers.where,
   });
 

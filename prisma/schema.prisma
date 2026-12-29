@@ -1362,6 +1362,7 @@ model Location {
   organization Organization @relation(fields: [organizationId], references: [id])
   assets            Asset[]
   assetAssignments  AssetAssignment[]
+  assetSightings    AssetSighting[]
   assetPlacesFrom   AssetPlaceChange[] @relation("AssetPlaceFrom")
   assetPlacesTo     AssetPlaceChange[] @relation("AssetPlaceTo")
   parent            Location?          @relation("LocationTree", fields: [parentId], references: [id], onDelete: Restrict)
@@ -6966,6 +6967,7 @@ model Asset {
   childAssets      Asset[]           @relation("AssetKit")
   assignments      AssetAssignment[]
   placeChanges     AssetPlaceChange[]
+  sightings        AssetSighting[]
   documents        AssetDocument[]
   essReports       AssetEssReport[]
   verificationLines AssetVerificationLine[]
@@ -7060,6 +7062,24 @@ model AssetMaintenanceSchedule {
   @@index([organizationId, isActive, nextDueOn])
   @@index([assetId])
   @@map("maintenance_schedules")
+  @@schema("assets")
+}
+
+/// Someone saw the asset ("I have seen it", or a check of a place).
+model AssetSighting {
+  id             String   @id @default(cuid())
+  organizationId String
+  assetId        String
+  locationId     String?
+  seenAt         DateTime @default(now())
+  seenByUserId   String?
+
+  asset    Asset     @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  location Location? @relation(fields: [locationId], references: [id], onDelete: SetNull)
+
+  @@index([assetId, seenAt])
+  @@index([locationId])
+  @@map("asset_sightings")
   @@schema("assets")
 }
 

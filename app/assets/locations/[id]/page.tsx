@@ -68,6 +68,11 @@ export default async function LocationPage({ params }: { params: Promise<{ id: s
       ) : null}
 
       <div className="mt-4 flex gap-3 text-sm">
+        {node.status === "ACTIVE" && (access.can("edit") || access.can("verify")) ? (
+          <Link href={`/assets/locations/${node.id}/check`} className="font-medium text-primary underline">
+            Check this place
+          </Link>
+        ) : null}
         <Link href={`/assets/locations/${node.id}/label/print`} className="underline">
           Print QR label
         </Link>

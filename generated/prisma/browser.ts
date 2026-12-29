@@ -824,6 +824,11 @@ export type AssetMaintenance = Prisma.AssetMaintenanceModel
  */
 export type AssetMaintenanceSchedule = Prisma.AssetMaintenanceScheduleModel
 /**
+ * Model AssetSighting
+ * Someone saw the asset ("I have seen it", or a check of a place).
+ */
+export type AssetSighting = Prisma.AssetSightingModel
+/**
  * Model AssetPlaceChange
  * One change of an asset's place. Written by a database trigger on
  * assets.locationId, never by the app; the current place stays on Asset.

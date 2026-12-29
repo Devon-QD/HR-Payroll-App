@@ -406,6 +406,7 @@ export async function mergeLocation(
     await noteAssetMove(tx, actor.userId, "MERGE");
     await tx.assetPlaceChange.updateMany({ where: { fromLocationId: sourceId }, data: { fromLocationId: targetId } });
     await tx.assetPlaceChange.updateMany({ where: { toLocationId: sourceId }, data: { toLocationId: targetId } });
+    await tx.assetSighting.updateMany({ where: { locationId: sourceId }, data: { locationId: targetId } });
     const moved = {
       assets: (await tx.asset.updateMany({ where: { organizationId: org, locationId: sourceId }, data: { locationId: targetId } })).count,
       assignments: (await tx.assetAssignment.updateMany({ where: { locationId: sourceId }, data: { locationId: targetId } })).count,
