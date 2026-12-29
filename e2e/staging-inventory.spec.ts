@@ -391,7 +391,8 @@ test("toner fits a printer: it shows on the printer's page and issues to it", as
   await expect(cost).toContainText("Supplies");
   await expect(cost).toContainText(/issues? since/);
 
-  // The card links to every issue to it: the movements list narrowed to this machine.
+  // The Consumables card, on the Overview tab, links to every issue to it: the movements list narrowed to this machine.
+  await page.getByTestId("asset-detail-tabs").getByRole("button", { name: /^Overview/ }).click();
   await page.getByRole("link", { name: "See every issue to it" }).click();
   await expect(page.getByTestId("movements-for-asset")).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole("link", { name: /^Open ISS-/ }).first()).toBeVisible();
