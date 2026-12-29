@@ -34,6 +34,7 @@ import { listSameModel } from "@/src/modules/assets/data/get-same-model";
 import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
 import { loadDepartmentNodes } from "@/src/modules/assets/data/get-departments";
 import { departmentPathLabel } from "@/src/modules/assets/lib/department-tree";
+import { loadLastSeen } from "@/src/modules/assets/data/get-last-seen";
 
 export const dynamic = "force-dynamic";
 
@@ -88,7 +89,7 @@ export default async function AssetDetailPage({
   // What it cost is for those allowed to see it: repair costs and receipts too.
   const showsCost = access.canOn("view_cost", asset);
   const documents = showsCost ? allDocuments : allDocuments.filter((row) => row.kind !== "RECEIPT");
-  const [options, pairableChildren, categoryDisplay, departments, verification, history, places, classificationOptions, inventory, keptFor, starters, maintenance, supplierNames] = await Promise.all([
+  const [options, pairableChildren, categoryDisplay, departments, verification, history, places, seen, classificationOptions, inventory, keptFor, starters, maintenance, supplierNames] = await Promise.all([
     canManage ? getAssetAssignOptions() : Promise.resolve(null),
     canManage ? getPairableChildAssets(id) : Promise.resolve([]),
     getAssetCategoryDisplay(access.organizationId, asset),
@@ -97,6 +98,7 @@ export default async function AssetDetailPage({
     loadAssetVerificationEntries(access.organizationId, asset.id),
     loadAssetHistory(access.organizationId, asset.id),
     loadAssetPlaceHistory(access.organizationId, asset.id, asset.locationId),
+    loadLastSeen([asset.id]),
     loadClassificationOptions(access.organizationId),
     getStockAccess().then(async (inv) =>
       inv && inv.organizationId === access.organizationId ? {
@@ -138,6 +140,8 @@ export default async function AssetDetailPage({
         verification={verification}
         history={history}
         places={places}
+        lastSeen={seen.get(asset.id) ?? null}
+        canMarkSeen={(canManage || access.canOn("verify", asset)) && !["RETIRED", "LOST", "STOLEN"].includes(asset.status)}
         hasClassifications={classificationOptions.some((option) => option.isActive)}
         comments={
           <>

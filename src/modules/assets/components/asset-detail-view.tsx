@@ -101,6 +101,8 @@ import {
   canAcknowledgeAssetReceipt,
   canReportAssetDamage,
 } from "@/src/modules/assets/lib/ess-asset-actions-policy";
+import { LastSeenLine } from "@/src/modules/assets/components/seen-button";
+import type { LastSeen } from "@/src/modules/assets/lib/asset-seen";
 
 const OBSERVATION_LABELS: Record<string, string> = {
   PENDING: "Not yet counted",
@@ -161,6 +163,8 @@ export function AssetDetailView({
   verification = [],
   history = [],
   places = null,
+  lastSeen,
+  canMarkSeen = false,
   hasClassifications = false,
   comments = null,
   references = null,
@@ -190,6 +194,9 @@ export function AssetDetailView({
   history?: AssetHistoryEntry[];
   /** Where it has been. Left out on My assets. */
   places?: AssetPlaceHistory | null;
+  /** When somebody last had it in front of them. Left out on My assets. */
+  lastSeen?: LastSeen | null;
+  canMarkSeen?: boolean;
   /** The organisation has usage / mobility / ownership lists (so a blank one is worth naming). */
   hasClassifications?: boolean;
   /** Record comments, shown at the foot of the overview. */
@@ -758,6 +765,7 @@ export function AssetDetailView({
                     {isAssigned ? "Transfer custody" : "Assign custody"}
                   </Button>
                 ) : null}
+                {lastSeen === undefined ? null : <LastSeenLine assetId={asset.id} lastSeen={lastSeen} canMark={canMarkSeen} />}
               </CalmCard>
 
               <CalmCard

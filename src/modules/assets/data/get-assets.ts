@@ -53,6 +53,8 @@ export type AssetRegisterFilters = {
   register?: Prisma.AssetWhereInput | null;
   /** Only these assets (bulk export of picked rows); still inside the caller's scope. */
   ids?: string[] | null;
+  /** Only assets nobody has seen for a while (get-last-seen.ts); still inside the caller's scope. */
+  notSeenIds?: string[] | null;
   /** 1-based page for the register list. Export should omit / use pageSize unbounded. */
   page?: number;
   pageSize?: number;
@@ -165,6 +167,10 @@ function buildWhere(
 
   if (filters.ids) {
     and.push({ id: { in: filters.ids } });
+  }
+
+  if (filters.notSeenIds) {
+    and.push({ id: { in: filters.notSeenIds } });
   }
 
   if (filters.status) {
@@ -417,6 +423,27 @@ function mapRegisterRow(row: {
     categoryName: row.categoryDefinition?.name ?? null,
     departmentName: row.responsibleDepartment?.name ?? null,
   };
+}
+
+/** Every matching asset the signed-in user may view, for the register grouped by place, person or department. */
+export async function getAssetRegisterGroupRows(filters: AssetRegisterFilters) {
+  const organizationId = await getDefaultOrganizationId();
+  if (!organizationId) return [];
+  return prisma.asset.findMany({
+    where: buildWhere(organizationId, filters, await assetWhereFor("view")),
+    orderBy: { assetNumber: "asc" },
+    select: {
+      id: true,
+      assetNumber: true,
+      assetType: true,
+      manufacturer: true,
+      modelName: true,
+      status: true,
+      locationId: true,
+      responsibleDepartmentId: true,
+      assignedEmployee: { select: { id: true, employeeNumber: true, firstName: true, lastName: true, preferredName: true } },
+    },
+  });
 }
 
 /** Register rows the signed-in user may view (asset access scope applied). */

@@ -57,6 +57,7 @@ import {
   useRegisterColumns,
   type OptionalRegisterColumn,
 } from "@/src/modules/assets/components/asset-register-columns";
+import { NOT_SEEN_MONTHS } from "@/src/modules/assets/lib/asset-seen";
 
 const BULK_FORM_ID = "asset-register-bulk";
 
@@ -469,6 +470,7 @@ export function AssetRegisterDirectory({
   empty,
   lastColumn = "warranty",
   showTypeFilter = true,
+  grouped = null,
 }: {
   data: AssetRegisterData;
   filters: {
@@ -484,10 +486,16 @@ export function AssetRegisterDirectory({
     department?: string;
     /** The register open now. */
     register?: string;
+    /** "old": not seen for six months. */
+    seen?: string;
+    /** Shown by place, person or department. */
+    show?: string;
     page?: string;
   };
   /** What the last column shows (each register has its own). */
   lastColumn?: RegisterLastColumn;
+  /** The same assets grouped, in place of the list. */
+  grouped?: ReactNode;
   /** The types are all ICT equipment, so other registers leave the filter out. */
   showTypeFilter?: boolean;
   /** Register only: the configured trees to filter by (null categories = none set up yet). */
@@ -534,6 +542,8 @@ export function AssetRegisterDirectory({
     location: filters.location ?? "",
     department: filters.department ?? "",
     register: filters.register ?? "",
+    seen: filters.seen ?? "",
+    show: filters.show ?? "",
   };
   const clearHref = filters.register ? `${basePath}?register=${encodeURIComponent(filters.register)}` : basePath;
   const optionLabel = (list: Array<{ value: string; label: string }> | null | undefined, value: string) =>
@@ -594,6 +604,7 @@ export function AssetRegisterDirectory({
           label: "Attention required",
         }
       : null,
+    filters.seen === "old" ? { key: "seen", value: "old", label: `Not seen for ${NOT_SEEN_MONTHS} months` } : null,
   ].filter(Boolean) as Array<{ key: string; value?: string; label: string }>;
 
   const listUrl: ListUrlState = {
@@ -681,6 +692,7 @@ export function AssetRegisterDirectory({
         />
       ) : null}
 
+      {grouped && data.totalCount > 0 ? grouped : (
       <section className="space-y-3">
         {data.rows.length > 0 ? (
           showFilters ? (
@@ -756,6 +768,7 @@ export function AssetRegisterDirectory({
           />
         ) : null}
       </section>
+      )}
     </div>
   );
 }

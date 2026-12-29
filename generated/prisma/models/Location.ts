@@ -297,6 +297,7 @@ export type LocationWhereInput = {
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   assets?: Prisma.AssetListRelationFilter
   assetAssignments?: Prisma.AssetAssignmentListRelationFilter
+  assetSightings?: Prisma.AssetSightingListRelationFilter
   assetPlacesFrom?: Prisma.AssetPlaceChangeListRelationFilter
   assetPlacesTo?: Prisma.AssetPlaceChangeListRelationFilter
   parent?: Prisma.XOR<Prisma.LocationNullableScalarRelationFilter, Prisma.LocationWhereInput> | null
@@ -341,6 +342,7 @@ export type LocationOrderByWithRelationInput = {
   organization?: Prisma.OrganizationOrderByWithRelationInput
   assets?: Prisma.AssetOrderByRelationAggregateInput
   assetAssignments?: Prisma.AssetAssignmentOrderByRelationAggregateInput
+  assetSightings?: Prisma.AssetSightingOrderByRelationAggregateInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeOrderByRelationAggregateInput
   assetPlacesTo?: Prisma.AssetPlaceChangeOrderByRelationAggregateInput
   parent?: Prisma.LocationOrderByWithRelationInput
@@ -389,6 +391,7 @@ export type LocationWhereUniqueInput = Prisma.AtLeast<{
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   assets?: Prisma.AssetListRelationFilter
   assetAssignments?: Prisma.AssetAssignmentListRelationFilter
+  assetSightings?: Prisma.AssetSightingListRelationFilter
   assetPlacesFrom?: Prisma.AssetPlaceChangeListRelationFilter
   assetPlacesTo?: Prisma.AssetPlaceChangeListRelationFilter
   parent?: Prisma.XOR<Prisma.LocationNullableScalarRelationFilter, Prisma.LocationWhereInput> | null
@@ -481,6 +484,7 @@ export type LocationCreateInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   assets?: Prisma.AssetCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeCreateNestedManyWithoutToLocationInput
   parent?: Prisma.LocationCreateNestedOneWithoutChildrenInput
@@ -524,6 +528,7 @@ export type LocationUncheckedCreateInput = {
   kind?: string | null
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingUncheckedCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutToLocationInput
   children?: Prisma.LocationUncheckedCreateNestedManyWithoutParentInput
@@ -565,6 +570,7 @@ export type LocationUpdateInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
   assets?: Prisma.AssetUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUpdateManyWithoutToLocationNestedInput
   parent?: Prisma.LocationUpdateOneWithoutChildrenNestedInput
@@ -608,6 +614,7 @@ export type LocationUncheckedUpdateInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assets?: Prisma.AssetUncheckedUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUncheckedUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutToLocationNestedInput
   children?: Prisma.LocationUncheckedUpdateManyWithoutParentNestedInput
@@ -915,6 +922,22 @@ export type LocationUpdateOneWithoutAssetsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.LocationUpdateToOneWithWhereWithoutAssetsInput, Prisma.LocationUpdateWithoutAssetsInput>, Prisma.LocationUncheckedUpdateWithoutAssetsInput>
 }
 
+export type LocationCreateNestedOneWithoutAssetSightingsInput = {
+  create?: Prisma.XOR<Prisma.LocationCreateWithoutAssetSightingsInput, Prisma.LocationUncheckedCreateWithoutAssetSightingsInput>
+  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutAssetSightingsInput
+  connect?: Prisma.LocationWhereUniqueInput
+}
+
+export type LocationUpdateOneWithoutAssetSightingsNestedInput = {
+  create?: Prisma.XOR<Prisma.LocationCreateWithoutAssetSightingsInput, Prisma.LocationUncheckedCreateWithoutAssetSightingsInput>
+  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutAssetSightingsInput
+  upsert?: Prisma.LocationUpsertWithoutAssetSightingsInput
+  disconnect?: Prisma.LocationWhereInput | boolean
+  delete?: Prisma.LocationWhereInput | boolean
+  connect?: Prisma.LocationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LocationUpdateToOneWithWhereWithoutAssetSightingsInput, Prisma.LocationUpdateWithoutAssetSightingsInput>, Prisma.LocationUncheckedUpdateWithoutAssetSightingsInput>
+}
+
 export type LocationCreateNestedOneWithoutAssetPlacesFromInput = {
   create?: Prisma.XOR<Prisma.LocationCreateWithoutAssetPlacesFromInput, Prisma.LocationUncheckedCreateWithoutAssetPlacesFromInput>
   connectOrCreate?: Prisma.LocationCreateOrConnectWithoutAssetPlacesFromInput
@@ -1191,6 +1214,7 @@ export type LocationCreateWithoutOrganizationInput = {
   kind?: string | null
   assets?: Prisma.AssetCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeCreateNestedManyWithoutToLocationInput
   parent?: Prisma.LocationCreateNestedOneWithoutChildrenInput
@@ -1233,6 +1257,7 @@ export type LocationUncheckedCreateWithoutOrganizationInput = {
   kind?: string | null
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingUncheckedCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutToLocationInput
   children?: Prisma.LocationUncheckedCreateNestedManyWithoutParentInput
@@ -1325,6 +1350,7 @@ export type LocationCreateWithoutChildrenInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   assets?: Prisma.AssetCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeCreateNestedManyWithoutToLocationInput
   parent?: Prisma.LocationCreateNestedOneWithoutChildrenInput
@@ -1367,6 +1393,7 @@ export type LocationUncheckedCreateWithoutChildrenInput = {
   kind?: string | null
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingUncheckedCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutToLocationInput
   names?: Prisma.LocationNameUncheckedCreateNestedManyWithoutLocationInput
@@ -1412,6 +1439,7 @@ export type LocationCreateWithoutParentInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   assets?: Prisma.AssetCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeCreateNestedManyWithoutToLocationInput
   children?: Prisma.LocationCreateNestedManyWithoutParentInput
@@ -1453,6 +1481,7 @@ export type LocationUncheckedCreateWithoutParentInput = {
   kind?: string | null
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingUncheckedCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutToLocationInput
   children?: Prisma.LocationUncheckedCreateNestedManyWithoutParentInput
@@ -1515,6 +1544,7 @@ export type LocationUpdateWithoutChildrenInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
   assets?: Prisma.AssetUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUpdateManyWithoutToLocationNestedInput
   parent?: Prisma.LocationUpdateOneWithoutChildrenNestedInput
@@ -1557,6 +1587,7 @@ export type LocationUncheckedUpdateWithoutChildrenInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assets?: Prisma.AssetUncheckedUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUncheckedUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutToLocationNestedInput
   names?: Prisma.LocationNameUncheckedUpdateManyWithoutLocationNestedInput
@@ -1613,6 +1644,7 @@ export type LocationCreateWithoutPositionsInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   assets?: Prisma.AssetCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeCreateNestedManyWithoutToLocationInput
   parent?: Prisma.LocationCreateNestedOneWithoutChildrenInput
@@ -1655,6 +1687,7 @@ export type LocationUncheckedCreateWithoutPositionsInput = {
   kind?: string | null
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingUncheckedCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutToLocationInput
   children?: Prisma.LocationUncheckedCreateNestedManyWithoutParentInput
@@ -1711,6 +1744,7 @@ export type LocationUpdateWithoutPositionsInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
   assets?: Prisma.AssetUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUpdateManyWithoutToLocationNestedInput
   parent?: Prisma.LocationUpdateOneWithoutChildrenNestedInput
@@ -1753,6 +1787,7 @@ export type LocationUncheckedUpdateWithoutPositionsInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assets?: Prisma.AssetUncheckedUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUncheckedUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutToLocationNestedInput
   children?: Prisma.LocationUncheckedUpdateManyWithoutParentNestedInput
@@ -1792,6 +1827,7 @@ export type LocationCreateWithoutAssetsInput = {
   kind?: string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeCreateNestedManyWithoutToLocationInput
   parent?: Prisma.LocationCreateNestedOneWithoutChildrenInput
@@ -1834,6 +1870,7 @@ export type LocationUncheckedCreateWithoutAssetsInput = {
   parentId?: string | null
   kind?: string | null
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingUncheckedCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutToLocationInput
   children?: Prisma.LocationUncheckedCreateNestedManyWithoutParentInput
@@ -1890,6 +1927,7 @@ export type LocationUpdateWithoutAssetsInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUpdateManyWithoutToLocationNestedInput
   parent?: Prisma.LocationUpdateOneWithoutChildrenNestedInput
@@ -1932,6 +1970,191 @@ export type LocationUncheckedUpdateWithoutAssetsInput = {
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUncheckedUpdateManyWithoutLocationNestedInput
+  assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutFromLocationNestedInput
+  assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutToLocationNestedInput
+  children?: Prisma.LocationUncheckedUpdateManyWithoutParentNestedInput
+  names?: Prisma.LocationNameUncheckedUpdateManyWithoutLocationNestedInput
+  aliases?: Prisma.LocationAliasUncheckedUpdateManyWithoutLocationNestedInput
+  redirectsFrom?: Prisma.LocationRedirectUncheckedUpdateManyWithoutFromNestedInput
+  redirectsTo?: Prisma.LocationRedirectUncheckedUpdateManyWithoutToNestedInput
+  positions?: Prisma.PositionUncheckedUpdateManyWithoutLocationNestedInput
+  registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutLocationNestedInput
+  inventorySetting?: Prisma.InventoryLocationSettingUncheckedUpdateOneWithoutLocationNestedInput
+  inventoryBalances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedUpdateManyWithoutLocationNestedInput
+  inventoryRequestsFrom?: Prisma.InventoryRequestUncheckedUpdateManyWithoutLocationNestedInput
+  inventoryReservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutLocationNestedInput
+  inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientLocationNestedInput
+  inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutFromLocationNestedInput
+  inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutToLocationNestedInput
+  inventoryPolicies?: Prisma.InventoryReorderPolicyUncheckedUpdateManyWithoutLocationNestedInput
+}
+
+export type LocationCreateWithoutAssetSightingsInput = {
+  id?: string
+  code: string
+  name: string
+  locationType: string
+  addressLine1?: string | null
+  addressLine2?: string | null
+  city?: string | null
+  region?: string | null
+  countryCode?: string
+  postalCode?: string | null
+  timeZone?: string
+  status?: $Enums.ConfigurationStatus
+  effectiveFrom?: Date | string
+  effectiveUntil?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  kind?: string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
+  assets?: Prisma.AssetCreateNestedManyWithoutLocationInput
+  assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutLocationInput
+  assetPlacesFrom?: Prisma.AssetPlaceChangeCreateNestedManyWithoutFromLocationInput
+  assetPlacesTo?: Prisma.AssetPlaceChangeCreateNestedManyWithoutToLocationInput
+  parent?: Prisma.LocationCreateNestedOneWithoutChildrenInput
+  children?: Prisma.LocationCreateNestedManyWithoutParentInput
+  names?: Prisma.LocationNameCreateNestedManyWithoutLocationInput
+  aliases?: Prisma.LocationAliasCreateNestedManyWithoutLocationInput
+  redirectsFrom?: Prisma.LocationRedirectCreateNestedManyWithoutFromInput
+  redirectsTo?: Prisma.LocationRedirectCreateNestedManyWithoutToInput
+  positions?: Prisma.PositionCreateNestedManyWithoutLocationInput
+  registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutLocationInput
+  inventorySetting?: Prisma.InventoryLocationSettingCreateNestedOneWithoutLocationInput
+  inventoryBalances?: Prisma.InventoryBalanceCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineCreateNestedManyWithoutLocationInput
+  inventoryRequestsFrom?: Prisma.InventoryRequestCreateNestedManyWithoutLocationInput
+  inventoryReservations?: Prisma.InventoryReservationCreateNestedManyWithoutLocationInput
+  inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientLocationInput
+  inventoryLinesFrom?: Prisma.InventoryTransactionLineCreateNestedManyWithoutFromLocationInput
+  inventoryLinesTo?: Prisma.InventoryTransactionLineCreateNestedManyWithoutToLocationInput
+  inventoryPolicies?: Prisma.InventoryReorderPolicyCreateNestedManyWithoutLocationInput
+}
+
+export type LocationUncheckedCreateWithoutAssetSightingsInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  locationType: string
+  addressLine1?: string | null
+  addressLine2?: string | null
+  city?: string | null
+  region?: string | null
+  countryCode?: string
+  postalCode?: string | null
+  timeZone?: string
+  status?: $Enums.ConfigurationStatus
+  effectiveFrom?: Date | string
+  effectiveUntil?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  parentId?: string | null
+  kind?: string | null
+  assets?: Prisma.AssetUncheckedCreateNestedManyWithoutLocationInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutFromLocationInput
+  assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutToLocationInput
+  children?: Prisma.LocationUncheckedCreateNestedManyWithoutParentInput
+  names?: Prisma.LocationNameUncheckedCreateNestedManyWithoutLocationInput
+  aliases?: Prisma.LocationAliasUncheckedCreateNestedManyWithoutLocationInput
+  redirectsFrom?: Prisma.LocationRedirectUncheckedCreateNestedManyWithoutFromInput
+  redirectsTo?: Prisma.LocationRedirectUncheckedCreateNestedManyWithoutToInput
+  positions?: Prisma.PositionUncheckedCreateNestedManyWithoutLocationInput
+  registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutLocationInput
+  inventorySetting?: Prisma.InventoryLocationSettingUncheckedCreateNestedOneWithoutLocationInput
+  inventoryBalances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutLocationInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUncheckedCreateNestedManyWithoutLocationInput
+  inventoryRequestsFrom?: Prisma.InventoryRequestUncheckedCreateNestedManyWithoutLocationInput
+  inventoryReservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutLocationInput
+  inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientLocationInput
+  inventoryLinesFrom?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutFromLocationInput
+  inventoryLinesTo?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutToLocationInput
+  inventoryPolicies?: Prisma.InventoryReorderPolicyUncheckedCreateNestedManyWithoutLocationInput
+}
+
+export type LocationCreateOrConnectWithoutAssetSightingsInput = {
+  where: Prisma.LocationWhereUniqueInput
+  create: Prisma.XOR<Prisma.LocationCreateWithoutAssetSightingsInput, Prisma.LocationUncheckedCreateWithoutAssetSightingsInput>
+}
+
+export type LocationUpsertWithoutAssetSightingsInput = {
+  update: Prisma.XOR<Prisma.LocationUpdateWithoutAssetSightingsInput, Prisma.LocationUncheckedUpdateWithoutAssetSightingsInput>
+  create: Prisma.XOR<Prisma.LocationCreateWithoutAssetSightingsInput, Prisma.LocationUncheckedCreateWithoutAssetSightingsInput>
+  where?: Prisma.LocationWhereInput
+}
+
+export type LocationUpdateToOneWithWhereWithoutAssetSightingsInput = {
+  where?: Prisma.LocationWhereInput
+  data: Prisma.XOR<Prisma.LocationUpdateWithoutAssetSightingsInput, Prisma.LocationUncheckedUpdateWithoutAssetSightingsInput>
+}
+
+export type LocationUpdateWithoutAssetSightingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  locationType?: Prisma.StringFieldUpdateOperationsInput | string
+  addressLine1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  region?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumConfigurationStatusFieldUpdateOperationsInput | $Enums.ConfigurationStatus
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
+  assets?: Prisma.AssetUpdateManyWithoutLocationNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutLocationNestedInput
+  assetPlacesFrom?: Prisma.AssetPlaceChangeUpdateManyWithoutFromLocationNestedInput
+  assetPlacesTo?: Prisma.AssetPlaceChangeUpdateManyWithoutToLocationNestedInput
+  parent?: Prisma.LocationUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.LocationUpdateManyWithoutParentNestedInput
+  names?: Prisma.LocationNameUpdateManyWithoutLocationNestedInput
+  aliases?: Prisma.LocationAliasUpdateManyWithoutLocationNestedInput
+  redirectsFrom?: Prisma.LocationRedirectUpdateManyWithoutFromNestedInput
+  redirectsTo?: Prisma.LocationRedirectUpdateManyWithoutToNestedInput
+  positions?: Prisma.PositionUpdateManyWithoutLocationNestedInput
+  registryRecords?: Prisma.RegistryRecordUpdateManyWithoutLocationNestedInput
+  inventorySetting?: Prisma.InventoryLocationSettingUpdateOneWithoutLocationNestedInput
+  inventoryBalances?: Prisma.InventoryBalanceUpdateManyWithoutLocationNestedInput
+  inventoryStocktakeLines?: Prisma.InventoryStocktakeLineUpdateManyWithoutLocationNestedInput
+  inventoryRequestsFrom?: Prisma.InventoryRequestUpdateManyWithoutLocationNestedInput
+  inventoryReservations?: Prisma.InventoryReservationUpdateManyWithoutLocationNestedInput
+  inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientLocationNestedInput
+  inventoryLinesFrom?: Prisma.InventoryTransactionLineUpdateManyWithoutFromLocationNestedInput
+  inventoryLinesTo?: Prisma.InventoryTransactionLineUpdateManyWithoutToLocationNestedInput
+  inventoryPolicies?: Prisma.InventoryReorderPolicyUpdateManyWithoutLocationNestedInput
+}
+
+export type LocationUncheckedUpdateWithoutAssetSightingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  locationType?: Prisma.StringFieldUpdateOperationsInput | string
+  addressLine1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  region?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumConfigurationStatusFieldUpdateOperationsInput | $Enums.ConfigurationStatus
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assets?: Prisma.AssetUncheckedUpdateManyWithoutLocationNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutToLocationNestedInput
   children?: Prisma.LocationUncheckedUpdateManyWithoutParentNestedInput
@@ -1973,6 +2196,7 @@ export type LocationCreateWithoutAssetPlacesFromInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   assets?: Prisma.AssetCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingCreateNestedManyWithoutLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeCreateNestedManyWithoutToLocationInput
   parent?: Prisma.LocationCreateNestedOneWithoutChildrenInput
   children?: Prisma.LocationCreateNestedManyWithoutParentInput
@@ -2015,6 +2239,7 @@ export type LocationUncheckedCreateWithoutAssetPlacesFromInput = {
   kind?: string | null
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingUncheckedCreateNestedManyWithoutLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutToLocationInput
   children?: Prisma.LocationUncheckedCreateNestedManyWithoutParentInput
   names?: Prisma.LocationNameUncheckedCreateNestedManyWithoutLocationInput
@@ -2060,6 +2285,7 @@ export type LocationCreateWithoutAssetPlacesToInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   assets?: Prisma.AssetCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeCreateNestedManyWithoutFromLocationInput
   parent?: Prisma.LocationCreateNestedOneWithoutChildrenInput
   children?: Prisma.LocationCreateNestedManyWithoutParentInput
@@ -2102,6 +2328,7 @@ export type LocationUncheckedCreateWithoutAssetPlacesToInput = {
   kind?: string | null
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingUncheckedCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutFromLocationInput
   children?: Prisma.LocationUncheckedCreateNestedManyWithoutParentInput
   names?: Prisma.LocationNameUncheckedCreateNestedManyWithoutLocationInput
@@ -2158,6 +2385,7 @@ export type LocationUpdateWithoutAssetPlacesFromInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
   assets?: Prisma.AssetUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUpdateManyWithoutLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUpdateManyWithoutToLocationNestedInput
   parent?: Prisma.LocationUpdateOneWithoutChildrenNestedInput
   children?: Prisma.LocationUpdateManyWithoutParentNestedInput
@@ -2200,6 +2428,7 @@ export type LocationUncheckedUpdateWithoutAssetPlacesFromInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assets?: Prisma.AssetUncheckedUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUncheckedUpdateManyWithoutLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutToLocationNestedInput
   children?: Prisma.LocationUncheckedUpdateManyWithoutParentNestedInput
   names?: Prisma.LocationNameUncheckedUpdateManyWithoutLocationNestedInput
@@ -2251,6 +2480,7 @@ export type LocationUpdateWithoutAssetPlacesToInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
   assets?: Prisma.AssetUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUpdateManyWithoutFromLocationNestedInput
   parent?: Prisma.LocationUpdateOneWithoutChildrenNestedInput
   children?: Prisma.LocationUpdateManyWithoutParentNestedInput
@@ -2293,6 +2523,7 @@ export type LocationUncheckedUpdateWithoutAssetPlacesToInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assets?: Prisma.AssetUncheckedUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUncheckedUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutFromLocationNestedInput
   children?: Prisma.LocationUncheckedUpdateManyWithoutParentNestedInput
   names?: Prisma.LocationNameUncheckedUpdateManyWithoutLocationNestedInput
@@ -2332,6 +2563,7 @@ export type LocationCreateWithoutAssetAssignmentsInput = {
   kind?: string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   assets?: Prisma.AssetCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeCreateNestedManyWithoutToLocationInput
   parent?: Prisma.LocationCreateNestedOneWithoutChildrenInput
@@ -2374,6 +2606,7 @@ export type LocationUncheckedCreateWithoutAssetAssignmentsInput = {
   parentId?: string | null
   kind?: string | null
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingUncheckedCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutToLocationInput
   children?: Prisma.LocationUncheckedCreateNestedManyWithoutParentInput
@@ -2430,6 +2663,7 @@ export type LocationUpdateWithoutAssetAssignmentsInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
   assets?: Prisma.AssetUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUpdateManyWithoutToLocationNestedInput
   parent?: Prisma.LocationUpdateOneWithoutChildrenNestedInput
@@ -2472,6 +2706,7 @@ export type LocationUncheckedUpdateWithoutAssetAssignmentsInput = {
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assets?: Prisma.AssetUncheckedUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUncheckedUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutToLocationNestedInput
   children?: Prisma.LocationUncheckedUpdateManyWithoutParentNestedInput
@@ -2513,6 +2748,7 @@ export type LocationCreateWithoutNamesInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   assets?: Prisma.AssetCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeCreateNestedManyWithoutToLocationInput
   parent?: Prisma.LocationCreateNestedOneWithoutChildrenInput
@@ -2555,6 +2791,7 @@ export type LocationUncheckedCreateWithoutNamesInput = {
   kind?: string | null
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingUncheckedCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutToLocationInput
   children?: Prisma.LocationUncheckedCreateNestedManyWithoutParentInput
@@ -2611,6 +2848,7 @@ export type LocationUpdateWithoutNamesInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
   assets?: Prisma.AssetUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUpdateManyWithoutToLocationNestedInput
   parent?: Prisma.LocationUpdateOneWithoutChildrenNestedInput
@@ -2653,6 +2891,7 @@ export type LocationUncheckedUpdateWithoutNamesInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assets?: Prisma.AssetUncheckedUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUncheckedUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutToLocationNestedInput
   children?: Prisma.LocationUncheckedUpdateManyWithoutParentNestedInput
@@ -2693,6 +2932,7 @@ export type LocationCreateWithoutAliasesInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   assets?: Prisma.AssetCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeCreateNestedManyWithoutToLocationInput
   parent?: Prisma.LocationCreateNestedOneWithoutChildrenInput
@@ -2735,6 +2975,7 @@ export type LocationUncheckedCreateWithoutAliasesInput = {
   kind?: string | null
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingUncheckedCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutToLocationInput
   children?: Prisma.LocationUncheckedCreateNestedManyWithoutParentInput
@@ -2791,6 +3032,7 @@ export type LocationUpdateWithoutAliasesInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
   assets?: Prisma.AssetUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUpdateManyWithoutToLocationNestedInput
   parent?: Prisma.LocationUpdateOneWithoutChildrenNestedInput
@@ -2833,6 +3075,7 @@ export type LocationUncheckedUpdateWithoutAliasesInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assets?: Prisma.AssetUncheckedUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUncheckedUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutToLocationNestedInput
   children?: Prisma.LocationUncheckedUpdateManyWithoutParentNestedInput
@@ -2873,6 +3116,7 @@ export type LocationCreateWithoutRedirectsFromInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   assets?: Prisma.AssetCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeCreateNestedManyWithoutToLocationInput
   parent?: Prisma.LocationCreateNestedOneWithoutChildrenInput
@@ -2915,6 +3159,7 @@ export type LocationUncheckedCreateWithoutRedirectsFromInput = {
   kind?: string | null
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingUncheckedCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutToLocationInput
   children?: Prisma.LocationUncheckedCreateNestedManyWithoutParentInput
@@ -2960,6 +3205,7 @@ export type LocationCreateWithoutRedirectsToInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   assets?: Prisma.AssetCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeCreateNestedManyWithoutToLocationInput
   parent?: Prisma.LocationCreateNestedOneWithoutChildrenInput
@@ -3002,6 +3248,7 @@ export type LocationUncheckedCreateWithoutRedirectsToInput = {
   kind?: string | null
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingUncheckedCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutToLocationInput
   children?: Prisma.LocationUncheckedCreateNestedManyWithoutParentInput
@@ -3058,6 +3305,7 @@ export type LocationUpdateWithoutRedirectsFromInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
   assets?: Prisma.AssetUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUpdateManyWithoutToLocationNestedInput
   parent?: Prisma.LocationUpdateOneWithoutChildrenNestedInput
@@ -3100,6 +3348,7 @@ export type LocationUncheckedUpdateWithoutRedirectsFromInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assets?: Prisma.AssetUncheckedUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUncheckedUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutToLocationNestedInput
   children?: Prisma.LocationUncheckedUpdateManyWithoutParentNestedInput
@@ -3151,6 +3400,7 @@ export type LocationUpdateWithoutRedirectsToInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
   assets?: Prisma.AssetUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUpdateManyWithoutToLocationNestedInput
   parent?: Prisma.LocationUpdateOneWithoutChildrenNestedInput
@@ -3193,6 +3443,7 @@ export type LocationUncheckedUpdateWithoutRedirectsToInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assets?: Prisma.AssetUncheckedUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUncheckedUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutToLocationNestedInput
   children?: Prisma.LocationUncheckedUpdateManyWithoutParentNestedInput
@@ -3233,6 +3484,7 @@ export type LocationCreateWithoutRegistryRecordsInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   assets?: Prisma.AssetCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeCreateNestedManyWithoutToLocationInput
   parent?: Prisma.LocationCreateNestedOneWithoutChildrenInput
@@ -3275,6 +3527,7 @@ export type LocationUncheckedCreateWithoutRegistryRecordsInput = {
   kind?: string | null
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingUncheckedCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutToLocationInput
   children?: Prisma.LocationUncheckedCreateNestedManyWithoutParentInput
@@ -3331,6 +3584,7 @@ export type LocationUpdateWithoutRegistryRecordsInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
   assets?: Prisma.AssetUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUpdateManyWithoutToLocationNestedInput
   parent?: Prisma.LocationUpdateOneWithoutChildrenNestedInput
@@ -3373,6 +3627,7 @@ export type LocationUncheckedUpdateWithoutRegistryRecordsInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assets?: Prisma.AssetUncheckedUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUncheckedUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutToLocationNestedInput
   children?: Prisma.LocationUncheckedUpdateManyWithoutParentNestedInput
@@ -3413,6 +3668,7 @@ export type LocationCreateWithoutInventorySettingInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   assets?: Prisma.AssetCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeCreateNestedManyWithoutToLocationInput
   parent?: Prisma.LocationCreateNestedOneWithoutChildrenInput
@@ -3455,6 +3711,7 @@ export type LocationUncheckedCreateWithoutInventorySettingInput = {
   kind?: string | null
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingUncheckedCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutToLocationInput
   children?: Prisma.LocationUncheckedCreateNestedManyWithoutParentInput
@@ -3511,6 +3768,7 @@ export type LocationUpdateWithoutInventorySettingInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
   assets?: Prisma.AssetUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUpdateManyWithoutToLocationNestedInput
   parent?: Prisma.LocationUpdateOneWithoutChildrenNestedInput
@@ -3553,6 +3811,7 @@ export type LocationUncheckedUpdateWithoutInventorySettingInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assets?: Prisma.AssetUncheckedUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUncheckedUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutToLocationNestedInput
   children?: Prisma.LocationUncheckedUpdateManyWithoutParentNestedInput
@@ -3593,6 +3852,7 @@ export type LocationCreateWithoutInventoryBalancesInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   assets?: Prisma.AssetCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeCreateNestedManyWithoutToLocationInput
   parent?: Prisma.LocationCreateNestedOneWithoutChildrenInput
@@ -3635,6 +3895,7 @@ export type LocationUncheckedCreateWithoutInventoryBalancesInput = {
   kind?: string | null
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingUncheckedCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutToLocationInput
   children?: Prisma.LocationUncheckedCreateNestedManyWithoutParentInput
@@ -3691,6 +3952,7 @@ export type LocationUpdateWithoutInventoryBalancesInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
   assets?: Prisma.AssetUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUpdateManyWithoutToLocationNestedInput
   parent?: Prisma.LocationUpdateOneWithoutChildrenNestedInput
@@ -3733,6 +3995,7 @@ export type LocationUncheckedUpdateWithoutInventoryBalancesInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assets?: Prisma.AssetUncheckedUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUncheckedUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutToLocationNestedInput
   children?: Prisma.LocationUncheckedUpdateManyWithoutParentNestedInput
@@ -3773,6 +4036,7 @@ export type LocationCreateWithoutInventoryIssuedToInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   assets?: Prisma.AssetCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeCreateNestedManyWithoutToLocationInput
   parent?: Prisma.LocationCreateNestedOneWithoutChildrenInput
@@ -3815,6 +4079,7 @@ export type LocationUncheckedCreateWithoutInventoryIssuedToInput = {
   kind?: string | null
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingUncheckedCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutToLocationInput
   children?: Prisma.LocationUncheckedCreateNestedManyWithoutParentInput
@@ -3871,6 +4136,7 @@ export type LocationUpdateWithoutInventoryIssuedToInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
   assets?: Prisma.AssetUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUpdateManyWithoutToLocationNestedInput
   parent?: Prisma.LocationUpdateOneWithoutChildrenNestedInput
@@ -3913,6 +4179,7 @@ export type LocationUncheckedUpdateWithoutInventoryIssuedToInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assets?: Prisma.AssetUncheckedUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUncheckedUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutToLocationNestedInput
   children?: Prisma.LocationUncheckedUpdateManyWithoutParentNestedInput
@@ -3953,6 +4220,7 @@ export type LocationCreateWithoutInventoryLinesFromInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   assets?: Prisma.AssetCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeCreateNestedManyWithoutToLocationInput
   parent?: Prisma.LocationCreateNestedOneWithoutChildrenInput
@@ -3995,6 +4263,7 @@ export type LocationUncheckedCreateWithoutInventoryLinesFromInput = {
   kind?: string | null
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingUncheckedCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutToLocationInput
   children?: Prisma.LocationUncheckedCreateNestedManyWithoutParentInput
@@ -4040,6 +4309,7 @@ export type LocationCreateWithoutInventoryLinesToInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   assets?: Prisma.AssetCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeCreateNestedManyWithoutToLocationInput
   parent?: Prisma.LocationCreateNestedOneWithoutChildrenInput
@@ -4082,6 +4352,7 @@ export type LocationUncheckedCreateWithoutInventoryLinesToInput = {
   kind?: string | null
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingUncheckedCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutToLocationInput
   children?: Prisma.LocationUncheckedCreateNestedManyWithoutParentInput
@@ -4138,6 +4409,7 @@ export type LocationUpdateWithoutInventoryLinesFromInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
   assets?: Prisma.AssetUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUpdateManyWithoutToLocationNestedInput
   parent?: Prisma.LocationUpdateOneWithoutChildrenNestedInput
@@ -4180,6 +4452,7 @@ export type LocationUncheckedUpdateWithoutInventoryLinesFromInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assets?: Prisma.AssetUncheckedUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUncheckedUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutToLocationNestedInput
   children?: Prisma.LocationUncheckedUpdateManyWithoutParentNestedInput
@@ -4231,6 +4504,7 @@ export type LocationUpdateWithoutInventoryLinesToInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
   assets?: Prisma.AssetUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUpdateManyWithoutToLocationNestedInput
   parent?: Prisma.LocationUpdateOneWithoutChildrenNestedInput
@@ -4273,6 +4547,7 @@ export type LocationUncheckedUpdateWithoutInventoryLinesToInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assets?: Prisma.AssetUncheckedUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUncheckedUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutToLocationNestedInput
   children?: Prisma.LocationUncheckedUpdateManyWithoutParentNestedInput
@@ -4313,6 +4588,7 @@ export type LocationCreateWithoutInventoryPoliciesInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   assets?: Prisma.AssetCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeCreateNestedManyWithoutToLocationInput
   parent?: Prisma.LocationCreateNestedOneWithoutChildrenInput
@@ -4355,6 +4631,7 @@ export type LocationUncheckedCreateWithoutInventoryPoliciesInput = {
   kind?: string | null
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingUncheckedCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutToLocationInput
   children?: Prisma.LocationUncheckedCreateNestedManyWithoutParentInput
@@ -4411,6 +4688,7 @@ export type LocationUpdateWithoutInventoryPoliciesInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
   assets?: Prisma.AssetUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUpdateManyWithoutToLocationNestedInput
   parent?: Prisma.LocationUpdateOneWithoutChildrenNestedInput
@@ -4453,6 +4731,7 @@ export type LocationUncheckedUpdateWithoutInventoryPoliciesInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assets?: Prisma.AssetUncheckedUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUncheckedUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutToLocationNestedInput
   children?: Prisma.LocationUncheckedUpdateManyWithoutParentNestedInput
@@ -4493,6 +4772,7 @@ export type LocationCreateWithoutInventoryStocktakeLinesInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   assets?: Prisma.AssetCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeCreateNestedManyWithoutToLocationInput
   parent?: Prisma.LocationCreateNestedOneWithoutChildrenInput
@@ -4535,6 +4815,7 @@ export type LocationUncheckedCreateWithoutInventoryStocktakeLinesInput = {
   kind?: string | null
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingUncheckedCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutToLocationInput
   children?: Prisma.LocationUncheckedCreateNestedManyWithoutParentInput
@@ -4591,6 +4872,7 @@ export type LocationUpdateWithoutInventoryStocktakeLinesInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
   assets?: Prisma.AssetUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUpdateManyWithoutToLocationNestedInput
   parent?: Prisma.LocationUpdateOneWithoutChildrenNestedInput
@@ -4633,6 +4915,7 @@ export type LocationUncheckedUpdateWithoutInventoryStocktakeLinesInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assets?: Prisma.AssetUncheckedUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUncheckedUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutToLocationNestedInput
   children?: Prisma.LocationUncheckedUpdateManyWithoutParentNestedInput
@@ -4673,6 +4956,7 @@ export type LocationCreateWithoutInventoryRequestsFromInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   assets?: Prisma.AssetCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeCreateNestedManyWithoutToLocationInput
   parent?: Prisma.LocationCreateNestedOneWithoutChildrenInput
@@ -4715,6 +4999,7 @@ export type LocationUncheckedCreateWithoutInventoryRequestsFromInput = {
   kind?: string | null
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingUncheckedCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutToLocationInput
   children?: Prisma.LocationUncheckedCreateNestedManyWithoutParentInput
@@ -4771,6 +5056,7 @@ export type LocationUpdateWithoutInventoryRequestsFromInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
   assets?: Prisma.AssetUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUpdateManyWithoutToLocationNestedInput
   parent?: Prisma.LocationUpdateOneWithoutChildrenNestedInput
@@ -4813,6 +5099,7 @@ export type LocationUncheckedUpdateWithoutInventoryRequestsFromInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assets?: Prisma.AssetUncheckedUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUncheckedUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutToLocationNestedInput
   children?: Prisma.LocationUncheckedUpdateManyWithoutParentNestedInput
@@ -4853,6 +5140,7 @@ export type LocationCreateWithoutInventoryReservationsInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   assets?: Prisma.AssetCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeCreateNestedManyWithoutToLocationInput
   parent?: Prisma.LocationCreateNestedOneWithoutChildrenInput
@@ -4895,6 +5183,7 @@ export type LocationUncheckedCreateWithoutInventoryReservationsInput = {
   kind?: string | null
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  assetSightings?: Prisma.AssetSightingUncheckedCreateNestedManyWithoutLocationInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutFromLocationInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedCreateNestedManyWithoutToLocationInput
   children?: Prisma.LocationUncheckedCreateNestedManyWithoutParentInput
@@ -4951,6 +5240,7 @@ export type LocationUpdateWithoutInventoryReservationsInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
   assets?: Prisma.AssetUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUpdateManyWithoutToLocationNestedInput
   parent?: Prisma.LocationUpdateOneWithoutChildrenNestedInput
@@ -4993,6 +5283,7 @@ export type LocationUncheckedUpdateWithoutInventoryReservationsInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assets?: Prisma.AssetUncheckedUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUncheckedUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutToLocationNestedInput
   children?: Prisma.LocationUncheckedUpdateManyWithoutParentNestedInput
@@ -5053,6 +5344,7 @@ export type LocationUpdateWithoutOrganizationInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assets?: Prisma.AssetUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUpdateManyWithoutToLocationNestedInput
   parent?: Prisma.LocationUpdateOneWithoutChildrenNestedInput
@@ -5095,6 +5387,7 @@ export type LocationUncheckedUpdateWithoutOrganizationInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assets?: Prisma.AssetUncheckedUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUncheckedUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutToLocationNestedInput
   children?: Prisma.LocationUncheckedUpdateManyWithoutParentNestedInput
@@ -5178,6 +5471,7 @@ export type LocationUpdateWithoutParentInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
   assets?: Prisma.AssetUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUpdateManyWithoutToLocationNestedInput
   children?: Prisma.LocationUpdateManyWithoutParentNestedInput
@@ -5219,6 +5513,7 @@ export type LocationUncheckedUpdateWithoutParentInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assets?: Prisma.AssetUncheckedUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  assetSightings?: Prisma.AssetSightingUncheckedUpdateManyWithoutLocationNestedInput
   assetPlacesFrom?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutFromLocationNestedInput
   assetPlacesTo?: Prisma.AssetPlaceChangeUncheckedUpdateManyWithoutToLocationNestedInput
   children?: Prisma.LocationUncheckedUpdateManyWithoutParentNestedInput
@@ -5268,6 +5563,7 @@ export type LocationUncheckedUpdateManyWithoutParentInput = {
 export type LocationCountOutputType = {
   assets: number
   assetAssignments: number
+  assetSightings: number
   assetPlacesFrom: number
   assetPlacesTo: number
   children: number
@@ -5290,6 +5586,7 @@ export type LocationCountOutputType = {
 export type LocationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   assets?: boolean | LocationCountOutputTypeCountAssetsArgs
   assetAssignments?: boolean | LocationCountOutputTypeCountAssetAssignmentsArgs
+  assetSightings?: boolean | LocationCountOutputTypeCountAssetSightingsArgs
   assetPlacesFrom?: boolean | LocationCountOutputTypeCountAssetPlacesFromArgs
   assetPlacesTo?: boolean | LocationCountOutputTypeCountAssetPlacesToArgs
   children?: boolean | LocationCountOutputTypeCountChildrenArgs
@@ -5331,6 +5628,13 @@ export type LocationCountOutputTypeCountAssetsArgs<ExtArgs extends runtime.Types
  */
 export type LocationCountOutputTypeCountAssetAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.AssetAssignmentWhereInput
+}
+
+/**
+ * LocationCountOutputType without action
+ */
+export type LocationCountOutputTypeCountAssetSightingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AssetSightingWhereInput
 }
 
 /**
@@ -5476,6 +5780,7 @@ export type LocationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   assets?: boolean | Prisma.Location$assetsArgs<ExtArgs>
   assetAssignments?: boolean | Prisma.Location$assetAssignmentsArgs<ExtArgs>
+  assetSightings?: boolean | Prisma.Location$assetSightingsArgs<ExtArgs>
   assetPlacesFrom?: boolean | Prisma.Location$assetPlacesFromArgs<ExtArgs>
   assetPlacesTo?: boolean | Prisma.Location$assetPlacesToArgs<ExtArgs>
   parent?: boolean | Prisma.Location$parentArgs<ExtArgs>
@@ -5573,6 +5878,7 @@ export type LocationInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   assets?: boolean | Prisma.Location$assetsArgs<ExtArgs>
   assetAssignments?: boolean | Prisma.Location$assetAssignmentsArgs<ExtArgs>
+  assetSightings?: boolean | Prisma.Location$assetSightingsArgs<ExtArgs>
   assetPlacesFrom?: boolean | Prisma.Location$assetPlacesFromArgs<ExtArgs>
   assetPlacesTo?: boolean | Prisma.Location$assetPlacesToArgs<ExtArgs>
   parent?: boolean | Prisma.Location$parentArgs<ExtArgs>
@@ -5609,6 +5915,7 @@ export type $LocationPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     organization: Prisma.$OrganizationPayload<ExtArgs>
     assets: Prisma.$AssetPayload<ExtArgs>[]
     assetAssignments: Prisma.$AssetAssignmentPayload<ExtArgs>[]
+    assetSightings: Prisma.$AssetSightingPayload<ExtArgs>[]
     assetPlacesFrom: Prisma.$AssetPlaceChangePayload<ExtArgs>[]
     assetPlacesTo: Prisma.$AssetPlaceChangePayload<ExtArgs>[]
     parent: Prisma.$LocationPayload<ExtArgs> | null
@@ -6052,6 +6359,7 @@ export interface Prisma__LocationClient<T, Null = never, ExtArgs extends runtime
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   assets<T extends Prisma.Location$assetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Location$assetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assetAssignments<T extends Prisma.Location$assetAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Location$assetAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assetSightings<T extends Prisma.Location$assetSightingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Location$assetSightingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetSightingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assetPlacesFrom<T extends Prisma.Location$assetPlacesFromArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Location$assetPlacesFromArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetPlaceChangePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assetPlacesTo<T extends Prisma.Location$assetPlacesToArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Location$assetPlacesToArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetPlaceChangePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   parent<T extends Prisma.Location$parentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Location$parentArgs<ExtArgs>>): Prisma.Prisma__LocationClient<runtime.Types.Result.GetResult<Prisma.$LocationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -6565,6 +6873,30 @@ export type Location$assetAssignmentsArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.AssetAssignmentScalarFieldEnum | Prisma.AssetAssignmentScalarFieldEnum[]
+}
+
+/**
+ * Location.assetSightings
+ */
+export type Location$assetSightingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AssetSighting
+   */
+  select?: Prisma.AssetSightingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AssetSighting
+   */
+  omit?: Prisma.AssetSightingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AssetSightingInclude<ExtArgs> | null
+  where?: Prisma.AssetSightingWhereInput
+  orderBy?: Prisma.AssetSightingOrderByWithRelationInput | Prisma.AssetSightingOrderByWithRelationInput[]
+  cursor?: Prisma.AssetSightingWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AssetSightingScalarFieldEnum | Prisma.AssetSightingScalarFieldEnum[]
 }
 
 /**
