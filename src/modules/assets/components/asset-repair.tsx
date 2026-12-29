@@ -28,6 +28,8 @@ export type AssetRepairProps = {
   showsCost: boolean;
   suppliers: string[];
   today: string;
+  /** Show the repair line on the page, not only the windows. */
+  line?: boolean;
   window: RepairWindow;
   onWindow: (window: RepairWindow) => void;
 };
@@ -36,7 +38,8 @@ const idle: MaintenanceFormState = { status: "idle", message: "" };
 const label = "grid gap-1.5 text-sm font-medium";
 const select = "h-9 w-full rounded-md border border-input bg-card px-3 text-sm font-normal";
 
-function Form({ action, assetId, submit, onClose, children }: { action: typeof sendAssetForRepair; assetId: string; submit: string; onClose: () => void; children: React.ReactNode }) {
+/** A form in a window: it says how it went and closes itself. */
+export function AssetWindowForm({ action, assetId, submit, onClose, children }: { action: typeof sendAssetForRepair; assetId: string; submit: string; onClose: () => void; children: React.ReactNode }) {
   const [state, formAction, pending] = useKeepValuesFormAction(async (prev: MaintenanceFormState, formData: FormData) => {
     const result = await action(prev, formData);
     if (result.status === "success") {
@@ -88,7 +91,7 @@ function Details({ view, suppliers }: { view: RepairView; suppliers: string[] })
 }
 
 /** The line at the top of an asset in repair, and the windows to send it and record it back. */
-export function AssetRepair({ assetId, assetNumber, status, condition, held, view, canAct, showsCost, suppliers, today, window, onWindow }: AssetRepairProps) {
+export function AssetRepair({ assetId, assetNumber, status, condition, held, view, canAct, showsCost, suppliers, today, line = true, window, onWindow }: AssetRepairProps) {
   const close = () => onWindow(null);
   const { open, reported } = view;
   const away = status === "IN_REPAIR";
@@ -96,7 +99,7 @@ export function AssetRepair({ assetId, assetNumber, status, condition, held, vie
   const ended = ["RETIRED", "LOST", "STOLEN"].includes(status);
   return (
     <>
-      {away || (reported && !ended) ? (
+      {line && (away || (reported && !ended)) ? (
         <section aria-label="Repair" data-testid="asset-repair" className="flex flex-wrap items-center gap-3 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3">
           <Wrench aria-hidden className="size-5 shrink-0 text-warning-ink" />
           <div className="min-w-0 flex-1 basis-60 text-sm">
@@ -128,7 +131,7 @@ export function AssetRepair({ assetId, assetNumber, status, condition, held, vie
                 <DialogTitle>{`${assetNumber} is back from repair`}</DialogTitle>
                 <DialogDescription>{held ? "It goes back to whoever has it." : "If it was fixed, it is ready to give out again."}</DialogDescription>
               </DialogHeader>
-              <Form action={assetBackFromRepair} assetId={assetId} submit="Save" onClose={close}>
+              <AssetWindowForm action={assetBackFromRepair} assetId={assetId} submit="Save" onClose={close}>
                 <fieldset className="flex flex-wrap gap-4 text-sm">
                   <legend className="mb-1.5 text-sm font-medium">Was it fixed?</legend>
                   <label className="flex items-center gap-2"><input type="radio" name="result" value="FIXED" defaultChecked className="size-4" />Yes</label>
@@ -143,7 +146,7 @@ export function AssetRepair({ assetId, assetNumber, status, condition, held, vie
                 </div>
                 <label className={label}>What was done? (optional)<Input name="done" maxLength={160} placeholder="e.g. Replaced the screen" className="font-normal" /></label>
                 {showsCost ? <label className={label}>Cost (optional)<Input name="cost" inputMode="decimal" className="font-normal" /></label> : null}
-              </Form>
+              </AssetWindowForm>
             </DialogContent>
           ) : window ? (
             <DialogContent className="max-w-lg">
@@ -151,10 +154,10 @@ export function AssetRepair({ assetId, assetNumber, status, condition, held, vie
                 <DialogTitle>{window === "send" ? `Send ${assetNumber} for repair` : "Change the repair"}</DialogTitle>
                 <DialogDescription>{window === "send" ? (held ? "It stays in the name of whoever has it." : "It cannot be given out until it is back.") : "A new date from the repairer, or a detail to put right."}</DialogDescription>
               </DialogHeader>
-              <Form action={window === "send" ? sendAssetForRepair : changeAssetRepair} assetId={assetId} submit={window === "send" ? "Send for repair" : "Save"} onClose={close}>
+              <AssetWindowForm action={window === "send" ? sendAssetForRepair : changeAssetRepair} assetId={assetId} submit={window === "send" ? "Send for repair" : "Save"} onClose={close}>
                 <Details view={view} suppliers={suppliers} />
                 {window === "send" ? <label className={label}>Sent on<Input name="sentOn" type="date" required max={today} defaultValue={today} className="font-normal" /></label> : null}
-              </Form>
+              </AssetWindowForm>
             </DialogContent>
           ) : null}
         </Dialog>

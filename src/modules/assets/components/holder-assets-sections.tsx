@@ -58,7 +58,7 @@ export function HolderAssetsSections({
             {data.rows.length === 0 ? (
               <p className="text-center text-xs text-muted-foreground">
                 No assets held.{" "}
-                {canManage ? "Use Assign equipment below, or pick an asset on the " : "See the "}
+                {canManage ? "Use Give equipment below, or pick an asset on the " : "See the "}
                 <Link href="/assets" className="underline underline-offset-2">
                   asset register
                 </Link>
@@ -77,7 +77,7 @@ export function HolderAssetsSections({
 
           {canManage && heldAssets.length > 0 ? (
             <section className="space-y-3">
-              <RecordSectionHead icon={Undo2} title="Return" />
+              <RecordSectionHead icon={Undo2} title="Take back" />
               <p className="text-sm text-muted-foreground">
                 Returns today to the pool in the same condition. For a different date or
                 condition, open the asset.

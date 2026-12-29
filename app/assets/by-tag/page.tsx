@@ -6,9 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
+import { getAssetActions, type AssetActionsData } from "@/src/modules/assets/data/get-asset-actions";
+import { assetActions } from "@/src/modules/assets/lib/asset-actions";
 import { AssetScanResultPanel } from "@/src/modules/assets/components/asset-scan-result-panel";
 import { findAssetByLookupQuery } from "@/src/modules/assets/data/find-asset-by-lookup";
-import { getAssetAssignOptions } from "@/src/modules/assets/data/get-assets";
 import {
   getAssetScanCard,
   listOpenVerificationCampaigns,
@@ -29,9 +30,9 @@ type SearchParams = Promise<{
   campaign?: string;
 }>;
 
-function parseMode(value: string | undefined): "lookup" | "assign" | "verify" {
-  if (value === "assign" || value === "verify") return value;
-  return "lookup";
+/** Older links also say mode=assign; every scan offers the actions now. */
+function parseMode(value: string | undefined): "lookup" | "verify" {
+  return value === "verify" ? "verify" : "lookup";
 }
 
 export default async function AssetByTagLookupPage({
@@ -44,28 +45,27 @@ export default async function AssetByTagLookupPage({
   const query = normalizeAssetLookupQuery(params.q ?? params.tag);
   const mode = parseMode(params.mode);
   const campaignId = params.campaign?.trim() || null;
-  const interactive = mode !== "lookup" || Boolean(campaignId);
-  // Scan actions: assign follows the user's assign grants (each action
-  // re-checks the asset); campaigns are organisation-wide verify only.
-  const canManage = access.can("assign");
+  const verifying = mode === "verify" || Boolean(campaignId);
+  // Campaigns are organisation-wide verify only; each action re-checks the asset.
   const canVerify = access.canEverywhere("verify");
 
   let matchId: string | null = null;
+  let actions: AssetActionsData | null = null;
   if (query) {
     const match = await findAssetByLookupQuery(query);
     if (match) {
       matchId = match.id;
-      // Plain QR / lookup keeps deep-link to detail; assign/verify stay on scan UX.
-      if (!interactive) {
+      actions = verifying ? null : await getAssetActions(access, match.id);
+      // Nothing to do here for someone who may only look: straight to its page.
+      if (!verifying && !(actions && assetActions(actions).length)) {
         redirect(`/assets/${match.id}`);
       }
     }
   }
 
-  const [scanCard, openCampaigns, options] = await Promise.all([
-    matchId && interactive ? getAssetScanCard(matchId) : Promise.resolve(null),
-    canVerify ? listOpenVerificationCampaigns() : Promise.resolve([]),
-    canManage && interactive ? getAssetAssignOptions() : Promise.resolve(null),
+  const [scanCard, openCampaigns] = await Promise.all([
+    matchId ? getAssetScanCard(matchId) : Promise.resolve(null),
+    canVerify && verifying ? listOpenVerificationCampaigns() : Promise.resolve([]),
   ]);
 
   return (
@@ -75,9 +75,7 @@ export default async function AssetByTagLookupPage({
         description={
           mode === "verify"
             ? "Scan a tag to record a verification observation (register unchanged until reconcile)."
-            : mode === "assign"
-              ? "Scan a tag to assign or transfer without leaving this page."
-              : "Scan or enter an asset tag or asset number."
+            : "Scan a label, or type its tag or number, then give it out, take it back, move it or send it for repair."
         }
       />
 
@@ -131,11 +129,11 @@ export default async function AssetByTagLookupPage({
       {scanCard ? (
         <AssetScanResultPanel
           asset={scanCard}
-          canManage={canManage}
-          mode={mode}
+          actions={actions}
+          canVerify={canVerify && verifying}
           campaignId={campaignId}
           openCampaigns={openCampaigns}
-          options={options}
+          returnTo={`/assets/by-tag?q=${encodeURIComponent(query)}`}
         />
       ) : null}
 
@@ -152,31 +150,6 @@ export default async function AssetByTagLookupPage({
           >
             Open register
           </Button>
-        </div>
-      ) : null}
-
-      {!query ? (
-        <div className="mt-6 space-y-2 text-sm text-muted-foreground">
-          <p>
-            Labels encode an opaque link to this page — no employee or purchase
-            details are in the QR code.
-          </p>
-          {canManage ? (
-            <p>
-              For floor walks use{" "}
-              <Link
-                href="/assets/by-tag?mode=verify"
-                className="underline"
-              >
-                verify mode
-              </Link>{" "}
-              or{" "}
-              <Link href="/assets/by-tag?mode=assign" className="underline">
-                assign mode
-              </Link>
-              .
-            </p>
-          ) : null}
         </div>
       ) : null}
     </PageShell>

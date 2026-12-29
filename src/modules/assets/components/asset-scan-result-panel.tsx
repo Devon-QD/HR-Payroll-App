@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { AssetAssignForm } from "@/src/modules/assets/components/asset-assign-return-forms";
+import { AssetActionButtons } from "@/src/modules/assets/components/asset-actions";
 import { RecordObservationForm } from "@/src/modules/assets/components/verification-campaign-forms";
-import type { AssetFormOptions } from "@/src/modules/assets/data/get-assets";
+import type { AssetActionsData } from "@/src/modules/assets/data/get-asset-actions";
 import type { AssetScanCard } from "@/src/modules/assets/data/get-verifications";
 import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
 import { employeeLabel } from "@/src/modules/assets/lib/employee-label";
@@ -14,30 +14,30 @@ import { BoardHolderChip } from "@/src/modules/assets/components/board-holder-ch
 
 export function AssetScanResultPanel({
   asset,
-  canManage,
-  mode,
+  actions,
+  canVerify,
   campaignId,
   openCampaigns,
-  options,
+  returnTo,
 }: {
   asset: AssetScanCard;
-  canManage: boolean;
-  mode: "lookup" | "assign" | "verify";
+  /** Give out, Take back, Move and Repair. */
+  actions: AssetActionsData | null;
+  /** Recording it in a count. */
+  canVerify: boolean;
   campaignId: string | null;
   openCampaigns: Array<{ id: string; name: string }>;
-  options: AssetFormOptions | null;
+  returnTo: string;
 }) {
-  const [showAssign, setShowAssign] = useState(mode === "assign");
   const [selectedCampaignId, setSelectedCampaignId] = useState(
     campaignId ?? openCampaigns[0]?.id ?? "",
   );
-  const showVerify = mode === "verify" || Boolean(campaignId);
 
   const custodian = asset.assignedEmployee
     ? employeeLabel(asset.assignedEmployee)
     : asset.location
-      ? `${asset.location.code} — ${asset.location.name}`
-      : "Unassigned";
+      ? `${asset.location.name}${asset.status === "ASSIGNED" ? "" : " (in stock)"}`
+      : "Nobody, and no place is recorded";
 
   return (
     <div className="mt-6 space-y-4 rounded-lg border border-border/70 px-4 py-5">
@@ -61,7 +61,7 @@ export function AssetScanResultPanel({
             {asset.serialNumber ? ` · S/N ${asset.serialNumber}` : ""}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Custodian: {custodian}{" "}
+            With: {custodian}{" "}
             <BoardHolderChip holder={asset.assignedEmployee} />
           </p>
         </div>
@@ -70,55 +70,13 @@ export function AssetScanResultPanel({
           variant="outline"
           render={<Link href={`/assets/${asset.id}`} />}
         >
-          Open detail
+          Open record
         </Button>
       </div>
 
-      {canManage ? (
-        <div className="flex flex-wrap gap-2 border-t border-border/60 pt-4">
-          <Button
-            type="button"
-            variant={showAssign ? "default" : "outline"}
-            size="sm"
-            onClick={() => setShowAssign((value) => !value)}
-          >
-            {asset.assignedEmployeeId || asset.locationId
-              ? "Transfer / assign"
-              : "Assign"}
-          </Button>
-          {openCampaigns.length > 0 ? (
-            <Button
-              nativeButton={false}
-              variant="outline"
-              size="sm"
-              render={
-                <Link
-                  href={`/assets/by-tag?q=${encodeURIComponent(asset.assetTag || asset.assetNumber)}&mode=verify&campaign=${selectedCampaignId || openCampaigns[0].id}`}
-                />
-              }
-            >
-              Verify in campaign
-            </Button>
-          ) : null}
-        </div>
-      ) : null}
+      {actions ? <div className="border-t border-border/60 pt-4"><AssetActionButtons data={actions} returnTo={returnTo} /></div> : null}
 
-      {canManage && showAssign && options ? (
-        <div className="rounded-md border border-border/60 p-3">
-          <AssetAssignForm
-            assetId={asset.id}
-            options={options}
-            currentEmployeeId={asset.assignedEmployeeId}
-            isAssigned={Boolean(asset.assignedEmployeeId || asset.locationId)}
-            alwaysOpen
-            hideChrome
-            redirectTo={`/assets/by-tag?q=${encodeURIComponent(asset.assetTag || asset.assetNumber)}&mode=assign`}
-            onCancel={() => setShowAssign(false)}
-          />
-        </div>
-      ) : null}
-
-      {canManage && showVerify ? (
+      {canVerify ? (
         <div className="space-y-3 rounded-md border border-border/60 p-3">
           <div>
             <label

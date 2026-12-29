@@ -10,9 +10,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { assetStatusBadgeVariant } from "@/src/config/ui-colors";
 import { formatDisplayDate } from "@/src/lib/format";
-import type { AssetFormOptions } from "@/src/modules/assets/data/get-assets";
 import type { AssetPreview } from "@/src/modules/assets/data/get-asset-preview";
-import { AssetPreviewCustodyActions } from "@/src/modules/assets/components/asset-preview-custody-actions";
+import { AssetActionButtons } from "@/src/modules/assets/components/asset-actions";
+import type { AssetActionsData } from "@/src/modules/assets/data/get-asset-actions";
 import { COST_CERTAINTY_LABELS, formatHistoricalDate, isCostCertainty } from "@/src/modules/assets/lib/asset-certainty";
 import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
 import { AssetTypeIcon } from "@/src/modules/assets/lib/asset-type-icon";
@@ -48,20 +48,20 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
 /**
  * The register's side panel, in the shared panel layout: who has the asset
  * (the headline), anything that needs doing, its details and recent activity,
- * with Return or move and Open record kept at the bottom.
+ * with the asset's actions and Open record kept at the bottom.
  */
 export function AssetPreviewPanel({
   asset,
   closeHref,
   canManage,
-  custodyOptions = null,
+  actions = null,
   returnTo,
 }: {
   asset: AssetPreview;
   closeHref: string;
   canManage: boolean;
-  /** Locations for the assign form; null hides Return or move. */
-  custodyOptions?: AssetFormOptions | null;
+  /** Give out, Take back, Move and Repair; null when this person may do none of them. */
+  actions?: AssetActionsData | null;
   /** The register URL to come back to after a custody change. */
   returnTo: string;
 }) {
@@ -69,7 +69,6 @@ export function AssetPreviewPanel({
   const detail = `/assets/${asset.id}`;
   const section = (name: string) => `${detail}?section=${name}`;
   const warrantyDays = warrantyDaysLeft(asset.warrantyEndsOn, now);
-  const canMove = canManage && custodyOptions && !asset.custody.locked;
 
   return (
     <aside
@@ -186,17 +185,7 @@ export function AssetPreviewPanel({
       </div>
 
       <div className="flex flex-wrap gap-2 border-t border-border p-3" data-testid="asset-preview-actions">
-        {canMove ? (
-          <AssetPreviewCustodyActions
-            assetId={asset.id}
-            options={custodyOptions}
-            assignedEmployeeId={asset.custody.assignedEmployeeId}
-            isAssigned={asset.custody.isAssigned}
-            pairedChildCount={asset.custody.pairedChildCount}
-            returnTo={returnTo}
-            place={asset.custody.keptAt}
-          />
-        ) : null}
+        {actions ? <AssetActionButtons data={actions} returnTo={returnTo} /> : null}
         <Button size="sm" variant="outline" className="flex-1" nativeButton={false} render={<Link href={detail} />}>
           <ExternalLink aria-hidden />
           Open record

@@ -57,7 +57,7 @@ export function DeployForm({
         <UnsavedFormGuard state={state} />
       <div className="grid gap-3 sm:grid-cols-[12rem_minmax(0,1fr)]">
         <label className="grid gap-1.5 text-sm">
-          <span className="font-medium">Deployed on</span>
+          <span className="font-medium">Given on</span>
           <Input type="date" name="assignedAt" defaultValue={todayIsoDate()} required />
         </label>
         <label className="grid gap-1.5 text-sm">
@@ -145,7 +145,7 @@ export function DeployForm({
       <div className="flex justify-end">
         <Button type="submit" disabled={pending || ticked === 0}>
           <Send data-icon="inline-start" />
-          {pending ? "Deploying…" : ticked > 1 ? `Deploy ${ticked}` : "Deploy"}
+          {pending ? "Saving…" : ticked > 1 ? `Give out ${ticked}` : "Give out"}
         </Button>
       </div>
     </form>

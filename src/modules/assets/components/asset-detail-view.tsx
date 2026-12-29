@@ -7,7 +7,6 @@ import { useRouter } from "next/navigation";
 import {
   Activity,
   AlertTriangle,
-  ArrowLeftRight,
   Barcode,
   ChevronRight,
   Cpu,
@@ -49,10 +48,6 @@ import { OverflowMenu } from "@/src/components/overflow-menu";
 import { assetStatusBadgeVariant } from "@/src/config/ui-colors";
 import { MoneyAmount } from "@/src/components/money-amount";
 import { formatDisplayDate } from "@/src/lib/format";
-import {
-  AssetAssignForm,
-  AssetReturnForm,
-} from "@/src/modules/assets/components/asset-assign-return-forms";
 import { AssetDeleteDialog } from "@/src/modules/assets/components/asset-delete-dialog";
 import { MoveRegisterDialog } from "@/src/modules/assets/components/move-register-dialog";
 import { AssetDisposeForm, AssetReinstateForm } from "@/src/modules/assets/components/asset-dispose-form";
@@ -60,7 +55,9 @@ import { AssetDocumentsPanel } from "@/src/modules/assets/components/asset-docum
 import { AssetKitPanel } from "@/src/modules/assets/components/asset-kit-panel";
 import type { AssetPlaceHistory } from "@/src/modules/assets/lib/asset-place";
 import { AssetMovementHistory } from "@/src/modules/assets/components/asset-movement-history";
-import { AssetRepair, type AssetRepairProps, type RepairWindow } from "@/src/modules/assets/components/asset-repair";
+import { ASSET_ACTION_ICONS, AssetActionWindows, useAssetWindow } from "@/src/modules/assets/components/asset-actions";
+import type { AssetActionsData } from "@/src/modules/assets/data/get-asset-actions";
+import { assetActions } from "@/src/modules/assets/lib/asset-actions";
 import { ResourceHistory } from "@/src/modules/assets/components/resource-history";
 import type { HistoryEvent } from "@/src/modules/assets/lib/resource-history";
 import { EssAssetActionsPanel } from "@/src/modules/assets/components/ess-asset-actions-panel";
@@ -68,7 +65,6 @@ import type { AssetDocumentRow } from "@/src/modules/assets/data/get-asset-docum
 import type { AssetHistoryEntry, AssetVerificationEntry } from "@/src/modules/assets/data/get-asset-overview";
 import type {
   AssetDetail,
-  AssetFormOptions,
   AssetPairOption,
 } from "@/src/modules/assets/data/get-assets";
 import {
@@ -156,7 +152,7 @@ export function AssetDetailView({
   asset,
   documents = [],
   canManage,
-  options,
+  actions = null,
   pairableChildren,
   isSelfService = false,
   detailBasePath = "/assets",
@@ -169,7 +165,6 @@ export function AssetDetailView({
   places = null,
   lastSeen,
   retirement,
-  repair = null,
   canMarkSeen = false,
   hasClassifications = false,
   comments = null,
@@ -183,7 +178,8 @@ export function AssetDetailView({
   asset: AssetDetail;
   documents?: AssetDocumentRow[];
   canManage: boolean;
-  options: AssetFormOptions | null;
+  /** Give out, Take back, Move and Repair (staff view only). */
+  actions?: AssetActionsData | null;
   pairableChildren: AssetPairOption[];
   /** ESS own-asset view — no cost / full history of other custodians. */
   isSelfService?: boolean;
@@ -206,8 +202,6 @@ export function AssetDetailView({
   lastSeen?: LastSeen | null;
   /** Why and when it stopped being used, on a retired, lost or stolen asset. */
   retirement?: React.ReactNode;
-  /** Out for repair or back; its window opens from the ⋯ menu too. Left out on My assets. */
-  repair?: Omit<AssetRepairProps, "assetId" | "assetNumber" | "status" | "condition" | "held" | "window" | "onWindow"> | null;
   canMarkSeen?: boolean;
   /** The organisation has usage / mobility / ownership lists (so a blank one is worth naming). */
   hasClassifications?: boolean;
@@ -232,7 +226,6 @@ export function AssetDetailView({
   const canDelete = canDeleteProp && deletionAllowed;
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [moveOpen, setMoveOpen] = useState(false);
-  const [repairWindow, setRepairWindow] = useState<RepairWindow>(null);
   const [section, setSection] = useState<AssetDetailSection>(
     visibleAssetDetailSection(initialSection, isSelfService),
   );
@@ -259,8 +252,7 @@ export function AssetDetailView({
     }
     window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
   }
-  const [assignOpen, setAssignOpen] = useState(false);
-  const [returnOpen, setReturnOpen] = useState(false);
+  const [actionWindow, setActionWindow] = useAssetWindow(actions?.stamp);
   const [disposeOpen, setDisposeOpen] = useState(false);
   const [reinstateOpen, setReinstateOpen] = useState(false);
   const [nowMs] = useState(() => Date.now());
@@ -319,11 +311,11 @@ export function AssetDetailView({
       : null;
 
   const isDisposed = isAssetDisposalStatus(asset.status);
-  const canActOnCustody = canManage && options && !isPairedChild && !isDisposed;
   const canDispose = canManage && !isPairedChild && !isDisposed;
   // Paired items come back with their parent, so only the parent shows it.
   const canReinstate = canReinstateProp && !isSelfService && !isPairedChild && isDisposed;
-  const primaryActionLabel = isAssigned ? "Transfer" : "Assign";
+  const [mainAction, ...otherActions] = actions ? assetActions(actions) : [];
+  const MainIcon = mainAction ? ASSET_ACTION_ICONS[mainAction.key] : null;
   const loanDue = openAssignment?.expectedReturnAt ?? null;
   const loanOverdue = isOpenLoanOverdue(loanDue, new Date(nowMs));
   const visibleSections = isSelfService ? SELF_SERVICE_SECTIONS : ASSET_DETAIL_SECTIONS;
@@ -392,14 +384,7 @@ export function AssetDetailView({
           : "neutral";
 
   const overflowItems = [
-    ...(canActOnCustody && isAssigned
-      ? [{ key: "return", label: "Return", onSelect: () => setReturnOpen(true) }]
-      : []),
-    ...(repair?.canAct && !isDisposed
-      ? asset.status === "IN_REPAIR"
-        ? [{ key: "repair-back", label: "Back from repair", onSelect: () => setRepairWindow("back") }]
-        : [{ key: "repair-send", label: "Send for repair", onSelect: () => setRepairWindow("send") }]
-      : []),
+    ...otherActions.map(({ key, label }) => ({ key, label, onSelect: () => setActionWindow(key) })),
     ...(!isSelfService
       ? [{ key: "label", label: "Print label", href: `/assets/${asset.id}/label/print` }]
       : []),
@@ -477,10 +462,10 @@ export function AssetDetailView({
               Reinstate
             </Button>
           ) : null}
-          {canActOnCustody ? (
-            <Button type="button" onClick={() => setAssignOpen(true)}>
-              {isAssigned ? <ArrowLeftRight /> : <UserRound />}
-              {primaryActionLabel}
+          {mainAction && MainIcon ? (
+            <Button type="button" onClick={() => setActionWindow(mainAction.key)} data-testid="asset-main-action">
+              <MainIcon />
+              {mainAction.label}
             </Button>
           ) : null}
           <OverflowMenu label="Asset actions" items={overflowItems} />
@@ -645,18 +630,7 @@ export function AssetDetailView({
           ) : null}
 
           {retirement}
-          {repair ? (
-            <AssetRepair
-              {...repair}
-              assetId={asset.id}
-              assetNumber={asset.assetNumber}
-              status={asset.status}
-              condition={asset.condition}
-              held={isAssigned}
-              window={repairWindow}
-              onWindow={setRepairWindow}
-            />
-          ) : null}
+          {actions ? <AssetActionWindows data={actions} window={actionWindow} onWindow={setActionWindow} repairLine /> : null}
           {/* Layout B: stock first on the left beside Custody; the rest of the working cards follow on the right. */}
           <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
             {stock ? <div className="min-w-0 lg:col-start-1 lg:row-start-1">{stock}</div> : null}
@@ -680,7 +654,7 @@ export function AssetDetailView({
                   >
                     {asset.parentAsset.assetNumber}
                   </Link>
-                  . Assign or return from the parent so the kit moves together.
+                  . Give out, take back or move the parent, and this goes with it.
                 </p>
               ) : null}
 
@@ -790,12 +764,6 @@ export function AssetDetailView({
                   <p className="mt-2 text-xs text-muted-foreground">
                     Board member: no app login, so no receipt acknowledgement. The Asset Officer follows up returns.
                   </p>
-                ) : null}
-                {canActOnCustody ? (
-                  <Button type="button" variant="outline" size="sm" className="mt-3 w-full" onClick={() => setAssignOpen(true)}>
-                    {isAssigned ? <ArrowLeftRight /> : <UserRound />}
-                    {isAssigned ? "Transfer custody" : "Assign custody"}
-                  </Button>
                 ) : null}
                 {lastSeen === undefined ? null : <LastSeenLine assetId={asset.id} lastSeen={lastSeen} canMark={canMarkSeen} />}
               </CalmCard>
@@ -1018,43 +986,6 @@ export function AssetDetailView({
           </>
         ) : null}
       </RecordShell>
-
-      {canActOnCustody && options ? (
-        <>
-          <Dialog open={assignOpen} onOpenChange={setAssignOpen}>
-            <DialogContent className="max-w-lg">
-              <DialogHeader>
-                <DialogTitle>{isAssigned ? "Transfer asset" : "Assign asset"}</DialogTitle>
-                <DialogDescription>
-                  {isAssigned
-                    ? "Move custody to another employee or office."
-                    : "Issue this asset to an employee or place it at an office."}
-                </DialogDescription>
-              </DialogHeader>
-              <AssetAssignForm
-                assetId={asset.id}
-                options={options}
-                currentEmployeeId={asset.assignedEmployeeId}
-                isAssigned={isAssigned}
-                pairedChildCount={asset.childAssets.length}
-                alwaysOpen
-                hideChrome
-                onCancel={() => setAssignOpen(false)}
-              />
-            </DialogContent>
-          </Dialog>
-
-          <Dialog open={returnOpen} onOpenChange={setReturnOpen}>
-            <DialogContent className="max-w-lg">
-              <DialogHeader>
-                <DialogTitle>Return asset</DialogTitle>
-                <DialogDescription>Say when it came back, where it is going and how it is.</DialogDescription>
-              </DialogHeader>
-              <AssetReturnForm assetId={asset.id} locations={options.locations} place={asset.assignedEmployeeId ? (asset.location?.name ?? null) : null} alwaysOpen hideChrome onCancel={() => setReturnOpen(false)} />
-            </DialogContent>
-          </Dialog>
-        </>
-      ) : null}
 
       {canDispose ? (
         <Dialog open={disposeOpen} onOpenChange={setDisposeOpen}>

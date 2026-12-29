@@ -282,7 +282,7 @@ const ACTION_COMMANDS: PaletteCommand[] = [
   },
   {
     id: "deploy-assets",
-    label: "Deploy assets from store",
+    label: "Give out several assets at once",
     href: "/assets/deploy",
     group: "Actions",
     keywords: "hand out issue printers several bulk assign",
@@ -336,20 +336,11 @@ const ACTION_COMMANDS: PaletteCommand[] = [
   },
   {
     id: "find-asset-by-tag",
-    label: "Find asset by tag / number",
+    label: "Scan or find an asset",
     href: "/assets/by-tag",
     group: "Actions",
-    keywords: "scan lookup qr barcode",
+    keywords: "scan lookup qr barcode tag number give out take back return assign transfer move repair custody",
     anyOf: ["assets.view", "assets.manage"],
-    icon: Package,
-  },
-  {
-    id: "scan-assign-asset",
-    label: "Scan → assign asset",
-    href: "/assets/by-tag?mode=assign",
-    group: "Actions",
-    keywords: "scan assign qr custody issue transfer",
-    anyOf: ["assets.manage"],
     icon: Package,
   },
   {

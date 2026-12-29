@@ -236,7 +236,7 @@ export function AssetForm({
         title={asset ? `Edit ${asset.assetNumber}` : "New asset"}
         description={
           asset
-            ? "Register company hardware and property. Assign to an employee from the asset detail page."
+            ? "Register company hardware and property. Give it to someone from its own page."
             : "Enter company hardware or property. Someone else on the assets team reviews and approves it, which adds it to the register."
         }
         actions={
@@ -377,7 +377,7 @@ export function AssetForm({
               </select>
               {inCustody ? (
                 <span className="text-xs text-muted-foreground">
-                  Someone has it now. To take it back or move it, use Return or move on the asset page.
+                  Someone has it now. To take it back or give it to someone else, use the buttons on its page.
                 </span>
               ) : (
                 <span className="text-xs text-muted-foreground">
@@ -608,7 +608,7 @@ export function AssetForm({
                     Held by <span className="font-medium text-foreground">{holderName}</span>.{" "}
                   </>
                 ) : null}
-                Use Return or move on the asset page to change who holds it.
+                Use Give out or Take back on its page to change who has it.
               </p>
             ) : null}
           </FormSection>

@@ -43,7 +43,8 @@ import {
   getAssetAttentionMetrics,
   getAssetRegisterSummary,
 } from "@/src/modules/assets/data/get-asset-attention-metrics";
-import { getAssetAssignOptions, getAssetRegister } from "@/src/modules/assets/data/get-assets";
+import { getAssetActions } from "@/src/modules/assets/data/get-asset-actions";
+import { getAssetRegister } from "@/src/modules/assets/data/get-assets";
 import { canDeleteAssets } from "@/src/modules/assets/authz/can-delete-assets";
 import { requireAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import { buildListFilterUrl } from "@/src/lib/list-filter-url";
@@ -187,8 +188,7 @@ export default async function AssetsPage({
     }),
   };
   const preview = params.asset ? await getAssetPreview(params.asset) : null;
-  // Return or move in the panel uses the asset page's own assign form.
-  const custodyOptions = preview && access.can("edit") ? await getAssetAssignOptions() : null;
+  const actions = preview ? await getAssetActions(access, preview.id) : null;
   // Change since this month's snapshot (taken by the monthly job).
   const organizationId = await getSessionOrganizationId();
   // The snapshot is organisation-wide, so a trend against it would reveal
@@ -225,7 +225,7 @@ export default async function AssetsPage({
   if (canAdd) addItems.unshift({ key: "new", label: "New asset, with every detail", href: registerParam && registerParam !== NO_REGISTER ? `/assets/new?register=${encodeURIComponent(registerParam)}` : "/assets/new" });
   if (canAdd) addItems.push({ key: "list", label: "Add a list, or paste from Excel", href: "/assets/list" });
   if (access.can("assign")) addItems.push({ key: "counter", label: "Give out or take back", href: "/assets/inventory/quick" });
-  if (access.can("assign")) addItems.push({ key: "deploy", label: "Deploy from store (several at once)", href: "/assets/deploy" });
+  if (access.can("assign")) addItems.push({ key: "deploy", label: "Give out several at once", href: "/assets/deploy" });
 
   const listFilters = {
     query: params.query,
@@ -418,7 +418,7 @@ export default async function AssetsPage({
               asset={preview}
               closeHref={closeHref}
               canManage={access.can("edit")}
-              custodyOptions={custodyOptions}
+              actions={actions}
               returnTo={`/assets?${keep.toString() ? `${keep.toString()}&` : ""}asset=${encodeURIComponent(preview.id)}`}
             />
           ) : null
