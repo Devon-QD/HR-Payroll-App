@@ -31,6 +31,20 @@
                 "children": []
               }
             ]
+          },
+          {
+            "type": "subheading",
+            "text": "Also fixed"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "On Receive stock, the box for attaching the delivery note or invoice was squeezed too small to read. It is full size again.",
+                "children": []
+              }
+            ]
           }
         ]
       }

@@ -812,12 +812,14 @@ export function MovementForm({
               </label>
               <div className="flex gap-2">
                 <Input id="mv-file" name="file" type="file" className="min-w-0 flex-1" />
-                <select name="documentKind" defaultValue="DELIVERY_NOTE" aria-label="Kind of paper" className={`${selectClass} w-40`}>
-                  <option value="DELIVERY_NOTE">Delivery note</option>
-                  <option value="INVOICE">Invoice</option>
-                  <option value="PURCHASE_ORDER">Purchase order</option>
-                  <option value="OTHER">Other</option>
-                </select>
+                <div className="w-40 shrink-0">
+                  <select name="documentKind" defaultValue="DELIVERY_NOTE" aria-label="Kind of paper" className={selectClass}>
+                    <option value="DELIVERY_NOTE">Delivery note</option>
+                    <option value="INVOICE">Invoice</option>
+                    <option value="PURCHASE_ORDER">Purchase order</option>
+                    <option value="OTHER">Other</option>
+                  </select>
+                </div>
               </div>
               <FieldError state={state} name="file" />
             </div>
