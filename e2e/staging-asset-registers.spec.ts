@@ -146,6 +146,8 @@ test("Furniture goes to a department: someone in it sees, adds and nothing else"
   chair = new URL(page.url()).pathname.split("/")[2];
 
   await emp.goto(`/assets/${chair}`);
+  // What it cost is on the Purchase tab.
+  await emp.getByTestId("asset-detail-tabs").getByRole("button", { name: /^Purchase/ }).click();
   await expect(emp.getByText(/1,?234\.56/).filter({ visible: true }).first()).toBeVisible({ timeout: 15_000 });
   await context.close();
 });

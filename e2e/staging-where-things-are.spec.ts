@@ -84,5 +84,5 @@ test("I have seen it, then a check of a place that moves a stray", async ({ page
   await expect(check.getByTestId("place-check-item").filter({ hasText: number })).toBeVisible({ timeout: 15_000 });
 
   await page.goto(`/assets/${id}?section=custody`);
-  await expect(page.getByTestId("asset-place-move").first()).toContainText("Moved to");
+  await expect(page.getByTestId("asset-place-move").first()).toContainText(/Moved to|Placed at/); // "Placed at" when it had no place before
 });
