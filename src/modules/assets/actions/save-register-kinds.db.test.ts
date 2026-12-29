@@ -48,7 +48,7 @@ describe.skipIf(!process.env.HR_TEST_DATABASE_URL)("what belongs to a register (
 
   const read = async () => data.getRegisterKinds((await gate.getAssetAccess())!);
   const change = (registerId: string, over: Record<string, unknown>) =>
-    JSON.stringify({ registerId, equipment: { add: [], remove: [] }, supplies: { add: [], remove: [], styles: [] }, seen: {}, ...over });
+    JSON.stringify({ registerId, equipment: { add: [], remove: [] }, supplies: { add: [], remove: [], styles: [] }, seen: {}, every: {}, ...over });
   const groupOf = async (id: string) => (await prisma.assetCategoryDefinition.findUniqueOrThrow({ where: { id } })).managementGroupId;
 
   it("fills only the gaps that were chosen, once", async () => {

@@ -12,6 +12,7 @@ import { formatDisplayDate } from "@/src/lib/format";
 import { isoDateInTimeZone } from "@/src/lib/today";
 import { InventoryFrame } from "@/src/modules/inventory/components/inventory-frame";
 import { StartCountForm } from "@/src/modules/inventory/components/stocktake-forms";
+import { NO_REGISTER } from "@/src/modules/assets/data/get-asset-registers";
 import { isWithin } from "@/src/modules/inventory/lib/stock-registers";
 import { requireStockPage } from "@/src/modules/inventory/data/inventory-access";
 import { listCategories, listStockLocations } from "@/src/modules/inventory/data/get-inventory";
@@ -23,16 +24,19 @@ export const dynamic = "force-dynamic";
 
 const TONE = { COUNTING: "info", SUBMITTED: "info", APPROVED: "success", CANCELLED: "secondary" } as const;
 
-export default async function InventoryStocktakesPage() {
+export default async function InventoryStocktakesPage({ searchParams }: { searchParams: Promise<{ register?: string }> }) {
   const access = await requireStockPage();
   const canCount = access.can("inventory.stocktake");
   if (!canCount && !access.can("inventory.stocktake.approve")) notFound();
+  const { register } = await searchParams;
   const within = countsWithin(access);
   const [rows, places, categories] = await Promise.all([
     listStocktakes(access.organizationId, within),
     canCount ? listStockLocations(access.organizationId) : Promise.resolve([]),
     canCount ? listCategories(access.organizationId) : Promise.resolve([]),
   ]);
+  // Opened from Count for one register: its kinds are ticked. What staff just take has the quick count.
+  const ticked = register ? categories.filter((c) => c.isActive && c.givenOut !== "SELF_SERVE" && (c.lookedAfterBy?.id ?? NO_REGISTER) === register) : [];
   const month = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" }).format(new Date(`${isoDateInTimeZone(new Date())}T12:00:00Z`));
 
   return (
@@ -47,16 +51,23 @@ export default async function InventoryStocktakesPage() {
       }
       actions={
         canCount ? (
-          <Button nativeButton={false} render={<Link href="/assets/inventory/stocktakes/quick" />}>
-            Quick count
-          </Button>
+          <>
+            <Button variant="outline" nativeButton={false} render={<Link href="/assets/count" />}>
+              What is due
+            </Button>
+            <Button nativeButton={false} render={<Link href="/assets/inventory/stocktakes/quick" />}>
+              Quick count
+            </Button>
+          </>
         ) : null
       }
     >
       {canCount ? (
         <CalmCard title="Start a count">
           <StartCountForm
-            defaultTitle={`Stock count, ${month}`}
+            key={register ?? "all"}
+            ticked={ticked.map((c) => c.id)}
+            defaultTitle={`${ticked[0]?.lookedAfterBy ? `${ticked[0].lookedAfterBy.name} count` : "Stock count"}, ${month}`}
             places={places.filter((p) => p.holdsStock).map((p) => ({ id: p.locationId, label: p.path }))}
             categories={categories.filter((c) => c.isActive && isWithin(access.within("inventory.stocktake"), c.id)).map((c) => ({ id: c.id, label: c.name, depth: c.depth }))}
           />

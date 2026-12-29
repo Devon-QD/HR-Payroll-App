@@ -8,6 +8,7 @@ import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { lockAdvisoryXact } from "@/src/lib/db-concurrency";
 import { requireAssetActor } from "@/src/modules/assets/authz/get-asset-access";
 import { getRegisterKinds, kindRights } from "@/src/modules/assets/data/get-register-kinds";
+import { COUNT_COLUMN, COUNT_KINDS, type CountKind } from "@/src/modules/assets/lib/count-due";
 import { groupFor } from "@/src/modules/assets/lib/asset-fields";
 import { parseRegisterKinds, planKinds, type KindNode } from "@/src/modules/assets/lib/register-kinds";
 import { stockRegisterOf } from "@/src/modules/inventory/lib/stock-registers";
@@ -21,7 +22,7 @@ const CHANGED = "Someone else changed what belongs to this register. Close this 
 class Refused extends Error {}
 
 function refresh() {
-  for (const path of ["/assets/access", "/assets/setup", "/assets"]) revalidatePath(path);
+  for (const path of ["/assets/access", "/assets/setup", "/assets", "/assets/count"]) revalidatePath(path);
   revalidatePath("/assets/inventory", "layout");
 }
 
@@ -50,7 +51,7 @@ export async function saveRegisterKinds(raw: string): Promise<SaveRegisterKindsR
   try {
     const message = await prisma.$transaction(async (tx) => {
       await lockAdvisoryXact(tx, "asset-register-kinds", organizationId);
-      const register = await tx.assetManagementGroup.findFirst({ where: { id: input.registerId, organizationId, isActive: true }, select: { id: true, name: true } });
+      const register = await tx.assetManagementGroup.findFirst({ where: { id: input.registerId, organizationId, isActive: true }, select: { id: true, name: true, countSelfServeMonths: true, countSuppliesMonths: true, checkEquipmentMonths: true } });
       if (!register) throw new Refused("We couldn't find this register. It may have been switched off. Refresh the page.");
       const [equipment, supplies] = await Promise.all([
         tx.assetCategoryDefinition.findMany({ where: { organizationId }, select: { ...select, code: true, legacyCategory: true, sortOrder: true } }),
@@ -73,7 +74,10 @@ export async function saveRegisterKinds(raw: string): Promise<SaveRegisterKindsR
       for (const change of assets.plan) await tx.assetCategoryDefinition.update({ where: { id: change.id }, data: { managementGroupId: change.to } });
       for (const change of stock.plan) await tx.inventoryCategory.update({ where: { id: change.id }, data: { managementGroupId: change.to } });
       for (const row of styles) await tx.inventoryCategory.update({ where: { id: row.id }, data: { issueStyle: row.style } });
-      if (assets.plan.length + stock.plan.length + styles.length === 0) return "Nothing changed.";
+      const every = Object.fromEntries(COUNT_KINDS.flatMap((kind) => (input.every[kind] === undefined || input.every[kind] === register[COUNT_COLUMN[kind]] ? [] : [[COUNT_COLUMN[kind], input.every[kind]]])));
+      const timed = Object.keys(every).length > 0;
+      if (timed) await tx.assetManagementGroup.update({ where: { id: register.id }, data: every });
+      if (!timed && assets.plan.length + stock.plan.length + styles.length === 0) return "Nothing changed.";
 
       const was = (rows: Row[], id: string) => rows.find((row) => row.id === id);
       await tx.auditEvent.create({
@@ -84,8 +88,9 @@ export async function saveRegisterKinds(raw: string): Promise<SaveRegisterKindsR
             equipment: assets.plan.map((c) => ({ id: c.id, name: was(equipment, c.id)?.name ?? "", registerId: was(equipment, c.id)?.managementGroupId ?? null })),
             supplies: stock.plan.map((c) => ({ id: c.id, name: was(supplies, c.id)?.name ?? "", registerId: was(supplies, c.id)?.managementGroupId ?? null })),
             givenOut: styles.map((row) => ({ id: row.id, style: supplies.find((one) => one.id === row.id)?.issueStyle ?? null })),
+            every: Object.fromEntries(Object.keys(every).map((column) => [column, register[column as (typeof COUNT_COLUMN)[CountKind]]])),
           } as Prisma.InputJsonValue,
-          newValues: { equipment: assets.plan, supplies: stock.plan, givenOut: styles } as unknown as Prisma.InputJsonValue,
+          newValues: { equipment: assets.plan, supplies: stock.plan, givenOut: styles, every } as unknown as Prisma.InputJsonValue,
           ...metadata,
         },
       });

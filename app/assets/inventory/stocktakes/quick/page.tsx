@@ -8,16 +8,22 @@ import { CalmCard } from "@/src/components/record/detail";
 import { InventoryFrame } from "@/src/modules/inventory/components/inventory-frame";
 import { QuickCountForm } from "@/src/modules/inventory/components/quick-count-form";
 import { getQuickCount } from "@/src/modules/inventory/data/get-quick-count";
+import { NO_REGISTER } from "@/src/modules/assets/data/get-asset-registers";
+import { listCategories } from "@/src/modules/inventory/data/get-inventory";
+import { isWithin } from "@/src/modules/inventory/lib/stock-registers";
 import { requireStockPage } from "@/src/modules/inventory/data/inventory-access";
 
 export const metadata: Metadata = { title: "Quick count" };
 export const dynamic = "force-dynamic";
 
-export default async function QuickCountPage({ searchParams }: { searchParams: Promise<{ place?: string }> }) {
+export default async function QuickCountPage({ searchParams }: { searchParams: Promise<{ place?: string; register?: string }> }) {
   const access = await requireStockPage();
   if (!access.can("inventory.stocktake")) notFound();
-  const { place: wanted } = await searchParams;
-  const count = await getQuickCount(access.organizationId, access.within("inventory.stocktake"), wanted);
+  const { place: wanted, register } = await searchParams;
+  // Opened from Count for one register: only its things.
+  const own = register ? (await listCategories(access.organizationId)).filter((c) => (c.lookedAfterBy?.id ?? NO_REGISTER) === register).map((c) => c.id) : null;
+  const within = access.within("inventory.stocktake");
+  const count = await getQuickCount(access.organizationId, own ? own.filter((id) => isWithin(within, id)) : within, wanted);
   const canSetUp = access.can("inventory.items.manage");
 
   return (
@@ -32,7 +38,7 @@ export default async function QuickCountPage({ searchParams }: { searchParams: P
                   size="sm"
                   variant={p.id === count.place!.id ? "default" : "outline"}
                   nativeButton={false}
-                  render={<Link href={`/assets/inventory/stocktakes/quick?place=${p.id}`} aria-current={p.id === count.place!.id ? "page" : undefined} />}
+                  render={<Link href={`/assets/inventory/stocktakes/quick?place=${p.id}${register ? `&register=${encodeURIComponent(register)}` : ""}`} aria-current={p.id === count.place!.id ? "page" : undefined} />}
                 >
                   {p.label}
                 </Button>

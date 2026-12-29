@@ -61,11 +61,13 @@ describe("registerSuggestions", () => {
 });
 
 describe("parseRegisterKinds", () => {
-  const good = { registerId: "r", equipment: { add: ["a"], remove: [] }, supplies: { add: [], remove: [], styles: [{ id: "p", style: "SELF_SERVE" }] }, seen: { a: null } };
+  const good = { registerId: "r", equipment: { add: ["a"], remove: [] }, supplies: { add: [], remove: [], styles: [{ id: "p", style: "SELF_SERVE" }] }, seen: { a: null }, every: { equipment: 12 } };
   it("reads what the panel sends and refuses anything else", () => {
     expect(parseRegisterKinds(JSON.stringify(good))).toEqual(good);
     expect(parseRegisterKinds("nope")).toBeNull();
     expect(parseRegisterKinds("null")).toBeNull();
+    expect(parseRegisterKinds(JSON.stringify({ ...good, every: { equipment: 5 } }))).toBeNull();
+    expect(parseRegisterKinds(JSON.stringify({ ...good, every: { other: 1 } }))).toBeNull();
     expect(parseRegisterKinds(JSON.stringify({ ...good, equipment: { add: [1], remove: [] } }))).toBeNull();
     expect(parseRegisterKinds(JSON.stringify({ ...good, supplies: { ...good.supplies, styles: [{ id: "p", style: "FREE" }] } }))).toBeNull();
   });

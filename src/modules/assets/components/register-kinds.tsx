@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { applyRegisterSuggestions } from "@/src/modules/assets/actions/save-register-kinds";
 import type { RegisterKindsView } from "@/src/modules/assets/data/get-register-kinds";
 import { kindsOfRegister, type RegisterKind, type RegisterKindLine, type RegisterKindsInput, type RegisterSuggestion } from "@/src/modules/assets/lib/register-kinds";
+import { COUNT_EVERY, COUNT_KIND_LABELS, COUNT_KINDS, everyText, type CountKind } from "@/src/modules/assets/lib/count-due";
 import { ISSUE_STYLE_LABELS, ISSUE_STYLES, type IssueStyle } from "@/src/modules/inventory/lib/issue-style";
 
 const OWN_RECORD = "Each has its own record";
@@ -60,12 +61,13 @@ export function RegisterKindsList({ registerId, kinds }: { registerId: string; k
   );
 }
 
-export type KindChoice = { equipment: string[]; supplies: string[]; styles: Record<string, IssueStyle> };
+export type KindChoice = { equipment: string[]; supplies: string[]; styles: Record<string, IssueStyle>; every: Record<CountKind, number> };
 
 export const openKindChoice = (registerId: string, kinds: RegisterKindsView): KindChoice => ({
   equipment: kindsOfRegister(registerId, kinds.equipment).map((kind) => kind.id),
   supplies: kindsOfRegister(registerId, kinds.supplies).map((kind) => kind.id),
   styles: {},
+  every: kinds.every[registerId]!,
 });
 
 /** What to save, or null when nothing about the kinds was changed. */
@@ -78,9 +80,10 @@ export function kindChanges(registerId: string, chosen: KindChoice, kinds: Regis
     .filter(([id, style]) => chosen.supplies.includes(id) && kinds.supplies.find((kind) => kind.id === id)?.style !== style)
     .map(([id, style]) => ({ id, style }));
   const touched = [...equipment.add, ...equipment.remove, ...supplies.add, ...supplies.remove];
-  if (touched.length + styles.length === 0) return null;
+  const every = Object.fromEntries(COUNT_KINDS.filter((kind) => chosen.every[kind] !== before.every[kind]).map((kind) => [kind, chosen.every[kind]]));
+  if (touched.length + styles.length + Object.keys(every).length === 0) return null;
   const all = [...kinds.equipment, ...kinds.supplies];
-  return { registerId, equipment, supplies: { ...supplies, styles }, seen: Object.fromEntries(touched.map((id) => [id, all.find((kind) => kind.id === id)?.registerId ?? null])) };
+  return { registerId, equipment, supplies: { ...supplies, styles }, seen: Object.fromEntries(touched.map((id) => [id, all.find((kind) => kind.id === id)?.registerId ?? null])), every };
 }
 
 function KindPicker({
@@ -235,6 +238,23 @@ export function RegisterKindsEditor({
           )}
         </KindPicker>
       ) : null}
+      <fieldset>
+        <legend className="text-sm font-semibold text-heading">How often to count</legend>
+        <div className="mt-2 grid gap-3 sm:grid-cols-3">
+          {COUNT_KINDS.map((kind) => (
+            <label key={kind} className="block text-xs text-muted-foreground">
+              {COUNT_KIND_LABELS[kind]}
+              <select aria-label={`How often to count ${COUNT_KIND_LABELS[kind].toLowerCase()}`} className={cn(selectClass, "mt-1 text-foreground")} value={chosen.every[kind]} onChange={(event) => setChosen({ ...chosen, every: { ...chosen.every, [kind]: Number(event.target.value) } })}>
+                {COUNT_EVERY.map((months) => (
+                  <option key={months} value={months}>
+                    {everyText(months)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
+        </div>
+      </fieldset>
     </section>
   );
 }
