@@ -69,6 +69,14 @@ describe.skipIf(!process.env.HR_TEST_DATABASE_URL)("what belongs to a register (
     expect(await prisma.auditEvent.count({ where: { organizationId: t.organizationId, action: "ASSET_REGISTER_KINDS_CHANGED" } })).toBe(2);
   });
 
+  it("counts only the stock in use", async () => {
+    const unit = await prisma.inventoryUnit.create({ data: { organizationId: t.organizationId, code: "EA", name: "Each" } });
+    for (const status of ["ACTIVE", "ARCHIVED"] as const) {
+      await prisma.inventoryItem.create({ data: { organizationId: t.organizationId, sku: status, name: status, categoryId: t.toner.id, baseUnitId: unit.id, status } });
+    }
+    expect((await read()).supplies.find((one) => one.id === t.toner.id)?.count).toBe(1);
+  });
+
   it("moves a kind, sets how supplies are given out, and refuses a stale screen", async () => {
     const move = change(t.furniture.id, {
       equipment: { add: [t.laptops.id], remove: [] },

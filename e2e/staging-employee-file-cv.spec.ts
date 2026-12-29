@@ -146,8 +146,13 @@ test("the employee adds a licence to their own file and deletes it", async ({ pa
   await page.goto("/me/documents");
   await expect(page.getByTestId("employee-file-cv")).toBeVisible({ timeout: SETTLE });
   const name = `E2E own licence ${Date.now()}`;
-  await page.getByTestId("my-file-actions").click();
-  await page.getByRole("menuitem", { name: "Add credential or licence" }).click();
+  // The menu does nothing until the page has loaded fully.
+  const addLicence = page.getByRole("menuitem", { name: "Add credential or licence" });
+  await expect(async () => {
+    if (!(await addLicence.isVisible())) await page.getByTestId("my-file-actions").click({ timeout: 2_000 });
+    await expect(addLicence).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: SETTLE });
+  await addLicence.click();
   const form = page.getByTestId("my-credential-form");
   await form.getByLabel("What it is").fill(name);
   await form.getByLabel("Number (optional)").fill("OWN-42");

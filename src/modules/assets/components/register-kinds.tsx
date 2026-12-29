@@ -297,7 +297,7 @@ export function RegisterSuggestions({ suggestions }: { suggestions: RegisterSugg
               <label className="flex cursor-pointer items-start gap-3 px-4 py-3">
                 <input
                   type="checkbox"
-                  className="mt-1"
+                  className="mt-1 shrink-0"
                   checked={!off.includes(one.key)}
                   onChange={(event) => setOff(event.target.checked ? off.filter((key) => key !== one.key) : [...off, one.key])}
                 />

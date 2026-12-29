@@ -26,17 +26,20 @@ export const kindRights = (access: AssetAccess) => {
 /** What belongs to each register (the page checks manage_permissions). */
 export async function getRegisterKinds(access: AssetAccess): Promise<RegisterKindsView> {
   const { organizationId } = access;
-  const [setup, stock, registers] = await Promise.all([
+  const [setup, stock, registers, items] = await Promise.all([
     getAssetSetup(organizationId),
     listCategories(organizationId),
     prisma.assetManagementGroup.findMany({ where: { organizationId, isActive: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { id: true, code: true, name: true, countSelfServeMonths: true, countSuppliesMonths: true, checkEquipmentMonths: true } }),
+    prisma.inventoryItem.groupBy({ by: ["categoryId"], where: { organizationId, status: "ACTIVE" }, _count: { _all: true } }),
   ]);
+  // Archived items are left out, as in the register's own total.
+  const itemsIn = new Map(items.map((row) => [row.categoryId, row._count._all]));
   const equipment = setup.categories.filter((kind) => kind.isActive).map((kind) => ({ ...kind, registerId: kind.groupId ?? kind.inheritedGroupId ?? null }));
   const supplies = stock.map((kind) => ({ ...kind, registerId: kind.lookedAfterBy?.id ?? null }));
   const rights = kindRights(access);
   return {
     equipment: equipment.map((kind) => ({ id: kind.id, parentId: kind.parentId, name: kind.name, registerId: kind.registerId, count: kind.assetCount })),
-    supplies: supplies.filter((kind) => kind.isActive).map((kind) => ({ id: kind.id, parentId: kind.parentId, name: kind.name, registerId: kind.registerId, count: kind.itemCount, style: kind.givenOut })),
+    supplies: supplies.filter((kind) => kind.isActive).map((kind) => ({ id: kind.id, parentId: kind.parentId, name: kind.name, registerId: kind.registerId, count: itemsIn.get(kind.id) ?? 0, style: kind.givenOut })),
     every: Object.fromEntries(registers.map((register) => [register.id, countEvery(register)])),
     canChangeEquipment: rights.equipment,
     canChangeSupplies: rights.supplies,
