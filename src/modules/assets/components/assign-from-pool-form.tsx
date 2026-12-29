@@ -55,11 +55,10 @@ export function AssignFromPoolForm({
       <div className="flex flex-wrap items-center gap-3">
         <Button type="button" variant="outline" disabled>
           <Plus />
-          Assign equipment
+          Give equipment
         </Button>
         <p className="text-sm text-muted-foreground">
-          No available pool assets right now. Receive stock on the asset
-          register, then return here to assign.
+          Nothing is ready to give out right now.
         </p>
       </div>
     );
@@ -74,7 +73,7 @@ export function AssignFromPoolForm({
         data-testid="assign-equipment-open"
       >
         <Plus />
-        Assign equipment
+        Give equipment
       </Button>
     );
   }
@@ -88,10 +87,10 @@ export function AssignFromPoolForm({
         <UnsavedFormGuard state={state} />
       <div>
         <h3 className="text-[0.9375rem] font-semibold text-heading">
-          Assign from available pool
+          Give them something from stock
         </h3>
         <p className="mt-1 text-xs text-muted-foreground">
-          Issues stock directly to this employee (onboarding ASSIGN_EQUIPMENT).
+          Only what is ready to give out is listed.
         </p>
       </div>
       <input type="hidden" name="assigneeKind" value="employee" />
@@ -99,7 +98,7 @@ export function AssignFromPoolForm({
       <input type="hidden" name="redirectTo" value={redirectTo} />
 
       <label className="grid gap-1.5 text-sm">
-        <span className="font-medium">Available asset</span>
+        <span className="font-medium">What?</span>
         <select
           name="assetId"
           required
@@ -124,12 +123,12 @@ export function AssignFromPoolForm({
       </label>
 
       <label className="grid gap-1.5 text-sm">
-        <span className="font-medium">Assigned on</span>
+        <span className="font-medium">Given on</span>
         <Input type="date" name="assignedAt" required defaultValue={today} />
       </label>
 
       <label className="grid gap-1.5 text-sm">
-        <span className="font-medium">Assignment type</span>
+        <span className="font-medium">Type</span>
         <select
           name="assignmentType"
           value={assignmentType}
@@ -152,23 +151,24 @@ export function AssignFromPoolForm({
 
       {assignmentType === "LOAN" ? (
         <label className="grid gap-1.5 text-sm">
-          <span className="font-medium">Expected return (required)</span>
+          <span className="font-medium">Due back (needed for a loan)</span>
           <Input type="date" name="expectedReturnAt" required />
         </label>
       ) : (
         <label className="grid gap-1.5 text-sm">
-          <span className="font-medium">Expected return (optional)</span>
+          <span className="font-medium">Due back (optional)</span>
           <Input type="date" name="expectedReturnAt" />
         </label>
       )}
 
       <label className="grid gap-1.5 text-sm">
-        <span className="font-medium">Condition at issue</span>
+        <span className="font-medium">Condition now</span>
         <select
           name="conditionAtIssue"
-          defaultValue="GOOD"
+          defaultValue=""
           className="h-9 rounded-md border border-input bg-transparent px-3"
         >
+          <option value="">As recorded</option>
           <option value="NEW">New</option>
           <option value="GOOD">Good</option>
           <option value="FAIR">Fair</option>
@@ -182,7 +182,7 @@ export function AssignFromPoolForm({
 
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={pending}>
-          {pending ? "Assigning…" : "Assign to employee"}
+          {pending ? "Saving…" : "Give to them"}
         </Button>
         <Button
           type="button"

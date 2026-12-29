@@ -48,9 +48,9 @@ function ReturnRow({ asset, employeeId }: { asset: EmployeeAssignedAsset; employ
           size="sm"
           variant="outline"
           disabled={pending}
-          aria-label={`Return ${asset.tag}`}
+          aria-label={`Take back ${asset.tag}`}
         >
-          {pending ? "Returning…" : "Return"}
+          {pending ? "Saving…" : "Take back"}
         </Button>
       </form>
     </li>

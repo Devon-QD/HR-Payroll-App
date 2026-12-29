@@ -43,6 +43,7 @@ export function AssetAssignForm({
   options,
   currentEmployeeId,
   isAssigned = Boolean(currentEmployeeId),
+  condition = "GOOD",
   pairedChildCount = 0,
   /** Prefill employee (onboarding assign-from-pool). */
   lockedEmployeeId,
@@ -57,6 +58,8 @@ export function AssetAssignForm({
   currentEmployeeId: string | null;
   /** True when currently with an employee or office/location. */
   isAssigned?: boolean;
+  /** How it is now: what the form starts from, so giving it out never improves it. */
+  condition?: string;
   pairedChildCount?: number;
   lockedEmployeeId?: string | null;
   redirectTo?: string | null;
@@ -87,7 +90,7 @@ export function AssetAssignForm({
     employees.find((employee) => employee.id === selectedEmployeeId) ?? null;
   const [state, formAction, pending] = useKeepValuesFormAction(assignAsset, initialState, { resetOnSuccess: true });
   const today = todayIsoDate();
-  const title = isAssigned ? "Transfer / reassign" : "Assign asset";
+  const title = isAssigned ? "Give to someone else" : "Give out";
   const formOpen = alwaysOpen || open;
   const showExpectedReturn = assignmentType === "LOAN" || !isAssigned;
 
@@ -155,7 +158,7 @@ export function AssetAssignForm({
           </>
         ) : null}
         <Button type="button" variant="outline" onClick={() => setOpen(true)}>
-          {isAssigned ? "Start transfer" : "Start assignment"}
+          {title}
         </Button>
       </div>
     );
@@ -200,7 +203,7 @@ export function AssetAssignForm({
 
       {lockedEmployeeId ? null : (
         <fieldset className="grid gap-2">
-          <legend className="text-sm font-medium">Assign to</legend>
+          <legend className="text-sm font-medium">Who gets it?</legend>
           <label className="flex items-center gap-2 text-sm">
             <input
               type="radio"
@@ -211,7 +214,7 @@ export function AssetAssignForm({
                 setAssignmentType(isAssigned ? "TRANSFER" : "ISSUE");
               }}
             />
-            Employee
+            A person
           </label>
           <label className="flex items-center gap-2 text-sm">
             <input
@@ -223,7 +226,7 @@ export function AssetAssignForm({
                 setAssignmentType(isAssigned ? "TRANSFER" : "OFFICE");
               }}
             />
-            Office / location
+            An office or place
           </label>
         </fieldset>
       )}
@@ -302,11 +305,35 @@ export function AssetAssignForm({
         </label>
       )}
 
+      {showExpectedReturn ? (
+        <label className="grid gap-1.5 text-sm">
+          <span className="font-medium">
+            Due back
+            {assignmentType === "LOAN" ? " (needed for a loan)" : " (optional)"}
+          </span>
+          <Input
+            type="date"
+            name="expectedReturnAt"
+            required={assignmentType === "LOAN"}
+            defaultValue=""
+          />
+          <span className="text-xs text-muted-foreground">
+            You will be reminded if it is not back by this date.
+          </span>
+        </label>
+      ) : null}
+      <label className="grid gap-1.5 text-sm">
+        <span className="font-medium">Notes</span>
+        <Textarea name="notes" rows={2} />
+      </label>
+      <details className="rounded-md border border-border/60 px-3 py-2">
+        <summary className="cursor-pointer text-sm font-medium">Date, condition and type</summary>
+        <div className="grid gap-3 pt-3">
       {/* Historical custody (phase C): an older handover can be a month, a year, an estimate or unknown. */}
-      <HistoricalDateField name="assignedAt" label="Assigned on" defaultDate={today} defaultPrecision="EXACT" required />
+      <HistoricalDateField name="assignedAt" label="Given on" defaultDate={today} defaultPrecision="EXACT" required />
       {isAssigned ? (
         <label className="grid gap-1.5 text-sm">
-          <span className="font-medium">Previous custody ended on</span>
+          <span className="font-medium">Taken back from the last holder on</span>
           <Input
             type="date"
             name="previousReturnedAt"
@@ -315,7 +342,7 @@ export function AssetAssignForm({
         </label>
       ) : null}
       <label className="grid gap-1.5 text-sm">
-        <span className="font-medium">Assignment type</span>
+        <span className="font-medium">Type</span>
         <select
           key={assigneeKind}
           name="assignmentType"
@@ -332,28 +359,11 @@ export function AssetAssignForm({
           ))}
         </select>
       </label>
-      {showExpectedReturn ? (
-        <label className="grid gap-1.5 text-sm">
-          <span className="font-medium">
-            Expected return
-            {assignmentType === "LOAN" ? " (required for loans)" : " (optional)"}
-          </span>
-          <Input
-            type="date"
-            name="expectedReturnAt"
-            required={assignmentType === "LOAN"}
-            defaultValue=""
-          />
-          <span className="text-xs text-muted-foreground">
-            You will be reminded if it is not back by this date.
-          </span>
-        </label>
-      ) : null}
       <label className="grid gap-1.5 text-sm">
-        <span className="font-medium">Condition at issue</span>
+        <span className="font-medium">Condition now</span>
         <select
           name="conditionAtIssue"
-          defaultValue="GOOD"
+          defaultValue={condition}
           className="h-9 rounded-md border border-input bg-transparent px-3"
         >
           {ASSET_CONDITIONS.map((value) => (
@@ -363,10 +373,8 @@ export function AssetAssignForm({
           ))}
         </select>
       </label>
-      <label className="grid gap-1.5 text-sm">
-        <span className="font-medium">Notes</span>
-        <Textarea name="notes" rows={2} />
-      </label>
+        </div>
+      </details>
       {pairedChildCount > 0 ? (
         <p className="text-xs text-muted-foreground">
           {pairedChildCount} paired item
@@ -381,8 +389,8 @@ export function AssetAssignForm({
           {pending
             ? "Saving…"
             : isAssigned
-              ? "Transfer asset"
-              : "Assign asset"}
+              ? "Give to them"
+              : "Give out"}
         </Button>
         {hideChrome ? (
           <Button
@@ -407,11 +415,17 @@ export function AssetReturnForm({
   redirectTo,
   locations,
   place = null,
+  condition = "GOOD",
+  atRepairer = false,
 }: {
   assetId: string;
   locations: AssetFormOptions["locations"];
   /** Where it stays recorded when no place is chosen. */
   place?: string | null;
+  /** How it is now. */
+  condition?: string;
+  /** A repairer has it: it stays in repair until it is back. */
+  atRepairer?: boolean;
   /** Where to go after the return (an in-app path); the asset's page when unset. */
   redirectTo?: string | null;
   alwaysOpen?: boolean;
@@ -435,7 +449,7 @@ export function AssetReturnForm({
         {!hideChrome ? (
           <>
             <h3 className="text-[0.9375rem] font-semibold text-heading">
-              Return asset
+              Take back
             </h3>
             <p className="text-xs text-muted-foreground">
               Record when this asset came back into stock.
@@ -443,7 +457,7 @@ export function AssetReturnForm({
           </>
         ) : null}
         <Button type="button" variant="outline" onClick={() => setOpen(true)}>
-          Start return
+          Take back
         </Button>
       </div>
     );
@@ -454,7 +468,7 @@ export function AssetReturnForm({
       {!hideChrome ? (
         <div className="flex items-start justify-between gap-3">
           <h3 className="text-[0.9375rem] font-semibold text-heading">
-            Return asset
+            Take back
           </h3>
           <Button
             type="button"
@@ -475,7 +489,7 @@ export function AssetReturnForm({
       <input type="hidden" name="assetId" value={assetId} />
       {redirectTo ? <input type="hidden" name="redirectTo" value={redirectTo} /> : null}
       <label className="grid gap-1.5 text-sm">
-        <span className="font-medium">Returned on</span>
+        <span className="font-medium">Taken back on</span>
         <Input type="date" name="returnedAt" required defaultValue={today} />
       </label>
       <label className="grid gap-1.5 text-sm">
@@ -490,10 +504,10 @@ export function AssetReturnForm({
         </select>
       </label>
       <label className="grid gap-1.5 text-sm">
-        <span className="font-medium">Condition on return</span>
+        <span className="font-medium">Condition now</span>
         <select
           name="conditionAtReturn"
-          defaultValue="GOOD"
+          defaultValue={condition}
           className="h-9 rounded-md border border-input bg-transparent px-3"
         >
           {ASSET_CONDITIONS.map((value) => (
@@ -503,19 +517,26 @@ export function AssetReturnForm({
           ))}
         </select>
       </label>
+      {atRepairer ? (
+        <>
+          <input type="hidden" name="nextStatus" value="AVAILABLE" />
+          <p className="text-xs text-muted-foreground">It stays in repair until it is recorded back.</p>
+        </>
+      ) : (
       <label className="grid gap-1.5 text-sm">
-        <span className="font-medium">Status after return</span>
+        <span className="font-medium">What next?</span>
         <select
           name="nextStatus"
           defaultValue="AVAILABLE"
           className="h-9 rounded-md border border-input bg-transparent px-3"
         >
-          <option value="AVAILABLE">Available</option>
-          <option value="AWAITING_CHECK">Awaiting check or data removal</option>
-          <option value="IN_REPAIR">In repair</option>
-          <option value="RETIRED">Retired</option>
+          <option value="AVAILABLE">Ready to give out</option>
+          <option value="AWAITING_CHECK">Needs checking or its data removed</option>
+          <option value="IN_REPAIR">Needs repair</option>
+          <option value="RETIRED">No longer used</option>
         </select>
       </label>
+      )}
       <label className="grid gap-1.5 text-sm">
         <span className="font-medium">Note on its return</span>
         <Textarea name="notes" rows={2} />
@@ -524,8 +545,8 @@ export function AssetReturnForm({
         <p className="text-sm text-destructive">{state.message}</p>
       ) : null}
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" variant="outline" disabled={pending}>
-          {pending ? "Returning…" : "Mark returned"}
+        <Button type="submit" disabled={pending}>
+          {pending ? "Saving…" : "Take back"}
         </Button>
         {hideChrome ? (
           <Button

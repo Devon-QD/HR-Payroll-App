@@ -275,7 +275,7 @@ test.describe("as HR / administrator", () => {
     expect(assetNumber, "asset number on the new asset").toMatch(/^AST-\d+$/);
 
     // Assign: the picker includes Board members, labelled and searchable.
-    await page.getByRole("button", { name: "Assign", exact: true }).filter({ visible: true }).click();
+    await page.getByRole("button", { name: "Give out", exact: true }).filter({ visible: true }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
     const select = dialog.getByTestId("asset-assignee-select");
@@ -289,10 +289,11 @@ test.describe("as HR / administrator", () => {
     await expect(option).toHaveCount(1);
     await select.selectOption(id);
     await expect(dialog.getByTestId("board-holder-chip")).toBeVisible();
+    await dialog.getByText("Date, condition and type").click();
     await dialog.locator('select[name="assignmentType"]').selectOption("LOAN");
     const due = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
     await dialog.locator('input[name="expectedReturnAt"]').fill(due);
-    await dialog.getByRole("button", { name: "Assign asset" }).click();
+    await dialog.getByRole("button", { name: "Give out" }).click();
     await expect(
       page.locator("[data-slot='record-band']").filter({ visible: true }),
     ).toContainText("Held by Board member", { timeout: SETTLE_MS });
@@ -329,7 +330,7 @@ test.describe("as HR / administrator", () => {
     await page.goto(`/payroll/board/${id}/assets`);
     const returnPanel = page.getByTestId("holder-return-assets").filter({ visible: true });
     const returnButton = returnPanel.locator("li", { hasText: model }).getByRole("button", {
-      name: /^Return /,
+      name: /^Take back /,
     });
     await returnButton.click();
     await expect(page.getByTestId("board-assets-held").filter({ visible: true })).toHaveText(

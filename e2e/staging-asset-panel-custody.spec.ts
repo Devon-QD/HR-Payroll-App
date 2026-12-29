@@ -1,7 +1,7 @@
 import { expect, test } from "playwright/test";
 
 /**
- * The register's side panel on STAGING: Return or move moves an assigned
+ * The register's side panel on STAGING: the actions move an assigned
  * asset to someone else, then returns it to stock, and each time the person
  * lands back on the register with the same asset open (not on its record).
  * Changes one staging asset's custody.
@@ -12,7 +12,7 @@ const PASSWORD = process.env.E2E_PASSWORD ?? "";
 test.skip(!/:3443\b/.test(process.env.PLAYWRIGHT_BASE_URL ?? "") || !ADMIN || !PASSWORD, "staging only");
 test.use({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 } });
 
-test("Return or move: move to someone else, then return to stock, staying on the register", async ({ page }) => {
+test("Panel actions: move to someone else, then return to stock, staying on the register", async ({ page }) => {
   await page.goto("/login");
   await page.locator('input[type="email"], input[name="email"]').first().fill(ADMIN);
   await page.locator('input[type="password"]').first().fill(PASSWORD);
@@ -31,10 +31,9 @@ test("Return or move: move to someone else, then return to stock, staying on the
   const holderBefore = (await custody.getByTestId("asset-preview-holder-name").textContent())?.trim() ?? "";
 
   // Move to someone else.
-  await panel.getByTestId("asset-preview-return-or-move").click();
-  await page.getByRole("menuitem", { name: "Move to someone else" }).click();
+  await panel.getByRole("button", { name: "Give to someone else" }).click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog.getByRole("heading", { name: "Transfer asset" })).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: /to someone else$/ })).toBeVisible();
   const select = dialog.getByTestId("asset-assignee-select");
   await expect(select.locator("option[value]:not([value=''])").first()).toBeAttached({ timeout: 15_000 });
   const target = await select.evaluate((element, holder) => {
@@ -45,7 +44,7 @@ test("Return or move: move to someone else, then return to stock, staying on the
   }, holderBefore);
   expect(target, "another employee to move to").not.toBeNull();
   await select.selectOption(target!.value);
-  await dialog.getByRole("button", { name: "Transfer asset" }).click();
+  await dialog.getByRole("button", { name: "Give to them" }).click();
 
   await expect(page).toHaveURL(new RegExp(`/assets\\?(.*&)?asset=${assetId}`), { timeout: 20_000 });
   await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -54,9 +53,8 @@ test("Return or move: move to someone else, then return to stock, staying on the
   expect(target!.label).toContain(holderAfter.split(" ")[0]);
 
   // Return to stock.
-  await panel.getByTestId("asset-preview-return-or-move").click();
-  await page.getByRole("menuitem", { name: "Return to stock" }).click();
-  await expect(page.getByRole("dialog").getByRole("heading", { name: "Return asset" })).toBeVisible();
+  await panel.getByRole("button", { name: "Take back" }).click();
+  await expect(page.getByRole("dialog").getByRole("heading", { name: /^Take back/ })).toBeVisible();
   // Where it goes and what was said about it are kept (v0.300.0).
   const place = page.getByRole("dialog").getByTestId("asset-return-place");
   const placeOption = place.locator("option").nth(1);
@@ -64,12 +62,12 @@ test("Return or move: move to someone else, then return to stock, staying on the
   await place.selectOption((await placeOption.getAttribute("value"))!);
   const said = `E2E back ${Date.now().toString(36)}`;
   await page.getByRole("dialog").getByLabel("Note on its return").fill(said);
-  await page.getByRole("dialog").getByRole("button", { name: "Mark returned" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Take back" }).click();
 
   await expect(page).toHaveURL(new RegExp(`/assets\\?(.*&)?asset=${assetId}`), { timeout: 20_000 });
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(custody).toContainText("In stock");
-  await expect(panel.getByRole("button", { name: "Assign" })).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Give out" })).toBeVisible();
 
   await page.goto(`/assets/${assetId}?section=custody`);
   const timeline = page.getByTestId("asset-timeline");

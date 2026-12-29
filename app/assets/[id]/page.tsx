@@ -10,7 +10,6 @@ import { getAssetCategoryDisplay } from "@/src/modules/assets/data/get-asset-cat
 import { loadAssetHistory, loadAssetPlaceHistory, loadAssetVerificationEntries } from "@/src/modules/assets/data/get-asset-overview";
 import { loadClassificationOptions } from "@/src/modules/assets/data/get-asset-classifications";
 import {
-  getAssetAssignOptions,
   getAssetById,
   getPairableChildAssets,
 } from "@/src/modules/assets/data/get-assets";
@@ -21,7 +20,7 @@ import { getRecordComments } from "@/src/modules/admin/data/get-record-comments"
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { AssetMaintenanceCard } from "@/src/modules/assets/components/asset-maintenance-card";
 import { getResourceHistory } from "@/src/modules/assets/data/get-resource-history";
-import { getAssetRepair } from "@/src/modules/assets/data/get-repairs";
+import { getAssetActions } from "@/src/modules/assets/data/get-asset-actions";
 import { getAssetMaintenance } from "@/src/modules/assets/data/get-maintenance";
 import { listSupplierNames } from "@/src/modules/inventory/services/supplier-link";
 import { todayIsoDate } from "@/src/lib/today";
@@ -98,8 +97,8 @@ export default async function AssetDetailPage({
   // What it cost is for those allowed to see it: repair costs and receipts too.
   const showsCost = access.canOn("view_cost", asset);
   const documents = showsCost ? allDocuments : allDocuments.filter((row) => row.kind !== "RECEIPT");
-  const [options, pairableChildren, categoryDisplay, departments, verification, history, places, seen, classificationOptions, inventory, keptFor, starters, maintenance, supplierNames, repair, timeline] = await Promise.all([
-    canManage ? getAssetAssignOptions() : Promise.resolve(null),
+  const [actions, pairableChildren, categoryDisplay, departments, verification, history, places, seen, classificationOptions, inventory, keptFor, starters, maintenance, supplierNames, timeline] = await Promise.all([
+    getAssetActions(access, asset.id),
     canManage ? getPairableChildAssets(id) : Promise.resolve([]),
     getAssetCategoryDisplay(access.organizationId, asset),
     asset.responsibleDepartmentId ? loadDepartmentNodes(access.organizationId) : Promise.resolve([]),
@@ -122,7 +121,6 @@ export default async function AssetDetailPage({
     access.canOn("assign", asset) && asset.status === "AVAILABLE" ? listStarters(access.organizationId) : Promise.resolve([]),
     getAssetMaintenance(access.organizationId, asset.id, asset.currencyCode, todayIsoDate(), showsCost),
     canManage ? listSupplierNames(access.organizationId) : Promise.resolve([]),
-    getAssetRepair(access.organizationId, asset.id),
     getStockAccess().then((inv) => getResourceHistory(access.organizationId, { assetId: asset.id }, { assets: access.where("view"), stock: inv?.within("inventory.view"), showsCost })),
   ]);
   // Every machine of this model, where each is and the stock issued to it.
@@ -159,7 +157,7 @@ export default async function AssetDetailPage({
         documents={documents}
         canManage={canManage}
         canReinstate={access.canOn("approve_disposal", asset)}
-        options={options}
+        actions={actions}
         pairableChildren={pairableChildren}
         initialSection={initialSection}
         categoryDisplay={categoryDisplay}
@@ -170,7 +168,6 @@ export default async function AssetDetailPage({
         places={places}
         lastSeen={seen.get(asset.id) ?? null}
         retirement={disposal ? <AssetRetirement asset={asset} disposal={disposal} showsMoney={access.canOn("view_cost", asset)} /> : null}
-        repair={{ view: repair, canAct: canManage, showsCost, suppliers: supplierNames, today: todayIsoDate() }}
         canMarkSeen={(canManage || access.canOn("verify", asset)) && !["RETIRED", "LOST", "STOLEN"].includes(asset.status)}
         hasClassifications={classificationOptions.some((option) => option.isActive)}
         comments={

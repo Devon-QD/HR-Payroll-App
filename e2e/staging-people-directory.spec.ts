@@ -224,7 +224,7 @@ test.describe("Equipment tab", () => {
     const id = href?.match(/\/people\/employees\/([^/?]+)/)?.[1];
     expect(id).toBeTruthy();
     await page.goto(`/people/employees/${id}/assets`);
-    const open = page.getByRole("button", { name: "Assign equipment" });
+    const open = page.getByRole("button", { name: "Give equipment" });
     await expect(open).toBeVisible({ timeout: SETTLE });
     // No open fields until asked for.
     await expect(page.getByTestId("assign-equipment-form")).toHaveCount(0);

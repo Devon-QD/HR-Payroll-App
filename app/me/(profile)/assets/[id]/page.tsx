@@ -61,7 +61,6 @@ export default async function MyAssetDetailPage({
     <AssetDetailView
       asset={asset}
       canManage={false}
-      options={null}
       pairableChildren={[]}
       isSelfService
       detailBasePath="/me/assets"

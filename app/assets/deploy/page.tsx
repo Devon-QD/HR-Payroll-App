@@ -15,7 +15,7 @@ import { getDepartmentOptions } from "@/src/modules/assets/data/get-departments"
 import { getDeployView, listDeployableModels } from "@/src/modules/assets/data/get-deploy";
 import { modelStockLine } from "@/src/modules/assets/lib/model-stock";
 
-export const metadata: Metadata = { title: "Deploy from store" };
+export const metadata: Metadata = { title: "Give out several at once" };
 export const dynamic = "force-dynamic";
 
 /**
@@ -31,7 +31,7 @@ export default async function AssetDeployPage({ searchParams }: { searchParams: 
     const models = await listDeployableModels(access);
     return (
       <PageShell size="lg">
-        <PageHeader title="Deploy from store" description="Choose a model, then give its machines on the shelf to people or places, several at a time." icon={Send} />
+        <PageHeader title="Give out several at once" description="Choose a model, then give its machines on the shelf to people or places, several at a time." icon={Send} />
         <div className="mt-4">
           {models.length === 0 ? (
             <CalmCard title="Nothing in store">
@@ -46,7 +46,7 @@ export default async function AssetDeployPage({ searchParams }: { searchParams: 
                     <p className="text-xs text-muted-foreground">{modelStockLine(m.counts)}</p>
                   </div>
                   <Button size="sm" nativeButton={false} render={<Link href={`/assets/deploy?like=${m.anchorId}`} />}>
-                    Deploy
+                    Give out
                   </Button>
                 </li>
               ))}
@@ -68,7 +68,7 @@ export default async function AssetDeployPage({ searchParams }: { searchParams: 
   return (
     <PageShell size="lg">
       <PageHeader
-        title={`Deploy ${view.label}`}
+        title={`Give out ${view.label}`}
         description={modelStockLine(view.counts)}
         icon={Send}
         actions={

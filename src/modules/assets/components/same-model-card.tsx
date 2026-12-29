@@ -63,7 +63,7 @@ export function SameModelCard({
             {canDeploy && view.counts.inStore > 0 ? (
               <Button nativeButton={false} size="sm" render={<Link href={`/assets/deploy?like=${assetId}`} />} data-testid="deploy-model">
                 <Send aria-hidden />
-                Deploy from store
+                Give out several
               </Button>
             ) : null}
           </div>

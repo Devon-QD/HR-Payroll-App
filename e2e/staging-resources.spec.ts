@@ -294,10 +294,10 @@ test("Model names lists names written more than one way and writes the chosen sp
   await expect.poll(async () => page.getByTestId("name-group").count(), { timeout: 30_000 }).toBeLessThanOrEqual(before);
 });
 
-test("Deploy from store opens, and a model with machines on the shelf lists them to hand out", async ({ page }) => {
+test("Give out several at once opens, and a model with machines on the shelf lists them to hand out", async ({ page }) => {
   await signIn(page);
   await page.goto("/assets/deploy");
-  await expect(page.getByRole("heading", { level: 1, name: "Deploy from store" })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("heading", { level: 1, name: "Give out several at once" })).toBeVisible({ timeout: 30_000 });
   const models = page.getByTestId("deploy-models").getByRole("link");
   test.skip((await models.count()) === 0, "nothing in store on this copy");
   await models.first().click();
