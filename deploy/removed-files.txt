@@ -128,10 +128,13 @@ src/modules/assets/components/asset-register-breakdown.tsx
 src/modules/assets/components/asset-register-switcher.tsx
 src/modules/assets/components/asset-workspace-mode-toggle.tsx
 src/modules/assets/data/get-holder-assignment-history.ts
+src/modules/assets/data/get-register-cards.ts
 src/modules/assets/lib/asset-workspace-mode.test.ts
 src/modules/assets/lib/asset-workspace-mode.ts
 src/modules/assets/lib/employee-open-custody-policy.ts
 src/modules/assets/lib/employee-open-custody.test.ts
+src/modules/assets/lib/register-cards.test.ts
+src/modules/assets/lib/register-cards.ts
 src/modules/auth/components/login-illustration.tsx
 src/modules/auth/components/sign-in-backdrop-art.tsx
 src/modules/consumables/actions/manage-consumables.ts
