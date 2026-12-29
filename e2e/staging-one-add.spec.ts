@@ -62,7 +62,12 @@ test("chairs become separate records for approval, from the Overview", async ({ 
   await expect(page.getByText("3 assets sent for review.").first()).toBeVisible({ timeout: 20_000 });
   await expect(entry).toHaveCount(0);
   await page.goto("/assets/drafts?submitted=1");
-  await expect(page.getByText(CHAIR).first()).toBeVisible({ timeout: 15_000 });
+  // Sent together, so they wait as one entry; opening it shows each chair.
+  const batch = page.getByRole("listitem").filter({ hasText: CHAIR }).first();
+  await expect(batch).toContainText("3 assets from a list", { timeout: 15_000 });
+  await batch.getByText("See them all").click();
+  await shot(page, "waiting");
+  await expect(page.getByText(CHAIR).filter({ visible: true })).toHaveCount(3, { timeout: 15_000 });
 });
 
 test("something new asks which it is, then more of it is added to the shelf", async ({ page }) => {
