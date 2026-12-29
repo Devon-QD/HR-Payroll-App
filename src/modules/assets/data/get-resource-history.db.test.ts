@@ -68,7 +68,7 @@ describe.skipIf(!url)("one history (database)", () => {
     expect(await of({ employeeId: ana.id }, { assets: { id: "none" }, stock: undefined })).toEqual([]);
 
     expect((await of({ locationIds: [office.id] })).map((e) => e.title)).toEqual(["Came in from Store"]);
-    expect((await of({ locationIds: [store.id] })).map((e) => e.title).sort()).toEqual(["Left for ICT office", "Supplies given out to Ana Taker", "Supplies received"]);
+    expect((await of({ locationIds: [store.id] })).map((e) => e.title).sort()).toEqual(["Came in", "Left for ICT office", "Supplies given out to Ana Taker", "Supplies received"]);
     expect(await reads.listSuppliesKept(organizationId, [store.id], null)).toMatchObject([{ name: "Mouse", quantity: "4 each" }]);
     expect(await reads.listSuppliesKept(organizationId, [store.id], [])).toEqual([]);
   });
