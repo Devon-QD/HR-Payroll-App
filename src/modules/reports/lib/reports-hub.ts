@@ -19,6 +19,7 @@ export const FIRST_REPORTS: readonly string[] = [
   "asset-register",
   "resource-spending",
   "stock-consumption",
+  "asset-lifetimes",
   "asset-warranty",
   "asset-outstanding-returns",
 ];

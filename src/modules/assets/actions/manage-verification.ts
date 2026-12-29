@@ -25,6 +25,8 @@ import {
   type AssetVerificationObservationValue,
 } from "@/src/modules/assets/lib/asset-verification";
 import { noteAssetMove } from "@/src/modules/assets/lib/asset-place";
+import { recordDisposal } from "@/src/modules/assets/services/asset-disposal";
+import { todayIsoDate } from "@/src/lib/today";
 
 
 /**
@@ -681,6 +683,7 @@ export async function reconcileVerificationLine(
     } else if (action === "MARK_LOST") {
       await lockAdvisoryXact(tx, "asset-custody", line.assetId);
       await noteAssetMove(tx, actor.actor.userId, "CHECK");
+      await recordDisposal(tx, { organizationId, assetIds: [line.assetId], status: "LOST", on: new Date(`${todayIsoDate()}T00:00:00.000Z`), userId: actor.actor.userId, details: { reason: "LOST", note: `Missing in the check “${line.campaign.name}”` } });
       // Close open custody then mark LOST — mirror dispose lite path.
       const open = await tx.assetAssignment.findFirst({
         where: {

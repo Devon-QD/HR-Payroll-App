@@ -70,6 +70,8 @@ import {
 } from "@/src/modules/assets/lib/asset-fields";
 import { allocateSystemReference } from "@/src/modules/numbering/services/numbering-service";
 import { noteAssetMove } from "@/src/modules/assets/lib/asset-place";
+import { DISPOSAL_OUTCOME_LABELS, DISPOSAL_REASON_LABELS, readDisposal, statusForReason } from "@/src/modules/assets/lib/asset-lifetime";
+import { endDisposal, recordDisposal } from "@/src/modules/assets/services/asset-disposal";
 
 export type AssetFormState = {
   status: "idle" | "error";
@@ -306,7 +308,7 @@ function validateAssetFields(formData: FormData) {
   if (!status) fieldErrors.status = "Select a status.";
   if (status && isAssetDisposalStatus(status)) {
     fieldErrors.status =
-      "Use Dispose / lost / stolen on the asset page — free status edit cannot set disposal statuses.";
+      "Use No longer used on the asset page — free status edit cannot set disposal statuses.";
   }
 
   // Cost with its certainty (phase B). A form without the certainty input
@@ -1243,13 +1245,17 @@ export async function disposeAsset(
 
   const assetId = textValue(formData, "assetId");
   const confirmed = textValue(formData, "confirmDispose") === "yes";
-  const disposalStatusRaw = textValue(formData, "disposalStatus");
-  const notes = nullableText(formData, "notes");
+  const read = readDisposal({
+    reason: nullableText(formData, "reason"),
+    outcome: nullableText(formData, "outcome"),
+    proceeds: nullableText(formData, "proceeds"),
+    note: nullableText(formData, "notes"),
+  });
   const disposedAtResult = parseRequiredDate(formData, "disposedAt");
   if (!disposedAtResult.ok) {
     return {
       status: "error",
-      message: "Enter the date this asset was disposed / reported.",
+      message: "Enter the date it stopped being used, or was found to be missing.",
     };
   }
   const disposedAt = disposedAtResult.value;
@@ -1259,25 +1265,16 @@ export async function disposeAsset(
   }
 
   if (!confirmed) {
-    return {
-      status: "error",
-      message: "Confirm disposal before continuing.",
-    };
+    return { status: "error", message: "Tick the box to confirm." };
   }
-
-  if (!isAssetDisposalStatus(disposalStatusRaw)) {
-    return {
-      status: "error",
-      message: "Choose Retired, Lost, or Stolen.",
-    };
+  if (!read.ok) {
+    return { status: "error", message: read.message };
   }
-  const disposalStatus: AssetDisposalStatus = disposalStatusRaw;
-
-  if (!notes || notes.length < 3) {
-    return {
-      status: "error",
-      message: "Add a short reason / notes for the audit trail.",
-    };
+  const { reason, outcome, proceeds, note } = read.value;
+  const disposalStatus: AssetDisposalStatus = statusForReason(reason);
+  const why = [DISPOSAL_REASON_LABELS[reason], outcome ? DISPOSAL_OUTCOME_LABELS[outcome] : null, note].filter(Boolean).join(" · ");
+  if (toDateOnlyIso(disposedAt)! > todayIsoDate()) {
+    return { status: "error", message: "The date cannot be in the future." };
   }
 
   const organizationId = await resolveOrganizationId();
@@ -1332,6 +1329,15 @@ export async function disposeAsset(
         })),
       ];
 
+      await recordDisposal(tx, {
+        organizationId,
+        assetIds: targets.map((target) => target.id),
+        status: disposalStatus,
+        on: disposedAt,
+        userId: actor.actor.userId,
+        details: read.value,
+      });
+
       for (const target of targets) {
         const open = await tx.assetAssignment.findFirst({
           where: {
@@ -1350,9 +1356,7 @@ export async function disposeAsset(
             data: {
               returnedAt: returnAt,
               conditionAtReturn: target.condition,
-              notes: notes
-                ? `Closed on disposal: ${notes}`
-                : "Closed on disposal",
+              notes: `Closed on disposal: ${why}`,
             },
           });
         }
@@ -1386,7 +1390,10 @@ export async function disposeAsset(
           newValues: {
             status: disposalStatus,
             disposedAt: toDateOnlyIso(disposedAt),
-            notes,
+            reason,
+            outcome,
+            proceeds,
+            notes: note,
             childAssetIds: children.map((child) => child.id),
           },
           ...audit,
@@ -1480,6 +1487,7 @@ export async function reinstateAsset(
         (child) => child.status === previousStatus,
       );
 
+      await endDisposal(tx, { organizationId, assetIds: [asset.id, ...children.map((child) => child.id)], userId: actor.actor.userId });
       for (const target of [asset.id, ...children.map((child) => child.id)]) {
         await tx.asset.update({
           where: { id: target },

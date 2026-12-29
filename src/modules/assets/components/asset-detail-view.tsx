@@ -164,6 +164,7 @@ export function AssetDetailView({
   history = [],
   places = null,
   lastSeen,
+  retirement,
   canMarkSeen = false,
   hasClassifications = false,
   comments = null,
@@ -196,6 +197,8 @@ export function AssetDetailView({
   places?: AssetPlaceHistory | null;
   /** When somebody last had it in front of them. Left out on My assets. */
   lastSeen?: LastSeen | null;
+  /** Why and when it stopped being used, on a retired, lost or stolen asset. */
+  retirement?: React.ReactNode;
   canMarkSeen?: boolean;
   /** The organisation has usage / mobility / ownership lists (so a blank one is worth naming). */
   hasClassifications?: boolean;
@@ -392,7 +395,7 @@ export function AssetDetailView({
       ? [
           {
             key: "dispose",
-            label: "Dispose / lost / stolen",
+            label: "No longer used",
             onSelect: () => setDisposeOpen(true),
             destructive: true,
             separatorBefore: true,
@@ -625,6 +628,7 @@ export function AssetDetailView({
             </section>
           ) : null}
 
+          {retirement}
           {/* Layout B: stock first on the left beside Custody; the rest of the working cards follow on the right. */}
           <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
             {stock ? <div className="min-w-0 lg:col-start-1 lg:row-start-1">{stock}</div> : null}
@@ -1024,8 +1028,8 @@ export function AssetDetailView({
         <Dialog open={disposeOpen} onOpenChange={setDisposeOpen}>
           <DialogContent className="max-w-lg">
             <DialogHeader>
-              <DialogTitle>Dispose / lost / stolen</DialogTitle>
-              <DialogDescription>Guided confirmation with audit. Movement history is preserved.</DialogDescription>
+              <DialogTitle>No longer used</DialogTitle>
+              <DialogDescription>Too old, damaged, lost or stolen: say why, and what happened to it.</DialogDescription>
             </DialogHeader>
             <AssetDisposeForm
               assetId={asset.id}
