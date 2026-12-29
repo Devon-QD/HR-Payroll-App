@@ -1,5 +1,56 @@
 [
   {
+    "version": "v0.287.0",
+    "title": "The counter",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Quick issue and receive now handles equipment as well as supplies."
+          },
+          {
+            "type": "subheading",
+            "text": "For people who give things out"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**One ticket.** Scan or type a laptop, then a mouse, then the person. Both go out together. If one part is refused, nothing is saved.",
+                "children": []
+              },
+              {
+                "text": "**Take back.** A new button beside Issue out. Scan what came back, or choose the person to see what they have. Say whether each piece is ready, needs checking or needs repair. Unused supplies can come back on the same ticket.",
+                "children": []
+              },
+              {
+                "text": "**Loans.** Give a day it is due back and it is recorded as a loan.",
+                "children": []
+              },
+              {
+                "text": "**Approved staff requests** are listed on the screen. Choose one and it goes on the ticket.",
+                "children": []
+              },
+              {
+                "text": "**Why so soon?** When a person or machine needs something much earlier than usual, the screen asks why. One press answers it, and the reason shows on the stock movement.",
+                "children": []
+              },
+              {
+                "text": "**Undo.** What you gave out today is listed, each with one Undo that puts back the equipment and the supplies.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-29",
+    "live": false
+  },
+  {
     "version": "v0.286.0",
     "title": "Where things are",
     "sections": [
