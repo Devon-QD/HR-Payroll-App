@@ -1,3 +1,4 @@
+import { ReportCompleteness } from "@/src/modules/reports/components/report-completeness";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
@@ -38,6 +39,7 @@ export function ResourceSpendingReportView({ data }: { data: ResourceSpendingRep
         </div>
       }
     >
+      <ReportCompleteness details={["purchaseCost"]} />
       <ReportSummaryGrid
         items={[
           { label: "Total", value: m(data.totals.total) },

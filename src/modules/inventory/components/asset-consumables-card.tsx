@@ -2,18 +2,15 @@ import { Printer } from "lucide-react";
 
 import Link from "@/src/components/app/link";
 import { CalmCard } from "@/src/components/record/detail";
-import { movementDay, StockStatusBadge } from "@/src/modules/inventory/components/inventory-ui";
+import { StockStatusBadge } from "@/src/modules/inventory/components/inventory-ui";
 import type { AssetConsumableRow } from "@/src/modules/inventory/data/get-fits";
-import { costOfOwnership, intervalLabel, type ConsumableSpend } from "@/src/modules/inventory/lib/cost-of-ownership";
+import { intervalLabel, type ConsumableSpend } from "@/src/modules/inventory/lib/cost-of-ownership";
 import { quantityLabel } from "@/src/modules/inventory/lib/levels";
-
-/** On an asset's page: the stock items that fit it (toner for a printer), with stock on hand. */
-const money = (n: number, currency: string) => new Intl.NumberFormat("en-TT", { style: "currency", currency, currencyDisplay: "narrowSymbol" }).format(n);
 
 /**
  * On an asset's page: the stock items that fit it (toner for a printer), with
- * stock on hand and how often each is given; for people who see stock costs,
- * what its consumables have cost and its cost of ownership.
+ * stock on hand and how often each is given. What they cost is on the
+ * asset's cost card.
  */
 export function AssetConsumablesCard({
   assetId,
@@ -21,8 +18,6 @@ export function AssetConsumablesCard({
   canIssue,
   canManage,
   spend,
-  purchase,
-  maintenanceTotal = 0,
 }: {
   assetId: string;
   rows: AssetConsumableRow[];
@@ -30,12 +25,8 @@ export function AssetConsumablesCard({
   canManage: boolean;
   /** Only for people with View stock costs. */
   spend: ConsumableSpend | null;
-  purchase: { amount: number | null; currency: string };
-  /** Maintenance cost to date (the Maintenance card lists it). */
-  maintenanceTotal?: number;
 }) {
   if (rows.length === 0 && !canManage && !(spend && spend.issues > 0)) return null;
-  const owned = spend ? costOfOwnership(purchase.amount, spend, maintenanceTotal) : null;
   return (
     <CalmCard
       icon={Printer}
@@ -88,36 +79,6 @@ export function AssetConsumablesCard({
             See every issue to it
           </Link>
         </p>
-      ) : null}
-      {spend && spend.issues > 0 ? (
-        <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 border-t border-border pt-3 text-xs" data-testid="asset-ownership-cost">
-          <dt className="text-muted-foreground">Consumables to date</dt>
-          <dd className="text-end font-medium tabular-nums">{money(spend.total, purchase.currency)}</dd>
-          {purchase.amount !== null ? (
-            <>
-              <dt className="text-muted-foreground">Purchase</dt>
-              <dd className="text-end tabular-nums">{money(purchase.amount, purchase.currency)}</dd>
-            </>
-          ) : null}
-          {maintenanceTotal > 0 ? (
-            <>
-              <dt className="text-muted-foreground">Maintenance</dt>
-              <dd className="text-end tabular-nums">{money(maintenanceTotal, purchase.currency)}</dd>
-            </>
-          ) : null}
-          {owned !== null && purchase.amount !== null ? (
-            <>
-              <dt className="font-medium">Cost of ownership</dt>
-              <dd className="text-end font-semibold tabular-nums">{money(owned, purchase.currency)}</dd>
-            </>
-          ) : null}
-          <dd className="col-span-2 text-muted-foreground">
-            {spend.issues} issue{spend.issues === 1 ? "" : "s"}
-            {spend.since ? ` since ${movementDay(spend.since)}` : ""}
-            {spend.uncosted ? `; ${spend.uncosted} without a recorded cost, left out` : ""}
-            {purchase.amount === null ? "; purchase cost not recorded" : ""}.
-          </dd>
-        </dl>
       ) : null}
     </CalmCard>
   );

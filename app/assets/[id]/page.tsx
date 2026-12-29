@@ -36,6 +36,10 @@ import { loadDepartmentNodes } from "@/src/modules/assets/data/get-departments";
 import { departmentPathLabel } from "@/src/modules/assets/lib/department-tree";
 import { loadLastSeen } from "@/src/modules/assets/data/get-last-seen";
 import { UsesCard } from "@/src/modules/inventory/components/uses-card";
+import { AssetCostCard } from "@/src/modules/assets/components/asset-cost-card";
+import { assetCost } from "@/src/modules/assets/lib/asset-cost";
+import { COST_CERTAINTY_LABELS, effectiveCostCertainty } from "@/src/modules/assets/lib/asset-certainty";
+import { movementDay } from "@/src/modules/inventory/components/inventory-ui";
 import { AssetRetirement } from "@/src/modules/assets/components/asset-retirement";
 import { loadDisposals } from "@/src/modules/assets/data/get-disposals";
 
@@ -121,6 +125,21 @@ export default async function AssetDetailPage({
   const sameModel = await listSameModel(access, asset, inventory && inventory.access.within("inventory.view") === null ? { showsCost: inventory.access.within("inventory.cost.view") === null } : null);
   const canAddAssets = entersAnyAsset(access) || access.canOn("register", asset);
   const disposal = (await loadDisposals(access.organizationId, [asset])).get(asset.id);
+  const spend = inventory?.spend ?? null;
+  const ended = ["RETIRED", "LOST", "STOLEN"].includes(asset.status);
+  const cost = showsCost
+    ? assetCost({
+        purchase: asset.purchaseCostCertainty === "CONFIRMED_ZERO" ? 0 : asset.purchaseCost !== null ? Number(asset.purchaseCost.toString()) : null,
+        estimated: asset.purchaseCostCertainty === "ESTIMATED",
+        visits: maintenance.visits,
+        supplies: spend?.total ?? null,
+        start: asset.receivedDate ?? asset.purchaseDate,
+        until: (ended ? disposal?.on : null) ?? todayIsoDate(),
+        inUse: !ended,
+      })
+    : null;
+  const certainty = effectiveCostCertainty(asset.purchaseCost?.toString(), asset.purchaseCostCertainty);
+  const purchaseText = certainty === "ESTIMATED" ? "About" : certainty === "UNKNOWN" || certainty === "NOT_APPLICABLE" ? COST_CERTAINTY_LABELS[certainty] : certainty === null ? "Not recorded" : null;
   const responsibleDepartment = asset.responsibleDepartmentId
     ? {
         id: asset.responsibleDepartmentId,
@@ -168,17 +187,23 @@ export default async function AssetDetailPage({
               canIssue={inventory.access.can("inventory.issue") && inventory.rows.every((row) => inventory.access.canFor("inventory.issue", row.categoryId))}
               canManage={inventory.access.can("inventory.items.manage")}
               spend={inventory.spend}
-              maintenanceTotal={maintenance.total ?? 0}
-              purchase={{
-                amount: asset.purchaseCostCertainty === "CONFIRMED_ZERO" ? 0 : asset.purchaseCost !== null ? Number(asset.purchaseCost.toString()) : null,
-                currency: asset.currencyCode,
-              }}
             />
           ) : null
         }
         maintenance={<AssetMaintenanceCard assetId={asset.id} view={maintenance} canEdit={canManage} suppliers={supplierNames} today={todayIsoDate()} />}
         sideCards={
           <>
+            {cost ? (
+              <AssetCostCard
+                cost={cost}
+                currency={asset.currencyCode}
+                purchaseText={purchaseText}
+                proceeds={disposal?.proceeds ?? null}
+                canFill={access.canOn("edit_financial", asset) && canManage}
+                assetId={asset.id}
+                suppliesNote={spend && spend.issues > 0 ? `Supplies: ${spend.issues} issue${spend.issues === 1 ? "" : "s"}${spend.since ? ` since ${movementDay(spend.since)}` : ""}${spend.uncosted ? `; ${spend.uncosted} without a recorded cost, left out` : ""}.` : null}
+              />
+            ) : null}
             <AssetSetAsideCard
               assetId={asset.id}
               keptFor={keptFor}

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { DETAIL_KEYS, DETAIL_LABELS, type DetailKey } from "@/src/modules/assets/lib/must-have";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -15,6 +16,7 @@ import {
   createAssetField,
   createClassification,
   setCategoryClassificationDefaults,
+  setCategoryMustHave,
   updateClassification,
   createAssetGroup,
   endAssetGroupMember,
@@ -533,6 +535,35 @@ export function EditClassificationForm({ option }: { option: ClassificationOptio
         </Button>
         <RemoveRecordButton kind="assetClassification" id={option.id} name={option.label} iconOnly />
       </div>
+    </form>
+  );
+}
+
+/** Which details this category's assets must have. The one place it is chosen. */
+export function MustHaveForm({ categoryId, chosen, inherited }: { categoryId: string; chosen: DetailKey[] | null; inherited: DetailKey[] }) {
+  const { formAction, pending } = useSetupAction(setCategoryMustHave, false);
+  const [own, setOwn] = useState(chosen !== null);
+  return (
+    <form onSubmit={formAction} className="space-y-3" data-testid="must-have-form">
+      <input type="hidden" name="categoryDefinitionId" value={categoryId} />
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" name="usual" checked={!own} onChange={(event) => setOwn(!event.target.checked)} className="size-4" />
+        The usual ones: {inherited.length ? inherited.map((key) => DETAIL_LABELS[key].toLowerCase()).join(", ") : "none"}
+      </label>
+      {own ? (
+        <fieldset className="grid gap-2 @sm:grid-cols-2">
+          <legend className="sr-only">Details these assets must have</legend>
+          {DETAIL_KEYS.map((key) => (
+            <label key={key} className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="mustHave" value={key} defaultChecked={(chosen ?? inherited).includes(key)} className="size-4" />
+              {DETAIL_LABELS[key]}
+            </label>
+          ))}
+        </fieldset>
+      ) : null}
+      <Button type="submit" size="sm" variant="outline" disabled={pending}>
+        {pending ? "Saving…" : "Save"}
+      </Button>
     </form>
   );
 }

@@ -2,6 +2,7 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 import type { AssetAccess } from "@/src/modules/assets/authz/asset-access";
+import { getFillable } from "@/src/modules/assets/data/get-missing-details";
 import { listMaintenanceDue } from "@/src/modules/assets/data/get-maintenance";
 import { todayIsoDate } from "@/src/lib/today";
 import { WARRANTY_EXPIRING_SOON_DAYS } from "@/src/modules/assets/lib/asset-attention-rules";
@@ -36,7 +37,7 @@ export async function getAssetOverview(organizationId: string, access: AssetAcce
       select: { employeeId: true },
     }),
   ]);
-  const due = await listMaintenanceDue(organizationId, scope, todayIsoDate());
+  const [due, fillable] = await Promise.all([listMaintenanceDue(organizationId, scope, todayIsoDate()), access.can("edit") ? getFillable(access) : null]);
   const maintenance: AttentionRow[] = due.map((m) => ({
     key: `maintenance-${m.scheduleId}`,
     title: m.title,
@@ -68,6 +69,7 @@ export async function getAssetOverview(organizationId: string, access: AssetAcce
       oldestWarrantyEnd: oldestEnded?.warrantyEndsOn?.toISOString().slice(0, 10) ?? null,
       overdueLoans,
       neverCounted,
+      ...(fillable ? { missingDetails: fillable.rows.length } : {}),
       leaving: held.reduce((sum, h) => sum + (h.assignedEmployeeId ? h._count._all : 0), 0),
     },
     maintenance,

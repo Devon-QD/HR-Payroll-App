@@ -1,3 +1,4 @@
+import { ReportCompleteness } from "@/src/modules/reports/components/report-completeness";
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
@@ -119,6 +120,7 @@ export function AssetWarrantyReportView({
         </div>
       }
     >
+      <ReportCompleteness details={["warranty"]} />
       <ReportSummaryGrid
         items={[
           {

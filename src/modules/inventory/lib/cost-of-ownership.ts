@@ -41,9 +41,3 @@ export function consumableSpend(lines: IssueCost[]): ConsumableSpend {
   }
   return { total: Math.round(total * 100) / 100, issues: lines.length, uncosted, since };
 }
-
-/** Purchase plus consumables plus maintenance; null when none is known. */
-export function costOfOwnership(purchaseCost: number | null, spend: ConsumableSpend, maintenance = 0): number | null {
-  if (purchaseCost === null && spend.issues - spend.uncosted === 0 && maintenance === 0) return null;
-  return Math.round(((purchaseCost ?? 0) + spend.total + maintenance) * 100) / 100;
-}

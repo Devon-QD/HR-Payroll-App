@@ -5,7 +5,7 @@
  */
 
 export type AssetSectionKey = "overview" | "register" | "inventory" | "locations" | "departments" | "verification" | "setup";
-export type AssetSetupKey = "groups" | "lists" | "access" | "classify" | "names";
+export type AssetSetupKey = "groups" | "lists" | "access" | "classify" | "missing" | "names";
 
 export type AssetNavLink<K extends string> = { key: K; label: string; href: string };
 
@@ -32,6 +32,9 @@ export function assetSetupLinks(access: AssetNavAccess): AssetNavLink<AssetSetup
       : null,
     access.can("edit")
       ? { key: "classify" as const, label: "Classify records", href: "/assets/setup/classify" }
+      : null,
+    access.can("edit")
+      ? { key: "missing" as const, label: "Missing details", href: "/assets/setup/missing" }
       : null,
     access.canEverywhere("edit")
       ? { key: "names" as const, label: "Model names", href: "/assets/setup/names" }

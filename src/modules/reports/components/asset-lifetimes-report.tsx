@@ -1,3 +1,4 @@
+import { ReportCompleteness } from "@/src/modules/reports/components/report-completeness";
 import Link from "@/src/components/app/link";
 import { formatDisplayDate } from "@/src/lib/format";
 import { ageText, type LifetimeRow, type Lifetimes } from "@/src/modules/assets/lib/asset-lifetime";
@@ -49,6 +50,7 @@ export function AssetLifetimesReportView({ data }: { data: Lifetimes }) {
       description="How long each kind of asset is used before it is retired, why, and which ones are likely to need replacing next."
       actions={<ReportOverflowActions printHref="/reports/assets/lifetimes/print" exportHref="/reports/assets/lifetimes/export" />}
     >
+      <ReportCompleteness details={["purchaseDate"]} />
       <ReportSummaryGrid
         items={[
           { label: "Retired", value: totals.retired },
