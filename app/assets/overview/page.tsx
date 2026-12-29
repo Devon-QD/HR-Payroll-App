@@ -25,6 +25,7 @@ import { reorderDetail, reorderHref } from "@/src/modules/inventory/lib/reorder"
 import { askedOn, requestAction, requestActionId, type RequestStep } from "@/src/modules/inventory/lib/request-actions";
 import { CountTile } from "@/src/modules/payroll/components/count-tile";
 import { todayIsoDate } from "@/src/lib/today";
+import { OrderWhy } from "@/src/modules/inventory/components/order-why";
 
 export const metadata: Metadata = { title: "Resources" };
 
@@ -127,6 +128,7 @@ export default async function ResourceOverviewPage() {
                       {item.name}
                     </Link>
                     <span className="block text-sm text-muted-foreground">{reorderDetail(item)}</span>
+                    <OrderWhy advice={item.advice} />
                   </span>
                   <Badge variant={item.stock === "reorder" ? "warning" : "destructive"}>{item.stock === "out" ? "Out of stock" : item.stock === "critical" ? "Critical" : "Low"}</Badge>
                   {requisitionTypeId ? (

@@ -16,6 +16,12 @@ const row = (stock: "out" | "critical" | "reorder" | "early" | "ok", available: 
 });
 
 describe("stockAlertOf", () => {
+  it("does not alert for stock that is only low for how fast it is used", () => {
+    expect(stockAlertOf(row("reorder", 3, { levels: null, lowByUse: true }))).toBeNull();
+    // A reorder point typed for one store still alerts.
+    expect(stockAlertOf(row("reorder", 3, { levels: null }))).not.toBeNull();
+  });
+
   it("alerts at the reorder point, critical level and zero, with what to order", () => {
     expect(stockAlertOf(row("reorder", 3))).toEqual({ level: "reorder", title: "Time to reorder: HP 230A toner", message: "3 each available · reorder at 3 · order about 9 each." });
     expect(stockAlertOf(row("critical", 1))?.title).toBe("Critically low: HP 230A toner");

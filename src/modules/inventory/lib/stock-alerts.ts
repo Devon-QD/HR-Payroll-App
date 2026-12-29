@@ -18,11 +18,15 @@ export function stockAlertOf(row: {
   stock: StockStatus;
   levels: Levels | null;
   suggested: number | null;
+  /** Low for how fast it is used, not against a level somebody typed. */
+  lowByUse?: boolean;
   unit: { name: string; plural: string | null };
 }): StockAlert | null {
   if (row.stock !== "out" && row.stock !== "critical" && row.stock !== "reorder") return null;
   // Its stock levels can turn alerts off (the register still shows the status).
   if (row.levels && !row.levels.alertsOn) return null;
+  // Low by its use alone shows on the lists; only a typed reorder point sends an alert.
+  if (row.lowByUse) return null;
   const level: StockAlertLevel = row.stock;
   const parts = [
     level === "out" ? "None available" : `${quantityLabel(row.available, row.unit)} available`,
