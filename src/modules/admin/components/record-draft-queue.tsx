@@ -139,6 +139,9 @@ function ImportBatch({ rows, canApprove, approvesOwn, viewerUserId }: { rows: Dr
   const [failed, setFailed] = useState<{ id: string; title: string; message: string }[]>([]);
   const [total] = useState(rows.length);
   const { id, name } = rows[0]!.batch!;
+  const people = rows[0]!.kind === "EMPLOYEE";
+  const count = (n: number) => `${n} ${people ? (n === 1 ? "person" : "people") : n === 1 ? "asset" : "assets"}`;
+  const mayApprove = rows.some((row) => row.canApprove ?? canApprove);
   const mine = rows[0]!.createdByUserId === viewerUserId;
   const approveAll = () =>
     start(async () => {
@@ -156,7 +159,7 @@ function ImportBatch({ rows, canApprove, approvesOwn, viewerUserId }: { rows: Dr
           setFailed(problems);
           if (step.left === 0 || step.approved + step.failed.length === 0) break;
         }
-        if (approved) toast.success(`${approved} ${approved === 1 ? "person" : "people"} added.`);
+        if (approved) toast.success(`${count(approved)} added.`);
       } catch {
         toast.error("It stopped part way. Those already added stay; press Approve all to go on.");
       }
@@ -166,17 +169,17 @@ function ImportBatch({ rows, canApprove, approvesOwn, viewerUserId }: { rows: Dr
     <li className="py-3" data-testid="draft-batch">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="font-medium">{rows.length} {rows.length === 1 ? "person" : "people"} from {name}</p>
+          <p className="font-medium">{count(rows.length)} from {name}</p>
           <p className="text-xs text-muted-foreground">Sent by {rows[0]!.createdByName} · {formatDisplayDate(rows[0]!.submittedAt)}</p>
         </div>
         {mine ? (
           <div className="flex flex-col items-end gap-1">
-            {approvesOwn && canApprove
+            {approvesOwn && mayApprove
               ? <Button size="sm" disabled={busy} onClick={approveAll}>{busy ? `Adding… ${done} of ${total}` : `Approve all ${rows.length}`}</Button>
               : <p className="text-xs text-muted-foreground">Waiting for someone else to approve.</p>}
             <Button variant="ghost" size="sm" disabled={busy} onClick={() => start(async () => { const r = await discardDraftBatch(id); if (r.ok) toast.success(r.message); else toast.error(r.message); router.refresh(); })}>Discard all</Button>
           </div>
-        ) : canApprove ? (
+        ) : mayApprove ? (
           <Button size="sm" disabled={busy} onClick={approveAll}>{busy ? `Adding… ${done} of ${total}` : `Approve all ${rows.length}`}</Button>
         ) : null}
       </div>
@@ -184,7 +187,7 @@ function ImportBatch({ rows, canApprove, approvesOwn, viewerUserId }: { rows: Dr
         <ul role="alert" className="mt-2 text-sm text-destructive">{failed.map((f) => <li key={f.id}>{f.title}: {f.message}</li>)}</ul>
       ) : null}
       <details className="mt-2">
-        <summary className="cursor-pointer text-sm font-medium text-primary">See everyone</summary>
+        <summary className="cursor-pointer text-sm font-medium text-primary">{people ? "See everyone" : "See them all"}</summary>
         <ul className="mt-1 flex flex-col divide-y border-l border-border pl-4">
           {rows.map((row) => <WaitingRow key={row.id} row={row} canApprove={canApprove} approvesOwn={approvesOwn} viewerUserId={viewerUserId} />)}
         </ul>

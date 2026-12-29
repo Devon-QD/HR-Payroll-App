@@ -365,47 +365,123 @@ async function approvePerson(
   return { ok: true, href };
 }
 
+type AssetDraft = { id: string; title: string; organizationId: string; payload: unknown; createdByUserId: string };
+
+/** Approve one entry of new assets: claim it, then create what it holds, as the reviewer. */
+async function approveAsset(
+  draft: AssetDraft,
+  userId: string,
+  audit: Awaited<ReturnType<typeof getAuditRequestMetadata>>,
+  tellAuthor = true,
+): Promise<{ ok: true; href: string } | { ok: false; message: string }> {
+  // Claim it so a second approver can't create the record twice.
+  const claimed = await prisma.recordDraft.updateMany({
+    where: { id: draft.id, status: "SUBMITTED" },
+    data: { status: "APPROVED", reviewedByUserId: userId, decidedAt: new Date() },
+  });
+  if (claimed.count !== 1) return { ok: false, message: "This draft has already been decided." };
+  const release = () =>
+    prisma.recordDraft.update({
+      where: { id: draft.id },
+      data: { status: "SUBMITTED", reviewedByUserId: null, decidedAt: null },
+    });
+
+  const create = isBulkReceiveDraft(draft.payload as DraftPayload) ? bulkReceiveAssets : createAsset;
+  let href: string;
+  try {
+    const result = await create(idle, payloadToFormData(draft.payload as DraftPayload));
+    // A returned state is a validation or conflict error: the draft stays waiting.
+    await release();
+    return { ok: false, message: `${result.message} Return the draft with a note so it can be corrected.` };
+  } catch (error) {
+    // Creating one ends by opening it.
+    const target = redirectTarget(error);
+    if (!target) {
+      await release();
+      unstable_rethrow(error);
+      console.error("[drafts] new asset failed:", error);
+      return { ok: false, message: "The record could not be created." };
+    }
+    href = target;
+  }
+  const resultId = /\/assets\/([^/?#]+)/.exec(href)?.[1] ?? null;
+  await prisma.$transaction(async (tx) => {
+    await tx.recordDraft.update({ where: { id: draft.id }, data: { resultId } });
+    await recordAuditEvent(tx, {
+      userId,
+      organizationId: draft.organizationId,
+      moduleKey: "assets",
+      action: "APPROVE_DRAFT",
+      entityType: "RecordDraft",
+      entityId: draft.id,
+      description: `Approved new asset "${draft.title}" (entered by another user).`,
+      newValues: { resultId },
+      ...audit,
+    });
+  });
+  if (tellAuthor) {
+    await notifyWithPreferences({
+      type: "reminders",
+      userIds: [draft.createdByUserId],
+      title: "Your entry was approved",
+      message: `"${draft.title}" has been approved and created.`,
+      actionUrl: href,
+      relatedType: "RecordDraft",
+      relatedId: draft.id,
+    }).catch((notifyError) => console.error("[drafts] notify failed:", notifyError));
+  }
+  return { ok: true, href };
+}
+
 const BATCH_STEP = 20;
 
 /**
- * Approves the next few people of an import. The page calls it until nothing
- * is left, so a long list shows progress and a stopped one can be picked up.
+ * Approves the next few of a list: people from a file, or assets entered
+ * together. The page calls it until nothing is left, so a long list shows
+ * progress and a stopped one can be picked up.
  */
 export async function approveDraftBatch(batchId: string, skipIds: string[]): Promise<{ ok: boolean; message: string; approved: number; left: number; failed: { id: string; title: string; message: string }[] }> {
   const stop = (message: string) => ({ ok: false, message, approved: 0, left: 0, failed: [] });
-  const session = await requireActor(DRAFT_PERMISSIONS.EMPLOYEE.approve);
-  if (!session.ok) return stop(session.message);
+  const capabilities = await getUserCapabilities();
+  if (!capabilities) return stop("Sign in again to continue.");
   const organizationId = await getSessionOrganizationId();
-  if (!organizationId || typeof batchId !== "string" || !Array.isArray(skipIds)) return stop("We couldn't find this import. It may have been deleted — refresh the page.");
-  const { userId } = session.actor;
-  const where = { organizationId, batchId, kind: "EMPLOYEE" as const, status: "SUBMITTED" as const, id: { notIn: skipIds.filter((id) => typeof id === "string").slice(0, 1000) } };
+  if (!organizationId || typeof batchId !== "string" || !Array.isArray(skipIds)) return stop("We couldn't find this list. It may have been deleted — refresh the page.");
+  const { userId } = capabilities;
+  const where = { organizationId, batchId, status: "SUBMITTED" as const, id: { notIn: skipIds.filter((id) => typeof id === "string").slice(0, 1000) } };
   const drafts = await prisma.recordDraft.findMany({ where, orderBy: { createdAt: "asc" }, take: BATCH_STEP });
-  if (drafts.some((draft) => draft.createdByUserId === userId) && !(await isOnlyPeopleApprover(organizationId, userId))) return stop("Someone other than the person who sent the import approves it.");
+  if (drafts.length === 0) return { ok: true, message: "", approved: 0, left: 0, failed: [] };
+  const onlyApprover = drafts.some((draft) => draft.kind === "EMPLOYEE" && draft.createdByUserId === userId) && (await isOnlyPeopleApprover(organizationId, userId));
   const audit = await getAuditRequestMetadata();
   const failed: { id: string; title: string; message: string }[] = [];
   let approved = 0;
   for (const draft of drafts) {
-    const result = await approvePerson(draft, userId, audit, false).catch((error: unknown) => {
-      console.error("[drafts] import entry failed:", error);
-      return { ok: false as const, message: "It could not be created." };
-    });
+    const blocker = draftReviewBlocker(draft, { userId, can: await reviewerCan(draft, capabilities), onlyApprover });
+    // People stand or fall together; a register manager may approve only some of a list of assets.
+    if (blocker && draft.kind === "EMPLOYEE") return stop(blocker);
+    const result = blocker
+      ? { ok: false as const, message: blocker }
+      : await (draft.kind === "EMPLOYEE" ? approvePerson(draft, userId, audit, false) : approveAsset(draft, userId, audit, false)).catch((error: unknown) => {
+          console.error("[drafts] list entry failed:", error);
+          return { ok: false as const, message: "It could not be created." };
+        });
     if (result.ok) approved += 1;
     else failed.push({ id: draft.id, title: draft.title, message: result.message });
   }
+  const { kind, createdByUserId, batchName, id: relatedId } = drafts[0]!;
   const left = (await prisma.recordDraft.count({ where })) - failed.length;
-  if (left <= 0 && drafts[0] && drafts[0].createdByUserId !== userId) {
+  if (approved > 0 && left <= 0 && createdByUserId !== userId) {
     await notifyWithPreferences({
-      type: "profile_changes",
-      userIds: [drafts[0].createdByUserId],
-      title: "Your import was reviewed",
-      message: `The people in "${drafts[0].batchName ?? "your file"}" were approved.${failed.length + skipIds.length > 0 ? " Some still need attention." : ""}`,
-      actionUrl: DRAFT_HOME.EMPLOYEE,
+      type: kind === "EMPLOYEE" ? "profile_changes" : "reminders",
+      userIds: [createdByUserId],
+      title: kind === "EMPLOYEE" ? "Your import was reviewed" : "Your list was reviewed",
+      message: `${kind === "EMPLOYEE" ? `The people in "${batchName ?? "your file"}"` : "The assets in your list"} were approved.${failed.length + skipIds.length > 0 ? " Some still need attention." : ""}`,
+      actionUrl: DRAFT_HOME[kind],
       relatedType: "RecordDraft",
-      relatedId: drafts[0].id,
+      relatedId,
     }).catch((error) => console.error("[drafts] notify failed:", error));
   }
-  revalidatePath("/people");
-  revalidatePath(DRAFT_HOME.EMPLOYEE);
+  revalidatePath(kind === "EMPLOYEE" ? "/people" : "/assets");
+  revalidatePath(DRAFT_HOME[kind]);
   return { ok: true, message: "", approved, left: Math.max(0, left), failed };
 }
 
@@ -417,8 +493,9 @@ export async function discardDraftBatch(batchId: string): Promise<{ ok: boolean;
     where: { batchId, createdByUserId: capabilities.userId, status: { in: ["SUBMITTED", "RETURNED"] } },
     data: { status: "DISCARDED", decidedAt: new Date() },
   });
-  if (result.count === 0) return { ok: false, message: "Nothing in this import can be discarded." };
+  if (result.count === 0) return { ok: false, message: "Nothing in this list can be discarded." };
   revalidatePath(DRAFT_HOME.EMPLOYEE);
+  revalidatePath(DRAFT_HOME.ASSET);
   return { ok: true, message: `${result.count} ${result.count === 1 ? "entry" : "entries"} discarded.` };
 }
 
@@ -487,63 +564,10 @@ export async function approveRecordDraft(_previous: DraftFormState, formData: Fo
     redirect(result.href);
   }
 
-  // Claim it so a second approver can't create the record twice.
-  const claimed = await prisma.recordDraft.updateMany({
-    where: { id: draft.id, status: "SUBMITTED" },
-    data: { status: "APPROVED", reviewedByUserId: capabilities.userId, decidedAt: new Date() },
-  });
-  if (claimed.count !== 1) return { status: "error", message: "This draft has already been decided." };
-
-  const release = () =>
-    prisma.recordDraft.update({
-      where: { id: draft.id },
-      data: { status: "SUBMITTED", reviewedByUserId: null, decidedAt: null },
-    });
-
-  const create = isBulkReceiveDraft(draft.payload as DraftPayload) ? bulkReceiveAssets : createAsset;
-  try {
-    const result = await create(idle, payloadToFormData(draft.payload as DraftPayload));
-    // A returned state is a validation or conflict error: the draft stays waiting.
-    await release();
-    return {
-      status: "error",
-      message: `${result.message} Return the draft with a note so it can be corrected.`,
-    };
-  } catch (error) {
-    const target = redirectTarget(error);
-    if (!target) {
-      await release();
-      unstable_rethrow(error);
-      return { status: "error", message: "The record could not be created." };
-    }
-    const resultId = /\/assets\/([^/?#]+)/.exec(target)?.[1] ?? null;
-    const metadata = await getAuditRequestMetadata(formData);
-    await prisma.$transaction(async (tx) => {
-      await tx.recordDraft.update({ where: { id: draft.id }, data: { resultId } });
-      await recordAuditEvent(tx, {
-        userId: capabilities.userId,
-        organizationId: draft.organizationId,
-        moduleKey: "assets",
-        action: "APPROVE_DRAFT",
-        entityType: "RecordDraft",
-        entityId: draft.id,
-        description: `Approved new asset "${draft.title}" (entered by another user).`,
-        newValues: { resultId },
-        ...metadata,
-      });
-    });
-    await notifyWithPreferences({
-      type: "reminders",
-      userIds: [draft.createdByUserId],
-      title: "Your entry was approved",
-      message: `"${draft.title}" has been approved and created.`,
-      actionUrl: target,
-      relatedType: "RecordDraft",
-      relatedId: draft.id,
-    }).catch((notifyError) => console.error("[drafts] notify failed:", notifyError));
-    revalidatePath(DRAFT_HOME[draft.kind]);
-    throw error;
-  }
+  const result = await approveAsset(draft, capabilities.userId, await getAuditRequestMetadata(formData));
+  if (!result.ok) return { status: "error", message: result.message };
+  revalidatePath(DRAFT_HOME.ASSET);
+  redirect(result.href);
 }
 
 /** Send back to the person who entered it, with what to fix. */
