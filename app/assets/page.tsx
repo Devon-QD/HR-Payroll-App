@@ -60,7 +60,7 @@ import { prisma } from "@/lib/prisma";
 import { AssetRegisterGroups, AssetShowBy } from "@/src/modules/assets/components/asset-register-groups";
 import { listNotSeenIds } from "@/src/modules/assets/data/get-last-seen";
 import { getRegisterGroups } from "@/src/modules/assets/data/get-register-groups";
-import { parseAssetGroupBy } from "@/src/modules/assets/lib/asset-groups";
+import { parseAssetGroupBy } from "@/src/modules/assets/lib/register-groups";
 import { NOT_SEEN_MONTHS } from "@/src/modules/assets/lib/asset-seen";
 
 export const metadata: Metadata = {

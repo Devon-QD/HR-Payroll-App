@@ -23,7 +23,7 @@ describe.skipIf(!url)("seeing assets (database)", () => {
     const old = new Date("2020-01-01T00:00:00Z");
     const asset = (n: number, data: object = {}) =>
       prisma.asset.create({ data: { organizationId, assetNumber: `S${n}-${stamp}`, assetType: "PRINTER", category: "OFFICE_EQUIPMENT", createdAt: old, ...data } as never });
-    return { organizationId, user, a, b, asset, by: { userId: user.id, organizationId, audit: {} } };
+    return { organizationId, user, a, b, asset, by: { userId: user.id, organizationId, audit: { ipAddress: null, userAgent: null, clientHostName: null } } };
   }
 
   it("lists what nobody has seen, and drops it once seen", async () => {

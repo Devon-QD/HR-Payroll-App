@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { groupAssets, parseAssetGroupBy } from "./asset-groups";
+import { groupAssets, parseAssetGroupBy } from "./register-groups";
 import { notSeenSince } from "./asset-seen";
 
 describe("not seen for a while", () => {
