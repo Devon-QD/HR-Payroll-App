@@ -1,31 +1,27 @@
 import { describe, expect, it } from "vitest";
 
-import { resolveAssetDetailSection, visibleAssetDetailSection } from "./asset-detail-sections";
+import { ASSET_DETAIL_SECTIONS, assetDetailPlace, resolveAssetDetailTarget } from "./asset-detail-sections";
+
+const place = (value: string | null, isSelfService = false) => assetDetailPlace(resolveAssetDetailTarget(value), isSelfService);
 
 describe("asset detail sections", () => {
-  it("maps the older section and tab ids onto the six tabs", () => {
-    expect(resolveAssetDetailSection("profile")).toBe("overview");
-    expect(resolveAssetDetailSection("specs")).toBe("overview");
-    expect(resolveAssetDetailSection("resources")).toBe("documents");
-    expect(resolveAssetDetailSection("documents")).toBe("documents");
-    expect(resolveAssetDetailSection("kit")).toBe("custody");
-    expect(resolveAssetDetailSection("lifecycle")).toBe("custody");
-    expect(resolveAssetDetailSection("history")).toBe("history");
-    expect(resolveAssetDetailSection("finance")).toBe("financials");
+  it("keeps every tab id and falls back to overview", () => {
+    for (const id of ASSET_DETAIL_SECTIONS) expect(place(id)).toEqual({ section: id, fold: null });
+    for (const id of ["nonsense", "", null]) expect(place(id)).toEqual({ section: "overview", fold: null });
   });
 
-  it("keeps the tab ids and falls back to overview", () => {
-    for (const id of ["overview", "custody", "financials", "verification", "documents", "history"]) {
-      expect(resolveAssetDetailSection(id)).toBe(id);
-    }
-    expect(resolveAssetDetailSection(" Custody ")).toBe("custody");
-    expect(resolveAssetDetailSection("nonsense")).toBe("overview");
-    expect(resolveAssetDetailSection(null)).toBe("overview");
+  it("lands older tab names on the part they meant, opened", () => {
+    for (const id of ["custody", " Custody ", "lifecycle"]) expect(place(id)).toEqual({ section: "history", fold: "custody" });
+    expect(place("verification")).toEqual({ section: "history", fold: "verification" });
+    expect(place("kit")).toEqual({ section: "overview", fold: "kit" });
+    expect(place("specs")).toEqual({ section: "overview", fold: null });
+    expect(place("resources").section).toBe("documents");
+    expect(place("finance").section).toBe("financials");
   });
 
   it("limits self-service viewers to the overview", () => {
-    expect(visibleAssetDetailSection("history", true)).toBe("overview");
-    expect(visibleAssetDetailSection("custody", true)).toBe("overview");
-    expect(visibleAssetDetailSection("history", false)).toBe("history");
+    for (const id of ["history", "custody", "verification", "financials", "documents"]) {
+      expect(place(id, true)).toEqual({ section: "overview", fold: null });
+    }
   });
 });

@@ -25,7 +25,7 @@ export function LastSeenLine({ assetId, lastSeen, canMark }: { assetId: string; 
       {canMark ? (
         <form action={action}>
           <input type="hidden" name="assetId" value={assetId} />
-          <Button type="submit" variant="outline" size="sm" className="mt-2 w-full" disabled={pending}>
+          <Button type="submit" variant="outline" size="sm" className="mt-2 w-full sm:w-auto" disabled={pending}>
             <Eye />
             {pending ? "Saving…" : "I have seen it"}
           </Button>

@@ -107,16 +107,18 @@ test("usage saved on an asset shows in its quick facts", async ({ page }) => {
   await expect(page.getByTestId("asset-stat-condition").filter({ visible: true }).first()).toContainText("Personal issue");
 });
 
-test("the asset page has six tabs and older links still land", async ({ page }) => {
+test("the asset page has four tabs, the current state on top, and older links still land", async ({ page }) => {
   await signIn(page, ADMIN);
   const path = await firstAssetPath(page);
   await page.goto(path);
   const tabs = page.getByTestId("asset-detail-tabs").filter({ visible: true }).first();
   await expect(tabs).toBeVisible();
-  for (const label of ["Overview", "Custody", "Financials", "Verification", "Documents", "History"]) {
+  for (const label of ["Overview", "History", "Purchase", "Documents"]) {
     await expect(tabs.getByRole("button", { name: new RegExp(`^${label}`) })).toBeVisible();
   }
   await expect(page.getByTestId("asset-particulars").filter({ visible: true }).first()).toBeVisible();
+  const now = page.getByTestId("asset-summary").filter({ visible: true }).first();
+  for (const label of ["Who has it", "Where it is", "Condition", "Last stock count"]) await expect(now).toContainText(label);
   await expect(page.getByTestId("asset-summary").filter({ visible: true }).first()).toBeVisible();
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/asset-overview.png`, fullPage: true });
   // Phone width: the summary tiles wrap and the page never scrolls sideways.
@@ -129,14 +131,17 @@ test("the asset page has six tabs and older links still land", async ({ page }) 
   await tabs.getByRole("button", { name: /^History/ }).click();
   await expect(page.getByTestId("asset-section-history").filter({ visible: true }).first()).toBeVisible();
   await expect(page).toHaveURL(/section=history/);
-  await tabs.getByRole("button", { name: /^Verification/ }).click();
-  await expect(page.getByTestId("asset-section-verification").filter({ visible: true }).first()).toBeVisible();
-  await tabs.getByRole("button", { name: /^Financials/ }).click();
+  // Stock counts are folded into History; the top card opens them.
+  await tabs.getByRole("button", { name: /^Overview/ }).click();
+  await now.getByRole("button", { name: /^Stock counts/ }).click();
+  await expect(page).toHaveURL(/section=verification/);
+  await expect(page.getByTestId("asset-section-verification").filter({ visible: true }).first()).toHaveAttribute("open", "");
+  await tabs.getByRole("button", { name: /^Purchase/ }).click();
   await expect(page.getByTestId("asset-section-financials").filter({ visible: true }).first()).toBeVisible();
 
   // Bookmarks from the three-section layout.
   await page.goto(`${path}?section=lifecycle`);
-  await expect(page.getByTestId("asset-section-custody").filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByTestId("asset-section-custody").filter({ visible: true }).first()).toHaveAttribute("open", "");
   await page.goto(`${path}?section=resources`);
   await expect(page.getByTestId("asset-section-documents").filter({ visible: true }).first()).toBeVisible();
   await page.goto(`${path}?tab=specs`);
