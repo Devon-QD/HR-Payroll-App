@@ -54,7 +54,7 @@ test("how often is chosen on the register, and never takes it off the list", asy
       await card.getByRole("button", { name: /who manages/ }).click({ timeout: 2_000 });
       await expect(panel).toBeVisible({ timeout: 2_000 });
     }).toPass({ timeout: 20_000 });
-    await panel.getByLabel("Equipment", { exact: true }).selectOption({ label });
+    await panel.getByLabel("How often to count equipment", { exact: true }).selectOption({ label });
     if (label === "Never") await shot(page, "how-often");
     await panel.getByRole("button", { name: "Save", exact: true }).click();
     await expect(page.getByText("Saved what belongs to ICT.").first()).toBeVisible({ timeout: 15_000 });
