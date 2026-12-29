@@ -845,7 +845,7 @@ export function QuickStockScreen({
                     <option value="">Where it was kept before</option>
                     {options.places.map((p) => (
                       <option key={p.id} value={p.id}>
-                        {p.name}
+                        {p.label}
                       </option>
                     ))}
                   </select>
