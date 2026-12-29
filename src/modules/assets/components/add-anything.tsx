@@ -298,7 +298,9 @@ function NewItemCard({ choice, typed }: { choice: SuppliesChoice; typed: string 
 /** "What came in?": one search over equipment and supplies, then only the boxes that kind needs. */
 export function AddAnything({ options, start, registerId, today }: { options: AddOptions; start: string; registerId: string | null; today: string }) {
   const [query, setQuery] = useState(start);
-  const [picked, setPicked] = useState<AddChoice | null>(null);
+  const [chosen, setPicked] = useState<AddChoice | null>(null);
+  // The numbers may be read again after it was picked (something was just added): show the latest.
+  const picked = useMemo(() => chosen && (options.choices.find((choice) => choice.key === chosen.key) ?? chosen), [options.choices, chosen]);
   const [round, setRound] = useState(0);
   const box = useRef<HTMLInputElement>(null);
   const found = useMemo(() => searchAdd(options.choices, query), [options.choices, query]);
