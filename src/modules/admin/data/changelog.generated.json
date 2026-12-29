@@ -1,5 +1,44 @@
 [
   {
+    "version": "v0.288.0",
+    "title": "Who uses the most",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "For people who look after stock and equipment"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Most costly or most often.** Stock consumption can now list first what costs the most, or what is given out most often. Every row says how often.",
+                "children": []
+              },
+              {
+                "text": "**Open any row.** Press a person, machine or department to see what they used, or an item to see who used it. The charts, Excel download and printout follow.",
+                "children": []
+              },
+              {
+                "text": "**Equipment by department.** The same report counts the equipment given to each department's people, and how many replaced one they had before.",
+                "children": []
+              },
+              {
+                "text": "**Supplies they use.** A person's assets page and an asset's page list the supplies they use, how often, and when last.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-29",
+    "live": false
+  },
+  {
     "version": "v0.287.0",
     "title": "The counter",
     "sections": [
