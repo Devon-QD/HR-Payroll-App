@@ -2,7 +2,7 @@ import { Printer } from "lucide-react";
 
 import Link from "@/src/components/app/link";
 import { CalmCard } from "@/src/components/record/detail";
-import { StockStatusBadge } from "@/src/modules/inventory/components/inventory-ui";
+import { movementDay, StockStatusBadge } from "@/src/modules/inventory/components/inventory-ui";
 import type { AssetConsumableRow } from "@/src/modules/inventory/data/get-fits";
 import { intervalLabel, type ConsumableSpend } from "@/src/modules/inventory/lib/cost-of-ownership";
 import { quantityLabel } from "@/src/modules/inventory/lib/levels";
