@@ -56,7 +56,7 @@ test("pens: set to staff just take it, received, then counted in one save", asyn
   await expect(page.getByText(/^Received: /).first()).toBeVisible({ timeout: 30_000 });
 
   await page.goto("/assets/inventory/stocktakes");
-  await page.getByRole("link", { name: "Quick count" }).filter({ visible: true }).first().click();
+  await page.getByRole("button", { name: "Quick count" }).filter({ visible: true }).first().click();
   await expect(page.getByRole("heading", { level: 1, name: "Quick count" })).toBeVisible({ timeout: 15_000 });
   const row = page.getByTestId("quick-count-item").filter({ hasText: PENS });
   const save = page.getByTestId("quick-count").getByRole("button", { name: /^Save/ });
