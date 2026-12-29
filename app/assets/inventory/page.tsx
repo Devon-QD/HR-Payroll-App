@@ -70,7 +70,7 @@ export default async function InventoryStockPage({ searchParams }: { searchParam
   // The two everyday actions keep their buttons on a phone; the rest go in a menu.
   const phoneMenu = [
     ...(canQuick ? [{ key: "quick", label: "Quick issue and receive", href: "/assets/inventory/quick" }] : []),
-    ...(canAdd ? [{ key: "add", label: "Add item", href: "/assets/inventory/items/new" }] : []),
+    ...(canAdd ? [{ key: "add", label: "Add item", href: "/assets/inventory/items/new" }, { key: "list", label: "Add a list, or paste from Excel", href: "/assets/inventory/items/list" }] : []),
   ];
 
   return (
@@ -92,6 +92,11 @@ export default async function InventoryStockPage({ searchParams }: { searchParam
               <PackagePlus data-icon="inline-start" />
               Add item
             </Button>
+          ) : null}
+          {canAdd ? (
+            <span className="max-md:hidden">
+              <OverflowMenu label="More ways to add items" items={phoneMenu.filter((entry) => entry.key === "list")} />
+            </span>
           ) : null}
           <span className="md:hidden">
             <OverflowMenu label="More stock actions" items={phoneMenu} />

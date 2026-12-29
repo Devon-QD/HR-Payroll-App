@@ -96,6 +96,7 @@ export async function loadDisposals(organizationId: string, assets: readonly { i
     for (const l of lines) out.set(l.assetId, { status: "LOST", on: isoDateInTimeZone(l.reconciledAt!), reason: "LOST", outcome: null, proceeds: null, currency: null, note: null, department: null });
   }
   if (holders.size > 0) {
+    // board-allowed: the department of whoever held the asset; Board members hold assets too.
     const people = new Map((await prisma.employee.findMany({ where: { organizationId, id: { in: [...new Set(holders.values())] } }, select: { id: true, department: { select: { id: true, name: true } } } })).map((p) => [p.id, p.department]));
     for (const [id, holder] of holders) {
       const found = out.get(id);

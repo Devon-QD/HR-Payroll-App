@@ -12,6 +12,8 @@ export const SERVER_ACTION_AUTH_HELPERS = [
   "requireCurrentEmployeeUser",
   // Asset actions: requireCapability() first, then the scoped asset check.
   "requireAssetActor",
+  // A list of new assets: no access means signed out, then canSubmitAssetDrafts().
+  "getAssetAccess",
   // Registry and numbering actions: resolves the session user and their
   // registry.* permissions; returns null (the action refuses) without one.
   "getRegistryViewer",

@@ -50,6 +50,7 @@ import {
   isBoardHolder,
 } from "@/src/modules/assets/lib/asset-holder";
 import { BoardHolderChip } from "@/src/modules/assets/components/board-holder-chip";
+import { BulkChangeButton } from "@/src/modules/assets/components/change-many-dialog";
 import { BulkDeleteAssetsButton } from "@/src/modules/assets/components/asset-delete-dialog";
 import { BulkMoveRegisterButton } from "@/src/modules/assets/components/move-register-dialog";
 import {
@@ -745,6 +746,7 @@ export function AssetRegisterDirectory({
                           Export selected
                         </Button>
                       ) : null}
+                      {bulk.canMove ? <BulkChangeButton /> : null}
                       {bulk.canMove ? <BulkMoveRegisterButton /> : null}
                       {bulk.canDelete ? <BulkDeleteAssetsButton /> : null}
                     </>

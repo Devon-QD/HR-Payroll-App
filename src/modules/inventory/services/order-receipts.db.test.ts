@@ -7,6 +7,8 @@ vi.mock("server-only", () => ({}));
 
 const url = process.env.HR_TEST_DATABASE_URL;
 
+const SAME_FORM = "11111111-1111-4111-8111-111111111111";
+
 describe.skipIf(!url)("on order and receiving (database)", () => {
   let prisma: typeof import("@/lib/prisma").prisma;
   let engine: typeof import("@/src/modules/inventory/services/stock-engine");
@@ -58,12 +60,12 @@ describe.skipIf(!url)("on order and receiving (database)", () => {
     await expect(o.receive(4, null)).rejects.toThrow(/no longer be received/);
     await o.approve();
     const before = await o.mark();
-    const first = await o.receive(4, before, "same-form");
+    const first = await o.receive(4, before, SAME_FORM);
     expect((await o.row()).onOrder).toMatchObject({ approved: 6, waiting: 0 });
     expect(await o.row()).toMatchObject({ available: 4, stock: "ok" });
 
     // The same form twice is one delivery; an old form is refused and posts nothing.
-    expect((await o.receive(4, before, "same-form")).transactionId).toBe(first.transactionId);
+    expect((await o.receive(4, before, SAME_FORM)).transactionId).toBe(first.transactionId);
     await expect(o.receive(6, before)).rejects.toThrow(/Someone else/);
     expect((await o.row()).available).toBe(4);
 

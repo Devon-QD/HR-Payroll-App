@@ -25,6 +25,10 @@ const ALLOWED_UNSCOPED: Record<string, string> = {
   "src/modules/admin/actions/record-comments.ts":
     "Existence check only; asset comments are gated by the assets.view / assets.manage permissions (organisation-wide).",
   "src/modules/notifications/data/gone-notifications.ts": "Existence check (ids only) to hide notifications for deleted records.",
+  "src/modules/assets/actions/asset-sightings.ts":
+    "Reads by id, then refuses unless access.canOn covers each asset (view to say it was seen; edit or verify to check a place).",
+  "src/modules/assets/data/get-disposals.ts": "Takes ids its callers already read with scope (the asset page, the lifetimes report).",
+  "src/modules/assets/services/asset-disposal.ts": "In-transaction helper called after the scoped asset check.",
   "src/modules/assets/data/get-asset-categories.ts":
     "Asset count per category on the setup page (organisation-wide configure_categories only).",
   "src/modules/assets/actions/manage-locations.ts":
@@ -51,7 +55,8 @@ const ALLOWED_UNSCOPED: Record<string, string> = {
   "src/modules/assets/services/notify-board-asset-returns.ts": "Background job notifying organisation-wide permission holders.",
   "src/modules/inventory/data/get-movements.ts":
     "Inventory issue form: lists asset numbers and descriptions only, so stock (toner, parts) can be issued to any of the organisation's machines; gated by inventory.issue.",
-  "src/modules/inventory/actions/post-movements.ts": "Existence check (by id, in the organisation) for an issue's recipient asset; gated by inventory.issue.",
+  "src/modules/inventory/data/get-quick-stock.ts": "Takes the scope as a parameter; the counter page passes access.where for assign.",
+  "src/modules/inventory/services/movement-form.ts": "Existence check (by id, in the organisation) for an issue's recipient asset; gated by inventory.issue in post-movements.ts.",
   "src/modules/inventory/data/get-fits.ts":
     "Machines a stock item fits: asset numbers, makes and models only, so toner can be linked to any of the organisation's printers; the item page is gated by inventory.view, the form by inventory.items.manage. The asset page passes in an asset it already read with scope.",
   "src/modules/inventory/actions/manage-items.ts": "Existence check (by id, in the organisation) for the asset a stock item fits; gated by inventory.items.manage.",
