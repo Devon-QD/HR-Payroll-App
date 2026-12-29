@@ -112,9 +112,9 @@ test("ask for stock, see it wait for a decision, and withdraw it", async ({ page
   await page.getByRole("dialog").getByRole("button", { name: "Withdraw" }).click();
   await expect(page.getByTestId("request-status")).toHaveText("Withdrawn", { timeout: 20_000 });
 
-  // The menu lists it under Inventory.
+  // The menu lists it under Work.
   const menu = page.locator('[data-slot="context-nav"]').filter({ visible: true });
-  await expect(menu.getByRole("group", { name: "Inventory", exact: true }).getByRole("link", { name: "Stock requests", exact: true })).toBeVisible();
+  await expect(menu.getByRole("group", { name: "Work", exact: true }).getByRole("link", { name: "Stock requests", exact: true })).toBeVisible();
 });
 
 test("assets share the supplier register: the asset form suggests its names", async ({ page }) => {
