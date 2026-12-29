@@ -195,7 +195,7 @@ export default async function AssetDetailPage({
             />
           ) : null
         }
-        maintenance={<AssetMaintenanceCard assetId={asset.id} view={maintenance} canEdit={maintains} canDelete={canManage} suppliers={supplierNames} today={todayIsoDate()} />}
+        maintenance={<AssetMaintenanceCard driven={actions?.driven ?? false} assetId={asset.id} view={maintenance} canEdit={maintains} canDelete={canManage} suppliers={supplierNames} today={todayIsoDate()} />}
         costCard={
           cost ? (
             <AssetCostCard

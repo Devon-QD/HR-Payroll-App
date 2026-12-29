@@ -15,6 +15,11 @@ describe("what can be done with an asset", () => {
   it("leaves a paired item with its parent, except to repair it", () => {
     expect(labels({ paired: true })).toEqual(["Send for repair"]);
   });
+  it("adds service and odometer to a vehicle, for whoever looks after it", () => {
+    expect(labels({ driven: true })).toEqual(["Give out", "Move", "Send for repair", "Record service", "Odometer"]);
+    expect(labels({ driven: true, status: "IN_REPAIR", atRepairer: true })).toEqual(["Back from repair"]);
+    expect(labels({ driven: true, can: { give: true, move: true, repair: false } })).toEqual(["Give out", "Move"]);
+  });
   it("offers only what the person may do, and nothing once it has ended", () => {
     expect(labels({ can: { give: false, move: false, repair: false } })).toEqual([]);
     expect(labels({ can: { give: true, move: false, repair: false } })).toEqual(["Give out"]);

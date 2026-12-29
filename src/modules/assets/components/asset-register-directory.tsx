@@ -27,7 +27,6 @@ import {
 import type { ListUrlState } from "@/src/lib/collection-url";
 import { formatDisplayDate } from "@/src/lib/format";
 import { todayIsoDate } from "@/src/lib/today";
-import { dueState } from "@/src/modules/assets/lib/maintenance";
 import type { RegisterLead } from "@/src/modules/assets/lib/asset-registers";
 import { RegisterIcon } from "@/src/modules/assets/lib/register-icon";
 import { warrantyShortLabel } from "@/src/modules/assets/lib/asset-sections";
@@ -132,12 +131,12 @@ function WarrantyLine({ row }: { row: AssetRegisterRow }) {
 }
 
 function NextServiceLine({ row }: { row: AssetRegisterRow }) {
-  if (!row.nextServiceOn) return <span className="block text-muted-foreground">No schedule yet</span>;
-  const due = dueState(row.nextServiceOn, todayIsoDate());
+  const due = row.nextService;
+  if (!due) return <span className="block text-muted-foreground">No schedule yet</span>;
   return (
     <span
       className={cn("block", due.state === "overdue" ? "text-destructive" : due.state === "soon" ? "text-warning-ink" : "text-foreground")}
-      title={`Due ${formatDisplayDate(row.nextServiceOn)}`}
+      title={`Due ${formatDisplayDate(due.on)}${due.label.includes("km") ? ", or sooner by distance" : ""}`}
     >
       {due.label}
     </span>

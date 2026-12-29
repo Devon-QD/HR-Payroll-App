@@ -60,6 +60,52 @@ describe.skipIf(!url)("asset maintenance (database)", () => {
     expect(await svc.recordVisit(a.actor, a.asset.id, { kind: "REPAIR", title: "Fix", performedOn: "2026-12-01", cost: null, supplierName: null, reference: null, notes: null, scheduleId: "nope" })).toMatchObject({ ok: false });
   });
 
+  it("a vehicle's service is due by distance or date, and its odometer only goes up", async () => {
+    const t = await ready();
+    const service = { kind: "SERVICE" as const, title: "Service", cost: 900, supplierName: null, reference: null, notes: null, scheduleId: null, next: { everyKm: 5000, everyMonths: 6 } };
+    const one = () => prisma.assetMaintenanceSchedule.findFirstOrThrow({ where: { assetId: t.asset.id } });
+    expect(await svc.recordReading(t.actor, t.asset.id, 40_000, "2026-11-01")).toMatchObject({ ok: true });
+    expect(await svc.recordVisit(t.actor, t.asset.id, { ...service, performedOn: "2026-12-10" })).toMatchObject({ ok: false });
+    expect(await svc.recordVisit(t.actor, t.asset.id, { ...service, performedOn: "2026-12-10", km: 39_000 })).toMatchObject({ ok: false });
+    // Nothing half-saved by a refusal.
+    expect(await prisma.assetMaintenance.count({ where: { assetId: t.asset.id } })).toBe(0);
+    expect(await prisma.assetMaintenanceSchedule.count({ where: { assetId: t.asset.id } })).toBe(0);
+
+    expect(await svc.recordVisit(t.actor, t.asset.id, { ...service, performedOn: "2026-12-10", km: 42_000 })).toMatchObject({ ok: true });
+    expect(await one()).toMatchObject({ title: "Service", everyKm: 5000, nextDueKm: 47_000, everyMonths: 6 });
+    expect(await due((await one()).id)).toBe("2027-06-10");
+
+    // A mistyped reading is put right, and the service set from it moves too.
+    const wrong = await prisma.assetOdometerReading.findFirstOrThrow({ where: { assetId: t.asset.id, km: 42_000 } });
+    expect(await svc.correctReading(t.actor, wrong.id, 39_999)).toMatchObject({ ok: false });
+    expect(await svc.correctReading(t.actor, wrong.id, 42_500)).toMatchObject({ ok: true });
+    expect((await one()).nextDueKm).toBe(47_500);
+
+    // Close by distance long before the date: one reminder, then one more once past it.
+    const mine = async () => { const id = (await one()).id; return sent.filter((n) => n.relatedId === id).map((n) => n.title.split(":")[0]); };
+    await svc.recordReading(t.actor, t.asset.id, 46_000, "2026-12-18");
+    await job.notifyMaintenanceDue("2026-12-18");
+    expect(await mine()).toEqual([]);
+    await svc.recordReading(t.actor, t.asset.id, 47_100, "2026-12-19");
+    await job.notifyMaintenanceDue("2026-12-19");
+    await job.notifyMaintenanceDue("2026-12-20");
+    expect(await mine()).toEqual(["Maintenance due"]);
+    await svc.recordReading(t.actor, t.asset.id, 47_600, "2026-12-21");
+    await job.notifyMaintenanceDue("2026-12-21");
+    expect(await mine()).toEqual(["Maintenance due", "Maintenance overdue"]);
+
+    // The next service moves the same schedule on; one written up late does not move it back.
+    await svc.recordVisit(t.actor, t.asset.id, { ...service, performedOn: "2026-12-22", km: 47_700, next: { everyKm: 10_000, everyMonths: 12 } });
+    expect(await one()).toMatchObject({ everyKm: 10_000, nextDueKm: 57_700, everyMonths: 12 });
+    await svc.recordVisit(t.actor, t.asset.id, { ...service, performedOn: "2026-11-20", km: 41_000 });
+    expect(await one()).toMatchObject({ everyKm: 10_000, nextDueKm: 57_700 });
+
+    // Deleting a service takes its reading with it.
+    const last = await prisma.assetMaintenance.findFirstOrThrow({ where: { assetId: t.asset.id }, orderBy: { performedOn: "desc" } });
+    await svc.deleteVisit(t.actor, last.id);
+    expect(await prisma.assetOdometerReading.count({ where: { assetId: t.asset.id, km: 47_700 } })).toBe(0);
+  });
+
   it("reminds once due within a week, once more when overdue, and again after the schedule moves", async () => {
     const t = await ready();
     await svc.addSchedule(t.actor, t.asset.id, { title: "Filter change", everyMonths: 3, nextDueOn: "2026-12-22" });

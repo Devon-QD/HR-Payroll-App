@@ -6986,6 +6986,7 @@ model Asset {
   maintenance            AssetMaintenance[]
   repairs                AssetRepair[]
   maintenanceSchedules   AssetMaintenanceSchedule[]
+  odometerReadings       AssetOdometerReading[]
   setAsideFor          Employee?          @relation("AssetSetAsideFor", fields: [setAsideForEmployeeId], references: [id], onDelete: SetNull)
   supplier             InventorySupplier? @relation("AssetSupplier", fields: [supplierId], references: [id], onDelete: SetNull)
 
@@ -7040,6 +7041,7 @@ model AssetMaintenance {
   supplier InventorySupplier?        @relation(fields: [supplierId], references: [id], onDelete: SetNull)
   schedule AssetMaintenanceSchedule? @relation(fields: [scheduleId], references: [id], onDelete: SetNull)
   repair   AssetRepair?
+  reading  AssetOdometerReading?
 
   @@index([organizationId, performedOn])
   @@index([assetId, performedOn])
@@ -7089,6 +7091,9 @@ model AssetMaintenanceSchedule {
   title           String
   everyMonths     Int
   nextDueOn       DateTime  @db.Date
+  /// Vehicles: also due by distance, whichever comes first (v0.311.0). Both or neither.
+  everyKm         Int?
+  nextDueKm       Int?
   isActive        Boolean   @default(true)
   createdByUserId String?
   createdAt       DateTime  @default(now())
@@ -7100,6 +7105,28 @@ model AssetMaintenanceSchedule {
   @@index([organizationId, isActive, nextDueOn])
   @@index([assetId])
   @@map("maintenance_schedules")
+  @@schema("assets")
+}
+
+/// What a vehicle's odometer read (v0.311.0). The latest is where it stands now;
+/// one taken at a service belongs to that service.
+model AssetOdometerReading {
+  id               String   @id @default(cuid())
+  organizationId   String
+  assetId          String
+  km               Int
+  readOn           DateTime @db.Date
+  maintenanceId    String?  @unique
+  recordedByUserId String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  asset       Asset             @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  maintenance AssetMaintenance? @relation(fields: [maintenanceId], references: [id], onDelete: Cascade)
+
+  @@index([assetId, readOn, km])
+  @@index([organizationId, readOn])
+  @@map("odometer_readings")
   @@schema("assets")
 }
 

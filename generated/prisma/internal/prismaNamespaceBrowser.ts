@@ -197,6 +197,7 @@ export const ModelName = {
   AssetMaintenance: 'AssetMaintenance',
   AssetRepair: 'AssetRepair',
   AssetMaintenanceSchedule: 'AssetMaintenanceSchedule',
+  AssetOdometerReading: 'AssetOdometerReading',
   AssetHandout: 'AssetHandout',
   AssetSighting: 'AssetSighting',
   AssetDisposal: 'AssetDisposal',
@@ -3730,6 +3731,8 @@ export const AssetMaintenanceScheduleScalarFieldEnum = {
   title: 'title',
   everyMonths: 'everyMonths',
   nextDueOn: 'nextDueOn',
+  everyKm: 'everyKm',
+  nextDueKm: 'nextDueKm',
   isActive: 'isActive',
   createdByUserId: 'createdByUserId',
   createdAt: 'createdAt',
@@ -3737,6 +3740,21 @@ export const AssetMaintenanceScheduleScalarFieldEnum = {
 } as const
 
 export type AssetMaintenanceScheduleScalarFieldEnum = (typeof AssetMaintenanceScheduleScalarFieldEnum)[keyof typeof AssetMaintenanceScheduleScalarFieldEnum]
+
+
+export const AssetOdometerReadingScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  assetId: 'assetId',
+  km: 'km',
+  readOn: 'readOn',
+  maintenanceId: 'maintenanceId',
+  recordedByUserId: 'recordedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AssetOdometerReadingScalarFieldEnum = (typeof AssetOdometerReadingScalarFieldEnum)[keyof typeof AssetOdometerReadingScalarFieldEnum]
 
 
 export const AssetHandoutScalarFieldEnum = {

@@ -11,6 +11,7 @@ import { AssetActionButtons } from "@/src/modules/assets/components/asset-action
 import { LastSeenLine } from "@/src/modules/assets/components/seen-button";
 import type { AssetActionsData } from "@/src/modules/assets/data/get-asset-actions";
 import { COST_CERTAINTY_LABELS, formatHistoricalDate, isCostCertainty } from "@/src/modules/assets/lib/asset-certainty";
+import { vehicleFacts } from "@/src/modules/assets/components/vehicle-facts";
 import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
 import { AssetTypeIcon } from "@/src/modules/assets/lib/asset-type-icon";
 import { SEEN_HOW_LABELS, type LastSeen } from "@/src/modules/assets/lib/asset-seen";
@@ -103,6 +104,7 @@ export function AssetPreviewPanel({
         asset.loanDue
           ? { label: "Loan due", value: formatDisplayDate(asset.loanDue) }
           : { label: "Last seen", value: lastSeen ? `${formatDisplayDate(lastSeen.at)}, ${SEEN_HOW_LABELS[lastSeen.how].toLowerCase()}` : "Not since it was added" },
+        ...(actions?.vehicle ? vehicleFacts(actions.vehicle) : []),
       ]}
       actions={actions ? <AssetActionButtons data={actions} returnTo={returnTo} /> : null}
       notices={

@@ -302,6 +302,7 @@ export type AssetMaintenanceWhereInput = {
   supplier?: Prisma.XOR<Prisma.InventorySupplierNullableScalarRelationFilter, Prisma.InventorySupplierWhereInput> | null
   schedule?: Prisma.XOR<Prisma.AssetMaintenanceScheduleNullableScalarRelationFilter, Prisma.AssetMaintenanceScheduleWhereInput> | null
   repair?: Prisma.XOR<Prisma.AssetRepairNullableScalarRelationFilter, Prisma.AssetRepairWhereInput> | null
+  reading?: Prisma.XOR<Prisma.AssetOdometerReadingNullableScalarRelationFilter, Prisma.AssetOdometerReadingWhereInput> | null
 }
 
 export type AssetMaintenanceOrderByWithRelationInput = {
@@ -324,6 +325,7 @@ export type AssetMaintenanceOrderByWithRelationInput = {
   supplier?: Prisma.InventorySupplierOrderByWithRelationInput
   schedule?: Prisma.AssetMaintenanceScheduleOrderByWithRelationInput
   repair?: Prisma.AssetRepairOrderByWithRelationInput
+  reading?: Prisma.AssetOdometerReadingOrderByWithRelationInput
 }
 
 export type AssetMaintenanceWhereUniqueInput = Prisma.AtLeast<{
@@ -349,6 +351,7 @@ export type AssetMaintenanceWhereUniqueInput = Prisma.AtLeast<{
   supplier?: Prisma.XOR<Prisma.InventorySupplierNullableScalarRelationFilter, Prisma.InventorySupplierWhereInput> | null
   schedule?: Prisma.XOR<Prisma.AssetMaintenanceScheduleNullableScalarRelationFilter, Prisma.AssetMaintenanceScheduleWhereInput> | null
   repair?: Prisma.XOR<Prisma.AssetRepairNullableScalarRelationFilter, Prisma.AssetRepairWhereInput> | null
+  reading?: Prisma.XOR<Prisma.AssetOdometerReadingNullableScalarRelationFilter, Prisma.AssetOdometerReadingWhereInput> | null
 }, "id">
 
 export type AssetMaintenanceOrderByWithAggregationInput = {
@@ -412,6 +415,7 @@ export type AssetMaintenanceCreateInput = {
   supplier?: Prisma.InventorySupplierCreateNestedOneWithoutMaintenanceInput
   schedule?: Prisma.AssetMaintenanceScheduleCreateNestedOneWithoutVisitsInput
   repair?: Prisma.AssetRepairCreateNestedOneWithoutMaintenanceInput
+  reading?: Prisma.AssetOdometerReadingCreateNestedOneWithoutMaintenanceInput
 }
 
 export type AssetMaintenanceUncheckedCreateInput = {
@@ -431,6 +435,7 @@ export type AssetMaintenanceUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   repair?: Prisma.AssetRepairUncheckedCreateNestedOneWithoutMaintenanceInput
+  reading?: Prisma.AssetOdometerReadingUncheckedCreateNestedOneWithoutMaintenanceInput
 }
 
 export type AssetMaintenanceUpdateInput = {
@@ -450,6 +455,7 @@ export type AssetMaintenanceUpdateInput = {
   supplier?: Prisma.InventorySupplierUpdateOneWithoutMaintenanceNestedInput
   schedule?: Prisma.AssetMaintenanceScheduleUpdateOneWithoutVisitsNestedInput
   repair?: Prisma.AssetRepairUpdateOneWithoutMaintenanceNestedInput
+  reading?: Prisma.AssetOdometerReadingUpdateOneWithoutMaintenanceNestedInput
 }
 
 export type AssetMaintenanceUncheckedUpdateInput = {
@@ -469,6 +475,7 @@ export type AssetMaintenanceUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   repair?: Prisma.AssetRepairUncheckedUpdateOneWithoutMaintenanceNestedInput
+  reading?: Prisma.AssetOdometerReadingUncheckedUpdateOneWithoutMaintenanceNestedInput
 }
 
 export type AssetMaintenanceCreateManyInput = {
@@ -699,6 +706,22 @@ export type AssetMaintenanceUncheckedUpdateManyWithoutScheduleNestedInput = {
   deleteMany?: Prisma.AssetMaintenanceScalarWhereInput | Prisma.AssetMaintenanceScalarWhereInput[]
 }
 
+export type AssetMaintenanceCreateNestedOneWithoutReadingInput = {
+  create?: Prisma.XOR<Prisma.AssetMaintenanceCreateWithoutReadingInput, Prisma.AssetMaintenanceUncheckedCreateWithoutReadingInput>
+  connectOrCreate?: Prisma.AssetMaintenanceCreateOrConnectWithoutReadingInput
+  connect?: Prisma.AssetMaintenanceWhereUniqueInput
+}
+
+export type AssetMaintenanceUpdateOneWithoutReadingNestedInput = {
+  create?: Prisma.XOR<Prisma.AssetMaintenanceCreateWithoutReadingInput, Prisma.AssetMaintenanceUncheckedCreateWithoutReadingInput>
+  connectOrCreate?: Prisma.AssetMaintenanceCreateOrConnectWithoutReadingInput
+  upsert?: Prisma.AssetMaintenanceUpsertWithoutReadingInput
+  disconnect?: Prisma.AssetMaintenanceWhereInput | boolean
+  delete?: Prisma.AssetMaintenanceWhereInput | boolean
+  connect?: Prisma.AssetMaintenanceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AssetMaintenanceUpdateToOneWithWhereWithoutReadingInput, Prisma.AssetMaintenanceUpdateWithoutReadingInput>, Prisma.AssetMaintenanceUncheckedUpdateWithoutReadingInput>
+}
+
 export type AssetMaintenanceCreateNestedManyWithoutSupplierInput = {
   create?: Prisma.XOR<Prisma.AssetMaintenanceCreateWithoutSupplierInput, Prisma.AssetMaintenanceUncheckedCreateWithoutSupplierInput> | Prisma.AssetMaintenanceCreateWithoutSupplierInput[] | Prisma.AssetMaintenanceUncheckedCreateWithoutSupplierInput[]
   connectOrCreate?: Prisma.AssetMaintenanceCreateOrConnectWithoutSupplierInput | Prisma.AssetMaintenanceCreateOrConnectWithoutSupplierInput[]
@@ -757,6 +780,7 @@ export type AssetMaintenanceCreateWithoutAssetInput = {
   supplier?: Prisma.InventorySupplierCreateNestedOneWithoutMaintenanceInput
   schedule?: Prisma.AssetMaintenanceScheduleCreateNestedOneWithoutVisitsInput
   repair?: Prisma.AssetRepairCreateNestedOneWithoutMaintenanceInput
+  reading?: Prisma.AssetOdometerReadingCreateNestedOneWithoutMaintenanceInput
 }
 
 export type AssetMaintenanceUncheckedCreateWithoutAssetInput = {
@@ -775,6 +799,7 @@ export type AssetMaintenanceUncheckedCreateWithoutAssetInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   repair?: Prisma.AssetRepairUncheckedCreateNestedOneWithoutMaintenanceInput
+  reading?: Prisma.AssetOdometerReadingUncheckedCreateNestedOneWithoutMaintenanceInput
 }
 
 export type AssetMaintenanceCreateOrConnectWithoutAssetInput = {
@@ -840,6 +865,7 @@ export type AssetMaintenanceCreateWithoutRepairInput = {
   asset: Prisma.AssetCreateNestedOneWithoutMaintenanceInput
   supplier?: Prisma.InventorySupplierCreateNestedOneWithoutMaintenanceInput
   schedule?: Prisma.AssetMaintenanceScheduleCreateNestedOneWithoutVisitsInput
+  reading?: Prisma.AssetOdometerReadingCreateNestedOneWithoutMaintenanceInput
 }
 
 export type AssetMaintenanceUncheckedCreateWithoutRepairInput = {
@@ -858,6 +884,7 @@ export type AssetMaintenanceUncheckedCreateWithoutRepairInput = {
   recordedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  reading?: Prisma.AssetOdometerReadingUncheckedCreateNestedOneWithoutMaintenanceInput
 }
 
 export type AssetMaintenanceCreateOrConnectWithoutRepairInput = {
@@ -892,6 +919,7 @@ export type AssetMaintenanceUpdateWithoutRepairInput = {
   asset?: Prisma.AssetUpdateOneRequiredWithoutMaintenanceNestedInput
   supplier?: Prisma.InventorySupplierUpdateOneWithoutMaintenanceNestedInput
   schedule?: Prisma.AssetMaintenanceScheduleUpdateOneWithoutVisitsNestedInput
+  reading?: Prisma.AssetOdometerReadingUpdateOneWithoutMaintenanceNestedInput
 }
 
 export type AssetMaintenanceUncheckedUpdateWithoutRepairInput = {
@@ -910,6 +938,7 @@ export type AssetMaintenanceUncheckedUpdateWithoutRepairInput = {
   recordedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reading?: Prisma.AssetOdometerReadingUncheckedUpdateOneWithoutMaintenanceNestedInput
 }
 
 export type AssetMaintenanceCreateWithoutScheduleInput = {
@@ -928,6 +957,7 @@ export type AssetMaintenanceCreateWithoutScheduleInput = {
   asset: Prisma.AssetCreateNestedOneWithoutMaintenanceInput
   supplier?: Prisma.InventorySupplierCreateNestedOneWithoutMaintenanceInput
   repair?: Prisma.AssetRepairCreateNestedOneWithoutMaintenanceInput
+  reading?: Prisma.AssetOdometerReadingCreateNestedOneWithoutMaintenanceInput
 }
 
 export type AssetMaintenanceUncheckedCreateWithoutScheduleInput = {
@@ -946,6 +976,7 @@ export type AssetMaintenanceUncheckedCreateWithoutScheduleInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   repair?: Prisma.AssetRepairUncheckedCreateNestedOneWithoutMaintenanceInput
+  reading?: Prisma.AssetOdometerReadingUncheckedCreateNestedOneWithoutMaintenanceInput
 }
 
 export type AssetMaintenanceCreateOrConnectWithoutScheduleInput = {
@@ -974,6 +1005,98 @@ export type AssetMaintenanceUpdateManyWithWhereWithoutScheduleInput = {
   data: Prisma.XOR<Prisma.AssetMaintenanceUpdateManyMutationInput, Prisma.AssetMaintenanceUncheckedUpdateManyWithoutScheduleInput>
 }
 
+export type AssetMaintenanceCreateWithoutReadingInput = {
+  id?: string
+  organizationId: string
+  kind: string
+  title: string
+  performedOn: Date | string
+  cost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currencyCode?: string
+  reference?: string | null
+  notes?: string | null
+  recordedByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  asset: Prisma.AssetCreateNestedOneWithoutMaintenanceInput
+  supplier?: Prisma.InventorySupplierCreateNestedOneWithoutMaintenanceInput
+  schedule?: Prisma.AssetMaintenanceScheduleCreateNestedOneWithoutVisitsInput
+  repair?: Prisma.AssetRepairCreateNestedOneWithoutMaintenanceInput
+}
+
+export type AssetMaintenanceUncheckedCreateWithoutReadingInput = {
+  id?: string
+  organizationId: string
+  assetId: string
+  kind: string
+  title: string
+  performedOn: Date | string
+  cost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currencyCode?: string
+  supplierId?: string | null
+  reference?: string | null
+  notes?: string | null
+  scheduleId?: string | null
+  recordedByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  repair?: Prisma.AssetRepairUncheckedCreateNestedOneWithoutMaintenanceInput
+}
+
+export type AssetMaintenanceCreateOrConnectWithoutReadingInput = {
+  where: Prisma.AssetMaintenanceWhereUniqueInput
+  create: Prisma.XOR<Prisma.AssetMaintenanceCreateWithoutReadingInput, Prisma.AssetMaintenanceUncheckedCreateWithoutReadingInput>
+}
+
+export type AssetMaintenanceUpsertWithoutReadingInput = {
+  update: Prisma.XOR<Prisma.AssetMaintenanceUpdateWithoutReadingInput, Prisma.AssetMaintenanceUncheckedUpdateWithoutReadingInput>
+  create: Prisma.XOR<Prisma.AssetMaintenanceCreateWithoutReadingInput, Prisma.AssetMaintenanceUncheckedCreateWithoutReadingInput>
+  where?: Prisma.AssetMaintenanceWhereInput
+}
+
+export type AssetMaintenanceUpdateToOneWithWhereWithoutReadingInput = {
+  where?: Prisma.AssetMaintenanceWhereInput
+  data: Prisma.XOR<Prisma.AssetMaintenanceUpdateWithoutReadingInput, Prisma.AssetMaintenanceUncheckedUpdateWithoutReadingInput>
+}
+
+export type AssetMaintenanceUpdateWithoutReadingInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  performedOn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recordedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  asset?: Prisma.AssetUpdateOneRequiredWithoutMaintenanceNestedInput
+  supplier?: Prisma.InventorySupplierUpdateOneWithoutMaintenanceNestedInput
+  schedule?: Prisma.AssetMaintenanceScheduleUpdateOneWithoutVisitsNestedInput
+  repair?: Prisma.AssetRepairUpdateOneWithoutMaintenanceNestedInput
+}
+
+export type AssetMaintenanceUncheckedUpdateWithoutReadingInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  assetId?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  performedOn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  supplierId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scheduleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recordedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  repair?: Prisma.AssetRepairUncheckedUpdateOneWithoutMaintenanceNestedInput
+}
+
 export type AssetMaintenanceCreateWithoutSupplierInput = {
   id?: string
   organizationId: string
@@ -990,6 +1113,7 @@ export type AssetMaintenanceCreateWithoutSupplierInput = {
   asset: Prisma.AssetCreateNestedOneWithoutMaintenanceInput
   schedule?: Prisma.AssetMaintenanceScheduleCreateNestedOneWithoutVisitsInput
   repair?: Prisma.AssetRepairCreateNestedOneWithoutMaintenanceInput
+  reading?: Prisma.AssetOdometerReadingCreateNestedOneWithoutMaintenanceInput
 }
 
 export type AssetMaintenanceUncheckedCreateWithoutSupplierInput = {
@@ -1008,6 +1132,7 @@ export type AssetMaintenanceUncheckedCreateWithoutSupplierInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   repair?: Prisma.AssetRepairUncheckedCreateNestedOneWithoutMaintenanceInput
+  reading?: Prisma.AssetOdometerReadingUncheckedCreateNestedOneWithoutMaintenanceInput
 }
 
 export type AssetMaintenanceCreateOrConnectWithoutSupplierInput = {
@@ -1069,6 +1194,7 @@ export type AssetMaintenanceUpdateWithoutAssetInput = {
   supplier?: Prisma.InventorySupplierUpdateOneWithoutMaintenanceNestedInput
   schedule?: Prisma.AssetMaintenanceScheduleUpdateOneWithoutVisitsNestedInput
   repair?: Prisma.AssetRepairUpdateOneWithoutMaintenanceNestedInput
+  reading?: Prisma.AssetOdometerReadingUpdateOneWithoutMaintenanceNestedInput
 }
 
 export type AssetMaintenanceUncheckedUpdateWithoutAssetInput = {
@@ -1087,6 +1213,7 @@ export type AssetMaintenanceUncheckedUpdateWithoutAssetInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   repair?: Prisma.AssetRepairUncheckedUpdateOneWithoutMaintenanceNestedInput
+  reading?: Prisma.AssetOdometerReadingUncheckedUpdateOneWithoutMaintenanceNestedInput
 }
 
 export type AssetMaintenanceUncheckedUpdateManyWithoutAssetInput = {
@@ -1139,6 +1266,7 @@ export type AssetMaintenanceUpdateWithoutScheduleInput = {
   asset?: Prisma.AssetUpdateOneRequiredWithoutMaintenanceNestedInput
   supplier?: Prisma.InventorySupplierUpdateOneWithoutMaintenanceNestedInput
   repair?: Prisma.AssetRepairUpdateOneWithoutMaintenanceNestedInput
+  reading?: Prisma.AssetOdometerReadingUpdateOneWithoutMaintenanceNestedInput
 }
 
 export type AssetMaintenanceUncheckedUpdateWithoutScheduleInput = {
@@ -1157,6 +1285,7 @@ export type AssetMaintenanceUncheckedUpdateWithoutScheduleInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   repair?: Prisma.AssetRepairUncheckedUpdateOneWithoutMaintenanceNestedInput
+  reading?: Prisma.AssetOdometerReadingUncheckedUpdateOneWithoutMaintenanceNestedInput
 }
 
 export type AssetMaintenanceUncheckedUpdateManyWithoutScheduleInput = {
@@ -1209,6 +1338,7 @@ export type AssetMaintenanceUpdateWithoutSupplierInput = {
   asset?: Prisma.AssetUpdateOneRequiredWithoutMaintenanceNestedInput
   schedule?: Prisma.AssetMaintenanceScheduleUpdateOneWithoutVisitsNestedInput
   repair?: Prisma.AssetRepairUpdateOneWithoutMaintenanceNestedInput
+  reading?: Prisma.AssetOdometerReadingUpdateOneWithoutMaintenanceNestedInput
 }
 
 export type AssetMaintenanceUncheckedUpdateWithoutSupplierInput = {
@@ -1227,6 +1357,7 @@ export type AssetMaintenanceUncheckedUpdateWithoutSupplierInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   repair?: Prisma.AssetRepairUncheckedUpdateOneWithoutMaintenanceNestedInput
+  reading?: Prisma.AssetOdometerReadingUncheckedUpdateOneWithoutMaintenanceNestedInput
 }
 
 export type AssetMaintenanceUncheckedUpdateManyWithoutSupplierInput = {
@@ -1268,6 +1399,7 @@ export type AssetMaintenanceSelect<ExtArgs extends runtime.Types.Extensions.Inte
   supplier?: boolean | Prisma.AssetMaintenance$supplierArgs<ExtArgs>
   schedule?: boolean | Prisma.AssetMaintenance$scheduleArgs<ExtArgs>
   repair?: boolean | Prisma.AssetMaintenance$repairArgs<ExtArgs>
+  reading?: boolean | Prisma.AssetMaintenance$readingArgs<ExtArgs>
 }, ExtArgs["result"]["assetMaintenance"]>
 
 export type AssetMaintenanceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1336,6 +1468,7 @@ export type AssetMaintenanceInclude<ExtArgs extends runtime.Types.Extensions.Int
   supplier?: boolean | Prisma.AssetMaintenance$supplierArgs<ExtArgs>
   schedule?: boolean | Prisma.AssetMaintenance$scheduleArgs<ExtArgs>
   repair?: boolean | Prisma.AssetMaintenance$repairArgs<ExtArgs>
+  reading?: boolean | Prisma.AssetMaintenance$readingArgs<ExtArgs>
 }
 export type AssetMaintenanceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   asset?: boolean | Prisma.AssetDefaultArgs<ExtArgs>
@@ -1355,6 +1488,7 @@ export type $AssetMaintenancePayload<ExtArgs extends runtime.Types.Extensions.In
     supplier: Prisma.$InventorySupplierPayload<ExtArgs> | null
     schedule: Prisma.$AssetMaintenanceSchedulePayload<ExtArgs> | null
     repair: Prisma.$AssetRepairPayload<ExtArgs> | null
+    reading: Prisma.$AssetOdometerReadingPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1776,6 +1910,7 @@ export interface Prisma__AssetMaintenanceClient<T, Null = never, ExtArgs extends
   supplier<T extends Prisma.AssetMaintenance$supplierArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssetMaintenance$supplierArgs<ExtArgs>>): Prisma.Prisma__InventorySupplierClient<runtime.Types.Result.GetResult<Prisma.$InventorySupplierPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   schedule<T extends Prisma.AssetMaintenance$scheduleArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssetMaintenance$scheduleArgs<ExtArgs>>): Prisma.Prisma__AssetMaintenanceScheduleClient<runtime.Types.Result.GetResult<Prisma.$AssetMaintenanceSchedulePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   repair<T extends Prisma.AssetMaintenance$repairArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssetMaintenance$repairArgs<ExtArgs>>): Prisma.Prisma__AssetRepairClient<runtime.Types.Result.GetResult<Prisma.$AssetRepairPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  reading<T extends Prisma.AssetMaintenance$readingArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssetMaintenance$readingArgs<ExtArgs>>): Prisma.Prisma__AssetOdometerReadingClient<runtime.Types.Result.GetResult<Prisma.$AssetOdometerReadingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2275,6 +2410,25 @@ export type AssetMaintenance$repairArgs<ExtArgs extends runtime.Types.Extensions
    */
   include?: Prisma.AssetRepairInclude<ExtArgs> | null
   where?: Prisma.AssetRepairWhereInput
+}
+
+/**
+ * AssetMaintenance.reading
+ */
+export type AssetMaintenance$readingArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AssetOdometerReading
+   */
+  select?: Prisma.AssetOdometerReadingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AssetOdometerReading
+   */
+  omit?: Prisma.AssetOdometerReadingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AssetOdometerReadingInclude<ExtArgs> | null
+  where?: Prisma.AssetOdometerReadingWhereInput
 }
 
 /**
