@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { assetStatusBadgeVariant } from "@/src/config/ui-colors";
 import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
-import { ASSET_GROUP_BY_LABELS, ASSET_GROUP_BYS, type AssetGroup, type AssetGroupBy } from "@/src/modules/assets/lib/asset-groups";
+import { ASSET_GROUP_BY_LABELS, ASSET_GROUP_BYS, type AssetGroup, type AssetGroupBy } from "@/src/modules/assets/lib/register-groups";
 import { AssetTypeIcon } from "@/src/modules/assets/lib/asset-type-icon";
 
 /** The most rows one group draws; the rest are reached through its filter. */
