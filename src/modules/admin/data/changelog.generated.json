@@ -1,5 +1,44 @@
 [
   {
+    "version": "v0.293.0",
+    "title": "Several at once",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Add a list of different assets.** On the asset register, open the arrow beside New asset and choose Add a list. Type a line for each one, or copy the cells in Excel and paste them.",
+                "children": []
+              },
+              {
+                "text": "**Add a list of stock items.** The same page for stock, with what is on the shelf now, its cost and when to reorder.",
+                "children": []
+              },
+              {
+                "text": "**A check before anything is saved.** Each line that needs fixing says why, beside it. Fix it there, or save the rest first.",
+                "children": []
+              },
+              {
+                "text": "**Things with no serial number go on one line.** For 20 chairs, put 20 under How many.",
+                "children": []
+              },
+              {
+                "text": "**Change many assets at once.** Tick them on the register and choose Change details: a new place, department or condition. You see what will change before you save.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-29",
+    "live": false
+  },
+  {
     "version": "v0.292.0",
     "title": "The full record",
     "sections": [
