@@ -87,7 +87,7 @@ type SheetLine = {
   note: string | null;
   addedDuringCount: boolean;
   countedBy: string | null;
-  item: { id: string; name: string; sku: string; barcodes: string[]; unit: { name: string; plural: string | null }; allowsFraction: boolean };
+  item: { id: string; name: string; sku: string; barcodes: string[]; unit: { name: string; plural: string | null }; allowsFraction: boolean; selfServe: boolean };
   place: string;
   batch: { number: string; expiresOn: string | null } | null;
 };
@@ -231,7 +231,14 @@ export function CountSheet({ stocktakeId, lines, blind, editable }: { stocktakeI
                       else inputs.current.delete(line.id);
                     }}
                     value={draft.counted}
-                    onChange={(e) => set(line.id, { counted: e.target.value })}
+                    onChange={(e) => {
+                      const counted = e.target.value;
+                      const now = toMilliText(counted);
+                      const fewer = now !== null && now < line.expected;
+                      // Things staff just take are used up between counts: no reason to choose.
+                      const reason = line.item.selfServe && fewer && !draft.reason ? "USED" : draft.reason === "USED" && !fewer ? "" : draft.reason;
+                      set(line.id, { counted, reason });
+                    }}
                     inputMode="decimal"
                     disabled={!editable}
                     className="w-24"
@@ -255,7 +262,7 @@ export function CountSheet({ stocktakeId, lines, blind, editable }: { stocktakeI
                           aria-label={`Why ${line.item.name} differs`}
                         >
                           <option value="">Choose…</option>
-                          {VARIANCE_REASONS.map((r) => (
+                          {VARIANCE_REASONS.filter((r) => r !== "USED" || r === draft.reason || (line.item.selfServe && diff < 0)).map((r) => (
                             <option key={r} value={r}>
                               {VARIANCE_REASON_LABELS[r]}
                             </option>

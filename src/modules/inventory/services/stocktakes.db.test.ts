@@ -115,4 +115,60 @@ describe.skipIf(!url)("stocktakes (database)", () => {
     expect((await prisma.inventoryStocktake.findUnique({ where: { id: first.id } }))?.status).toBe("CANCELLED");
     expect(await engine.reconcileBalances(t.organizationId)).toEqual([]);
   });
+
+  it("quick count: 40 counted, 50 received, 30 left is 60 used, by one person", async () => {
+    const t = await setup();
+    await t.receive(t.pens.id, 40);
+    await prisma.inventoryCategory.updateMany({ where: { organizationId: t.organizationId }, data: { issueStyle: "SELF_SERVE" } });
+    const count = (left: number, seen: number, itemId = t.pens.id) => st.saveQuickCount(t.actor, { locationId: t.main, entries: [{ itemId, seen: seen * 1000, left: left * 1000 }] });
+    expect(await count(40, 40)).toMatchObject({ used: 0, more: 0 });
+    await t.receive(t.pens.id, 50);
+    // Counted against a figure that has since moved: refused, nothing saved.
+    await expect(count(30, 40)).rejects.toThrow(/changed while you were counting/);
+    const saved = await count(30, 90);
+    expect(saved).toMatchObject({ used: 1, more: 0 });
+    expect(await t.onHand(t.pens.id)).toBe(30);
+    const issue = await prisma.inventoryTransaction.findFirstOrThrow({ where: { organizationId: t.organizationId, type: "ISSUE" }, include: { lines: true } });
+    expect(issue).toMatchObject({ reference: saved.number, recipientType: "OTHER", recipientText: "Staff, taken as needed" });
+    expect(Number(issue.lines[0].quantity)).toBe(60);
+    expect(await prisma.inventoryStocktake.findUniqueOrThrow({ where: { id: saved.id } })).toMatchObject({ status: "APPROVED", transactionId: issue.id });
+  });
+
+  it("quick count: more than expected is a correction, never negative use", async () => {
+    const t = await setup();
+    await t.receive(t.pens.id, 5);
+    await t.receive(t.paper.id, 5);
+    await prisma.inventoryCategory.updateMany({ where: { organizationId: t.organizationId }, data: { issueStyle: "SELF_SERVE" } });
+    const saved = await st.saveQuickCount(t.actor, { locationId: t.main, entries: [{ itemId: t.pens.id, seen: 5000, left: 8000 }, { itemId: t.paper.id, seen: 5000, left: 0 }] });
+    expect(saved).toMatchObject({ counted: 2, used: 1, more: 1 });
+    expect([await t.onHand(t.pens.id), await t.onHand(t.paper.id)]).toEqual([8, 0]);
+    const types = await prisma.inventoryTransaction.findMany({ where: { organizationId: t.organizationId, reference: saved.number }, select: { type: true }, orderBy: { type: "asc" } });
+    expect(types.map((x) => x.type)).toEqual(["ISSUE", "STOCKTAKE"]);
+  });
+
+  it("quick count: refuses recorded stock, stock for a machine, another register's stock and items in an open count", async () => {
+    const t = await setup();
+    await t.receive(t.pens.id, 5);
+    const entries = [{ itemId: t.pens.id, seen: 5000, left: 4000 }];
+    await expect(st.saveQuickCount(t.actor, { locationId: t.main, entries })).rejects.toThrow(/needs a full count/);
+    await prisma.inventoryCategory.updateMany({ where: { organizationId: t.organizationId }, data: { issueStyle: "SELF_SERVE" } });
+    await expect(st.saveQuickCount({ ...t.actor, within: [] }, { locationId: t.main, entries })).rejects.toThrow(/does not look after/);
+    await st.startStocktake(t.actor, { title: "Full", locationIds: [t.main], categoryIds: [], blind: false, notes: null });
+    await expect(st.saveQuickCount(t.actor, { locationId: t.main, entries })).rejects.toThrow(/still open/);
+    expect(await t.onHand(t.pens.id)).toBe(5);
+  });
+
+  it("full count: what staff took is issued, other differences are corrected", async () => {
+    const t = await setup();
+    await t.receive(t.pens.id, 10);
+    await t.receive(t.paper.id, 10);
+    const s = await st.startStocktake(t.actor, { title: "Full", locationIds: [t.main], categoryIds: [], blind: false, notes: null });
+    const lines = await t.lines(s.id);
+    await st.saveCounts(t.actor, s.id, lines.map((l) => ({ lineId: l.id, counted: 7000, reason: l.itemId === t.pens.id ? "USED" : "LOST", note: null })));
+    await st.submitStocktake(t.actor, s.id);
+    await st.approveStocktake(t.actor, s.id, null);
+    const posted = await prisma.inventoryTransaction.findMany({ where: { organizationId: t.organizationId, reference: s.number }, include: { lines: true }, orderBy: { type: "asc" } });
+    expect(posted.map((p) => [p.type, p.lines[0].itemId])).toEqual([["ISSUE", t.pens.id], ["STOCKTAKE", t.paper.id]]);
+    expect([await t.onHand(t.pens.id), await t.onHand(t.paper.id)]).toEqual([7, 7]);
+  });
 });

@@ -15,6 +15,7 @@ import {
   refreshStaleLines,
   reopenStocktake,
   saveCounts,
+  saveQuickCount,
   startStocktake,
   submitStocktake,
   type CountEntry,
@@ -62,6 +63,31 @@ export async function startCount(_state: InventoryFormState, formData: FormData)
     return { status: "success", message: `Started ${started.number} with ${started.lines} line${started.lines === 1 ? "" : "s"}.`, redirectTo: page(started.id) };
   } catch (error) {
     return fail(error, "The count could not be started. Try again.");
+  }
+}
+
+/** What is left of the things staff just take. One person saves it. */
+export async function saveQuickCountSheet(_state: InventoryFormState, formData: FormData): Promise<InventoryFormState> {
+  const actor = await actorFor(formData, "inventory.stocktake");
+  if (!actor) return DENIED;
+  try {
+    let raw: unknown;
+    try {
+      raw = JSON.parse(String(formData.get("entries") ?? "[]"));
+    } catch {
+      throw new FormError("The counts could not be read. Reload the page.");
+    }
+    if (!Array.isArray(raw) || raw.length > 500) throw new FormError("The counts could not be read. Reload the page.");
+    const entries = raw.flatMap((e: Record<string, unknown>) => {
+      const left = readCount(e.left);
+      return left === null ? [] : [{ itemId: String(e.itemId ?? ""), seen: Number(e.seen), left }];
+    });
+    const saved = await saveQuickCount(actor, { locationId: required(formData, "locationId", "the place", 40), entries });
+    refresh(saved.id);
+    const parts = [saved.used ? `${saved.used} used some` : null, saved.more ? `${saved.more} had more than expected` : null].filter(Boolean);
+    return { status: "success", message: `Counted ${saved.counted} item${saved.counted === 1 ? "" : "s"}${parts.length ? `: ${parts.join(", ")}` : ". Nothing changed"}.` };
+  } catch (error) {
+    return fail(error, "The count could not be saved. Try again.");
   }
 }
 

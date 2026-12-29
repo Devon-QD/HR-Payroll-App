@@ -30,6 +30,7 @@ import {
 import { fieldError, useInventoryAction } from "@/src/modules/inventory/components/use-inventory-action";
 import { IDLE, type InventoryFormState } from "@/src/modules/inventory/lib/form-types";
 import { FIELD_TYPE_LABELS, FIELD_TYPES } from "@/src/modules/inventory/lib/starters";
+import { ISSUE_STYLE_LABELS, ISSUE_STYLES, type IssueStyle } from "@/src/modules/inventory/lib/issue-style";
 
 export const selectClass =
   "flex h-9 w-full rounded-md border border-input bg-card px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30";
@@ -133,6 +134,8 @@ export function CategoryForm({
     isActive: boolean;
     managementGroupId: string | null;
     lookedAfterBy: { id: string; name: string } | null;
+    issueStyle: IssueStyle | null;
+    givenOut: IssueStyle;
   };
   parents: CategoryOption[];
   /** The registers to choose from; null when this person may not change who looks after stock. */
@@ -141,7 +144,7 @@ export function CategoryForm({
   const [state, formAction, pending] = useInventoryAction(saveCategory, undefined, !category);
   const id = category?.id ?? "new";
   return (
-    <form onSubmit={formAction} className={`grid gap-3 sm:items-end ${registers ? "sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,12rem)_minmax(0,14rem)_auto_auto]" : "sm:grid-cols-[minmax(0,1fr)_minmax(0,14rem)_auto_auto]"}`}>
+    <form onSubmit={formAction} className={`grid gap-3 sm:items-end ${registers ? "sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,11rem)_minmax(0,12rem)_minmax(0,12rem)_auto_auto]" : "sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,12rem)_minmax(0,12rem)_auto_auto]"}`}>
       {category ? <input type="hidden" name="id" value={category.id} /> : null}
       <div>
         <label className={labelClass} htmlFor={`cat-name-${id}`}>
@@ -187,6 +190,22 @@ export function CategoryForm({
           <FieldError state={state} name="managementGroupId" />
         </div>
       ) : null}
+      <div>
+        <label className={labelClass} htmlFor={`cat-style-${id}`}>
+          Given out
+        </label>
+        <select id={`cat-style-${id}`} name="issueStyle" defaultValue={category?.issueStyle ?? ""} className={selectClass}>
+          <option value="">
+            {!category ? "Not chosen" : category.parentId ? (category.issueStyle ? "Same as parent" : `Same as parent (${ISSUE_STYLE_LABELS[category.givenOut].toLowerCase()})`) : "Not chosen (recorded)"}
+          </option>
+          {ISSUE_STYLES.map((style) => (
+            <option key={style} value={style}>
+              {ISSUE_STYLE_LABELS[style]}
+            </option>
+          ))}
+        </select>
+        <FieldError state={state} name="issueStyle" />
+      </div>
       {category ? (
         <label className="flex h-9 items-center gap-2 text-sm">
           <input type="checkbox" name="isActive" defaultChecked={category.isActive} /> In use

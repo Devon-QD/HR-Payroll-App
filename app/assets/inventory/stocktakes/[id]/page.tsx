@@ -87,12 +87,17 @@ export default async function InventoryStocktakePage({ params }: { params: Promi
             </DetailList>
             {s.status === "APPROVED" ? (
               <p className="mt-3 text-sm">
-                {s.transaction ? (
+                {s.movements.length ? (
                   <>
                     Stock was set to the count by{" "}
-                    <Link href={`/assets/inventory/movements/${s.transaction.id}`} className="font-medium text-primary hover:underline">
-                      {s.transaction.number}
-                    </Link>
+                    {s.movements.map((m, index) => (
+                      <span key={m.id}>
+                        {index ? " and " : ""}
+                        <Link href={`/assets/inventory/movements/${m.id}`} className="font-medium text-primary hover:underline">
+                          {m.number}
+                        </Link>
+                      </span>
+                    ))}
                     .
                   </>
                 ) : (

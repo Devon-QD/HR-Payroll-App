@@ -10769,6 +10769,8 @@ model InventoryCategory {
   description    String?
   /// The register that looks after this kind of stock. Null = same as the parent, or none.
   managementGroupId String?
+  /// SELF_SERVE (staff just take it) or RECORDED (issue-style.ts). Null = same as the parent, or recorded.
+  issueStyle     String?
   isActive       Boolean  @default(true)
   sortOrder      Int      @default(0)
   createdAt      DateTime @default(now())

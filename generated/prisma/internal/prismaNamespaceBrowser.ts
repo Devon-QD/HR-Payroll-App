@@ -5834,6 +5834,7 @@ export const InventoryCategoryScalarFieldEnum = {
   name: 'name',
   description: 'description',
   managementGroupId: 'managementGroupId',
+  issueStyle: 'issueStyle',
   isActive: 'isActive',
   sortOrder: 'sortOrder',
   createdAt: 'createdAt',

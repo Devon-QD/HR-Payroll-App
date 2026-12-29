@@ -42,6 +42,14 @@ describe("submitProblems", () => {
   });
 });
 
+describe("used by staff", () => {
+  it("is a reason only when there is less than expected", () => {
+    expect(submitProblems([line({ counted: 7000, reason: "USED" })])).toEqual([]);
+    expect(submitProblems([line({ counted: 12000, reason: "USED" })])).toHaveLength(1);
+    expect(postingLines([line({ counted: 7000, reason: "USED" })])[0]).toMatchObject({ direction: "remove", quantity: 3000, used: true });
+  });
+});
+
 describe("postingLines", () => {
   it("adds what was found and takes away what is missing, skipping matches", () => {
     expect(
@@ -51,8 +59,8 @@ describe("postingLines", () => {
         line({ id: "c", counted: 0, reason: "LOST" }),
       ]),
     ).toEqual([
-      { lineId: "a", itemId: "i", locationId: "loc", batchId: null, quantity: 2000, direction: "add", reason: "Delivered without being recorded" },
-      { lineId: "c", itemId: "i", locationId: "loc", batchId: null, quantity: 10000, direction: "remove", reason: "Lost or missing" },
+      { lineId: "a", itemId: "i", locationId: "loc", batchId: null, quantity: 2000, direction: "add", reason: "Delivered without being recorded", used: false },
+      { lineId: "c", itemId: "i", locationId: "loc", batchId: null, quantity: 10000, direction: "remove", reason: "Lost or missing", used: false },
     ]);
   });
 });
