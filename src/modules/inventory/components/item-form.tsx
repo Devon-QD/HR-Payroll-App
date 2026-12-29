@@ -53,17 +53,20 @@ export function ItemForm({
   canSetLevels,
   canReceive,
   formKey,
+  start,
 }: {
   options: ItemFormOptionsProps;
   item?: ItemFormValues;
   canSetLevels: boolean;
   canReceive: boolean;
   formKey: string;
+  /** What was typed or picked on Add. */
+  start?: { name: string; categoryId: string };
 }) {
   const editing = Boolean(item);
   const [state, formAction, pending] = useInventoryAction(editing ? updateItem : createItem, undefined, !editing);
   const [advanced, setAdvanced] = useState(Boolean(item && (item.barcode || item.description || item.responsibleDepartmentId || item.tracksBatches || item.notes)));
-  const [categoryId, setCategoryId] = useState(item?.categoryId ?? "");
+  const [categoryId, setCategoryId] = useState(item?.categoryId ?? start?.categoryId ?? "");
   const [unitId, setUnitId] = useState(item?.baseUnitId ?? options.units.find((u) => u.code === "EA")?.id ?? "");
   const unit = options.units.find((u) => u.id === unitId);
   const fields = useMemo(() => {
@@ -101,7 +104,7 @@ export function ItemForm({
             <label className={labelClass} htmlFor="item-name">
               Name
             </label>
-            <Input id="item-name" name="name" defaultValue={item?.name} required placeholder="e.g. HP 58A black toner" autoFocus={!editing} />
+            <Input id="item-name" name="name" defaultValue={item?.name ?? start?.name} required placeholder="e.g. HP 58A black toner" autoFocus={!editing} />
             <FieldError state={state} name="name" />
           </div>
           <div>

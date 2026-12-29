@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 /** The assets team and register managers enter new assets as drafts; a second person approves. */
-export default async function NewAssetPage({ searchParams }: { searchParams: Promise<{ draft?: string; like?: string; register?: string; order?: string }> }) {
+export default async function NewAssetPage({ searchParams }: { searchParams: Promise<{ draft?: string; like?: string; register?: string; order?: string; kind?: string; make?: string; model?: string }> }) {
   const [enabled, access, organizationId, params] = await Promise.all([
     isFeatureEnabled("assets"),
     getAssetAccess(),
@@ -60,6 +60,12 @@ export default async function NewAssetPage({ searchParams }: { searchParams: Pro
   const like = !draft && params.like ? await getModelTemplate(access, params.like) : null;
 
   const order = !draft && !like && anyRegister && organizationId ? await getEquipmentLine(organizationId, params.order) : null;
+
+  // Carried over from Add: what was typed or picked there.
+  const started =
+    !draft && !like && !order && (params.kind || params.make || params.model)
+      ? { ...(params.kind ? { categoryDefinitionId: params.kind } : {}), ...(params.make ? { manufacturer: params.make.slice(0, 120) } : {}), ...(params.model ? { modelName: params.model.slice(0, 120) } : {}) }
+      : null;
 
   // Opened from a register: its own categories. A returned or copied asset keeps every choice.
   const own = !draft && !like && params.register ? usable.filter((category) => category.groupId === params.register) : [];
@@ -100,6 +106,7 @@ export default async function NewAssetPage({ searchParams }: { searchParams: Pro
       />
       {order ? <DraftPrefill formTestId="asset-form" payload={order.payload} /> : null}
       {draft ? <DraftPrefill formTestId="asset-form" payload={draft.payload} /> : null}
+      {started ? <DraftPrefill formTestId="asset-form" payload={started} /> : null}
       {like ? <DraftPrefill formTestId="asset-form" payload={like.payload} /> : null}
     </>
   );

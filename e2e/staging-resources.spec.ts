@@ -27,7 +27,7 @@ test("Resources groups assets and stock in one menu, and its Overview opens the 
 
   // Quick actions for the everyday jobs (the admin may do all of them).
   const quick = page.getByTestId("overview-quick-actions");
-  for (const label of ["Issue", "Receive", "Register an asset"]) {
+  for (const label of ["Give out", "Add"]) {
     await expect(quick.getByRole("button", { name: label, exact: true })).toBeVisible();
   }
 

@@ -94,17 +94,12 @@ export default async function ResourceOverviewPage() {
           <nav aria-label="Quick actions" className="flex flex-wrap gap-2" data-testid="overview-quick-actions">
             {canIssue ? (
               <Button nativeButton={false} render={<Link href="/assets/inventory/quick" />}>
-                Issue
+                Give out
               </Button>
             ) : null}
-            {canReceive ? (
-              <Button variant="outline" nativeButton={false} render={<Link href="/assets/inventory/quick?mode=receive" />}>
-                Receive
-              </Button>
-            ) : null}
-            {assetAccess && canSubmitAssetDrafts(assetAccess) ? (
-              <Button variant="outline" nativeButton={false} render={<Link href="/assets/new" />}>
-                Register an asset
+            {canReceive || (assetAccess && canSubmitAssetDrafts(assetAccess)) ? (
+              <Button variant="outline" nativeButton={false} render={<Link href="/assets/add" />}>
+                Add
               </Button>
             ) : null}
           </nav>
