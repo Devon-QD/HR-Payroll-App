@@ -53,7 +53,7 @@ describe.skipIf(!process.env.HR_TEST_DATABASE_URL)("what belongs to a register (
 
   it("fills only the gaps that were chosen, once", async () => {
     const before = await read();
-    expect(before.suggestions.map((one) => [one.registerName, one.names])).toEqual([["Stationary", ["Paper", "Stationery"]], ["ICT", ["COPIERS"]], ["Furniture", ["SHREDDERS"]]]);
+    expect(before.suggestions.map((one) => [one.registerName, one.names])).toEqual([["Stationary", ["Paper", "Stationery"]], ["Furniture", ["SHREDDERS"]], ["ICT", ["COPIERS"]]]);
     const keys = before.suggestions.filter((one) => one.registerName !== "Furniture").map((one) => one.key);
     expect((await actions.applyRegisterSuggestions(keys)).ok).toBe(true);
     await actions.applyRegisterSuggestions(keys);
