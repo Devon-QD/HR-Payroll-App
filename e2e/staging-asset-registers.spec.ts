@@ -134,13 +134,13 @@ test("Furniture goes to a department: someone in it sees, adds and nothing else"
   await form.locator('input[name="purchaseCost"]').fill("1234.56");
   await shot(emp, "new-asset");
   await form.getByRole("button", { name: "Submit for review" }).first().click();
-  await emp.waitForURL(/\/assets\/drafts\?submitted=1/, { timeout: 30_000 });
+  await emp.waitForURL(/submitted=1/, { timeout: 30_000 });
   // Not their own to approve.
   const own = emp.getByTestId("draft-row").filter({ hasText: MODEL, visible: true }).first();
   await expect(own).toBeVisible();
   await expect(own.getByRole("button", { name: "Approve and create" })).toHaveCount(0);
 
-  await page.goto("/assets/drafts");
+  await page.goto("/assets/attention?view=entries");
   await page.getByTestId("draft-row").filter({ hasText: MODEL, visible: true }).first().getByRole("button", { name: "Approve and create" }).click();
   await page.waitForURL(/\/assets\/c[a-z0-9]+/, { timeout: 30_000 });
   chair = new URL(page.url()).pathname.split("/")[2];

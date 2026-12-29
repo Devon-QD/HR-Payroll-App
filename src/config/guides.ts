@@ -126,7 +126,7 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
         title: "Ask for something from stock",
         anyOf: ["inventory.request"],
         steps: [
-          "Open Needs attention → Stock requests and choose Ask for stock.",
+          "Open Resources → Needs attention → Stock requests and choose Ask for stock.",
           "Choose what you need and how many, say what it is for, then choose Send the request.",
           "Open the request to see whether it is approved, held for you or given out. You can withdraw it while it waits.",
         ],
@@ -356,7 +356,7 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
         id: "issue-request",
         title: "Issue what someone asked for",
         steps: [
-          "Open Needs attention → Stock requests and choose the request.",
+          "Open Resources → Needs attention → Stock requests and choose the request.",
           "Once it is approved, choose Issue. What is held for it is given out in one movement.",
           "Anything still out of stock stays open. Hold it when it comes in, or choose Close the rest.",
         ],
