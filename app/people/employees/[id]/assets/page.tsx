@@ -16,6 +16,9 @@ import { EmployeeSectionChrome } from "@/src/modules/hr/components/employee-sect
 import { getEmployeeEntityChrome } from "@/src/modules/hr/data/get-employee-entity-chrome";
 import { redirectBoardMemberRecord } from "@/src/modules/hr/data/redirect-board-member-record";
 import { requireEmployeeInSessionOrganization } from "@/src/modules/payroll/data/require-payroll-access";
+import { ResourceHistory } from "@/src/modules/assets/components/resource-history";
+import { getResourceHistory } from "@/src/modules/assets/data/get-resource-history";
+import { getStockAccess } from "@/src/modules/inventory/data/inventory-access";
 import { UsesCard } from "@/src/modules/inventory/components/uses-card";
 
 export const metadata: Metadata = {
@@ -55,9 +58,13 @@ export default async function EmployeeAssetsPage({
   }
 
   // Assign / return controls follow assign grants; actions re-check each asset.
-  const canManage = Boolean((await getAssetAccess())?.can("assign"));
-  const [data, poolAssets] = await Promise.all([
+  const access = await getAssetAccess();
+  const canManage = Boolean(access?.can("assign"));
+  const [data, history, poolAssets] = await Promise.all([
     dataPromise,
+    access
+      ? getStockAccess().then((stock) => getResourceHistory(access.organizationId, { employeeId: id }, { assets: access.where("view"), stock: stock?.within("inventory.view") }))
+      : Promise.resolve(null),
     canManage ? getAvailablePoolAssets(100) : Promise.resolve([]),
   ]);
 
@@ -108,6 +115,7 @@ export default async function EmployeeAssetsPage({
         </div>
       ) : null}
       <UsesCard of={{ employeeId: id }} className="mt-6 max-w-2xl" />
+      {history ? <ResourceHistory events={history.events} more={history.more} empty="Nothing was given to them yet." className="mt-6" /> : null}
     </EmployeeSectionChrome>
   );
 }

@@ -43,7 +43,7 @@ const ALLOWED_UNSCOPED: Record<string, string> = {
     "Loads the asset through the scoped getAssetById first; the extra read is by that asset's id.",
   "src/modules/assets/data/get-employee-assigned-assets.ts":
     "Takes the scope from its caller; only offboarding clearance (people.manage) passes none, to see every open obligation.",
-  "src/modules/assets/data/get-holder-assignment-history.ts": "Requires the scope as a parameter.",
+  "src/modules/assets/data/get-resource-history.ts": "Requires the scope as a parameter, for assets and for stock.",
   "src/modules/assets/data/get-name-groups.ts": "Names only (no records), for Model names, which requires edit on the whole register.",
   "src/modules/assets/actions/tidy-model-names.ts": "Renames across the register; refused unless the person may edit every asset.",
   "src/modules/assets/lib/asset-custody.ts": "In-transaction helper called after the scoped asset check.",

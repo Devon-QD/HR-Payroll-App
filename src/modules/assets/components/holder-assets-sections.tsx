@@ -1,10 +1,7 @@
 import Link from "next/link";
-import { History, Laptop, Undo2 } from "lucide-react";
+import { Laptop, Undo2 } from "lucide-react";
 
-import { DataTable } from "@/src/components/app/collection";
-import { HubEmptyState } from "@/src/components/layout/hub-ui";
 import { RecordSectionHead } from "@/src/components/record/record-shell";
-import { formatDisplayDate } from "@/src/lib/format";
 import { AssetRegisterDirectory } from "@/src/modules/assets/components/asset-register-directory";
 import { AssignFromPoolForm } from "@/src/modules/assets/components/assign-from-pool-form";
 import { HolderReturnAssetsPanel } from "@/src/modules/assets/components/holder-return-assets-panel";
@@ -14,8 +11,9 @@ import {
   getAvailablePoolAssets,
 } from "@/src/modules/assets/data/get-assets";
 import { assetWhereFor } from "@/src/modules/assets/authz/get-asset-access";
-import { getHolderAssignmentHistory } from "@/src/modules/assets/data/get-holder-assignment-history";
-import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
+import { getResourceHistory } from "@/src/modules/assets/data/get-resource-history";
+import { ResourceHistory } from "@/src/modules/assets/components/resource-history";
+import { getStockAccess } from "@/src/modules/inventory/data/inventory-access";
 
 /** Everything the holder asset view needs, loaded together. */
 export async function loadHolderAssets(
@@ -27,7 +25,7 @@ export async function loadHolderAssets(
   const [data, heldAssets, history, poolAssets] = await Promise.all([
     getAssetRegister({ assignedEmployeeId: holderId, pageSize: 200 }),
     getEmployeeAssignedAssets(holderId, organizationId, scope),
-    getHolderAssignmentHistory(organizationId, holderId, scope),
+    getStockAccess().then((stock) => getResourceHistory(organizationId, { employeeId: holderId }, { assets: scope, stock: stock?.within("inventory.view") })),
     canManage ? getAvailablePoolAssets(100) : Promise.resolve([]),
   ]);
   return { data, heldAssets, history, poolAssets };
@@ -35,7 +33,7 @@ export async function loadHolderAssets(
 
 /**
  * One holder's assets: what they hold (assign from the pool), return, and
- * the assignment history. Shared by the Board member record, the employee
+ * the history of what was given to them. Shared by the Board member record, the employee
  * record's Assets tab and the Assets-only holder page, so all three match.
  * Shows no personal details: the frame around it decides what else is seen.
  */
@@ -88,63 +86,7 @@ export function HolderAssetsSections({
             </section>
           ) : null}
 
-          <section className="space-y-3">
-            <RecordSectionHead icon={History} title="Assignment history" />
-            <DataTable
-              caption={`Assignment history for ${holderName}`}
-              rows={history}
-              getRowId={(row) => row.id}
-              rowHref={(row) => `/assets/${row.assetId}`}
-              rowLabel={(row) => `Open asset ${row.assetNumber}`}
-              empty={<HubEmptyState message="No assets assigned yet." />}
-              columns={[
-                {
-                  id: "asset",
-                  header: "Asset",
-                  card: "title",
-                  cell: (row) => (
-                    <>
-                      <span className="block font-medium">{row.assetName}</span>
-                      <span className="font-mono text-xs text-muted-foreground">
-                        {row.assetNumber}
-                      </span>
-                    </>
-                  ),
-                },
-                {
-                  id: "type",
-                  header: "Type",
-                  hideBelow: "sm",
-                  cell: (row) => labelAssetEnum(row.assignmentType),
-                },
-                {
-                  id: "out",
-                  header: "Assigned",
-                  cell: (row) => formatDisplayDate(row.assignedAt.slice(0, 10)),
-                },
-                {
-                  id: "back",
-                  header: "Returned",
-                  cell: (row) =>
-                    row.returnedAt ? (
-                      formatDisplayDate(row.returnedAt.slice(0, 10))
-                    ) : (
-                      <span className="font-medium">Held now</span>
-                    ),
-                },
-                {
-                  id: "condition",
-                  header: "Condition",
-                  hideBelow: "md",
-                  cell: (row) =>
-                    [row.conditionAtIssue, row.conditionAtReturn]
-                      .filter(Boolean)
-                      .map((value) => labelAssetEnum(value!))
-                      .join(" → ") || "—",
-                },
-              ]}
-            />
-          </section>
+          <ResourceHistory events={history.events} more={history.more} empty="Nothing was given to them yet." />
         </div>
   );
 }
