@@ -3,7 +3,7 @@ import { expect, test, type Page } from "playwright/test";
 /** One Counts page and one Setup page on STAGING, with the old addresses still working. */
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
 const PASSWORD = process.env.E2E_PASSWORD ?? "";
-const SHOTS = process.env.E2E_SHOTS ?? "";
+const SHOTS = process.env.E2E_BASELINE_DIR ?? "";
 
 test.skip(!/:3443\b/.test(process.env.PLAYWRIGHT_BASE_URL ?? "") || !ADMIN || !PASSWORD, "staging only");
 test.use({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 1000 } });
