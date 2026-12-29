@@ -165,7 +165,7 @@ function RegisterCard({ register, kinds, onChange, onGive }: { register: Registe
         <div className="min-w-0 flex-1">
           <h2 className="font-semibold text-heading break-words">{register.name}</h2>
           <p className="text-xs text-muted-foreground">
-            {register.assets} {register.assets === 1 ? "asset" : "assets"} · {register.categories} {register.categories === 1 ? "category" : "categories"}
+            {register.assets} {register.assets === 1 ? "asset" : "assets"}
             {register.stockItems > 0 ? ` · ${register.stockItems} stock ${register.stockItems === 1 ? "item" : "items"}` : ""}
           </p>
         </div>
@@ -450,7 +450,7 @@ export function RegisterAccessBoard({ view, kinds }: { view: RegisterAccessView;
         <p className="flex items-start gap-2 rounded-xl border border-warning/40 px-4 py-3 text-sm">
           <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0 text-warning-ink" />
           <span>
-            {view.loose} {view.loose === 1 ? "asset is" : "assets are"} in no register, because {view.loose === 1 ? "its" : "their"} kind has none. Press Change on a register and add the kind to it.
+            {view.loose} {view.loose === 1 ? "asset is" : "assets are"} in no register, because {view.loose === 1 ? "its" : "their"} kind has none. Open the register it belongs to below and add the kind.
           </span>
         </p>
       ) : null}
