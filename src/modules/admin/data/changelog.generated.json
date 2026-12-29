@@ -1,5 +1,44 @@
 [
   {
+    "version": "v0.295.0",
+    "title": "One place to choose who manages what",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**One place to give access.** Assets → Setup → Who manages what is now the only place to give a register to someone. The Members list in Asset setup is gone, with a link in its place.",
+                "children": []
+              },
+              {
+                "text": "**People listed before are shown there.** Anyone who was a member of a register is under \"Listed before\", with \"no access\". Press Give access or Take off. Nobody gets anything until you choose.",
+                "children": []
+              },
+              {
+                "text": "**Manage covers the whole stock job.** Whoever manages a register can now also move and correct its stock, set when to reorder, and approve counts.",
+                "children": []
+              },
+              {
+                "text": "**Asset contacts.** The asset roles on a department are now called contacts, because they only say who to ask. They give no access.",
+                "children": []
+              },
+              {
+                "text": "**Two warnings.** A register with no kinds of asset or stock says that giving it opens nothing. Adding someone whose role already covers everything says you don't need to.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-29",
+    "live": false
+  },
+  {
     "version": "v0.294.0",
     "title": "Cover and starter kits",
     "sections": [
