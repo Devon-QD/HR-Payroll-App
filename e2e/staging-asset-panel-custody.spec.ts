@@ -75,5 +75,6 @@ test("Return or move: move to someone else, then return to stock, staying on the
   const timeline = page.getByTestId("asset-timeline");
   await expect(timeline).toContainText(`Taken back · ${said}`);
   await expect(timeline.getByText(/Back · .* by /).first()).toBeVisible();
-  await expect(page.getByText(placeName.split(" › ").pop()!).first()).toBeVisible();
+  await page.goto(`/assets/${assetId}`);
+  await expect(page.getByTestId("asset-stat-location").filter({ visible: true }).first()).toContainText(placeName.split(" › ").pop()!);
 });
