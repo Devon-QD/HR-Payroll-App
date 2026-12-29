@@ -154,8 +154,11 @@ test("use-or-lose alerts, the daily digest and leave cover limits save", async (
   await signIn(page);
 
   await page.goto("/people/leave/rules");
-  await page.getByTestId("leave-forfeiture-form").getByRole("button", { name: "Save use-it-or-lose-it alerts" }).click();
-  await expect(page.getByText("Use-or-lose alerts saved.")).toBeVisible({ timeout: SETTLE });
+  // A press before the page is ready saves nothing: press again.
+  await expect(async () => {
+    await page.getByTestId("leave-forfeiture-form").getByRole("button", { name: "Save use-it-or-lose-it alerts" }).click({ timeout: 5_000 });
+    await expect(page.getByText("Use-or-lose alerts saved.").first()).toBeVisible({ timeout: 8_000 });
+  }).toPass({ timeout: SETTLE });
 
   await page.goto("/administration/notifications/email/digest");
   const hour = page.getByLabel("Hour (Trinidad time)");

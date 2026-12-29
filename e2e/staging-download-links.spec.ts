@@ -92,7 +92,15 @@ test("the Assets export still downloads, once", async ({ page }) => {
     if (new URL(request.url()).pathname === "/assets/export") requests += 1;
   });
   const download = page.waitForEvent("download");
-  await page.locator('main a[href^="/assets/export"]').filter({ visible: true }).first().click();
+  // The download is in the menu beside Add. Opening the menu must not start it.
+  const link = page.locator('a[href^="/assets/export"]').filter({ visible: true }).first();
+  await expect(async () => {
+    if (!(await link.isVisible())) await page.getByRole("button", { name: "More for items" }).filter({ visible: true }).click();
+    await expect(link).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
+  await page.waitForTimeout(500);
+  expect(requests).toBe(0);
+  await link.click();
   expect((await download).suggestedFilename()).toMatch(/\.(csv|xlsx)$/);
   expect(requests).toBe(1);
   await expect(page).toHaveURL(/\/assets$/);
