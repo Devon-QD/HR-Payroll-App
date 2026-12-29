@@ -65,7 +65,10 @@ test.describe("administrator", () => {
     const html = page.locator("html");
     const pick = async (scheme: "light" | "dark" | "system") => {
       await page.getByTestId("profile-badge").filter({ visible: true }).first().click();
+      // It shows at once and is saved in the background: a reload before that would lose it.
+      const saved = page.waitForResponse((response) => response.request().method() === "POST" && Boolean(response.request().headers()["next-action"]));
       await page.getByTestId(`color-scheme-${scheme}`).click();
+      await saved;
       await page.keyboard.press("Escape");
     };
     await pick("dark");
