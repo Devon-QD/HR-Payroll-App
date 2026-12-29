@@ -86,6 +86,8 @@ export async function mergeItems(input: {
         await tx.inventoryItemSupplier.update({ where: { id: link.id }, data: { itemId: target.id, isPreferred: link.isPreferred && !targetHasPreferred } });
       }
 
+      // What is on order for the duplicate arrives as the kept item, when both are counted the same way.
+      if (dup.baseUnitId === target.baseUnitId) await tx.registryRequisitionLine.updateMany({ where: { inventoryItemId: dup.id }, data: { inventoryItemId: target.id } });
       await tx.inventoryItem.update({ where: { id: dup.id }, data: { status: "ARCHIVED", archivedAt: new Date(), mergedIntoId: target.id } });
       const moved = stock.reduce((sum, b) => sum + (toMilli(b.onHand) ?? 0), 0);
       for (const [entityId, description] of [

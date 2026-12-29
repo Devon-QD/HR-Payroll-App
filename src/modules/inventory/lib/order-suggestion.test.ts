@@ -63,3 +63,18 @@ describe("how much to order", () => {
     expect(statusWithAdvice("critical", levels({ reorderAt: 5 }), advice)).toBe("critical");
   });
 });
+
+describe("what is already ordered", () => {
+  const levels = { earlyWarnAt: null, reorderAt: 5, criticalAt: null, minLevel: null, maxLevel: 20, reorderQuantity: null, alertsOn: true };
+  const facts = { months: [], issues: 0, since: null, leadTimeDays: null, selfServe: false, lastCounted: null };
+  const unit = { name: "Each", plural: null };
+  it("suggests nothing more when enough is coming", () => {
+    const advice = orderAdvice({ available: 2, coming: 18, levels, facts, unit, today: "2026-12-29" });
+    expect(advice).toMatchObject({ amount: null, onTheWay: true });
+  });
+  it("takes a small order off the amount", () => {
+    const advice = orderAdvice({ available: 2, coming: 2, levels, facts, unit, today: "2026-12-29" });
+    expect(advice).toMatchObject({ amount: 16, onTheWay: false });
+    expect(advice!.why.join(" ")).toContain("already ordered");
+  });
+});

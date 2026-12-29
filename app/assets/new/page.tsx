@@ -1,3 +1,4 @@
+import { getEquipmentLine } from "@/src/modules/inventory/data/get-on-order";
 import { listSupplierNames } from "@/src/modules/inventory/services/supplier-link";
 import type { Metadata } from "next";
 import { getModelNameOptions } from "@/src/modules/assets/data/get-model-names";
@@ -29,7 +30,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 /** The assets team and register managers enter new assets as drafts; a second person approves. */
-export default async function NewAssetPage({ searchParams }: { searchParams: Promise<{ draft?: string; like?: string; register?: string }> }) {
+export default async function NewAssetPage({ searchParams }: { searchParams: Promise<{ draft?: string; like?: string; register?: string; order?: string }> }) {
   const [enabled, access, organizationId, params] = await Promise.all([
     isFeatureEnabled("assets"),
     getAssetAccess(),
@@ -58,6 +59,8 @@ export default async function NewAssetPage({ searchParams }: { searchParams: Pro
   // "Add another of this model": the shared details of the machine named, scoped to what this person may see.
   const like = !draft && params.like ? await getModelTemplate(access, params.like) : null;
 
+  const order = !draft && !like && anyRegister && organizationId ? await getEquipmentLine(organizationId, params.order) : null;
+
   // Opened from a register: its own categories. A returned or copied asset keeps every choice.
   const own = !draft && !like && params.register ? usable.filter((category) => category.groupId === params.register) : [];
   const categories = own.length > 0 ? own : usable;
@@ -82,14 +85,20 @@ export default async function NewAssetPage({ searchParams }: { searchParams: Pro
         draftId={draft?.id}
         supplierNames={supplierNames}
         modelNames={modelNames}
+        orderLineId={order?.id}
         notice={
-          like ? (
+          order ? (
+            <p className="rounded-xl border border-border bg-muted/40 px-4 py-2.5 text-sm text-muted-foreground" data-testid="order-line-note">
+              From order <span className="font-medium text-foreground">{order.reference}</span>: {order.name}. This enters one of them.
+            </p>
+          ) : like ? (
             <p className="rounded-xl border border-border bg-muted/40 px-4 py-2.5 text-sm text-muted-foreground" data-testid="asset-like-note">
               Filled in from another <span className="font-medium text-foreground">{like.label}</span>. Add this one&apos;s serial number, and where it goes or who gets it.
             </p>
           ) : null
         }
       />
+      {order ? <DraftPrefill formTestId="asset-form" payload={order.payload} /> : null}
       {draft ? <DraftPrefill formTestId="asset-form" payload={draft.payload} /> : null}
       {like ? <DraftPrefill formTestId="asset-form" payload={like.payload} /> : null}
     </>

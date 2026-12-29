@@ -374,6 +374,7 @@ export const ACTIVITY_KIND_LABELS: Record<string, string> = {
   REQUISITION_REJECTED: "Rejected",
   REQUISITION_RETURNED: "Returned for changes",
   REQUISITION_CANCELLED: "Requisition cancelled",
+  REQUISITION_RECEIVED: "Delivery",
   EXPENDITURE_RECORDED: "Spending recorded",
   EXPENDITURE_REMOVED: "Spending entry removed",
   ATTACHMENT_ADDED: "Document attached",

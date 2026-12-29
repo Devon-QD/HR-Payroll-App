@@ -18,6 +18,7 @@ const row = (stock: "out" | "critical" | "reorder" | "early" | "ok", available: 
 describe("stockAlertOf", () => {
   it("does not alert for stock that is only low for how fast it is used", () => {
     expect(stockAlertOf(row("reorder", 3, { levels: null, lowByUse: true }))).toBeNull();
+    expect(stockAlertOf(row("reorder", 3, { onTheWay: true }))).toBeNull();
     // A reorder point typed for one store still alerts.
     expect(stockAlertOf(row("reorder", 3, { levels: null }))).not.toBeNull();
   });

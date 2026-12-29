@@ -1594,6 +1594,13 @@ export type InventorySequence = Prisma.InventorySequenceModel
  */
 export type InventoryStocktake = Prisma.InventoryStocktakeModel
 /**
+ * Model InventoryOrderReceipt
+ * What arrived against one line of a requisition: supplies as a stock receipt,
+ * equipment as an entry waiting for a second person. A reversed receipt or a
+ * discarded entry no longer counts.
+ */
+export type InventoryOrderReceipt = Prisma.InventoryOrderReceiptModel
+/**
  * Model InventoryStocktakeLine
  * 
  */

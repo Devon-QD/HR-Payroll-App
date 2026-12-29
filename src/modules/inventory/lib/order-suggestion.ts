@@ -26,6 +26,8 @@ export type OrderAdvice = {
   why: string[];
   /** Asks for a quick count first. */
   countFirst: boolean;
+  /** Low, but what is already ordered is enough. */
+  onTheWay: boolean;
 };
 
 /** Enough for this long once it arrives. */
@@ -65,14 +67,20 @@ export function unusualMonth(facts: UseFacts, today: string): { month: string; q
   return top.quantity >= 5 && top.quantity > usual * 2 ? { ...top, usual } : null;
 }
 
-export function orderAdvice(input: { available: number; levels: Levels | null; facts: UseFacts; unit: Unit; today: string }): OrderAdvice | null {
-  const { available, levels, facts, unit, today } = input;
+/** `coming` is what is ordered and not here yet, approved or waiting for approval. */
+export function orderAdvice(input: { available: number; coming?: number; levels: Levels | null; facts: UseFacts; unit: Unit; today: string }): OrderAdvice | null {
+  const { available, coming = 0, levels, facts, unit, today } = input;
   const q = (n: number) => quantityLabel(n, unit);
   const perDay = dailyUse(facts, today);
   const lead = facts.leadTimeDays ?? LEAD_DAYS_ASSUMED;
   const typed = levels?.reorderAt ?? null;
-  const due = typed !== null ? available <= typed : available <= 0 || (perDay !== null && available <= perDay * (lead + SPARE_DAYS));
-  if (!due) return null;
+  const due = (stock: number) => (typed !== null ? stock <= typed : stock <= 0 || (perDay !== null && stock <= perDay * (lead + SPARE_DAYS)));
+  if (!due(available)) return null;
+  const withComing = available + coming;
+  if (coming > 0 && !due(withComing)) {
+    return { amount: null, from: "use", countFirst: false, onTheWay: true, why: [`${q(coming)} already ordered. That is enough for now.`] };
+  }
+  const ordered = coming > 0 ? [`${q(coming)} already ordered, so that is taken off.`] : [];
 
   const countFirst = facts.selfServe && (facts.lastCounted === null || daysBetween(facts.lastCounted, today) > COUNT_OLD_DAYS);
   const count = countFirst
@@ -80,29 +88,32 @@ export function orderAdvice(input: { available: number; levels: Levels | null; f
     : [];
   const left = available <= 0 ? "none left" : `${q(available)} left`;
 
-  const set = suggestedOrder(available, levels);
+  const set = suggestedOrder(withComing, levels);
   if (set !== null) {
-    const full = levels?.maxLevel != null && levels.maxLevel > available;
+    const full = levels?.maxLevel != null && levels.maxLevel > withComing;
     return {
       amount: set,
       from: "levels",
       countFirst,
-      why: [full ? `Your levels fill it up to ${q(levels!.maxLevel!)}, with ${left}.` : `Your levels order ${q(set)} each time.`, ...(perDay ? [`About ${show(perDay * 30.4)} a month is used.`] : []), ...count],
+      onTheWay: false,
+      why: [full ? `Your levels fill it up to ${q(levels!.maxLevel!)}, with ${left}.` : `Your levels order ${q(set)} each time.`, ...(perDay ? [`About ${show(perDay * 30.4)} a month is used.`] : []), ...ordered, ...count],
     };
   }
-  if (perDay === null) return { amount: null, from: "use", countFirst, why: ["There is not enough history yet to work out an amount.", ...count] };
+  if (perDay === null) return { amount: null, from: "use", countFirst, onTheWay: false, why: ["There is not enough history yet to work out an amount.", ...ordered, ...count] };
 
-  const amount = Math.max(1, Math.ceil(perDay * (lead + COVER_DAYS) - Math.max(0, available)));
+  const amount = Math.max(1, Math.ceil(perDay * (lead + COVER_DAYS) - Math.max(0, withComing)));
   const odd = unusualMonth(facts, today);
   return {
     amount,
     from: "use",
     countFirst,
+    onTheWay: false,
     why: [
       `About ${show(perDay * 30.4)} a month is used, with ${left}.`,
       facts.leadTimeDays === null ? `No delivery time is recorded, so ${LEAD_DAYS_ASSUMED} days is used.` : `Delivery takes about ${plural(facts.leadTimeDays, "day")}.`,
       `${q(amount)} is enough until about ${Math.round(COVER_DAYS / 30)} months after it arrives.`,
       ...(odd ? [`${monthName(odd.month)} was unusual: ${show(odd.quantity)}, against about ${show(odd.usual)} in other months. It is counted, so order less if it won't happen again.`] : []),
+      ...ordered,
       ...count,
     ],
   };
@@ -110,5 +121,5 @@ export function orderAdvice(input: { available: number; levels: Levels | null; f
 
 /** Without a typed reorder point, stock that use says is running out counts as "Reorder" too. */
 export function statusWithAdvice(status: StockStatus, levels: Levels | null, advice: OrderAdvice | null): StockStatus {
-  return advice && (levels?.reorderAt ?? null) === null && (status === "untracked" || status === "ok" || status === "early") ? "reorder" : status;
+  return advice && !advice.onTheWay && (levels?.reorderAt ?? null) === null && (status === "untracked" || status === "ok" || status === "early") ? "reorder" : status;
 }

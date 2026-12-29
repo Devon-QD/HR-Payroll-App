@@ -31,6 +31,7 @@ import { getFitOptions, listItemFits } from "@/src/modules/inventory/data/get-fi
 import { requireStockPage } from "@/src/modules/inventory/data/inventory-access";
 import { getItemDetail, getItemHistory, listMergeCandidates, listSuppliers, listUnits } from "@/src/modules/inventory/data/get-inventory";
 import { quantityLabel, STOCK_STATUS_LABELS } from "@/src/modules/inventory/lib/levels";
+import { OnOrderNote } from "@/src/modules/inventory/components/on-order-note";
 import { OrderWhy } from "@/src/modules/inventory/components/order-why";
 
 export const metadata: Metadata = { title: "Inventory item" };
@@ -208,6 +209,7 @@ export default async function InventoryItemPage({ params }: { params: Promise<{ 
             {detail.suggested ? (
               <p className="mb-3 rounded-lg bg-warning-bg px-3 py-2 text-sm text-warning-ink">Time to reorder: about {quantityLabel(detail.suggested, unit)}.</p>
             ) : null}
+            <OnOrderNote onOrder={detail.onOrder} unit={unit} className="mb-3" />
             <OrderWhy advice={detail.advice} open className="mb-3" />
             {canLevels ? (
               <details>

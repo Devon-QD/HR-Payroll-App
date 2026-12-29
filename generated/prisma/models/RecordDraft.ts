@@ -269,6 +269,7 @@ export type RecordDraftWhereInput = {
   batchName?: Prisma.StringNullableFilter<"RecordDraft"> | string | null
   createdAt?: Prisma.DateTimeFilter<"RecordDraft"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"RecordDraft"> | Date | string
+  orderReceipts?: Prisma.InventoryOrderReceiptListRelationFilter
 }
 
 export type RecordDraftOrderByWithRelationInput = {
@@ -288,6 +289,7 @@ export type RecordDraftOrderByWithRelationInput = {
   batchName?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  orderReceipts?: Prisma.InventoryOrderReceiptOrderByRelationAggregateInput
 }
 
 export type RecordDraftWhereUniqueInput = Prisma.AtLeast<{
@@ -310,6 +312,7 @@ export type RecordDraftWhereUniqueInput = Prisma.AtLeast<{
   batchName?: Prisma.StringNullableFilter<"RecordDraft"> | string | null
   createdAt?: Prisma.DateTimeFilter<"RecordDraft"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"RecordDraft"> | Date | string
+  orderReceipts?: Prisma.InventoryOrderReceiptListRelationFilter
 }, "id">
 
 export type RecordDraftOrderByWithAggregationInput = {
@@ -373,6 +376,7 @@ export type RecordDraftCreateInput = {
   batchName?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  orderReceipts?: Prisma.InventoryOrderReceiptCreateNestedManyWithoutDraftInput
 }
 
 export type RecordDraftUncheckedCreateInput = {
@@ -392,6 +396,7 @@ export type RecordDraftUncheckedCreateInput = {
   batchName?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  orderReceipts?: Prisma.InventoryOrderReceiptUncheckedCreateNestedManyWithoutDraftInput
 }
 
 export type RecordDraftUpdateInput = {
@@ -411,6 +416,7 @@ export type RecordDraftUpdateInput = {
   batchName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  orderReceipts?: Prisma.InventoryOrderReceiptUpdateManyWithoutDraftNestedInput
 }
 
 export type RecordDraftUncheckedUpdateInput = {
@@ -430,6 +436,7 @@ export type RecordDraftUncheckedUpdateInput = {
   batchName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  orderReceipts?: Prisma.InventoryOrderReceiptUncheckedUpdateManyWithoutDraftNestedInput
 }
 
 export type RecordDraftCreateManyInput = {
@@ -544,6 +551,11 @@ export type RecordDraftMinOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
 }
 
+export type RecordDraftNullableScalarRelationFilter = {
+  is?: Prisma.RecordDraftWhereInput | null
+  isNot?: Prisma.RecordDraftWhereInput | null
+}
+
 export type EnumRecordDraftKindFieldUpdateOperationsInput = {
   set?: $Enums.RecordDraftKind
 }
@@ -552,6 +564,143 @@ export type EnumRecordDraftStatusFieldUpdateOperationsInput = {
   set?: $Enums.RecordDraftStatus
 }
 
+export type RecordDraftCreateNestedOneWithoutOrderReceiptsInput = {
+  create?: Prisma.XOR<Prisma.RecordDraftCreateWithoutOrderReceiptsInput, Prisma.RecordDraftUncheckedCreateWithoutOrderReceiptsInput>
+  connectOrCreate?: Prisma.RecordDraftCreateOrConnectWithoutOrderReceiptsInput
+  connect?: Prisma.RecordDraftWhereUniqueInput
+}
+
+export type RecordDraftUpdateOneWithoutOrderReceiptsNestedInput = {
+  create?: Prisma.XOR<Prisma.RecordDraftCreateWithoutOrderReceiptsInput, Prisma.RecordDraftUncheckedCreateWithoutOrderReceiptsInput>
+  connectOrCreate?: Prisma.RecordDraftCreateOrConnectWithoutOrderReceiptsInput
+  upsert?: Prisma.RecordDraftUpsertWithoutOrderReceiptsInput
+  disconnect?: Prisma.RecordDraftWhereInput | boolean
+  delete?: Prisma.RecordDraftWhereInput | boolean
+  connect?: Prisma.RecordDraftWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.RecordDraftUpdateToOneWithWhereWithoutOrderReceiptsInput, Prisma.RecordDraftUpdateWithoutOrderReceiptsInput>, Prisma.RecordDraftUncheckedUpdateWithoutOrderReceiptsInput>
+}
+
+export type RecordDraftCreateWithoutOrderReceiptsInput = {
+  id?: string
+  organizationId: string
+  kind: $Enums.RecordDraftKind
+  status?: $Enums.RecordDraftStatus
+  title: string
+  payload: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdByUserId: string
+  submittedAt?: Date | string
+  reviewedByUserId?: string | null
+  decidedAt?: Date | string | null
+  returnNote?: string | null
+  resultId?: string | null
+  batchId?: string | null
+  batchName?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type RecordDraftUncheckedCreateWithoutOrderReceiptsInput = {
+  id?: string
+  organizationId: string
+  kind: $Enums.RecordDraftKind
+  status?: $Enums.RecordDraftStatus
+  title: string
+  payload: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdByUserId: string
+  submittedAt?: Date | string
+  reviewedByUserId?: string | null
+  decidedAt?: Date | string | null
+  returnNote?: string | null
+  resultId?: string | null
+  batchId?: string | null
+  batchName?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type RecordDraftCreateOrConnectWithoutOrderReceiptsInput = {
+  where: Prisma.RecordDraftWhereUniqueInput
+  create: Prisma.XOR<Prisma.RecordDraftCreateWithoutOrderReceiptsInput, Prisma.RecordDraftUncheckedCreateWithoutOrderReceiptsInput>
+}
+
+export type RecordDraftUpsertWithoutOrderReceiptsInput = {
+  update: Prisma.XOR<Prisma.RecordDraftUpdateWithoutOrderReceiptsInput, Prisma.RecordDraftUncheckedUpdateWithoutOrderReceiptsInput>
+  create: Prisma.XOR<Prisma.RecordDraftCreateWithoutOrderReceiptsInput, Prisma.RecordDraftUncheckedCreateWithoutOrderReceiptsInput>
+  where?: Prisma.RecordDraftWhereInput
+}
+
+export type RecordDraftUpdateToOneWithWhereWithoutOrderReceiptsInput = {
+  where?: Prisma.RecordDraftWhereInput
+  data: Prisma.XOR<Prisma.RecordDraftUpdateWithoutOrderReceiptsInput, Prisma.RecordDraftUncheckedUpdateWithoutOrderReceiptsInput>
+}
+
+export type RecordDraftUpdateWithoutOrderReceiptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumRecordDraftKindFieldUpdateOperationsInput | $Enums.RecordDraftKind
+  status?: Prisma.EnumRecordDraftStatusFieldUpdateOperationsInput | $Enums.RecordDraftStatus
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  payload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reviewedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resultId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batchName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type RecordDraftUncheckedUpdateWithoutOrderReceiptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumRecordDraftKindFieldUpdateOperationsInput | $Enums.RecordDraftKind
+  status?: Prisma.EnumRecordDraftStatusFieldUpdateOperationsInput | $Enums.RecordDraftStatus
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  payload?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reviewedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resultId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batchName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+
+/**
+ * Count Type RecordDraftCountOutputType
+ */
+
+export type RecordDraftCountOutputType = {
+  orderReceipts: number
+}
+
+export type RecordDraftCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  orderReceipts?: boolean | RecordDraftCountOutputTypeCountOrderReceiptsArgs
+}
+
+/**
+ * RecordDraftCountOutputType without action
+ */
+export type RecordDraftCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RecordDraftCountOutputType
+   */
+  select?: Prisma.RecordDraftCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * RecordDraftCountOutputType without action
+ */
+export type RecordDraftCountOutputTypeCountOrderReceiptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InventoryOrderReceiptWhereInput
+}
 
 
 export type RecordDraftSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -571,6 +720,8 @@ export type RecordDraftSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   batchName?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  orderReceipts?: boolean | Prisma.RecordDraft$orderReceiptsArgs<ExtArgs>
+  _count?: boolean | Prisma.RecordDraftCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["recordDraft"]>
 
 export type RecordDraftSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -631,10 +782,18 @@ export type RecordDraftSelectScalar = {
 }
 
 export type RecordDraftOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "kind" | "status" | "title" | "payload" | "createdByUserId" | "submittedAt" | "reviewedByUserId" | "decidedAt" | "returnNote" | "resultId" | "batchId" | "batchName" | "createdAt" | "updatedAt", ExtArgs["result"]["recordDraft"]>
+export type RecordDraftInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  orderReceipts?: boolean | Prisma.RecordDraft$orderReceiptsArgs<ExtArgs>
+  _count?: boolean | Prisma.RecordDraftCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type RecordDraftIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type RecordDraftIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
 
 export type $RecordDraftPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "RecordDraft"
-  objects: {}
+  objects: {
+    orderReceipts: Prisma.$InventoryOrderReceiptPayload<ExtArgs>[]
+  }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     organizationId: string
@@ -1049,6 +1208,7 @@ readonly fields: RecordDraftFieldRefs;
  */
 export interface Prisma__RecordDraftClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  orderReceipts<T extends Prisma.RecordDraft$orderReceiptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RecordDraft$orderReceiptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryOrderReceiptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1111,6 +1271,10 @@ export type RecordDraftFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.I
    */
   omit?: Prisma.RecordDraftOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RecordDraftInclude<ExtArgs> | null
+  /**
    * Filter, which RecordDraft to fetch.
    */
   where: Prisma.RecordDraftWhereUniqueInput
@@ -1129,6 +1293,10 @@ export type RecordDraftFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Exten
    */
   omit?: Prisma.RecordDraftOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RecordDraftInclude<ExtArgs> | null
+  /**
    * Filter, which RecordDraft to fetch.
    */
   where: Prisma.RecordDraftWhereUniqueInput
@@ -1146,6 +1314,10 @@ export type RecordDraftFindFirstArgs<ExtArgs extends runtime.Types.Extensions.In
    * Omit specific fields from the RecordDraft
    */
   omit?: Prisma.RecordDraftOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RecordDraftInclude<ExtArgs> | null
   /**
    * Filter, which RecordDraft to fetch.
    */
@@ -1195,6 +1367,10 @@ export type RecordDraftFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Extens
    */
   omit?: Prisma.RecordDraftOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RecordDraftInclude<ExtArgs> | null
+  /**
    * Filter, which RecordDraft to fetch.
    */
   where?: Prisma.RecordDraftWhereInput
@@ -1242,6 +1418,10 @@ export type RecordDraftFindManyArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Omit specific fields from the RecordDraft
    */
   omit?: Prisma.RecordDraftOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RecordDraftInclude<ExtArgs> | null
   /**
    * Filter, which RecordDrafts to fetch.
    */
@@ -1291,6 +1471,10 @@ export type RecordDraftCreateArgs<ExtArgs extends runtime.Types.Extensions.Inter
    */
   omit?: Prisma.RecordDraftOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RecordDraftInclude<ExtArgs> | null
+  /**
    * The data needed to create a RecordDraft.
    */
   data: Prisma.XOR<Prisma.RecordDraftCreateInput, Prisma.RecordDraftUncheckedCreateInput>
@@ -1338,6 +1522,10 @@ export type RecordDraftUpdateArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Omit specific fields from the RecordDraft
    */
   omit?: Prisma.RecordDraftOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RecordDraftInclude<ExtArgs> | null
   /**
    * The data needed to update a RecordDraft.
    */
@@ -1405,6 +1593,10 @@ export type RecordDraftUpsertArgs<ExtArgs extends runtime.Types.Extensions.Inter
    */
   omit?: Prisma.RecordDraftOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RecordDraftInclude<ExtArgs> | null
+  /**
    * The filter to search for the RecordDraft to update in case it exists.
    */
   where: Prisma.RecordDraftWhereUniqueInput
@@ -1431,6 +1623,10 @@ export type RecordDraftDeleteArgs<ExtArgs extends runtime.Types.Extensions.Inter
    */
   omit?: Prisma.RecordDraftOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RecordDraftInclude<ExtArgs> | null
+  /**
    * Filter which RecordDraft to delete.
    */
   where: Prisma.RecordDraftWhereUniqueInput
@@ -1451,6 +1647,30 @@ export type RecordDraftDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.I
 }
 
 /**
+ * RecordDraft.orderReceipts
+ */
+export type RecordDraft$orderReceiptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InventoryOrderReceipt
+   */
+  select?: Prisma.InventoryOrderReceiptSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InventoryOrderReceipt
+   */
+  omit?: Prisma.InventoryOrderReceiptOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InventoryOrderReceiptInclude<ExtArgs> | null
+  where?: Prisma.InventoryOrderReceiptWhereInput
+  orderBy?: Prisma.InventoryOrderReceiptOrderByWithRelationInput | Prisma.InventoryOrderReceiptOrderByWithRelationInput[]
+  cursor?: Prisma.InventoryOrderReceiptWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InventoryOrderReceiptScalarFieldEnum | Prisma.InventoryOrderReceiptScalarFieldEnum[]
+}
+
+/**
  * RecordDraft without action
  */
 export type RecordDraftDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1462,4 +1682,8 @@ export type RecordDraftDefaultArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Omit specific fields from the RecordDraft
    */
   omit?: Prisma.RecordDraftOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RecordDraftInclude<ExtArgs> | null
 }

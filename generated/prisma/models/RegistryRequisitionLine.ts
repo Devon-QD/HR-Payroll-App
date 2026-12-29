@@ -49,6 +49,10 @@ export type RegistryRequisitionLineMinAggregateOutputType = {
   unit: string | null
   unitPrice: runtime.Decimal | null
   amount: runtime.Decimal | null
+  inventoryItemId: string | null
+  isEquipment: boolean | null
+  closedAt: Date | null
+  closedByUserId: string | null
 }
 
 export type RegistryRequisitionLineMaxAggregateOutputType = {
@@ -60,6 +64,10 @@ export type RegistryRequisitionLineMaxAggregateOutputType = {
   unit: string | null
   unitPrice: runtime.Decimal | null
   amount: runtime.Decimal | null
+  inventoryItemId: string | null
+  isEquipment: boolean | null
+  closedAt: Date | null
+  closedByUserId: string | null
 }
 
 export type RegistryRequisitionLineCountAggregateOutputType = {
@@ -71,6 +79,10 @@ export type RegistryRequisitionLineCountAggregateOutputType = {
   unit: number
   unitPrice: number
   amount: number
+  inventoryItemId: number
+  isEquipment: number
+  closedAt: number
+  closedByUserId: number
   _all: number
 }
 
@@ -98,6 +110,10 @@ export type RegistryRequisitionLineMinAggregateInputType = {
   unit?: true
   unitPrice?: true
   amount?: true
+  inventoryItemId?: true
+  isEquipment?: true
+  closedAt?: true
+  closedByUserId?: true
 }
 
 export type RegistryRequisitionLineMaxAggregateInputType = {
@@ -109,6 +125,10 @@ export type RegistryRequisitionLineMaxAggregateInputType = {
   unit?: true
   unitPrice?: true
   amount?: true
+  inventoryItemId?: true
+  isEquipment?: true
+  closedAt?: true
+  closedByUserId?: true
 }
 
 export type RegistryRequisitionLineCountAggregateInputType = {
@@ -120,6 +140,10 @@ export type RegistryRequisitionLineCountAggregateInputType = {
   unit?: true
   unitPrice?: true
   amount?: true
+  inventoryItemId?: true
+  isEquipment?: true
+  closedAt?: true
+  closedByUserId?: true
   _all?: true
 }
 
@@ -218,6 +242,10 @@ export type RegistryRequisitionLineGroupByOutputType = {
   unit: string | null
   unitPrice: runtime.Decimal
   amount: runtime.Decimal
+  inventoryItemId: string | null
+  isEquipment: boolean
+  closedAt: Date | null
+  closedByUserId: string | null
   _count: RegistryRequisitionLineCountAggregateOutputType | null
   _avg: RegistryRequisitionLineAvgAggregateOutputType | null
   _sum: RegistryRequisitionLineSumAggregateOutputType | null
@@ -252,7 +280,13 @@ export type RegistryRequisitionLineWhereInput = {
   unit?: Prisma.StringNullableFilter<"RegistryRequisitionLine"> | string | null
   unitPrice?: Prisma.DecimalFilter<"RegistryRequisitionLine"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   amount?: Prisma.DecimalFilter<"RegistryRequisitionLine"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  inventoryItemId?: Prisma.StringNullableFilter<"RegistryRequisitionLine"> | string | null
+  isEquipment?: Prisma.BoolFilter<"RegistryRequisitionLine"> | boolean
+  closedAt?: Prisma.DateTimeNullableFilter<"RegistryRequisitionLine"> | Date | string | null
+  closedByUserId?: Prisma.StringNullableFilter<"RegistryRequisitionLine"> | string | null
   requisition?: Prisma.XOR<Prisma.RegistryRequisitionScalarRelationFilter, Prisma.RegistryRequisitionWhereInput>
+  inventoryItem?: Prisma.XOR<Prisma.InventoryItemNullableScalarRelationFilter, Prisma.InventoryItemWhereInput> | null
+  receipts?: Prisma.InventoryOrderReceiptListRelationFilter
 }
 
 export type RegistryRequisitionLineOrderByWithRelationInput = {
@@ -264,7 +298,13 @@ export type RegistryRequisitionLineOrderByWithRelationInput = {
   unit?: Prisma.SortOrderInput | Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  inventoryItemId?: Prisma.SortOrderInput | Prisma.SortOrder
+  isEquipment?: Prisma.SortOrder
+  closedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  closedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   requisition?: Prisma.RegistryRequisitionOrderByWithRelationInput
+  inventoryItem?: Prisma.InventoryItemOrderByWithRelationInput
+  receipts?: Prisma.InventoryOrderReceiptOrderByRelationAggregateInput
 }
 
 export type RegistryRequisitionLineWhereUniqueInput = Prisma.AtLeast<{
@@ -280,7 +320,13 @@ export type RegistryRequisitionLineWhereUniqueInput = Prisma.AtLeast<{
   unit?: Prisma.StringNullableFilter<"RegistryRequisitionLine"> | string | null
   unitPrice?: Prisma.DecimalFilter<"RegistryRequisitionLine"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   amount?: Prisma.DecimalFilter<"RegistryRequisitionLine"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  inventoryItemId?: Prisma.StringNullableFilter<"RegistryRequisitionLine"> | string | null
+  isEquipment?: Prisma.BoolFilter<"RegistryRequisitionLine"> | boolean
+  closedAt?: Prisma.DateTimeNullableFilter<"RegistryRequisitionLine"> | Date | string | null
+  closedByUserId?: Prisma.StringNullableFilter<"RegistryRequisitionLine"> | string | null
   requisition?: Prisma.XOR<Prisma.RegistryRequisitionScalarRelationFilter, Prisma.RegistryRequisitionWhereInput>
+  inventoryItem?: Prisma.XOR<Prisma.InventoryItemNullableScalarRelationFilter, Prisma.InventoryItemWhereInput> | null
+  receipts?: Prisma.InventoryOrderReceiptListRelationFilter
 }, "id" | "recordId_lineNo">
 
 export type RegistryRequisitionLineOrderByWithAggregationInput = {
@@ -292,6 +338,10 @@ export type RegistryRequisitionLineOrderByWithAggregationInput = {
   unit?: Prisma.SortOrderInput | Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  inventoryItemId?: Prisma.SortOrderInput | Prisma.SortOrder
+  isEquipment?: Prisma.SortOrder
+  closedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  closedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.RegistryRequisitionLineCountOrderByAggregateInput
   _avg?: Prisma.RegistryRequisitionLineAvgOrderByAggregateInput
   _max?: Prisma.RegistryRequisitionLineMaxOrderByAggregateInput
@@ -311,6 +361,10 @@ export type RegistryRequisitionLineScalarWhereWithAggregatesInput = {
   unit?: Prisma.StringNullableWithAggregatesFilter<"RegistryRequisitionLine"> | string | null
   unitPrice?: Prisma.DecimalWithAggregatesFilter<"RegistryRequisitionLine"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   amount?: Prisma.DecimalWithAggregatesFilter<"RegistryRequisitionLine"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  inventoryItemId?: Prisma.StringNullableWithAggregatesFilter<"RegistryRequisitionLine"> | string | null
+  isEquipment?: Prisma.BoolWithAggregatesFilter<"RegistryRequisitionLine"> | boolean
+  closedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"RegistryRequisitionLine"> | Date | string | null
+  closedByUserId?: Prisma.StringNullableWithAggregatesFilter<"RegistryRequisitionLine"> | string | null
 }
 
 export type RegistryRequisitionLineCreateInput = {
@@ -321,7 +375,12 @@ export type RegistryRequisitionLineCreateInput = {
   unit?: string | null
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  isEquipment?: boolean
+  closedAt?: Date | string | null
+  closedByUserId?: string | null
   requisition: Prisma.RegistryRequisitionCreateNestedOneWithoutLinesInput
+  inventoryItem?: Prisma.InventoryItemCreateNestedOneWithoutOrderLinesInput
+  receipts?: Prisma.InventoryOrderReceiptCreateNestedManyWithoutLineInput
 }
 
 export type RegistryRequisitionLineUncheckedCreateInput = {
@@ -333,6 +392,11 @@ export type RegistryRequisitionLineUncheckedCreateInput = {
   unit?: string | null
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  inventoryItemId?: string | null
+  isEquipment?: boolean
+  closedAt?: Date | string | null
+  closedByUserId?: string | null
+  receipts?: Prisma.InventoryOrderReceiptUncheckedCreateNestedManyWithoutLineInput
 }
 
 export type RegistryRequisitionLineUpdateInput = {
@@ -343,7 +407,12 @@ export type RegistryRequisitionLineUpdateInput = {
   unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  isEquipment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   requisition?: Prisma.RegistryRequisitionUpdateOneRequiredWithoutLinesNestedInput
+  inventoryItem?: Prisma.InventoryItemUpdateOneWithoutOrderLinesNestedInput
+  receipts?: Prisma.InventoryOrderReceiptUpdateManyWithoutLineNestedInput
 }
 
 export type RegistryRequisitionLineUncheckedUpdateInput = {
@@ -355,6 +424,11 @@ export type RegistryRequisitionLineUncheckedUpdateInput = {
   unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  inventoryItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isEquipment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receipts?: Prisma.InventoryOrderReceiptUncheckedUpdateManyWithoutLineNestedInput
 }
 
 export type RegistryRequisitionLineCreateManyInput = {
@@ -366,6 +440,10 @@ export type RegistryRequisitionLineCreateManyInput = {
   unit?: string | null
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  inventoryItemId?: string | null
+  isEquipment?: boolean
+  closedAt?: Date | string | null
+  closedByUserId?: string | null
 }
 
 export type RegistryRequisitionLineUpdateManyMutationInput = {
@@ -376,6 +454,9 @@ export type RegistryRequisitionLineUpdateManyMutationInput = {
   unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  isEquipment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type RegistryRequisitionLineUncheckedUpdateManyInput = {
@@ -387,6 +468,10 @@ export type RegistryRequisitionLineUncheckedUpdateManyInput = {
   unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  inventoryItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isEquipment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type RegistryRequisitionLineListRelationFilter = {
@@ -413,6 +498,10 @@ export type RegistryRequisitionLineCountOrderByAggregateInput = {
   unit?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  inventoryItemId?: Prisma.SortOrder
+  isEquipment?: Prisma.SortOrder
+  closedAt?: Prisma.SortOrder
+  closedByUserId?: Prisma.SortOrder
 }
 
 export type RegistryRequisitionLineAvgOrderByAggregateInput = {
@@ -431,6 +520,10 @@ export type RegistryRequisitionLineMaxOrderByAggregateInput = {
   unit?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  inventoryItemId?: Prisma.SortOrder
+  isEquipment?: Prisma.SortOrder
+  closedAt?: Prisma.SortOrder
+  closedByUserId?: Prisma.SortOrder
 }
 
 export type RegistryRequisitionLineMinOrderByAggregateInput = {
@@ -442,6 +535,10 @@ export type RegistryRequisitionLineMinOrderByAggregateInput = {
   unit?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  inventoryItemId?: Prisma.SortOrder
+  isEquipment?: Prisma.SortOrder
+  closedAt?: Prisma.SortOrder
+  closedByUserId?: Prisma.SortOrder
 }
 
 export type RegistryRequisitionLineSumOrderByAggregateInput = {
@@ -449,6 +546,11 @@ export type RegistryRequisitionLineSumOrderByAggregateInput = {
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+}
+
+export type RegistryRequisitionLineScalarRelationFilter = {
+  is?: Prisma.RegistryRequisitionLineWhereInput
+  isNot?: Prisma.RegistryRequisitionLineWhereInput
 }
 
 export type RegistryRequisitionLineCreateNestedManyWithoutRequisitionInput = {
@@ -493,6 +595,62 @@ export type RegistryRequisitionLineUncheckedUpdateManyWithoutRequisitionNestedIn
   deleteMany?: Prisma.RegistryRequisitionLineScalarWhereInput | Prisma.RegistryRequisitionLineScalarWhereInput[]
 }
 
+export type RegistryRequisitionLineCreateNestedManyWithoutInventoryItemInput = {
+  create?: Prisma.XOR<Prisma.RegistryRequisitionLineCreateWithoutInventoryItemInput, Prisma.RegistryRequisitionLineUncheckedCreateWithoutInventoryItemInput> | Prisma.RegistryRequisitionLineCreateWithoutInventoryItemInput[] | Prisma.RegistryRequisitionLineUncheckedCreateWithoutInventoryItemInput[]
+  connectOrCreate?: Prisma.RegistryRequisitionLineCreateOrConnectWithoutInventoryItemInput | Prisma.RegistryRequisitionLineCreateOrConnectWithoutInventoryItemInput[]
+  createMany?: Prisma.RegistryRequisitionLineCreateManyInventoryItemInputEnvelope
+  connect?: Prisma.RegistryRequisitionLineWhereUniqueInput | Prisma.RegistryRequisitionLineWhereUniqueInput[]
+}
+
+export type RegistryRequisitionLineUncheckedCreateNestedManyWithoutInventoryItemInput = {
+  create?: Prisma.XOR<Prisma.RegistryRequisitionLineCreateWithoutInventoryItemInput, Prisma.RegistryRequisitionLineUncheckedCreateWithoutInventoryItemInput> | Prisma.RegistryRequisitionLineCreateWithoutInventoryItemInput[] | Prisma.RegistryRequisitionLineUncheckedCreateWithoutInventoryItemInput[]
+  connectOrCreate?: Prisma.RegistryRequisitionLineCreateOrConnectWithoutInventoryItemInput | Prisma.RegistryRequisitionLineCreateOrConnectWithoutInventoryItemInput[]
+  createMany?: Prisma.RegistryRequisitionLineCreateManyInventoryItemInputEnvelope
+  connect?: Prisma.RegistryRequisitionLineWhereUniqueInput | Prisma.RegistryRequisitionLineWhereUniqueInput[]
+}
+
+export type RegistryRequisitionLineUpdateManyWithoutInventoryItemNestedInput = {
+  create?: Prisma.XOR<Prisma.RegistryRequisitionLineCreateWithoutInventoryItemInput, Prisma.RegistryRequisitionLineUncheckedCreateWithoutInventoryItemInput> | Prisma.RegistryRequisitionLineCreateWithoutInventoryItemInput[] | Prisma.RegistryRequisitionLineUncheckedCreateWithoutInventoryItemInput[]
+  connectOrCreate?: Prisma.RegistryRequisitionLineCreateOrConnectWithoutInventoryItemInput | Prisma.RegistryRequisitionLineCreateOrConnectWithoutInventoryItemInput[]
+  upsert?: Prisma.RegistryRequisitionLineUpsertWithWhereUniqueWithoutInventoryItemInput | Prisma.RegistryRequisitionLineUpsertWithWhereUniqueWithoutInventoryItemInput[]
+  createMany?: Prisma.RegistryRequisitionLineCreateManyInventoryItemInputEnvelope
+  set?: Prisma.RegistryRequisitionLineWhereUniqueInput | Prisma.RegistryRequisitionLineWhereUniqueInput[]
+  disconnect?: Prisma.RegistryRequisitionLineWhereUniqueInput | Prisma.RegistryRequisitionLineWhereUniqueInput[]
+  delete?: Prisma.RegistryRequisitionLineWhereUniqueInput | Prisma.RegistryRequisitionLineWhereUniqueInput[]
+  connect?: Prisma.RegistryRequisitionLineWhereUniqueInput | Prisma.RegistryRequisitionLineWhereUniqueInput[]
+  update?: Prisma.RegistryRequisitionLineUpdateWithWhereUniqueWithoutInventoryItemInput | Prisma.RegistryRequisitionLineUpdateWithWhereUniqueWithoutInventoryItemInput[]
+  updateMany?: Prisma.RegistryRequisitionLineUpdateManyWithWhereWithoutInventoryItemInput | Prisma.RegistryRequisitionLineUpdateManyWithWhereWithoutInventoryItemInput[]
+  deleteMany?: Prisma.RegistryRequisitionLineScalarWhereInput | Prisma.RegistryRequisitionLineScalarWhereInput[]
+}
+
+export type RegistryRequisitionLineUncheckedUpdateManyWithoutInventoryItemNestedInput = {
+  create?: Prisma.XOR<Prisma.RegistryRequisitionLineCreateWithoutInventoryItemInput, Prisma.RegistryRequisitionLineUncheckedCreateWithoutInventoryItemInput> | Prisma.RegistryRequisitionLineCreateWithoutInventoryItemInput[] | Prisma.RegistryRequisitionLineUncheckedCreateWithoutInventoryItemInput[]
+  connectOrCreate?: Prisma.RegistryRequisitionLineCreateOrConnectWithoutInventoryItemInput | Prisma.RegistryRequisitionLineCreateOrConnectWithoutInventoryItemInput[]
+  upsert?: Prisma.RegistryRequisitionLineUpsertWithWhereUniqueWithoutInventoryItemInput | Prisma.RegistryRequisitionLineUpsertWithWhereUniqueWithoutInventoryItemInput[]
+  createMany?: Prisma.RegistryRequisitionLineCreateManyInventoryItemInputEnvelope
+  set?: Prisma.RegistryRequisitionLineWhereUniqueInput | Prisma.RegistryRequisitionLineWhereUniqueInput[]
+  disconnect?: Prisma.RegistryRequisitionLineWhereUniqueInput | Prisma.RegistryRequisitionLineWhereUniqueInput[]
+  delete?: Prisma.RegistryRequisitionLineWhereUniqueInput | Prisma.RegistryRequisitionLineWhereUniqueInput[]
+  connect?: Prisma.RegistryRequisitionLineWhereUniqueInput | Prisma.RegistryRequisitionLineWhereUniqueInput[]
+  update?: Prisma.RegistryRequisitionLineUpdateWithWhereUniqueWithoutInventoryItemInput | Prisma.RegistryRequisitionLineUpdateWithWhereUniqueWithoutInventoryItemInput[]
+  updateMany?: Prisma.RegistryRequisitionLineUpdateManyWithWhereWithoutInventoryItemInput | Prisma.RegistryRequisitionLineUpdateManyWithWhereWithoutInventoryItemInput[]
+  deleteMany?: Prisma.RegistryRequisitionLineScalarWhereInput | Prisma.RegistryRequisitionLineScalarWhereInput[]
+}
+
+export type RegistryRequisitionLineCreateNestedOneWithoutReceiptsInput = {
+  create?: Prisma.XOR<Prisma.RegistryRequisitionLineCreateWithoutReceiptsInput, Prisma.RegistryRequisitionLineUncheckedCreateWithoutReceiptsInput>
+  connectOrCreate?: Prisma.RegistryRequisitionLineCreateOrConnectWithoutReceiptsInput
+  connect?: Prisma.RegistryRequisitionLineWhereUniqueInput
+}
+
+export type RegistryRequisitionLineUpdateOneRequiredWithoutReceiptsNestedInput = {
+  create?: Prisma.XOR<Prisma.RegistryRequisitionLineCreateWithoutReceiptsInput, Prisma.RegistryRequisitionLineUncheckedCreateWithoutReceiptsInput>
+  connectOrCreate?: Prisma.RegistryRequisitionLineCreateOrConnectWithoutReceiptsInput
+  upsert?: Prisma.RegistryRequisitionLineUpsertWithoutReceiptsInput
+  connect?: Prisma.RegistryRequisitionLineWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.RegistryRequisitionLineUpdateToOneWithWhereWithoutReceiptsInput, Prisma.RegistryRequisitionLineUpdateWithoutReceiptsInput>, Prisma.RegistryRequisitionLineUncheckedUpdateWithoutReceiptsInput>
+}
+
 export type RegistryRequisitionLineCreateWithoutRequisitionInput = {
   id?: string
   lineNo: number
@@ -501,6 +659,11 @@ export type RegistryRequisitionLineCreateWithoutRequisitionInput = {
   unit?: string | null
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  isEquipment?: boolean
+  closedAt?: Date | string | null
+  closedByUserId?: string | null
+  inventoryItem?: Prisma.InventoryItemCreateNestedOneWithoutOrderLinesInput
+  receipts?: Prisma.InventoryOrderReceiptCreateNestedManyWithoutLineInput
 }
 
 export type RegistryRequisitionLineUncheckedCreateWithoutRequisitionInput = {
@@ -511,6 +674,11 @@ export type RegistryRequisitionLineUncheckedCreateWithoutRequisitionInput = {
   unit?: string | null
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  inventoryItemId?: string | null
+  isEquipment?: boolean
+  closedAt?: Date | string | null
+  closedByUserId?: string | null
+  receipts?: Prisma.InventoryOrderReceiptUncheckedCreateNestedManyWithoutLineInput
 }
 
 export type RegistryRequisitionLineCreateOrConnectWithoutRequisitionInput = {
@@ -551,6 +719,142 @@ export type RegistryRequisitionLineScalarWhereInput = {
   unit?: Prisma.StringNullableFilter<"RegistryRequisitionLine"> | string | null
   unitPrice?: Prisma.DecimalFilter<"RegistryRequisitionLine"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   amount?: Prisma.DecimalFilter<"RegistryRequisitionLine"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  inventoryItemId?: Prisma.StringNullableFilter<"RegistryRequisitionLine"> | string | null
+  isEquipment?: Prisma.BoolFilter<"RegistryRequisitionLine"> | boolean
+  closedAt?: Prisma.DateTimeNullableFilter<"RegistryRequisitionLine"> | Date | string | null
+  closedByUserId?: Prisma.StringNullableFilter<"RegistryRequisitionLine"> | string | null
+}
+
+export type RegistryRequisitionLineCreateWithoutInventoryItemInput = {
+  id?: string
+  lineNo: number
+  description: string
+  quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  unit?: string | null
+  unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  isEquipment?: boolean
+  closedAt?: Date | string | null
+  closedByUserId?: string | null
+  requisition: Prisma.RegistryRequisitionCreateNestedOneWithoutLinesInput
+  receipts?: Prisma.InventoryOrderReceiptCreateNestedManyWithoutLineInput
+}
+
+export type RegistryRequisitionLineUncheckedCreateWithoutInventoryItemInput = {
+  id?: string
+  recordId: string
+  lineNo: number
+  description: string
+  quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  unit?: string | null
+  unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  isEquipment?: boolean
+  closedAt?: Date | string | null
+  closedByUserId?: string | null
+  receipts?: Prisma.InventoryOrderReceiptUncheckedCreateNestedManyWithoutLineInput
+}
+
+export type RegistryRequisitionLineCreateOrConnectWithoutInventoryItemInput = {
+  where: Prisma.RegistryRequisitionLineWhereUniqueInput
+  create: Prisma.XOR<Prisma.RegistryRequisitionLineCreateWithoutInventoryItemInput, Prisma.RegistryRequisitionLineUncheckedCreateWithoutInventoryItemInput>
+}
+
+export type RegistryRequisitionLineCreateManyInventoryItemInputEnvelope = {
+  data: Prisma.RegistryRequisitionLineCreateManyInventoryItemInput | Prisma.RegistryRequisitionLineCreateManyInventoryItemInput[]
+  skipDuplicates?: boolean
+}
+
+export type RegistryRequisitionLineUpsertWithWhereUniqueWithoutInventoryItemInput = {
+  where: Prisma.RegistryRequisitionLineWhereUniqueInput
+  update: Prisma.XOR<Prisma.RegistryRequisitionLineUpdateWithoutInventoryItemInput, Prisma.RegistryRequisitionLineUncheckedUpdateWithoutInventoryItemInput>
+  create: Prisma.XOR<Prisma.RegistryRequisitionLineCreateWithoutInventoryItemInput, Prisma.RegistryRequisitionLineUncheckedCreateWithoutInventoryItemInput>
+}
+
+export type RegistryRequisitionLineUpdateWithWhereUniqueWithoutInventoryItemInput = {
+  where: Prisma.RegistryRequisitionLineWhereUniqueInput
+  data: Prisma.XOR<Prisma.RegistryRequisitionLineUpdateWithoutInventoryItemInput, Prisma.RegistryRequisitionLineUncheckedUpdateWithoutInventoryItemInput>
+}
+
+export type RegistryRequisitionLineUpdateManyWithWhereWithoutInventoryItemInput = {
+  where: Prisma.RegistryRequisitionLineScalarWhereInput
+  data: Prisma.XOR<Prisma.RegistryRequisitionLineUpdateManyMutationInput, Prisma.RegistryRequisitionLineUncheckedUpdateManyWithoutInventoryItemInput>
+}
+
+export type RegistryRequisitionLineCreateWithoutReceiptsInput = {
+  id?: string
+  lineNo: number
+  description: string
+  quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  unit?: string | null
+  unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  isEquipment?: boolean
+  closedAt?: Date | string | null
+  closedByUserId?: string | null
+  requisition: Prisma.RegistryRequisitionCreateNestedOneWithoutLinesInput
+  inventoryItem?: Prisma.InventoryItemCreateNestedOneWithoutOrderLinesInput
+}
+
+export type RegistryRequisitionLineUncheckedCreateWithoutReceiptsInput = {
+  id?: string
+  recordId: string
+  lineNo: number
+  description: string
+  quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  unit?: string | null
+  unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  inventoryItemId?: string | null
+  isEquipment?: boolean
+  closedAt?: Date | string | null
+  closedByUserId?: string | null
+}
+
+export type RegistryRequisitionLineCreateOrConnectWithoutReceiptsInput = {
+  where: Prisma.RegistryRequisitionLineWhereUniqueInput
+  create: Prisma.XOR<Prisma.RegistryRequisitionLineCreateWithoutReceiptsInput, Prisma.RegistryRequisitionLineUncheckedCreateWithoutReceiptsInput>
+}
+
+export type RegistryRequisitionLineUpsertWithoutReceiptsInput = {
+  update: Prisma.XOR<Prisma.RegistryRequisitionLineUpdateWithoutReceiptsInput, Prisma.RegistryRequisitionLineUncheckedUpdateWithoutReceiptsInput>
+  create: Prisma.XOR<Prisma.RegistryRequisitionLineCreateWithoutReceiptsInput, Prisma.RegistryRequisitionLineUncheckedCreateWithoutReceiptsInput>
+  where?: Prisma.RegistryRequisitionLineWhereInput
+}
+
+export type RegistryRequisitionLineUpdateToOneWithWhereWithoutReceiptsInput = {
+  where?: Prisma.RegistryRequisitionLineWhereInput
+  data: Prisma.XOR<Prisma.RegistryRequisitionLineUpdateWithoutReceiptsInput, Prisma.RegistryRequisitionLineUncheckedUpdateWithoutReceiptsInput>
+}
+
+export type RegistryRequisitionLineUpdateWithoutReceiptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  lineNo?: Prisma.IntFieldUpdateOperationsInput | number
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  isEquipment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requisition?: Prisma.RegistryRequisitionUpdateOneRequiredWithoutLinesNestedInput
+  inventoryItem?: Prisma.InventoryItemUpdateOneWithoutOrderLinesNestedInput
+}
+
+export type RegistryRequisitionLineUncheckedUpdateWithoutReceiptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  recordId?: Prisma.StringFieldUpdateOperationsInput | string
+  lineNo?: Prisma.IntFieldUpdateOperationsInput | number
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  inventoryItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isEquipment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type RegistryRequisitionLineCreateManyRequisitionInput = {
@@ -561,6 +865,10 @@ export type RegistryRequisitionLineCreateManyRequisitionInput = {
   unit?: string | null
   unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  inventoryItemId?: string | null
+  isEquipment?: boolean
+  closedAt?: Date | string | null
+  closedByUserId?: string | null
 }
 
 export type RegistryRequisitionLineUpdateWithoutRequisitionInput = {
@@ -571,6 +879,11 @@ export type RegistryRequisitionLineUpdateWithoutRequisitionInput = {
   unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  isEquipment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inventoryItem?: Prisma.InventoryItemUpdateOneWithoutOrderLinesNestedInput
+  receipts?: Prisma.InventoryOrderReceiptUpdateManyWithoutLineNestedInput
 }
 
 export type RegistryRequisitionLineUncheckedUpdateWithoutRequisitionInput = {
@@ -581,6 +894,11 @@ export type RegistryRequisitionLineUncheckedUpdateWithoutRequisitionInput = {
   unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  inventoryItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isEquipment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receipts?: Prisma.InventoryOrderReceiptUncheckedUpdateManyWithoutLineNestedInput
 }
 
 export type RegistryRequisitionLineUncheckedUpdateManyWithoutRequisitionInput = {
@@ -591,8 +909,99 @@ export type RegistryRequisitionLineUncheckedUpdateManyWithoutRequisitionInput = 
   unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  inventoryItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isEquipment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
+export type RegistryRequisitionLineCreateManyInventoryItemInput = {
+  id?: string
+  recordId: string
+  lineNo: number
+  description: string
+  quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  unit?: string | null
+  unitPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  isEquipment?: boolean
+  closedAt?: Date | string | null
+  closedByUserId?: string | null
+}
+
+export type RegistryRequisitionLineUpdateWithoutInventoryItemInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  lineNo?: Prisma.IntFieldUpdateOperationsInput | number
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  isEquipment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requisition?: Prisma.RegistryRequisitionUpdateOneRequiredWithoutLinesNestedInput
+  receipts?: Prisma.InventoryOrderReceiptUpdateManyWithoutLineNestedInput
+}
+
+export type RegistryRequisitionLineUncheckedUpdateWithoutInventoryItemInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  recordId?: Prisma.StringFieldUpdateOperationsInput | string
+  lineNo?: Prisma.IntFieldUpdateOperationsInput | number
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  isEquipment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receipts?: Prisma.InventoryOrderReceiptUncheckedUpdateManyWithoutLineNestedInput
+}
+
+export type RegistryRequisitionLineUncheckedUpdateManyWithoutInventoryItemInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  recordId?: Prisma.StringFieldUpdateOperationsInput | string
+  lineNo?: Prisma.IntFieldUpdateOperationsInput | number
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unitPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  isEquipment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+
+/**
+ * Count Type RegistryRequisitionLineCountOutputType
+ */
+
+export type RegistryRequisitionLineCountOutputType = {
+  receipts: number
+}
+
+export type RegistryRequisitionLineCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  receipts?: boolean | RegistryRequisitionLineCountOutputTypeCountReceiptsArgs
+}
+
+/**
+ * RegistryRequisitionLineCountOutputType without action
+ */
+export type RegistryRequisitionLineCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RegistryRequisitionLineCountOutputType
+   */
+  select?: Prisma.RegistryRequisitionLineCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * RegistryRequisitionLineCountOutputType without action
+ */
+export type RegistryRequisitionLineCountOutputTypeCountReceiptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InventoryOrderReceiptWhereInput
+}
 
 
 export type RegistryRequisitionLineSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -604,7 +1013,14 @@ export type RegistryRequisitionLineSelect<ExtArgs extends runtime.Types.Extensio
   unit?: boolean
   unitPrice?: boolean
   amount?: boolean
+  inventoryItemId?: boolean
+  isEquipment?: boolean
+  closedAt?: boolean
+  closedByUserId?: boolean
   requisition?: boolean | Prisma.RegistryRequisitionDefaultArgs<ExtArgs>
+  inventoryItem?: boolean | Prisma.RegistryRequisitionLine$inventoryItemArgs<ExtArgs>
+  receipts?: boolean | Prisma.RegistryRequisitionLine$receiptsArgs<ExtArgs>
+  _count?: boolean | Prisma.RegistryRequisitionLineCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["registryRequisitionLine"]>
 
 export type RegistryRequisitionLineSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -616,7 +1032,12 @@ export type RegistryRequisitionLineSelectCreateManyAndReturn<ExtArgs extends run
   unit?: boolean
   unitPrice?: boolean
   amount?: boolean
+  inventoryItemId?: boolean
+  isEquipment?: boolean
+  closedAt?: boolean
+  closedByUserId?: boolean
   requisition?: boolean | Prisma.RegistryRequisitionDefaultArgs<ExtArgs>
+  inventoryItem?: boolean | Prisma.RegistryRequisitionLine$inventoryItemArgs<ExtArgs>
 }, ExtArgs["result"]["registryRequisitionLine"]>
 
 export type RegistryRequisitionLineSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -628,7 +1049,12 @@ export type RegistryRequisitionLineSelectUpdateManyAndReturn<ExtArgs extends run
   unit?: boolean
   unitPrice?: boolean
   amount?: boolean
+  inventoryItemId?: boolean
+  isEquipment?: boolean
+  closedAt?: boolean
+  closedByUserId?: boolean
   requisition?: boolean | Prisma.RegistryRequisitionDefaultArgs<ExtArgs>
+  inventoryItem?: boolean | Prisma.RegistryRequisitionLine$inventoryItemArgs<ExtArgs>
 }, ExtArgs["result"]["registryRequisitionLine"]>
 
 export type RegistryRequisitionLineSelectScalar = {
@@ -640,23 +1066,34 @@ export type RegistryRequisitionLineSelectScalar = {
   unit?: boolean
   unitPrice?: boolean
   amount?: boolean
+  inventoryItemId?: boolean
+  isEquipment?: boolean
+  closedAt?: boolean
+  closedByUserId?: boolean
 }
 
-export type RegistryRequisitionLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "recordId" | "lineNo" | "description" | "quantity" | "unit" | "unitPrice" | "amount", ExtArgs["result"]["registryRequisitionLine"]>
+export type RegistryRequisitionLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "recordId" | "lineNo" | "description" | "quantity" | "unit" | "unitPrice" | "amount" | "inventoryItemId" | "isEquipment" | "closedAt" | "closedByUserId", ExtArgs["result"]["registryRequisitionLine"]>
 export type RegistryRequisitionLineInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   requisition?: boolean | Prisma.RegistryRequisitionDefaultArgs<ExtArgs>
+  inventoryItem?: boolean | Prisma.RegistryRequisitionLine$inventoryItemArgs<ExtArgs>
+  receipts?: boolean | Prisma.RegistryRequisitionLine$receiptsArgs<ExtArgs>
+  _count?: boolean | Prisma.RegistryRequisitionLineCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type RegistryRequisitionLineIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   requisition?: boolean | Prisma.RegistryRequisitionDefaultArgs<ExtArgs>
+  inventoryItem?: boolean | Prisma.RegistryRequisitionLine$inventoryItemArgs<ExtArgs>
 }
 export type RegistryRequisitionLineIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   requisition?: boolean | Prisma.RegistryRequisitionDefaultArgs<ExtArgs>
+  inventoryItem?: boolean | Prisma.RegistryRequisitionLine$inventoryItemArgs<ExtArgs>
 }
 
 export type $RegistryRequisitionLinePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "RegistryRequisitionLine"
   objects: {
     requisition: Prisma.$RegistryRequisitionPayload<ExtArgs>
+    inventoryItem: Prisma.$InventoryItemPayload<ExtArgs> | null
+    receipts: Prisma.$InventoryOrderReceiptPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -667,6 +1104,19 @@ export type $RegistryRequisitionLinePayload<ExtArgs extends runtime.Types.Extens
     unit: string | null
     unitPrice: runtime.Decimal
     amount: runtime.Decimal
+    /**
+     * The stock item ordered; the quantity is then in its base unit.
+     */
+    inventoryItemId: string | null
+    /**
+     * Goes on the asset register when it arrives.
+     */
+    isEquipment: boolean
+    /**
+     * The rest is not coming.
+     */
+    closedAt: Date | null
+    closedByUserId: string | null
   }, ExtArgs["result"]["registryRequisitionLine"]>
   composites: {}
 }
@@ -1062,6 +1512,8 @@ readonly fields: RegistryRequisitionLineFieldRefs;
 export interface Prisma__RegistryRequisitionLineClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   requisition<T extends Prisma.RegistryRequisitionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RegistryRequisitionDefaultArgs<ExtArgs>>): Prisma.Prisma__RegistryRequisitionClient<runtime.Types.Result.GetResult<Prisma.$RegistryRequisitionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  inventoryItem<T extends Prisma.RegistryRequisitionLine$inventoryItemArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RegistryRequisitionLine$inventoryItemArgs<ExtArgs>>): Prisma.Prisma__InventoryItemClient<runtime.Types.Result.GetResult<Prisma.$InventoryItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  receipts<T extends Prisma.RegistryRequisitionLine$receiptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RegistryRequisitionLine$receiptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryOrderReceiptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1099,6 +1551,10 @@ export interface RegistryRequisitionLineFieldRefs {
   readonly unit: Prisma.FieldRef<"RegistryRequisitionLine", 'String'>
   readonly unitPrice: Prisma.FieldRef<"RegistryRequisitionLine", 'Decimal'>
   readonly amount: Prisma.FieldRef<"RegistryRequisitionLine", 'Decimal'>
+  readonly inventoryItemId: Prisma.FieldRef<"RegistryRequisitionLine", 'String'>
+  readonly isEquipment: Prisma.FieldRef<"RegistryRequisitionLine", 'Boolean'>
+  readonly closedAt: Prisma.FieldRef<"RegistryRequisitionLine", 'DateTime'>
+  readonly closedByUserId: Prisma.FieldRef<"RegistryRequisitionLine", 'String'>
 }
     
 
@@ -1497,6 +1953,49 @@ export type RegistryRequisitionLineDeleteManyArgs<ExtArgs extends runtime.Types.
    * Limit how many RegistryRequisitionLines to delete.
    */
   limit?: number
+}
+
+/**
+ * RegistryRequisitionLine.inventoryItem
+ */
+export type RegistryRequisitionLine$inventoryItemArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InventoryItem
+   */
+  select?: Prisma.InventoryItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InventoryItem
+   */
+  omit?: Prisma.InventoryItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InventoryItemInclude<ExtArgs> | null
+  where?: Prisma.InventoryItemWhereInput
+}
+
+/**
+ * RegistryRequisitionLine.receipts
+ */
+export type RegistryRequisitionLine$receiptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InventoryOrderReceipt
+   */
+  select?: Prisma.InventoryOrderReceiptSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InventoryOrderReceipt
+   */
+  omit?: Prisma.InventoryOrderReceiptOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InventoryOrderReceiptInclude<ExtArgs> | null
+  where?: Prisma.InventoryOrderReceiptWhereInput
+  orderBy?: Prisma.InventoryOrderReceiptOrderByWithRelationInput | Prisma.InventoryOrderReceiptOrderByWithRelationInput[]
+  cursor?: Prisma.InventoryOrderReceiptWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InventoryOrderReceiptScalarFieldEnum | Prisma.InventoryOrderReceiptScalarFieldEnum[]
 }
 
 /**

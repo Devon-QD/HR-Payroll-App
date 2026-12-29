@@ -53,6 +53,9 @@ const REASON_HINT: Partial<Record<MovementKind, string>> = {
   writeoff: "e.g. Lost, cannot be found",
 };
 
+/** An order being received: what is still to come, and a mark that changes when some of it arrives. */
+export type ReceiveOrder = { recordId: string; reference: string; supplier: string | null; seen: string; lines: { itemId: string; quantity: number; unitPrice: number }[] };
+
 /** Issue: what "For" offers, machines first; a department on its own is the last choice. */
 const ISSUE_FOR: { value: RecipientType; label: string }[] = [
   { value: "ASSET", label: "A machine or equipment" },
@@ -101,6 +104,7 @@ export function MovementForm({
   initialEmployeeId,
   canAddTypes = false,
   canSetUpFields = false,
+  order = null,
 }: {
   kind: MovementKind;
   options: MovementOptions;
@@ -116,6 +120,8 @@ export function MovementForm({
   canAddTypes?: boolean;
   /** May change Inventory settings: shows the Colour field hint. */
   canSetUpFields?: boolean;
+  /** Receive: the order this delivery is for, with what is still to come. */
+  order?: ReceiveOrder | null;
 }) {
   const [state, formAction, pending] = useInventoryAction(postMovement);
   const byId = useMemo(() => new Map(options.items.map((i) => [i.id, i])), [options.items]);
@@ -142,7 +148,15 @@ export function MovementForm({
     expiresOn: "",
     batchId: item.tracksBatches && kindTakesFrom(kind, direction) ? firstBatch(item, location) : "",
   });
-  const [lines, setLines] = useState<Line[]>(() => (startItem ? [makeLine(0, startItem, startItem.baseUnit.id, firstFrom)] : []));
+  const [lines, setLines] = useState<Line[]>(() => {
+    if (order) {
+      return order.lines.flatMap((l, index) => {
+        const item = byId.get(l.itemId);
+        return item ? [{ ...makeLine(-1 - index, item, item.baseUnit.id, firstFrom), quantity: String(l.quantity), unitCost: showCost && l.unitPrice > 0 ? l.unitPrice.toFixed(2) : "" }] : [];
+      });
+    }
+    return startItem ? [makeLine(0, startItem, startItem.baseUnit.id, firstFrom)] : [];
+  });
   const [search, setSearch] = useState("");
   const startAsset = initialAssetId && options.assets.some((a) => a.id === initialAssetId) ? initialAssetId : "";
   const startEmployee = !startAsset && initialEmployeeId && options.employees.some((e) => e.id === initialEmployeeId) ? initialEmployeeId : "";
@@ -272,6 +286,15 @@ export function MovementForm({
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="formKey" value={formKey} />
       <input type="hidden" name="lines" value={payload} />
+      {order ? (
+        <>
+          <input type="hidden" name="orderId" value={order.recordId} />
+          <input type="hidden" name="orderSeen" value={order.seen} />
+          <p className="rounded-xl border border-border bg-muted/40 px-4 py-2.5 text-sm text-muted-foreground" data-testid="receive-order-note">
+            Filled in from order <span className="font-medium text-foreground">{order.reference}</span>. Change any amount that is different, and remove what didn&apos;t come. The rest stays on order.
+          </p>
+        </>
+      ) : null}
 
       <CalmCard title={kind === "receive" ? "Delivery" : kind === "issue" || kind === "transfer" ? "From and to" : kind === "return" ? "Coming back" : "Where and why"}>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -506,7 +529,7 @@ export function MovementForm({
                 <label htmlFor="mv-supplier" className={labelClass}>
                   Supplier
                 </label>
-                <select id="mv-supplier" name="supplierId" defaultValue={startItem?.preferredSupplierId ?? ""} className={selectClass}>
+                <select id="mv-supplier" name="supplierId" defaultValue={(order ? options.suppliers.find((s) => s.name.toLowerCase() === order.supplier?.trim().toLowerCase())?.id : startItem?.preferredSupplierId) ?? ""} className={selectClass}>
                   <option value="">Not recorded</option>
                   {options.suppliers.map((s) => (
                     <option key={s.id} value={s.id}>

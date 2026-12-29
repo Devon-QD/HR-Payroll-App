@@ -113,6 +113,7 @@ export function AssetForm({
   supplierNames = [],
   modelNames = { makes: [], models: [] },
   notice = null,
+  orderLineId,
 }: {
   asset?: AssetDetail | null;
   locations: AssetLocationOption[];
@@ -134,6 +135,8 @@ export function AssetForm({
   modelNames?: ModelNameOptions;
   /** A line under the title, such as "Filled in from another HP LaserJet". */
   notice?: React.ReactNode;
+  /** Part of an order: what arrives is set against this line (new asset only). */
+  orderLineId?: string;
 }) {
   // A new asset is entered for review; a second person approves it, which
   // creates the record (owner decision, 3 Dec 2026).
@@ -219,6 +222,7 @@ export function AssetForm({
     >
       {unsavedDialog}
       {asset ? <input type="hidden" name="id" value={asset.id} /> : <input type="hidden" name="draftKind" value="ASSET" />}
+      {!asset && orderLineId ? <input type="hidden" name="orderLineId" value={orderLineId} /> : null}
       {!asset && draftId ? <input type="hidden" name="draftId" value={draftId} /> : null}
       {asset?.updatedAt ? (
         <input

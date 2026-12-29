@@ -5,6 +5,7 @@ import { editableProcess, type RequisitionConfig } from "@/src/modules/approvals
 import { permissionHolders } from "@/src/modules/approvals/data/permission-holders";
 import { readLiveConfig } from "@/src/modules/approvals/services/policy-versions";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
+import { STANDING_RECEIPTS } from "@/src/modules/inventory/lib/order-receipt-where";
 import { createSystemNotification } from "@/src/modules/notifications/services/create-system-notification";
 import { canEditRecord, canSeeRecord, type RegistryViewer } from "@/src/modules/registry/data/registry-access";
 import { isCancelledOrVoided } from "@/src/modules/registry/lib/registry-rules";
@@ -124,7 +125,7 @@ export async function writeRequisitionHeader(tx: Tx, viewer: RegistryViewer, rec
   });
 }
 
-export type LineInput = { description: string; quantity: Prisma.Decimal; unit: string | null; unitPrice: Prisma.Decimal };
+export type LineInput = { description: string; quantity: Prisma.Decimal; unit: string | null; unitPrice: Prisma.Decimal; inventoryItemId?: string | null; isEquipment?: boolean };
 
 /** Lines from the editor (JSON rows of strings). Errors are keyed `line-<n>`. */
 export function parseLines(json: string): { lines: LineInput[]; errors: FieldErrors } {
@@ -148,7 +149,10 @@ export function parseLines(json: string): { lines: LineInput[]; errors: FieldErr
     if (!description) errors[`line-${n}`] = `Line ${n}: say what is needed.`;
     else if (!quantity || quantity.lte(0)) errors[`line-${n}`] = `Line ${n}: enter a quantity above 0.`;
     else if (!unitPrice) errors[`line-${n}`] = `Line ${n}: enter the unit price (0 if unknown).`;
-    else lines.push({ description, quantity, unit: clean(s("unit"), 30), unitPrice });
+    else {
+      const inventoryItemId = clean(s("inventoryItemId"), 40);
+      lines.push({ description, quantity, unit: clean(s("unit"), 30), unitPrice, inventoryItemId, isEquipment: !inventoryItemId && r.isEquipment === true });
+    }
   });
   if (lines.length > REQUISITION_MAX_LINES) errors.lines = `Use at most ${REQUISITION_MAX_LINES} lines.`;
   return { lines, errors };
@@ -198,13 +202,20 @@ export async function saveRequisitionLines(viewer: RegistryViewer, recordId: str
       throw new RegistryError("The lines can only be changed while it is a draft or returned.");
     }
     if (lines.length > REQUISITION_MAX_LINES) throw new RegistryError(`Use at most ${REQUISITION_MAX_LINES} lines.`);
+    // A stock item is counted in its own unit, so what arrives can be set against it.
+    const itemIds = [...new Set(lines.map((l) => l.inventoryItemId).filter((id): id is string => Boolean(id)))];
+    const items = itemIds.length
+      ? await tx.inventoryItem.findMany({ where: { id: { in: itemIds }, organizationId: viewer.organizationId }, select: { id: true, baseUnit: { select: { name: true } } } })
+      : [];
+    const unitOf = new Map(items.map((item) => [item.id, item.baseUnit.name]));
+    if (itemIds.some((id) => !unitOf.has(id))) throw new RegistryError("One of the stock items was not found. Refresh the page and choose it again.");
     await tx.registryRequisitionLine.deleteMany({ where: { recordId } });
     let total = new Prisma.Decimal(0);
     for (const [index, line] of lines.entries()) {
       const amount = lineAmount(line);
       total = total.add(amount);
       await tx.registryRequisitionLine.create({
-        data: { recordId, lineNo: index + 1, description: line.description, quantity: line.quantity, unit: line.unit, unitPrice: line.unitPrice, amount },
+        data: { recordId, lineNo: index + 1, description: line.description, quantity: line.quantity, unit: line.inventoryItemId ? unitOf.get(line.inventoryItemId)! : line.unit, unitPrice: line.unitPrice, amount, inventoryItemId: line.inventoryItemId ?? null, isEquipment: line.isEquipment ?? false },
       });
     }
     await tx.registryRequisition.update({ where: { recordId }, data: { totalAmount: total } });
@@ -495,6 +506,21 @@ export async function cancelRequisition(viewer: RegistryViewer, recordId: string
 // Reading
 // ---------------------------------------------------------------------------
 
+export type RequisitionLineView = {
+  lineNo: number;
+  description: string;
+  quantity: string;
+  unit: string | null;
+  unitPrice: string;
+  amount: string;
+  /** The stock item ordered, or equipment for the asset register; neither for anything else. */
+  inventoryItemId: string | null;
+  isEquipment: boolean;
+  arrived: string;
+  /** The rest is not coming. */
+  closed: boolean;
+};
+
 export type RequisitionDetail = {
   recordId: string;
   reference: string;
@@ -511,7 +537,7 @@ export type RequisitionDetail = {
   total: string;
   round: number;
   submittedAt: Date | null;
-  lines: { lineNo: number; description: string; quantity: string; unit: string | null; unitPrice: string; amount: string }[];
+  lines: RequisitionLineView[];
   steps: {
     id: string;
     round: number;
@@ -555,7 +581,7 @@ export async function getRequisition(
   const record = await prisma.registryRecord.findFirst({
     where: { id: recordId, organizationId: actor.organizationId, deletedAt: null },
     include: {
-      requisition: { include: { lines: { orderBy: { lineNo: "asc" } } } },
+      requisition: { include: { lines: { orderBy: { lineNo: "asc" }, include: { receipts: { where: STANDING_RECEIPTS, select: { quantity: true } } } } } },
       approvalSteps: { orderBy: [{ round: "asc" }, { sequence: "asc" }] },
     },
   });
@@ -593,6 +619,10 @@ export async function getRequisition(
       unit: line.unit,
       unitPrice: line.unitPrice.toFixed(2),
       amount: line.amount.toFixed(2),
+      inventoryItemId: line.inventoryItemId,
+      isEquipment: line.isEquipment,
+      arrived: line.receipts.reduce((n, r) => n.add(r.quantity), new Prisma.Decimal(0)).toString(),
+      closed: line.closedAt !== null,
     })),
     steps: record.approvalSteps.map((step) => ({
       id: step.id,
