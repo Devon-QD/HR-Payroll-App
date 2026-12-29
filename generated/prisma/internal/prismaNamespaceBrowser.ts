@@ -3794,6 +3794,8 @@ export const AssetAssignmentScalarFieldEnum = {
   conditionAtReturn: 'conditionAtReturn',
   notes: 'notes',
   assignedByUserId: 'assignedByUserId',
+  returnNotes: 'returnNotes',
+  returnedByUserId: 'returnedByUserId',
   receiptAcknowledgedAt: 'receiptAcknowledgedAt',
   receiptAcknowledgedByUserId: 'receiptAcknowledgedByUserId',
   originalAssignedOn: 'originalAssignedOn',

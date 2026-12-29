@@ -38,6 +38,8 @@ export type AssetAssignmentMinAggregateOutputType = {
   conditionAtReturn: $Enums.AssetCondition | null
   notes: string | null
   assignedByUserId: string | null
+  returnNotes: string | null
+  returnedByUserId: string | null
   receiptAcknowledgedAt: Date | null
   receiptAcknowledgedByUserId: string | null
   originalAssignedOn: Date | null
@@ -61,6 +63,8 @@ export type AssetAssignmentMaxAggregateOutputType = {
   conditionAtReturn: $Enums.AssetCondition | null
   notes: string | null
   assignedByUserId: string | null
+  returnNotes: string | null
+  returnedByUserId: string | null
   receiptAcknowledgedAt: Date | null
   receiptAcknowledgedByUserId: string | null
   originalAssignedOn: Date | null
@@ -84,6 +88,8 @@ export type AssetAssignmentCountAggregateOutputType = {
   conditionAtReturn: number
   notes: number
   assignedByUserId: number
+  returnNotes: number
+  returnedByUserId: number
   receiptAcknowledgedAt: number
   receiptAcknowledgedByUserId: number
   originalAssignedOn: number
@@ -109,6 +115,8 @@ export type AssetAssignmentMinAggregateInputType = {
   conditionAtReturn?: true
   notes?: true
   assignedByUserId?: true
+  returnNotes?: true
+  returnedByUserId?: true
   receiptAcknowledgedAt?: true
   receiptAcknowledgedByUserId?: true
   originalAssignedOn?: true
@@ -132,6 +140,8 @@ export type AssetAssignmentMaxAggregateInputType = {
   conditionAtReturn?: true
   notes?: true
   assignedByUserId?: true
+  returnNotes?: true
+  returnedByUserId?: true
   receiptAcknowledgedAt?: true
   receiptAcknowledgedByUserId?: true
   originalAssignedOn?: true
@@ -155,6 +165,8 @@ export type AssetAssignmentCountAggregateInputType = {
   conditionAtReturn?: true
   notes?: true
   assignedByUserId?: true
+  returnNotes?: true
+  returnedByUserId?: true
   receiptAcknowledgedAt?: true
   receiptAcknowledgedByUserId?: true
   originalAssignedOn?: true
@@ -251,6 +263,8 @@ export type AssetAssignmentGroupByOutputType = {
   conditionAtReturn: $Enums.AssetCondition | null
   notes: string | null
   assignedByUserId: string | null
+  returnNotes: string | null
+  returnedByUserId: string | null
   receiptAcknowledgedAt: Date | null
   receiptAcknowledgedByUserId: string | null
   originalAssignedOn: Date | null
@@ -295,6 +309,8 @@ export type AssetAssignmentWhereInput = {
   conditionAtReturn?: Prisma.EnumAssetConditionNullableFilter<"AssetAssignment"> | $Enums.AssetCondition | null
   notes?: Prisma.StringNullableFilter<"AssetAssignment"> | string | null
   assignedByUserId?: Prisma.StringNullableFilter<"AssetAssignment"> | string | null
+  returnNotes?: Prisma.StringNullableFilter<"AssetAssignment"> | string | null
+  returnedByUserId?: Prisma.StringNullableFilter<"AssetAssignment"> | string | null
   receiptAcknowledgedAt?: Prisma.DateTimeNullableFilter<"AssetAssignment"> | Date | string | null
   receiptAcknowledgedByUserId?: Prisma.StringNullableFilter<"AssetAssignment"> | string | null
   originalAssignedOn?: Prisma.DateTimeNullableFilter<"AssetAssignment"> | Date | string | null
@@ -307,6 +323,7 @@ export type AssetAssignmentWhereInput = {
   employee?: Prisma.XOR<Prisma.EmployeeNullableScalarRelationFilter, Prisma.EmployeeWhereInput> | null
   location?: Prisma.XOR<Prisma.LocationNullableScalarRelationFilter, Prisma.LocationWhereInput> | null
   assignedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  returnedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   receiptAcknowledgedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   handout?: Prisma.XOR<Prisma.AssetHandoutNullableScalarRelationFilter, Prisma.AssetHandoutWhereInput> | null
   essReports?: Prisma.AssetEssReportListRelationFilter
@@ -326,6 +343,8 @@ export type AssetAssignmentOrderByWithRelationInput = {
   conditionAtReturn?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   assignedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  returnNotes?: Prisma.SortOrderInput | Prisma.SortOrder
+  returnedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   receiptAcknowledgedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   receiptAcknowledgedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   originalAssignedOn?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -338,6 +357,7 @@ export type AssetAssignmentOrderByWithRelationInput = {
   employee?: Prisma.EmployeeOrderByWithRelationInput
   location?: Prisma.LocationOrderByWithRelationInput
   assignedBy?: Prisma.UserOrderByWithRelationInput
+  returnedBy?: Prisma.UserOrderByWithRelationInput
   receiptAcknowledgedBy?: Prisma.UserOrderByWithRelationInput
   handout?: Prisma.AssetHandoutOrderByWithRelationInput
   essReports?: Prisma.AssetEssReportOrderByRelationAggregateInput
@@ -360,6 +380,8 @@ export type AssetAssignmentWhereUniqueInput = Prisma.AtLeast<{
   conditionAtReturn?: Prisma.EnumAssetConditionNullableFilter<"AssetAssignment"> | $Enums.AssetCondition | null
   notes?: Prisma.StringNullableFilter<"AssetAssignment"> | string | null
   assignedByUserId?: Prisma.StringNullableFilter<"AssetAssignment"> | string | null
+  returnNotes?: Prisma.StringNullableFilter<"AssetAssignment"> | string | null
+  returnedByUserId?: Prisma.StringNullableFilter<"AssetAssignment"> | string | null
   receiptAcknowledgedAt?: Prisma.DateTimeNullableFilter<"AssetAssignment"> | Date | string | null
   receiptAcknowledgedByUserId?: Prisma.StringNullableFilter<"AssetAssignment"> | string | null
   originalAssignedOn?: Prisma.DateTimeNullableFilter<"AssetAssignment"> | Date | string | null
@@ -372,6 +394,7 @@ export type AssetAssignmentWhereUniqueInput = Prisma.AtLeast<{
   employee?: Prisma.XOR<Prisma.EmployeeNullableScalarRelationFilter, Prisma.EmployeeWhereInput> | null
   location?: Prisma.XOR<Prisma.LocationNullableScalarRelationFilter, Prisma.LocationWhereInput> | null
   assignedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  returnedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   receiptAcknowledgedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   handout?: Prisma.XOR<Prisma.AssetHandoutNullableScalarRelationFilter, Prisma.AssetHandoutWhereInput> | null
   essReports?: Prisma.AssetEssReportListRelationFilter
@@ -391,6 +414,8 @@ export type AssetAssignmentOrderByWithAggregationInput = {
   conditionAtReturn?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   assignedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  returnNotes?: Prisma.SortOrderInput | Prisma.SortOrder
+  returnedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   receiptAcknowledgedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   receiptAcknowledgedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   originalAssignedOn?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -420,6 +445,8 @@ export type AssetAssignmentScalarWhereWithAggregatesInput = {
   conditionAtReturn?: Prisma.EnumAssetConditionNullableWithAggregatesFilter<"AssetAssignment"> | $Enums.AssetCondition | null
   notes?: Prisma.StringNullableWithAggregatesFilter<"AssetAssignment"> | string | null
   assignedByUserId?: Prisma.StringNullableWithAggregatesFilter<"AssetAssignment"> | string | null
+  returnNotes?: Prisma.StringNullableWithAggregatesFilter<"AssetAssignment"> | string | null
+  returnedByUserId?: Prisma.StringNullableWithAggregatesFilter<"AssetAssignment"> | string | null
   receiptAcknowledgedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AssetAssignment"> | Date | string | null
   receiptAcknowledgedByUserId?: Prisma.StringNullableWithAggregatesFilter<"AssetAssignment"> | string | null
   originalAssignedOn?: Prisma.DateTimeNullableWithAggregatesFilter<"AssetAssignment"> | Date | string | null
@@ -438,6 +465,7 @@ export type AssetAssignmentCreateInput = {
   conditionAtIssue?: $Enums.AssetCondition | null
   conditionAtReturn?: $Enums.AssetCondition | null
   notes?: string | null
+  returnNotes?: string | null
   receiptAcknowledgedAt?: Date | string | null
   originalAssignedOn?: Date | string | null
   originalAssignedPrecision?: string | null
@@ -448,6 +476,7 @@ export type AssetAssignmentCreateInput = {
   employee?: Prisma.EmployeeCreateNestedOneWithoutAssetAssignmentsInput
   location?: Prisma.LocationCreateNestedOneWithoutAssetAssignmentsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedAssetAssignmentsInput
+  returnedBy?: Prisma.UserCreateNestedOneWithoutReturnedAssetAssignmentsInput
   receiptAcknowledgedBy?: Prisma.UserCreateNestedOneWithoutAcknowledgedAssetAssignmentsInput
   handout?: Prisma.AssetHandoutCreateNestedOneWithoutAssignmentsInput
   essReports?: Prisma.AssetEssReportCreateNestedManyWithoutAssignmentInput
@@ -467,6 +496,8 @@ export type AssetAssignmentUncheckedCreateInput = {
   conditionAtReturn?: $Enums.AssetCondition | null
   notes?: string | null
   assignedByUserId?: string | null
+  returnNotes?: string | null
+  returnedByUserId?: string | null
   receiptAcknowledgedAt?: Date | string | null
   receiptAcknowledgedByUserId?: string | null
   originalAssignedOn?: Date | string | null
@@ -486,6 +517,7 @@ export type AssetAssignmentUpdateInput = {
   conditionAtIssue?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   conditionAtReturn?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalAssignedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalAssignedPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -496,6 +528,7 @@ export type AssetAssignmentUpdateInput = {
   employee?: Prisma.EmployeeUpdateOneWithoutAssetAssignmentsNestedInput
   location?: Prisma.LocationUpdateOneWithoutAssetAssignmentsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutAssignedAssetAssignmentsNestedInput
+  returnedBy?: Prisma.UserUpdateOneWithoutReturnedAssetAssignmentsNestedInput
   receiptAcknowledgedBy?: Prisma.UserUpdateOneWithoutAcknowledgedAssetAssignmentsNestedInput
   handout?: Prisma.AssetHandoutUpdateOneWithoutAssignmentsNestedInput
   essReports?: Prisma.AssetEssReportUpdateManyWithoutAssignmentNestedInput
@@ -515,6 +548,8 @@ export type AssetAssignmentUncheckedUpdateInput = {
   conditionAtReturn?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receiptAcknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   originalAssignedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -539,6 +574,8 @@ export type AssetAssignmentCreateManyInput = {
   conditionAtReturn?: $Enums.AssetCondition | null
   notes?: string | null
   assignedByUserId?: string | null
+  returnNotes?: string | null
+  returnedByUserId?: string | null
   receiptAcknowledgedAt?: Date | string | null
   receiptAcknowledgedByUserId?: string | null
   originalAssignedOn?: Date | string | null
@@ -557,6 +594,7 @@ export type AssetAssignmentUpdateManyMutationInput = {
   conditionAtIssue?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   conditionAtReturn?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalAssignedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalAssignedPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -578,6 +616,8 @@ export type AssetAssignmentUncheckedUpdateManyInput = {
   conditionAtReturn?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receiptAcknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   originalAssignedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -611,6 +651,8 @@ export type AssetAssignmentCountOrderByAggregateInput = {
   conditionAtReturn?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   assignedByUserId?: Prisma.SortOrder
+  returnNotes?: Prisma.SortOrder
+  returnedByUserId?: Prisma.SortOrder
   receiptAcknowledgedAt?: Prisma.SortOrder
   receiptAcknowledgedByUserId?: Prisma.SortOrder
   originalAssignedOn?: Prisma.SortOrder
@@ -634,6 +676,8 @@ export type AssetAssignmentMaxOrderByAggregateInput = {
   conditionAtReturn?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   assignedByUserId?: Prisma.SortOrder
+  returnNotes?: Prisma.SortOrder
+  returnedByUserId?: Prisma.SortOrder
   receiptAcknowledgedAt?: Prisma.SortOrder
   receiptAcknowledgedByUserId?: Prisma.SortOrder
   originalAssignedOn?: Prisma.SortOrder
@@ -657,6 +701,8 @@ export type AssetAssignmentMinOrderByAggregateInput = {
   conditionAtReturn?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   assignedByUserId?: Prisma.SortOrder
+  returnNotes?: Prisma.SortOrder
+  returnedByUserId?: Prisma.SortOrder
   receiptAcknowledgedAt?: Prisma.SortOrder
   receiptAcknowledgedByUserId?: Prisma.SortOrder
   originalAssignedOn?: Prisma.SortOrder
@@ -727,6 +773,13 @@ export type AssetAssignmentCreateNestedManyWithoutReceiptAcknowledgedByInput = {
   connect?: Prisma.AssetAssignmentWhereUniqueInput | Prisma.AssetAssignmentWhereUniqueInput[]
 }
 
+export type AssetAssignmentCreateNestedManyWithoutReturnedByInput = {
+  create?: Prisma.XOR<Prisma.AssetAssignmentCreateWithoutReturnedByInput, Prisma.AssetAssignmentUncheckedCreateWithoutReturnedByInput> | Prisma.AssetAssignmentCreateWithoutReturnedByInput[] | Prisma.AssetAssignmentUncheckedCreateWithoutReturnedByInput[]
+  connectOrCreate?: Prisma.AssetAssignmentCreateOrConnectWithoutReturnedByInput | Prisma.AssetAssignmentCreateOrConnectWithoutReturnedByInput[]
+  createMany?: Prisma.AssetAssignmentCreateManyReturnedByInputEnvelope
+  connect?: Prisma.AssetAssignmentWhereUniqueInput | Prisma.AssetAssignmentWhereUniqueInput[]
+}
+
 export type AssetAssignmentUncheckedCreateNestedManyWithoutAssignedByInput = {
   create?: Prisma.XOR<Prisma.AssetAssignmentCreateWithoutAssignedByInput, Prisma.AssetAssignmentUncheckedCreateWithoutAssignedByInput> | Prisma.AssetAssignmentCreateWithoutAssignedByInput[] | Prisma.AssetAssignmentUncheckedCreateWithoutAssignedByInput[]
   connectOrCreate?: Prisma.AssetAssignmentCreateOrConnectWithoutAssignedByInput | Prisma.AssetAssignmentCreateOrConnectWithoutAssignedByInput[]
@@ -738,6 +791,13 @@ export type AssetAssignmentUncheckedCreateNestedManyWithoutReceiptAcknowledgedBy
   create?: Prisma.XOR<Prisma.AssetAssignmentCreateWithoutReceiptAcknowledgedByInput, Prisma.AssetAssignmentUncheckedCreateWithoutReceiptAcknowledgedByInput> | Prisma.AssetAssignmentCreateWithoutReceiptAcknowledgedByInput[] | Prisma.AssetAssignmentUncheckedCreateWithoutReceiptAcknowledgedByInput[]
   connectOrCreate?: Prisma.AssetAssignmentCreateOrConnectWithoutReceiptAcknowledgedByInput | Prisma.AssetAssignmentCreateOrConnectWithoutReceiptAcknowledgedByInput[]
   createMany?: Prisma.AssetAssignmentCreateManyReceiptAcknowledgedByInputEnvelope
+  connect?: Prisma.AssetAssignmentWhereUniqueInput | Prisma.AssetAssignmentWhereUniqueInput[]
+}
+
+export type AssetAssignmentUncheckedCreateNestedManyWithoutReturnedByInput = {
+  create?: Prisma.XOR<Prisma.AssetAssignmentCreateWithoutReturnedByInput, Prisma.AssetAssignmentUncheckedCreateWithoutReturnedByInput> | Prisma.AssetAssignmentCreateWithoutReturnedByInput[] | Prisma.AssetAssignmentUncheckedCreateWithoutReturnedByInput[]
+  connectOrCreate?: Prisma.AssetAssignmentCreateOrConnectWithoutReturnedByInput | Prisma.AssetAssignmentCreateOrConnectWithoutReturnedByInput[]
+  createMany?: Prisma.AssetAssignmentCreateManyReturnedByInputEnvelope
   connect?: Prisma.AssetAssignmentWhereUniqueInput | Prisma.AssetAssignmentWhereUniqueInput[]
 }
 
@@ -769,6 +829,20 @@ export type AssetAssignmentUpdateManyWithoutReceiptAcknowledgedByNestedInput = {
   deleteMany?: Prisma.AssetAssignmentScalarWhereInput | Prisma.AssetAssignmentScalarWhereInput[]
 }
 
+export type AssetAssignmentUpdateManyWithoutReturnedByNestedInput = {
+  create?: Prisma.XOR<Prisma.AssetAssignmentCreateWithoutReturnedByInput, Prisma.AssetAssignmentUncheckedCreateWithoutReturnedByInput> | Prisma.AssetAssignmentCreateWithoutReturnedByInput[] | Prisma.AssetAssignmentUncheckedCreateWithoutReturnedByInput[]
+  connectOrCreate?: Prisma.AssetAssignmentCreateOrConnectWithoutReturnedByInput | Prisma.AssetAssignmentCreateOrConnectWithoutReturnedByInput[]
+  upsert?: Prisma.AssetAssignmentUpsertWithWhereUniqueWithoutReturnedByInput | Prisma.AssetAssignmentUpsertWithWhereUniqueWithoutReturnedByInput[]
+  createMany?: Prisma.AssetAssignmentCreateManyReturnedByInputEnvelope
+  set?: Prisma.AssetAssignmentWhereUniqueInput | Prisma.AssetAssignmentWhereUniqueInput[]
+  disconnect?: Prisma.AssetAssignmentWhereUniqueInput | Prisma.AssetAssignmentWhereUniqueInput[]
+  delete?: Prisma.AssetAssignmentWhereUniqueInput | Prisma.AssetAssignmentWhereUniqueInput[]
+  connect?: Prisma.AssetAssignmentWhereUniqueInput | Prisma.AssetAssignmentWhereUniqueInput[]
+  update?: Prisma.AssetAssignmentUpdateWithWhereUniqueWithoutReturnedByInput | Prisma.AssetAssignmentUpdateWithWhereUniqueWithoutReturnedByInput[]
+  updateMany?: Prisma.AssetAssignmentUpdateManyWithWhereWithoutReturnedByInput | Prisma.AssetAssignmentUpdateManyWithWhereWithoutReturnedByInput[]
+  deleteMany?: Prisma.AssetAssignmentScalarWhereInput | Prisma.AssetAssignmentScalarWhereInput[]
+}
+
 export type AssetAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput = {
   create?: Prisma.XOR<Prisma.AssetAssignmentCreateWithoutAssignedByInput, Prisma.AssetAssignmentUncheckedCreateWithoutAssignedByInput> | Prisma.AssetAssignmentCreateWithoutAssignedByInput[] | Prisma.AssetAssignmentUncheckedCreateWithoutAssignedByInput[]
   connectOrCreate?: Prisma.AssetAssignmentCreateOrConnectWithoutAssignedByInput | Prisma.AssetAssignmentCreateOrConnectWithoutAssignedByInput[]
@@ -794,6 +868,20 @@ export type AssetAssignmentUncheckedUpdateManyWithoutReceiptAcknowledgedByNested
   connect?: Prisma.AssetAssignmentWhereUniqueInput | Prisma.AssetAssignmentWhereUniqueInput[]
   update?: Prisma.AssetAssignmentUpdateWithWhereUniqueWithoutReceiptAcknowledgedByInput | Prisma.AssetAssignmentUpdateWithWhereUniqueWithoutReceiptAcknowledgedByInput[]
   updateMany?: Prisma.AssetAssignmentUpdateManyWithWhereWithoutReceiptAcknowledgedByInput | Prisma.AssetAssignmentUpdateManyWithWhereWithoutReceiptAcknowledgedByInput[]
+  deleteMany?: Prisma.AssetAssignmentScalarWhereInput | Prisma.AssetAssignmentScalarWhereInput[]
+}
+
+export type AssetAssignmentUncheckedUpdateManyWithoutReturnedByNestedInput = {
+  create?: Prisma.XOR<Prisma.AssetAssignmentCreateWithoutReturnedByInput, Prisma.AssetAssignmentUncheckedCreateWithoutReturnedByInput> | Prisma.AssetAssignmentCreateWithoutReturnedByInput[] | Prisma.AssetAssignmentUncheckedCreateWithoutReturnedByInput[]
+  connectOrCreate?: Prisma.AssetAssignmentCreateOrConnectWithoutReturnedByInput | Prisma.AssetAssignmentCreateOrConnectWithoutReturnedByInput[]
+  upsert?: Prisma.AssetAssignmentUpsertWithWhereUniqueWithoutReturnedByInput | Prisma.AssetAssignmentUpsertWithWhereUniqueWithoutReturnedByInput[]
+  createMany?: Prisma.AssetAssignmentCreateManyReturnedByInputEnvelope
+  set?: Prisma.AssetAssignmentWhereUniqueInput | Prisma.AssetAssignmentWhereUniqueInput[]
+  disconnect?: Prisma.AssetAssignmentWhereUniqueInput | Prisma.AssetAssignmentWhereUniqueInput[]
+  delete?: Prisma.AssetAssignmentWhereUniqueInput | Prisma.AssetAssignmentWhereUniqueInput[]
+  connect?: Prisma.AssetAssignmentWhereUniqueInput | Prisma.AssetAssignmentWhereUniqueInput[]
+  update?: Prisma.AssetAssignmentUpdateWithWhereUniqueWithoutReturnedByInput | Prisma.AssetAssignmentUpdateWithWhereUniqueWithoutReturnedByInput[]
+  updateMany?: Prisma.AssetAssignmentUpdateManyWithWhereWithoutReturnedByInput | Prisma.AssetAssignmentUpdateManyWithWhereWithoutReturnedByInput[]
   deleteMany?: Prisma.AssetAssignmentScalarWhereInput | Prisma.AssetAssignmentScalarWhereInput[]
 }
 
@@ -998,6 +1086,7 @@ export type AssetAssignmentCreateWithoutOrganizationInput = {
   conditionAtIssue?: $Enums.AssetCondition | null
   conditionAtReturn?: $Enums.AssetCondition | null
   notes?: string | null
+  returnNotes?: string | null
   receiptAcknowledgedAt?: Date | string | null
   originalAssignedOn?: Date | string | null
   originalAssignedPrecision?: string | null
@@ -1007,6 +1096,7 @@ export type AssetAssignmentCreateWithoutOrganizationInput = {
   employee?: Prisma.EmployeeCreateNestedOneWithoutAssetAssignmentsInput
   location?: Prisma.LocationCreateNestedOneWithoutAssetAssignmentsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedAssetAssignmentsInput
+  returnedBy?: Prisma.UserCreateNestedOneWithoutReturnedAssetAssignmentsInput
   receiptAcknowledgedBy?: Prisma.UserCreateNestedOneWithoutAcknowledgedAssetAssignmentsInput
   handout?: Prisma.AssetHandoutCreateNestedOneWithoutAssignmentsInput
   essReports?: Prisma.AssetEssReportCreateNestedManyWithoutAssignmentInput
@@ -1025,6 +1115,8 @@ export type AssetAssignmentUncheckedCreateWithoutOrganizationInput = {
   conditionAtReturn?: $Enums.AssetCondition | null
   notes?: string | null
   assignedByUserId?: string | null
+  returnNotes?: string | null
+  returnedByUserId?: string | null
   receiptAcknowledgedAt?: Date | string | null
   receiptAcknowledgedByUserId?: string | null
   originalAssignedOn?: Date | string | null
@@ -1078,6 +1170,8 @@ export type AssetAssignmentScalarWhereInput = {
   conditionAtReturn?: Prisma.EnumAssetConditionNullableFilter<"AssetAssignment"> | $Enums.AssetCondition | null
   notes?: Prisma.StringNullableFilter<"AssetAssignment"> | string | null
   assignedByUserId?: Prisma.StringNullableFilter<"AssetAssignment"> | string | null
+  returnNotes?: Prisma.StringNullableFilter<"AssetAssignment"> | string | null
+  returnedByUserId?: Prisma.StringNullableFilter<"AssetAssignment"> | string | null
   receiptAcknowledgedAt?: Prisma.DateTimeNullableFilter<"AssetAssignment"> | Date | string | null
   receiptAcknowledgedByUserId?: Prisma.StringNullableFilter<"AssetAssignment"> | string | null
   originalAssignedOn?: Prisma.DateTimeNullableFilter<"AssetAssignment"> | Date | string | null
@@ -1096,6 +1190,7 @@ export type AssetAssignmentCreateWithoutAssignedByInput = {
   conditionAtIssue?: $Enums.AssetCondition | null
   conditionAtReturn?: $Enums.AssetCondition | null
   notes?: string | null
+  returnNotes?: string | null
   receiptAcknowledgedAt?: Date | string | null
   originalAssignedOn?: Date | string | null
   originalAssignedPrecision?: string | null
@@ -1105,6 +1200,7 @@ export type AssetAssignmentCreateWithoutAssignedByInput = {
   asset: Prisma.AssetCreateNestedOneWithoutAssignmentsInput
   employee?: Prisma.EmployeeCreateNestedOneWithoutAssetAssignmentsInput
   location?: Prisma.LocationCreateNestedOneWithoutAssetAssignmentsInput
+  returnedBy?: Prisma.UserCreateNestedOneWithoutReturnedAssetAssignmentsInput
   receiptAcknowledgedBy?: Prisma.UserCreateNestedOneWithoutAcknowledgedAssetAssignmentsInput
   handout?: Prisma.AssetHandoutCreateNestedOneWithoutAssignmentsInput
   essReports?: Prisma.AssetEssReportCreateNestedManyWithoutAssignmentInput
@@ -1123,6 +1219,8 @@ export type AssetAssignmentUncheckedCreateWithoutAssignedByInput = {
   conditionAtIssue?: $Enums.AssetCondition | null
   conditionAtReturn?: $Enums.AssetCondition | null
   notes?: string | null
+  returnNotes?: string | null
+  returnedByUserId?: string | null
   receiptAcknowledgedAt?: Date | string | null
   receiptAcknowledgedByUserId?: string | null
   originalAssignedOn?: Date | string | null
@@ -1152,6 +1250,7 @@ export type AssetAssignmentCreateWithoutReceiptAcknowledgedByInput = {
   conditionAtIssue?: $Enums.AssetCondition | null
   conditionAtReturn?: $Enums.AssetCondition | null
   notes?: string | null
+  returnNotes?: string | null
   receiptAcknowledgedAt?: Date | string | null
   originalAssignedOn?: Date | string | null
   originalAssignedPrecision?: string | null
@@ -1162,6 +1261,7 @@ export type AssetAssignmentCreateWithoutReceiptAcknowledgedByInput = {
   employee?: Prisma.EmployeeCreateNestedOneWithoutAssetAssignmentsInput
   location?: Prisma.LocationCreateNestedOneWithoutAssetAssignmentsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedAssetAssignmentsInput
+  returnedBy?: Prisma.UserCreateNestedOneWithoutReturnedAssetAssignmentsInput
   handout?: Prisma.AssetHandoutCreateNestedOneWithoutAssignmentsInput
   essReports?: Prisma.AssetEssReportCreateNestedManyWithoutAssignmentInput
 }
@@ -1180,6 +1280,8 @@ export type AssetAssignmentUncheckedCreateWithoutReceiptAcknowledgedByInput = {
   conditionAtReturn?: $Enums.AssetCondition | null
   notes?: string | null
   assignedByUserId?: string | null
+  returnNotes?: string | null
+  returnedByUserId?: string | null
   receiptAcknowledgedAt?: Date | string | null
   originalAssignedOn?: Date | string | null
   originalAssignedPrecision?: string | null
@@ -1196,6 +1298,66 @@ export type AssetAssignmentCreateOrConnectWithoutReceiptAcknowledgedByInput = {
 
 export type AssetAssignmentCreateManyReceiptAcknowledgedByInputEnvelope = {
   data: Prisma.AssetAssignmentCreateManyReceiptAcknowledgedByInput | Prisma.AssetAssignmentCreateManyReceiptAcknowledgedByInput[]
+  skipDuplicates?: boolean
+}
+
+export type AssetAssignmentCreateWithoutReturnedByInput = {
+  id?: string
+  assignmentType?: $Enums.AssetAssignmentType
+  assignedAt?: Date | string
+  expectedReturnAt?: Date | string | null
+  returnedAt?: Date | string | null
+  conditionAtIssue?: $Enums.AssetCondition | null
+  conditionAtReturn?: $Enums.AssetCondition | null
+  notes?: string | null
+  returnNotes?: string | null
+  receiptAcknowledgedAt?: Date | string | null
+  originalAssignedOn?: Date | string | null
+  originalAssignedPrecision?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutAssetAssignmentsInput
+  asset: Prisma.AssetCreateNestedOneWithoutAssignmentsInput
+  employee?: Prisma.EmployeeCreateNestedOneWithoutAssetAssignmentsInput
+  location?: Prisma.LocationCreateNestedOneWithoutAssetAssignmentsInput
+  assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedAssetAssignmentsInput
+  receiptAcknowledgedBy?: Prisma.UserCreateNestedOneWithoutAcknowledgedAssetAssignmentsInput
+  handout?: Prisma.AssetHandoutCreateNestedOneWithoutAssignmentsInput
+  essReports?: Prisma.AssetEssReportCreateNestedManyWithoutAssignmentInput
+}
+
+export type AssetAssignmentUncheckedCreateWithoutReturnedByInput = {
+  id?: string
+  organizationId: string
+  assetId: string
+  employeeId?: string | null
+  locationId?: string | null
+  assignmentType?: $Enums.AssetAssignmentType
+  assignedAt?: Date | string
+  expectedReturnAt?: Date | string | null
+  returnedAt?: Date | string | null
+  conditionAtIssue?: $Enums.AssetCondition | null
+  conditionAtReturn?: $Enums.AssetCondition | null
+  notes?: string | null
+  assignedByUserId?: string | null
+  returnNotes?: string | null
+  receiptAcknowledgedAt?: Date | string | null
+  receiptAcknowledgedByUserId?: string | null
+  originalAssignedOn?: Date | string | null
+  originalAssignedPrecision?: string | null
+  handoutId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  essReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutAssignmentInput
+}
+
+export type AssetAssignmentCreateOrConnectWithoutReturnedByInput = {
+  where: Prisma.AssetAssignmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.AssetAssignmentCreateWithoutReturnedByInput, Prisma.AssetAssignmentUncheckedCreateWithoutReturnedByInput>
+}
+
+export type AssetAssignmentCreateManyReturnedByInputEnvelope = {
+  data: Prisma.AssetAssignmentCreateManyReturnedByInput | Prisma.AssetAssignmentCreateManyReturnedByInput[]
   skipDuplicates?: boolean
 }
 
@@ -1231,6 +1393,22 @@ export type AssetAssignmentUpdateManyWithWhereWithoutReceiptAcknowledgedByInput 
   data: Prisma.XOR<Prisma.AssetAssignmentUpdateManyMutationInput, Prisma.AssetAssignmentUncheckedUpdateManyWithoutReceiptAcknowledgedByInput>
 }
 
+export type AssetAssignmentUpsertWithWhereUniqueWithoutReturnedByInput = {
+  where: Prisma.AssetAssignmentWhereUniqueInput
+  update: Prisma.XOR<Prisma.AssetAssignmentUpdateWithoutReturnedByInput, Prisma.AssetAssignmentUncheckedUpdateWithoutReturnedByInput>
+  create: Prisma.XOR<Prisma.AssetAssignmentCreateWithoutReturnedByInput, Prisma.AssetAssignmentUncheckedCreateWithoutReturnedByInput>
+}
+
+export type AssetAssignmentUpdateWithWhereUniqueWithoutReturnedByInput = {
+  where: Prisma.AssetAssignmentWhereUniqueInput
+  data: Prisma.XOR<Prisma.AssetAssignmentUpdateWithoutReturnedByInput, Prisma.AssetAssignmentUncheckedUpdateWithoutReturnedByInput>
+}
+
+export type AssetAssignmentUpdateManyWithWhereWithoutReturnedByInput = {
+  where: Prisma.AssetAssignmentScalarWhereInput
+  data: Prisma.XOR<Prisma.AssetAssignmentUpdateManyMutationInput, Prisma.AssetAssignmentUncheckedUpdateManyWithoutReturnedByInput>
+}
+
 export type AssetAssignmentCreateWithoutLocationInput = {
   id?: string
   assignmentType?: $Enums.AssetAssignmentType
@@ -1240,6 +1418,7 @@ export type AssetAssignmentCreateWithoutLocationInput = {
   conditionAtIssue?: $Enums.AssetCondition | null
   conditionAtReturn?: $Enums.AssetCondition | null
   notes?: string | null
+  returnNotes?: string | null
   receiptAcknowledgedAt?: Date | string | null
   originalAssignedOn?: Date | string | null
   originalAssignedPrecision?: string | null
@@ -1249,6 +1428,7 @@ export type AssetAssignmentCreateWithoutLocationInput = {
   asset: Prisma.AssetCreateNestedOneWithoutAssignmentsInput
   employee?: Prisma.EmployeeCreateNestedOneWithoutAssetAssignmentsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedAssetAssignmentsInput
+  returnedBy?: Prisma.UserCreateNestedOneWithoutReturnedAssetAssignmentsInput
   receiptAcknowledgedBy?: Prisma.UserCreateNestedOneWithoutAcknowledgedAssetAssignmentsInput
   handout?: Prisma.AssetHandoutCreateNestedOneWithoutAssignmentsInput
   essReports?: Prisma.AssetEssReportCreateNestedManyWithoutAssignmentInput
@@ -1267,6 +1447,8 @@ export type AssetAssignmentUncheckedCreateWithoutLocationInput = {
   conditionAtReturn?: $Enums.AssetCondition | null
   notes?: string | null
   assignedByUserId?: string | null
+  returnNotes?: string | null
+  returnedByUserId?: string | null
   receiptAcknowledgedAt?: Date | string | null
   receiptAcknowledgedByUserId?: string | null
   originalAssignedOn?: Date | string | null
@@ -1312,6 +1494,7 @@ export type AssetAssignmentCreateWithoutEmployeeInput = {
   conditionAtIssue?: $Enums.AssetCondition | null
   conditionAtReturn?: $Enums.AssetCondition | null
   notes?: string | null
+  returnNotes?: string | null
   receiptAcknowledgedAt?: Date | string | null
   originalAssignedOn?: Date | string | null
   originalAssignedPrecision?: string | null
@@ -1321,6 +1504,7 @@ export type AssetAssignmentCreateWithoutEmployeeInput = {
   asset: Prisma.AssetCreateNestedOneWithoutAssignmentsInput
   location?: Prisma.LocationCreateNestedOneWithoutAssetAssignmentsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedAssetAssignmentsInput
+  returnedBy?: Prisma.UserCreateNestedOneWithoutReturnedAssetAssignmentsInput
   receiptAcknowledgedBy?: Prisma.UserCreateNestedOneWithoutAcknowledgedAssetAssignmentsInput
   handout?: Prisma.AssetHandoutCreateNestedOneWithoutAssignmentsInput
   essReports?: Prisma.AssetEssReportCreateNestedManyWithoutAssignmentInput
@@ -1339,6 +1523,8 @@ export type AssetAssignmentUncheckedCreateWithoutEmployeeInput = {
   conditionAtReturn?: $Enums.AssetCondition | null
   notes?: string | null
   assignedByUserId?: string | null
+  returnNotes?: string | null
+  returnedByUserId?: string | null
   receiptAcknowledgedAt?: Date | string | null
   receiptAcknowledgedByUserId?: string | null
   originalAssignedOn?: Date | string | null
@@ -1384,6 +1570,7 @@ export type AssetAssignmentCreateWithoutAssetInput = {
   conditionAtIssue?: $Enums.AssetCondition | null
   conditionAtReturn?: $Enums.AssetCondition | null
   notes?: string | null
+  returnNotes?: string | null
   receiptAcknowledgedAt?: Date | string | null
   originalAssignedOn?: Date | string | null
   originalAssignedPrecision?: string | null
@@ -1393,6 +1580,7 @@ export type AssetAssignmentCreateWithoutAssetInput = {
   employee?: Prisma.EmployeeCreateNestedOneWithoutAssetAssignmentsInput
   location?: Prisma.LocationCreateNestedOneWithoutAssetAssignmentsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedAssetAssignmentsInput
+  returnedBy?: Prisma.UserCreateNestedOneWithoutReturnedAssetAssignmentsInput
   receiptAcknowledgedBy?: Prisma.UserCreateNestedOneWithoutAcknowledgedAssetAssignmentsInput
   handout?: Prisma.AssetHandoutCreateNestedOneWithoutAssignmentsInput
   essReports?: Prisma.AssetEssReportCreateNestedManyWithoutAssignmentInput
@@ -1411,6 +1599,8 @@ export type AssetAssignmentUncheckedCreateWithoutAssetInput = {
   conditionAtReturn?: $Enums.AssetCondition | null
   notes?: string | null
   assignedByUserId?: string | null
+  returnNotes?: string | null
+  returnedByUserId?: string | null
   receiptAcknowledgedAt?: Date | string | null
   receiptAcknowledgedByUserId?: string | null
   originalAssignedOn?: Date | string | null
@@ -1456,6 +1646,7 @@ export type AssetAssignmentCreateWithoutHandoutInput = {
   conditionAtIssue?: $Enums.AssetCondition | null
   conditionAtReturn?: $Enums.AssetCondition | null
   notes?: string | null
+  returnNotes?: string | null
   receiptAcknowledgedAt?: Date | string | null
   originalAssignedOn?: Date | string | null
   originalAssignedPrecision?: string | null
@@ -1466,6 +1657,7 @@ export type AssetAssignmentCreateWithoutHandoutInput = {
   employee?: Prisma.EmployeeCreateNestedOneWithoutAssetAssignmentsInput
   location?: Prisma.LocationCreateNestedOneWithoutAssetAssignmentsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedAssetAssignmentsInput
+  returnedBy?: Prisma.UserCreateNestedOneWithoutReturnedAssetAssignmentsInput
   receiptAcknowledgedBy?: Prisma.UserCreateNestedOneWithoutAcknowledgedAssetAssignmentsInput
   essReports?: Prisma.AssetEssReportCreateNestedManyWithoutAssignmentInput
 }
@@ -1484,6 +1676,8 @@ export type AssetAssignmentUncheckedCreateWithoutHandoutInput = {
   conditionAtReturn?: $Enums.AssetCondition | null
   notes?: string | null
   assignedByUserId?: string | null
+  returnNotes?: string | null
+  returnedByUserId?: string | null
   receiptAcknowledgedAt?: Date | string | null
   receiptAcknowledgedByUserId?: string | null
   originalAssignedOn?: Date | string | null
@@ -1528,6 +1722,7 @@ export type AssetAssignmentCreateWithoutEssReportsInput = {
   conditionAtIssue?: $Enums.AssetCondition | null
   conditionAtReturn?: $Enums.AssetCondition | null
   notes?: string | null
+  returnNotes?: string | null
   receiptAcknowledgedAt?: Date | string | null
   originalAssignedOn?: Date | string | null
   originalAssignedPrecision?: string | null
@@ -1538,6 +1733,7 @@ export type AssetAssignmentCreateWithoutEssReportsInput = {
   employee?: Prisma.EmployeeCreateNestedOneWithoutAssetAssignmentsInput
   location?: Prisma.LocationCreateNestedOneWithoutAssetAssignmentsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedAssetAssignmentsInput
+  returnedBy?: Prisma.UserCreateNestedOneWithoutReturnedAssetAssignmentsInput
   receiptAcknowledgedBy?: Prisma.UserCreateNestedOneWithoutAcknowledgedAssetAssignmentsInput
   handout?: Prisma.AssetHandoutCreateNestedOneWithoutAssignmentsInput
 }
@@ -1556,6 +1752,8 @@ export type AssetAssignmentUncheckedCreateWithoutEssReportsInput = {
   conditionAtReturn?: $Enums.AssetCondition | null
   notes?: string | null
   assignedByUserId?: string | null
+  returnNotes?: string | null
+  returnedByUserId?: string | null
   receiptAcknowledgedAt?: Date | string | null
   receiptAcknowledgedByUserId?: string | null
   originalAssignedOn?: Date | string | null
@@ -1590,6 +1788,7 @@ export type AssetAssignmentUpdateWithoutEssReportsInput = {
   conditionAtIssue?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   conditionAtReturn?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalAssignedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalAssignedPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1600,6 +1799,7 @@ export type AssetAssignmentUpdateWithoutEssReportsInput = {
   employee?: Prisma.EmployeeUpdateOneWithoutAssetAssignmentsNestedInput
   location?: Prisma.LocationUpdateOneWithoutAssetAssignmentsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutAssignedAssetAssignmentsNestedInput
+  returnedBy?: Prisma.UserUpdateOneWithoutReturnedAssetAssignmentsNestedInput
   receiptAcknowledgedBy?: Prisma.UserUpdateOneWithoutAcknowledgedAssetAssignmentsNestedInput
   handout?: Prisma.AssetHandoutUpdateOneWithoutAssignmentsNestedInput
 }
@@ -1618,6 +1818,8 @@ export type AssetAssignmentUncheckedUpdateWithoutEssReportsInput = {
   conditionAtReturn?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receiptAcknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   originalAssignedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1640,6 +1842,8 @@ export type AssetAssignmentCreateManyOrganizationInput = {
   conditionAtReturn?: $Enums.AssetCondition | null
   notes?: string | null
   assignedByUserId?: string | null
+  returnNotes?: string | null
+  returnedByUserId?: string | null
   receiptAcknowledgedAt?: Date | string | null
   receiptAcknowledgedByUserId?: string | null
   originalAssignedOn?: Date | string | null
@@ -1658,6 +1862,7 @@ export type AssetAssignmentUpdateWithoutOrganizationInput = {
   conditionAtIssue?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   conditionAtReturn?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalAssignedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalAssignedPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1667,6 +1872,7 @@ export type AssetAssignmentUpdateWithoutOrganizationInput = {
   employee?: Prisma.EmployeeUpdateOneWithoutAssetAssignmentsNestedInput
   location?: Prisma.LocationUpdateOneWithoutAssetAssignmentsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutAssignedAssetAssignmentsNestedInput
+  returnedBy?: Prisma.UserUpdateOneWithoutReturnedAssetAssignmentsNestedInput
   receiptAcknowledgedBy?: Prisma.UserUpdateOneWithoutAcknowledgedAssetAssignmentsNestedInput
   handout?: Prisma.AssetHandoutUpdateOneWithoutAssignmentsNestedInput
   essReports?: Prisma.AssetEssReportUpdateManyWithoutAssignmentNestedInput
@@ -1685,6 +1891,8 @@ export type AssetAssignmentUncheckedUpdateWithoutOrganizationInput = {
   conditionAtReturn?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receiptAcknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   originalAssignedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1708,6 +1916,8 @@ export type AssetAssignmentUncheckedUpdateManyWithoutOrganizationInput = {
   conditionAtReturn?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receiptAcknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   originalAssignedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1730,6 +1940,8 @@ export type AssetAssignmentCreateManyAssignedByInput = {
   conditionAtIssue?: $Enums.AssetCondition | null
   conditionAtReturn?: $Enums.AssetCondition | null
   notes?: string | null
+  returnNotes?: string | null
+  returnedByUserId?: string | null
   receiptAcknowledgedAt?: Date | string | null
   receiptAcknowledgedByUserId?: string | null
   originalAssignedOn?: Date | string | null
@@ -1753,7 +1965,33 @@ export type AssetAssignmentCreateManyReceiptAcknowledgedByInput = {
   conditionAtReturn?: $Enums.AssetCondition | null
   notes?: string | null
   assignedByUserId?: string | null
+  returnNotes?: string | null
+  returnedByUserId?: string | null
   receiptAcknowledgedAt?: Date | string | null
+  originalAssignedOn?: Date | string | null
+  originalAssignedPrecision?: string | null
+  handoutId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type AssetAssignmentCreateManyReturnedByInput = {
+  id?: string
+  organizationId: string
+  assetId: string
+  employeeId?: string | null
+  locationId?: string | null
+  assignmentType?: $Enums.AssetAssignmentType
+  assignedAt?: Date | string
+  expectedReturnAt?: Date | string | null
+  returnedAt?: Date | string | null
+  conditionAtIssue?: $Enums.AssetCondition | null
+  conditionAtReturn?: $Enums.AssetCondition | null
+  notes?: string | null
+  assignedByUserId?: string | null
+  returnNotes?: string | null
+  receiptAcknowledgedAt?: Date | string | null
+  receiptAcknowledgedByUserId?: string | null
   originalAssignedOn?: Date | string | null
   originalAssignedPrecision?: string | null
   handoutId?: string | null
@@ -1770,6 +2008,7 @@ export type AssetAssignmentUpdateWithoutAssignedByInput = {
   conditionAtIssue?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   conditionAtReturn?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalAssignedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalAssignedPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1779,6 +2018,7 @@ export type AssetAssignmentUpdateWithoutAssignedByInput = {
   asset?: Prisma.AssetUpdateOneRequiredWithoutAssignmentsNestedInput
   employee?: Prisma.EmployeeUpdateOneWithoutAssetAssignmentsNestedInput
   location?: Prisma.LocationUpdateOneWithoutAssetAssignmentsNestedInput
+  returnedBy?: Prisma.UserUpdateOneWithoutReturnedAssetAssignmentsNestedInput
   receiptAcknowledgedBy?: Prisma.UserUpdateOneWithoutAcknowledgedAssetAssignmentsNestedInput
   handout?: Prisma.AssetHandoutUpdateOneWithoutAssignmentsNestedInput
   essReports?: Prisma.AssetEssReportUpdateManyWithoutAssignmentNestedInput
@@ -1797,6 +2037,8 @@ export type AssetAssignmentUncheckedUpdateWithoutAssignedByInput = {
   conditionAtIssue?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   conditionAtReturn?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receiptAcknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   originalAssignedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1820,6 +2062,8 @@ export type AssetAssignmentUncheckedUpdateManyWithoutAssignedByInput = {
   conditionAtIssue?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   conditionAtReturn?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receiptAcknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   originalAssignedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1838,6 +2082,7 @@ export type AssetAssignmentUpdateWithoutReceiptAcknowledgedByInput = {
   conditionAtIssue?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   conditionAtReturn?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalAssignedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalAssignedPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1848,6 +2093,7 @@ export type AssetAssignmentUpdateWithoutReceiptAcknowledgedByInput = {
   employee?: Prisma.EmployeeUpdateOneWithoutAssetAssignmentsNestedInput
   location?: Prisma.LocationUpdateOneWithoutAssetAssignmentsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutAssignedAssetAssignmentsNestedInput
+  returnedBy?: Prisma.UserUpdateOneWithoutReturnedAssetAssignmentsNestedInput
   handout?: Prisma.AssetHandoutUpdateOneWithoutAssignmentsNestedInput
   essReports?: Prisma.AssetEssReportUpdateManyWithoutAssignmentNestedInput
 }
@@ -1866,6 +2112,8 @@ export type AssetAssignmentUncheckedUpdateWithoutReceiptAcknowledgedByInput = {
   conditionAtReturn?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalAssignedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalAssignedPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1889,7 +2137,83 @@ export type AssetAssignmentUncheckedUpdateManyWithoutReceiptAcknowledgedByInput 
   conditionAtReturn?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  originalAssignedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  originalAssignedPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoutId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AssetAssignmentUpdateWithoutReturnedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  assignmentType?: Prisma.EnumAssetAssignmentTypeFieldUpdateOperationsInput | $Enums.AssetAssignmentType
+  assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expectedReturnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  conditionAtIssue?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
+  conditionAtReturn?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  originalAssignedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  originalAssignedPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutAssetAssignmentsNestedInput
+  asset?: Prisma.AssetUpdateOneRequiredWithoutAssignmentsNestedInput
+  employee?: Prisma.EmployeeUpdateOneWithoutAssetAssignmentsNestedInput
+  location?: Prisma.LocationUpdateOneWithoutAssetAssignmentsNestedInput
+  assignedBy?: Prisma.UserUpdateOneWithoutAssignedAssetAssignmentsNestedInput
+  receiptAcknowledgedBy?: Prisma.UserUpdateOneWithoutAcknowledgedAssetAssignmentsNestedInput
+  handout?: Prisma.AssetHandoutUpdateOneWithoutAssignmentsNestedInput
+  essReports?: Prisma.AssetEssReportUpdateManyWithoutAssignmentNestedInput
+}
+
+export type AssetAssignmentUncheckedUpdateWithoutReturnedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  assetId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignmentType?: Prisma.EnumAssetAssignmentTypeFieldUpdateOperationsInput | $Enums.AssetAssignmentType
+  assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expectedReturnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  conditionAtIssue?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
+  conditionAtReturn?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receiptAcknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalAssignedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  originalAssignedPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoutId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  essReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutAssignmentNestedInput
+}
+
+export type AssetAssignmentUncheckedUpdateManyWithoutReturnedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  assetId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignmentType?: Prisma.EnumAssetAssignmentTypeFieldUpdateOperationsInput | $Enums.AssetAssignmentType
+  assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expectedReturnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  conditionAtIssue?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
+  conditionAtReturn?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receiptAcknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   originalAssignedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalAssignedPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   handoutId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1910,6 +2234,8 @@ export type AssetAssignmentCreateManyLocationInput = {
   conditionAtReturn?: $Enums.AssetCondition | null
   notes?: string | null
   assignedByUserId?: string | null
+  returnNotes?: string | null
+  returnedByUserId?: string | null
   receiptAcknowledgedAt?: Date | string | null
   receiptAcknowledgedByUserId?: string | null
   originalAssignedOn?: Date | string | null
@@ -1928,6 +2254,7 @@ export type AssetAssignmentUpdateWithoutLocationInput = {
   conditionAtIssue?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   conditionAtReturn?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalAssignedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalAssignedPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1937,6 +2264,7 @@ export type AssetAssignmentUpdateWithoutLocationInput = {
   asset?: Prisma.AssetUpdateOneRequiredWithoutAssignmentsNestedInput
   employee?: Prisma.EmployeeUpdateOneWithoutAssetAssignmentsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutAssignedAssetAssignmentsNestedInput
+  returnedBy?: Prisma.UserUpdateOneWithoutReturnedAssetAssignmentsNestedInput
   receiptAcknowledgedBy?: Prisma.UserUpdateOneWithoutAcknowledgedAssetAssignmentsNestedInput
   handout?: Prisma.AssetHandoutUpdateOneWithoutAssignmentsNestedInput
   essReports?: Prisma.AssetEssReportUpdateManyWithoutAssignmentNestedInput
@@ -1955,6 +2283,8 @@ export type AssetAssignmentUncheckedUpdateWithoutLocationInput = {
   conditionAtReturn?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receiptAcknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   originalAssignedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1978,6 +2308,8 @@ export type AssetAssignmentUncheckedUpdateManyWithoutLocationInput = {
   conditionAtReturn?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receiptAcknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   originalAssignedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2000,6 +2332,8 @@ export type AssetAssignmentCreateManyEmployeeInput = {
   conditionAtReturn?: $Enums.AssetCondition | null
   notes?: string | null
   assignedByUserId?: string | null
+  returnNotes?: string | null
+  returnedByUserId?: string | null
   receiptAcknowledgedAt?: Date | string | null
   receiptAcknowledgedByUserId?: string | null
   originalAssignedOn?: Date | string | null
@@ -2018,6 +2352,7 @@ export type AssetAssignmentUpdateWithoutEmployeeInput = {
   conditionAtIssue?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   conditionAtReturn?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalAssignedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalAssignedPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2027,6 +2362,7 @@ export type AssetAssignmentUpdateWithoutEmployeeInput = {
   asset?: Prisma.AssetUpdateOneRequiredWithoutAssignmentsNestedInput
   location?: Prisma.LocationUpdateOneWithoutAssetAssignmentsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutAssignedAssetAssignmentsNestedInput
+  returnedBy?: Prisma.UserUpdateOneWithoutReturnedAssetAssignmentsNestedInput
   receiptAcknowledgedBy?: Prisma.UserUpdateOneWithoutAcknowledgedAssetAssignmentsNestedInput
   handout?: Prisma.AssetHandoutUpdateOneWithoutAssignmentsNestedInput
   essReports?: Prisma.AssetEssReportUpdateManyWithoutAssignmentNestedInput
@@ -2045,6 +2381,8 @@ export type AssetAssignmentUncheckedUpdateWithoutEmployeeInput = {
   conditionAtReturn?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receiptAcknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   originalAssignedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2068,6 +2406,8 @@ export type AssetAssignmentUncheckedUpdateManyWithoutEmployeeInput = {
   conditionAtReturn?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receiptAcknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   originalAssignedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2090,6 +2430,8 @@ export type AssetAssignmentCreateManyAssetInput = {
   conditionAtReturn?: $Enums.AssetCondition | null
   notes?: string | null
   assignedByUserId?: string | null
+  returnNotes?: string | null
+  returnedByUserId?: string | null
   receiptAcknowledgedAt?: Date | string | null
   receiptAcknowledgedByUserId?: string | null
   originalAssignedOn?: Date | string | null
@@ -2108,6 +2450,7 @@ export type AssetAssignmentUpdateWithoutAssetInput = {
   conditionAtIssue?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   conditionAtReturn?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalAssignedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalAssignedPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2117,6 +2460,7 @@ export type AssetAssignmentUpdateWithoutAssetInput = {
   employee?: Prisma.EmployeeUpdateOneWithoutAssetAssignmentsNestedInput
   location?: Prisma.LocationUpdateOneWithoutAssetAssignmentsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutAssignedAssetAssignmentsNestedInput
+  returnedBy?: Prisma.UserUpdateOneWithoutReturnedAssetAssignmentsNestedInput
   receiptAcknowledgedBy?: Prisma.UserUpdateOneWithoutAcknowledgedAssetAssignmentsNestedInput
   handout?: Prisma.AssetHandoutUpdateOneWithoutAssignmentsNestedInput
   essReports?: Prisma.AssetEssReportUpdateManyWithoutAssignmentNestedInput
@@ -2135,6 +2479,8 @@ export type AssetAssignmentUncheckedUpdateWithoutAssetInput = {
   conditionAtReturn?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receiptAcknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   originalAssignedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2158,6 +2504,8 @@ export type AssetAssignmentUncheckedUpdateManyWithoutAssetInput = {
   conditionAtReturn?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receiptAcknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   originalAssignedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2181,6 +2529,8 @@ export type AssetAssignmentCreateManyHandoutInput = {
   conditionAtReturn?: $Enums.AssetCondition | null
   notes?: string | null
   assignedByUserId?: string | null
+  returnNotes?: string | null
+  returnedByUserId?: string | null
   receiptAcknowledgedAt?: Date | string | null
   receiptAcknowledgedByUserId?: string | null
   originalAssignedOn?: Date | string | null
@@ -2198,6 +2548,7 @@ export type AssetAssignmentUpdateWithoutHandoutInput = {
   conditionAtIssue?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   conditionAtReturn?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalAssignedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   originalAssignedPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2208,6 +2559,7 @@ export type AssetAssignmentUpdateWithoutHandoutInput = {
   employee?: Prisma.EmployeeUpdateOneWithoutAssetAssignmentsNestedInput
   location?: Prisma.LocationUpdateOneWithoutAssetAssignmentsNestedInput
   assignedBy?: Prisma.UserUpdateOneWithoutAssignedAssetAssignmentsNestedInput
+  returnedBy?: Prisma.UserUpdateOneWithoutReturnedAssetAssignmentsNestedInput
   receiptAcknowledgedBy?: Prisma.UserUpdateOneWithoutAcknowledgedAssetAssignmentsNestedInput
   essReports?: Prisma.AssetEssReportUpdateManyWithoutAssignmentNestedInput
 }
@@ -2226,6 +2578,8 @@ export type AssetAssignmentUncheckedUpdateWithoutHandoutInput = {
   conditionAtReturn?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receiptAcknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   originalAssignedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2249,6 +2603,8 @@ export type AssetAssignmentUncheckedUpdateManyWithoutHandoutInput = {
   conditionAtReturn?: Prisma.NullableEnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receiptAcknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   originalAssignedOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2302,6 +2658,8 @@ export type AssetAssignmentSelect<ExtArgs extends runtime.Types.Extensions.Inter
   conditionAtReturn?: boolean
   notes?: boolean
   assignedByUserId?: boolean
+  returnNotes?: boolean
+  returnedByUserId?: boolean
   receiptAcknowledgedAt?: boolean
   receiptAcknowledgedByUserId?: boolean
   originalAssignedOn?: boolean
@@ -2314,6 +2672,7 @@ export type AssetAssignmentSelect<ExtArgs extends runtime.Types.Extensions.Inter
   employee?: boolean | Prisma.AssetAssignment$employeeArgs<ExtArgs>
   location?: boolean | Prisma.AssetAssignment$locationArgs<ExtArgs>
   assignedBy?: boolean | Prisma.AssetAssignment$assignedByArgs<ExtArgs>
+  returnedBy?: boolean | Prisma.AssetAssignment$returnedByArgs<ExtArgs>
   receiptAcknowledgedBy?: boolean | Prisma.AssetAssignment$receiptAcknowledgedByArgs<ExtArgs>
   handout?: boolean | Prisma.AssetAssignment$handoutArgs<ExtArgs>
   essReports?: boolean | Prisma.AssetAssignment$essReportsArgs<ExtArgs>
@@ -2334,6 +2693,8 @@ export type AssetAssignmentSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   conditionAtReturn?: boolean
   notes?: boolean
   assignedByUserId?: boolean
+  returnNotes?: boolean
+  returnedByUserId?: boolean
   receiptAcknowledgedAt?: boolean
   receiptAcknowledgedByUserId?: boolean
   originalAssignedOn?: boolean
@@ -2346,6 +2707,7 @@ export type AssetAssignmentSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   employee?: boolean | Prisma.AssetAssignment$employeeArgs<ExtArgs>
   location?: boolean | Prisma.AssetAssignment$locationArgs<ExtArgs>
   assignedBy?: boolean | Prisma.AssetAssignment$assignedByArgs<ExtArgs>
+  returnedBy?: boolean | Prisma.AssetAssignment$returnedByArgs<ExtArgs>
   receiptAcknowledgedBy?: boolean | Prisma.AssetAssignment$receiptAcknowledgedByArgs<ExtArgs>
   handout?: boolean | Prisma.AssetAssignment$handoutArgs<ExtArgs>
 }, ExtArgs["result"]["assetAssignment"]>
@@ -2364,6 +2726,8 @@ export type AssetAssignmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   conditionAtReturn?: boolean
   notes?: boolean
   assignedByUserId?: boolean
+  returnNotes?: boolean
+  returnedByUserId?: boolean
   receiptAcknowledgedAt?: boolean
   receiptAcknowledgedByUserId?: boolean
   originalAssignedOn?: boolean
@@ -2376,6 +2740,7 @@ export type AssetAssignmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   employee?: boolean | Prisma.AssetAssignment$employeeArgs<ExtArgs>
   location?: boolean | Prisma.AssetAssignment$locationArgs<ExtArgs>
   assignedBy?: boolean | Prisma.AssetAssignment$assignedByArgs<ExtArgs>
+  returnedBy?: boolean | Prisma.AssetAssignment$returnedByArgs<ExtArgs>
   receiptAcknowledgedBy?: boolean | Prisma.AssetAssignment$receiptAcknowledgedByArgs<ExtArgs>
   handout?: boolean | Prisma.AssetAssignment$handoutArgs<ExtArgs>
 }, ExtArgs["result"]["assetAssignment"]>
@@ -2394,6 +2759,8 @@ export type AssetAssignmentSelectScalar = {
   conditionAtReturn?: boolean
   notes?: boolean
   assignedByUserId?: boolean
+  returnNotes?: boolean
+  returnedByUserId?: boolean
   receiptAcknowledgedAt?: boolean
   receiptAcknowledgedByUserId?: boolean
   originalAssignedOn?: boolean
@@ -2403,13 +2770,14 @@ export type AssetAssignmentSelectScalar = {
   updatedAt?: boolean
 }
 
-export type AssetAssignmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "assetId" | "employeeId" | "locationId" | "assignmentType" | "assignedAt" | "expectedReturnAt" | "returnedAt" | "conditionAtIssue" | "conditionAtReturn" | "notes" | "assignedByUserId" | "receiptAcknowledgedAt" | "receiptAcknowledgedByUserId" | "originalAssignedOn" | "originalAssignedPrecision" | "handoutId" | "createdAt" | "updatedAt", ExtArgs["result"]["assetAssignment"]>
+export type AssetAssignmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "assetId" | "employeeId" | "locationId" | "assignmentType" | "assignedAt" | "expectedReturnAt" | "returnedAt" | "conditionAtIssue" | "conditionAtReturn" | "notes" | "assignedByUserId" | "returnNotes" | "returnedByUserId" | "receiptAcknowledgedAt" | "receiptAcknowledgedByUserId" | "originalAssignedOn" | "originalAssignedPrecision" | "handoutId" | "createdAt" | "updatedAt", ExtArgs["result"]["assetAssignment"]>
 export type AssetAssignmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   asset?: boolean | Prisma.AssetDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.AssetAssignment$employeeArgs<ExtArgs>
   location?: boolean | Prisma.AssetAssignment$locationArgs<ExtArgs>
   assignedBy?: boolean | Prisma.AssetAssignment$assignedByArgs<ExtArgs>
+  returnedBy?: boolean | Prisma.AssetAssignment$returnedByArgs<ExtArgs>
   receiptAcknowledgedBy?: boolean | Prisma.AssetAssignment$receiptAcknowledgedByArgs<ExtArgs>
   handout?: boolean | Prisma.AssetAssignment$handoutArgs<ExtArgs>
   essReports?: boolean | Prisma.AssetAssignment$essReportsArgs<ExtArgs>
@@ -2421,6 +2789,7 @@ export type AssetAssignmentIncludeCreateManyAndReturn<ExtArgs extends runtime.Ty
   employee?: boolean | Prisma.AssetAssignment$employeeArgs<ExtArgs>
   location?: boolean | Prisma.AssetAssignment$locationArgs<ExtArgs>
   assignedBy?: boolean | Prisma.AssetAssignment$assignedByArgs<ExtArgs>
+  returnedBy?: boolean | Prisma.AssetAssignment$returnedByArgs<ExtArgs>
   receiptAcknowledgedBy?: boolean | Prisma.AssetAssignment$receiptAcknowledgedByArgs<ExtArgs>
   handout?: boolean | Prisma.AssetAssignment$handoutArgs<ExtArgs>
 }
@@ -2430,6 +2799,7 @@ export type AssetAssignmentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Ty
   employee?: boolean | Prisma.AssetAssignment$employeeArgs<ExtArgs>
   location?: boolean | Prisma.AssetAssignment$locationArgs<ExtArgs>
   assignedBy?: boolean | Prisma.AssetAssignment$assignedByArgs<ExtArgs>
+  returnedBy?: boolean | Prisma.AssetAssignment$returnedByArgs<ExtArgs>
   receiptAcknowledgedBy?: boolean | Prisma.AssetAssignment$receiptAcknowledgedByArgs<ExtArgs>
   handout?: boolean | Prisma.AssetAssignment$handoutArgs<ExtArgs>
 }
@@ -2442,6 +2812,7 @@ export type $AssetAssignmentPayload<ExtArgs extends runtime.Types.Extensions.Int
     employee: Prisma.$EmployeePayload<ExtArgs> | null
     location: Prisma.$LocationPayload<ExtArgs> | null
     assignedBy: Prisma.$UserPayload<ExtArgs> | null
+    returnedBy: Prisma.$UserPayload<ExtArgs> | null
     receiptAcknowledgedBy: Prisma.$UserPayload<ExtArgs> | null
     handout: Prisma.$AssetHandoutPayload<ExtArgs> | null
     essReports: Prisma.$AssetEssReportPayload<ExtArgs>[]
@@ -2461,8 +2832,19 @@ export type $AssetAssignmentPayload<ExtArgs extends runtime.Types.Extensions.Int
     returnedAt: Date | null
     conditionAtIssue: $Enums.AssetCondition | null
     conditionAtReturn: $Enums.AssetCondition | null
+    /**
+     * Said when it was given out. On hand-overs closed before v0.300.0 a note made on return may have replaced it.
+     */
     notes: string | null
     assignedByUserId: string | null
+    /**
+     * Said when it came back.
+     */
+    returnNotes: string | null
+    /**
+     * Who took it back, or closed the hand-over. Empty before v0.300.0.
+     */
+    returnedByUserId: string | null
     /**
      * ESS: employee confirmed physical receipt of this open custody row.
      */
@@ -2882,6 +3264,7 @@ export interface Prisma__AssetAssignmentClient<T, Null = never, ExtArgs extends 
   employee<T extends Prisma.AssetAssignment$employeeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssetAssignment$employeeArgs<ExtArgs>>): Prisma.Prisma__EmployeeClient<runtime.Types.Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   location<T extends Prisma.AssetAssignment$locationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssetAssignment$locationArgs<ExtArgs>>): Prisma.Prisma__LocationClient<runtime.Types.Result.GetResult<Prisma.$LocationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   assignedBy<T extends Prisma.AssetAssignment$assignedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssetAssignment$assignedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  returnedBy<T extends Prisma.AssetAssignment$returnedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssetAssignment$returnedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   receiptAcknowledgedBy<T extends Prisma.AssetAssignment$receiptAcknowledgedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssetAssignment$receiptAcknowledgedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   handout<T extends Prisma.AssetAssignment$handoutArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssetAssignment$handoutArgs<ExtArgs>>): Prisma.Prisma__AssetHandoutClient<runtime.Types.Result.GetResult<Prisma.$AssetHandoutPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   essReports<T extends Prisma.AssetAssignment$essReportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssetAssignment$essReportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetEssReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2927,6 +3310,8 @@ export interface AssetAssignmentFieldRefs {
   readonly conditionAtReturn: Prisma.FieldRef<"AssetAssignment", 'AssetCondition'>
   readonly notes: Prisma.FieldRef<"AssetAssignment", 'String'>
   readonly assignedByUserId: Prisma.FieldRef<"AssetAssignment", 'String'>
+  readonly returnNotes: Prisma.FieldRef<"AssetAssignment", 'String'>
+  readonly returnedByUserId: Prisma.FieldRef<"AssetAssignment", 'String'>
   readonly receiptAcknowledgedAt: Prisma.FieldRef<"AssetAssignment", 'DateTime'>
   readonly receiptAcknowledgedByUserId: Prisma.FieldRef<"AssetAssignment", 'String'>
   readonly originalAssignedOn: Prisma.FieldRef<"AssetAssignment", 'DateTime'>
@@ -3376,6 +3761,25 @@ export type AssetAssignment$locationArgs<ExtArgs extends runtime.Types.Extension
  * AssetAssignment.assignedBy
  */
 export type AssetAssignment$assignedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * AssetAssignment.returnedBy
+ */
+export type AssetAssignment$returnedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the User
    */
