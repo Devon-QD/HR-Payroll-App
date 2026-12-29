@@ -1,5 +1,66 @@
 [
   {
+    "version": "v0.291.0",
+    "title": "On order and receiving",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "For people who order"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Reorder fills in the requisition for you.** The items and amounts become its lines, at the last price paid.",
+                "children": []
+              },
+              {
+                "text": "**Choose stock items on any requisition.** Start typing on a line and pick the item. Tick \"Equipment for the asset register\" for things like laptops.",
+                "children": []
+              },
+              {
+                "text": "**Nothing is ordered twice.** Stock shows how much is on order or waiting for approval, and the suggested amount takes it off.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "For people who receive"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**On order, in one place.** Overview lists approved orders that have not all arrived. Open one to see each line and what is still to come.",
+                "children": []
+              },
+              {
+                "text": "**Receive all or part.** The form is filled in from the order. Change what is different; the rest stays on order.",
+                "children": []
+              },
+              {
+                "text": "**Equipment too.** Enter the serial numbers from the order, with the supplier and cost filled in. A second person still approves new assets.",
+                "children": []
+              },
+              {
+                "text": "**The rest isn't coming?** Take it off the order with one button. You can undo it.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-29",
+    "live": false
+  },
+  {
     "version": "v0.290.0",
     "title": "Suggested order amounts",
     "sections": [
