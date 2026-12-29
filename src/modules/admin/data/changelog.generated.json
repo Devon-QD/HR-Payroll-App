@@ -1,5 +1,40 @@
 [
   {
+    "version": "v0.306.0",
+    "title": "All items",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**One list.** Equipment and supplies are together under All items, by name. Tabs show everything, equipment, supplies, what is with someone, what is ready and what is in repair.",
+                "children": []
+              },
+              {
+                "text": "**Your registers are in the menu.** Each one opens the same list with only its own equipment and supplies, and shows how many it holds.",
+                "children": []
+              },
+              {
+                "text": "**One search.** Type a name, person or place, or scan a tag or barcode. An exact code opens the item beside the list.",
+                "children": []
+              },
+              {
+                "text": "**Two buttons for the everyday jobs.** Give out and Add are at the top; the less common ways to add, and the Excel download, are in the menu beside them.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-29",
+    "live": false
+  },
+  {
     "version": "v0.305.0",
     "title": "Cleaner asset page",
     "sections": [
