@@ -16,6 +16,7 @@ import {
   locationWouldCreateCycle,
   normalizeLocationName,
 } from "@/src/modules/assets/lib/location-tree";
+import { noteAssetMove } from "@/src/modules/assets/lib/asset-place";
 
 export type LocationFormState = {
   status: "idle" | "error" | "success" | "duplicate";
@@ -401,6 +402,10 @@ export async function mergeLocation(
   const org = actor.organizationId;
 
   const summary = await prisma.$transaction(async (tx) => {
+    // The same place under one name: the assets have not moved, and their history follows.
+    await noteAssetMove(tx, actor.userId, "MERGE");
+    await tx.assetPlaceChange.updateMany({ where: { fromLocationId: sourceId }, data: { fromLocationId: targetId } });
+    await tx.assetPlaceChange.updateMany({ where: { toLocationId: sourceId }, data: { toLocationId: targetId } });
     const moved = {
       assets: (await tx.asset.updateMany({ where: { organizationId: org, locationId: sourceId }, data: { locationId: targetId } })).count,
       assignments: (await tx.assetAssignment.updateMany({ where: { locationId: sourceId }, data: { locationId: targetId } })).count,

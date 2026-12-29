@@ -24,6 +24,7 @@ import {
   VERIFICATION_SNAPSHOT_EXCLUDED_STATUSES,
   type AssetVerificationObservationValue,
 } from "@/src/modules/assets/lib/asset-verification";
+import { noteAssetMove } from "@/src/modules/assets/lib/asset-place";
 
 
 /**
@@ -679,6 +680,7 @@ export async function reconcileVerificationLine(
       });
     } else if (action === "MARK_LOST") {
       await lockAdvisoryXact(tx, "asset-custody", line.assetId);
+      await noteAssetMove(tx, actor.actor.userId, "CHECK");
       // Close open custody then mark LOST — mirror dispose lite path.
       const open = await tx.assetAssignment.findFirst({
         where: {

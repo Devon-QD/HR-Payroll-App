@@ -7,7 +7,7 @@ import { AssetDetailView } from "@/src/modules/assets/components/asset-detail-vi
 import { resolveAssetDetailSection } from "@/src/modules/assets/lib/asset-detail-sections";
 import { getAssetDocuments } from "@/src/modules/assets/data/get-asset-documents";
 import { getAssetCategoryDisplay } from "@/src/modules/assets/data/get-asset-categories";
-import { loadAssetHistory, loadAssetVerificationEntries } from "@/src/modules/assets/data/get-asset-overview";
+import { loadAssetHistory, loadAssetPlaceHistory, loadAssetVerificationEntries } from "@/src/modules/assets/data/get-asset-overview";
 import { loadClassificationOptions } from "@/src/modules/assets/data/get-asset-classifications";
 import {
   getAssetAssignOptions,
@@ -88,7 +88,7 @@ export default async function AssetDetailPage({
   // What it cost is for those allowed to see it: repair costs and receipts too.
   const showsCost = access.canOn("view_cost", asset);
   const documents = showsCost ? allDocuments : allDocuments.filter((row) => row.kind !== "RECEIPT");
-  const [options, pairableChildren, categoryDisplay, departments, verification, history, classificationOptions, inventory, keptFor, starters, maintenance, supplierNames] = await Promise.all([
+  const [options, pairableChildren, categoryDisplay, departments, verification, history, places, classificationOptions, inventory, keptFor, starters, maintenance, supplierNames] = await Promise.all([
     canManage ? getAssetAssignOptions() : Promise.resolve(null),
     canManage ? getPairableChildAssets(id) : Promise.resolve([]),
     getAssetCategoryDisplay(access.organizationId, asset),
@@ -96,6 +96,7 @@ export default async function AssetDetailPage({
     // Read by this asset's id, after the scoped getAssetById above.
     loadAssetVerificationEntries(access.organizationId, asset.id),
     loadAssetHistory(access.organizationId, asset.id),
+    loadAssetPlaceHistory(access.organizationId, asset.id, asset.locationId),
     loadClassificationOptions(access.organizationId),
     getStockAccess().then(async (inv) =>
       inv && inv.organizationId === access.organizationId ? {
@@ -136,6 +137,7 @@ export default async function AssetDetailPage({
         responsibleDepartment={responsibleDepartment}
         verification={verification}
         history={history}
+        places={places}
         hasClassifications={classificationOptions.some((option) => option.isActive)}
         comments={
           <>

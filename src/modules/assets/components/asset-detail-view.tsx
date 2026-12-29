@@ -58,6 +58,7 @@ import { MoveRegisterDialog } from "@/src/modules/assets/components/move-registe
 import { AssetDisposeForm, AssetReinstateForm } from "@/src/modules/assets/components/asset-dispose-form";
 import { AssetDocumentsPanel } from "@/src/modules/assets/components/asset-documents-panel";
 import { AssetKitPanel } from "@/src/modules/assets/components/asset-kit-panel";
+import type { AssetPlaceHistory } from "@/src/modules/assets/lib/asset-place";
 import { AssetMovementHistory } from "@/src/modules/assets/components/asset-movement-history";
 import { EssAssetActionsPanel } from "@/src/modules/assets/components/ess-asset-actions-panel";
 import type { AssetDocumentRow } from "@/src/modules/assets/data/get-asset-documents";
@@ -159,6 +160,7 @@ export function AssetDetailView({
   responsibleDepartment = null,
   verification = [],
   history = [],
+  places = null,
   hasClassifications = false,
   comments = null,
   references = null,
@@ -186,6 +188,8 @@ export function AssetDetailView({
   verification?: AssetVerificationEntry[];
   /** This asset's audit trail, newest first (staff view only). */
   history?: AssetHistoryEntry[];
+  /** Where it has been. Left out on My assets. */
+  places?: AssetPlaceHistory | null;
   /** The organisation has usage / mobility / ownership lists (so a blank one is worth naming). */
   hasClassifications?: boolean;
   /** Record comments, shown at the foot of the overview. */
@@ -415,9 +419,10 @@ export function AssetDetailView({
   // acknowledged in the app and the Asset Officer follows up returns.
   const heldByBoard = isBoardHolder(asset.assignedEmployee);
 
+  const timelineCount = asset.assignments.length + (places?.moves.length ?? 0);
   const sectionCount = (id: AssetDetailSection): number =>
     id === "custody"
-      ? asset.assignments.length
+      ? timelineCount
       : id === "documents"
         ? documentCount
         : id === "verification"
@@ -509,6 +514,7 @@ export function AssetDetailView({
         assignments={asset.assignments}
         canManage={canManage}
         registeredAt={asset.createdAt}
+        places={places}
       />
       <AssetKitPanel
         assetId={asset.id}
@@ -704,13 +710,13 @@ export function AssetDetailView({
                 title="Custody"
                 headingLevel={3}
                 meta={
-                  isSelfService || asset.assignments.length === 0 ? null : (
+                  isSelfService || timelineCount === 0 ? null : (
                     <button
                       type="button"
                       onClick={() => showSection("custody")}
                       className="text-xs font-medium text-primary underline-offset-2 hover:underline"
                     >
-                      History ({asset.assignments.length})
+                      History ({timelineCount})
                     </button>
                   )
                 }

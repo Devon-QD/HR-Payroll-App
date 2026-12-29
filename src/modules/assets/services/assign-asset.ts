@@ -12,6 +12,7 @@ import { assignSetAsideRefusal } from "@/src/modules/assets/lib/set-aside";
 import { receiveWhileLeaving } from "@/src/modules/assets/services/exit-assets";
 import type { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import type { DatePrecision } from "@/src/modules/assets/lib/asset-certainty";
+import { noteAssetMove } from "@/src/modules/assets/lib/asset-place";
 
 /** Out-of-scope assets look exactly like missing ones. */
 export const ASSET_NOT_FOUND = "We couldn't find this asset. It may have been deleted — refresh the page.";
@@ -171,6 +172,7 @@ export async function assignAssetCustody(input: AssignAssetInput): Promise<Assig
 
   try {
     await prisma.$transaction(async (tx) => {
+      await noteAssetMove(tx, input.actorUserId, "CUSTODY");
       await lockAssetCustody(tx, asset);
       const children = await listChildAssets(tx, assetId, organizationId);
       const targets = [

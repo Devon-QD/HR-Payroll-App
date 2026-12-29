@@ -824,6 +824,12 @@ export type AssetMaintenance = Prisma.AssetMaintenanceModel
  */
 export type AssetMaintenanceSchedule = Prisma.AssetMaintenanceScheduleModel
 /**
+ * Model AssetPlaceChange
+ * One change of an asset's place. Written by a database trigger on
+ * assets.locationId, never by the app; the current place stays on Asset.
+ */
+export type AssetPlaceChange = Prisma.AssetPlaceChangeModel
+/**
  * Model AssetAssignment
  * 
  */

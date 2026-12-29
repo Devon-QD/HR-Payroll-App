@@ -33,6 +33,7 @@ import {
 
 import type { AssetFormState } from "@/src/modules/assets/actions/manage-asset";
 import { allocateSystemReference } from "@/src/modules/numbering/services/numbering-service";
+import { noteAssetMove } from "@/src/modules/assets/lib/asset-place";
 
 const BULK_MAX = 100;
 
@@ -474,6 +475,7 @@ export async function bulkReceiveAssets(
 
   try {
     const createdIds = await prisma.$transaction(async (tx) => {
+      await noteAssetMove(tx, actor.actor.userId, "NEW");
       const ids: string[] = [];
       const supplierId = await supplierIdFor(tx, organizationId, supplierName);
 

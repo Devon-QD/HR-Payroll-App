@@ -1362,6 +1362,8 @@ model Location {
   organization Organization @relation(fields: [organizationId], references: [id])
   assets            Asset[]
   assetAssignments  AssetAssignment[]
+  assetPlacesFrom   AssetPlaceChange[] @relation("AssetPlaceFrom")
+  assetPlacesTo     AssetPlaceChange[] @relation("AssetPlaceTo")
   parent            Location?          @relation("LocationTree", fields: [parentId], references: [id], onDelete: Restrict)
   children          Location[]         @relation("LocationTree")
   names             LocationName[]
@@ -6963,6 +6965,7 @@ model Asset {
   parentAsset      Asset?            @relation("AssetKit", fields: [parentAssetId], references: [id], onDelete: SetNull)
   childAssets      Asset[]           @relation("AssetKit")
   assignments      AssetAssignment[]
+  placeChanges     AssetPlaceChange[]
   documents        AssetDocument[]
   essReports       AssetEssReport[]
   verificationLines AssetVerificationLine[]
@@ -7057,6 +7060,34 @@ model AssetMaintenanceSchedule {
   @@index([organizationId, isActive, nextDueOn])
   @@index([assetId])
   @@map("maintenance_schedules")
+  @@schema("assets")
+}
+
+/// One change of an asset's place. Written by a database trigger on
+/// assets.locationId, never by the app; the current place stays on Asset.
+model AssetPlaceChange {
+  id              String   @id @default(dbgenerated("(gen_random_uuid())::text"))
+  organizationId  String
+  assetId         String
+  /// Null = no place recorded.
+  fromLocationId  String?
+  toLocationId    String?
+  /// The names at the time, read only once a place has been deleted.
+  fromPlaceName   String?
+  toPlaceName     String?
+  /// EDIT, NEW, CUSTODY (told by the assignment too), CHECK or PLACE_DELETED.
+  source          String   @default("EDIT")
+  changedByUserId String?
+  changedAt       DateTime @default(now())
+
+  asset        Asset     @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  fromLocation Location? @relation("AssetPlaceFrom", fields: [fromLocationId], references: [id], onDelete: SetNull)
+  toLocation   Location? @relation("AssetPlaceTo", fields: [toLocationId], references: [id], onDelete: SetNull)
+
+  @@index([assetId, changedAt])
+  @@index([fromLocationId])
+  @@index([toLocationId])
+  @@map("asset_place_changes")
   @@schema("assets")
 }
 

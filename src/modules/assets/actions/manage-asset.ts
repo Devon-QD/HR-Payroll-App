@@ -71,6 +71,7 @@ import {
   validateAttributes,
 } from "@/src/modules/assets/lib/asset-fields";
 import { allocateSystemReference } from "@/src/modules/numbering/services/numbering-service";
+import { noteAssetMove } from "@/src/modules/assets/lib/asset-place";
 
 export type AssetFormState = {
   status: "idle" | "error";
@@ -542,6 +543,7 @@ async function executeAssetReturn(
 
   try {
     await prisma.$transaction(async (tx) => {
+      await noteAssetMove(tx, actorUserId, "CUSTODY");
       await lockAssetCustody(tx, asset);
       const children = asset.parentAssetId
         ? []
@@ -730,6 +732,7 @@ export async function createAsset(
 
   try {
     const created = await prisma.$transaction(async (tx) => {
+      await noteAssetMove(tx, actor.actor.userId, "NEW");
       const assetNumber = await allocateAssetNumber(organizationId, tx);
       const asset = await tx.asset.create({
         data: {
@@ -920,6 +923,7 @@ export async function updateAsset(
 
   try {
     await prisma.$transaction(async (tx) => {
+      await noteAssetMove(tx, actor.actor.userId, "EDIT");
       const supplierId = await supplierIdFor(tx, existing.organizationId, validation.values.supplierName);
       if (expectedUpdatedAt) {
         const claimed = await tx.asset.updateMany({
@@ -1372,6 +1376,7 @@ export async function updateAssetAssignment(
 
   try {
     await prisma.$transaction(async (tx) => {
+      await noteAssetMove(tx, actor.actor.userId, "CUSTODY");
       await lockAdvisoryXact(tx, "asset-custody", assetId);
       const current = await tx.assetAssignment.findUnique({
         where: { id: assignmentId },

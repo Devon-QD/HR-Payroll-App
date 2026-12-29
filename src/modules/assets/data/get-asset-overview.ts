@@ -1,6 +1,7 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
+import { arrangePlaceChanges, type AssetPlaceHistory } from "@/src/modules/assets/lib/asset-place";
 
 export type AssetVerificationEntry = {
   id: string;
@@ -82,4 +83,41 @@ export async function loadAssetHistory(organizationId: string, assetId: string):
     at: event.createdAt.toISOString(),
     by: event.user ? `${event.user.firstName} ${event.user.lastName}`.trim() : null,
   }));
+}
+
+/** Where the asset has been, as recorded by the database, newest first. */
+export async function loadAssetPlaceHistory(
+  organizationId: string,
+  assetId: string,
+  currentLocationId: string | null,
+): Promise<AssetPlaceHistory> {
+  const place = { select: { id: true, name: true } } as const;
+  const [changes, assignments] = await Promise.all([
+    prisma.assetPlaceChange.findMany({
+      where: { organizationId, assetId },
+      orderBy: { changedAt: "desc" },
+      include: { fromLocation: place, toLocation: place },
+    }),
+    prisma.assetAssignment.findMany({
+      where: { organizationId, assetId },
+      select: { id: true, locationId: true, assignedAt: true, createdAt: true, returnedAt: true },
+    }),
+  ]);
+  const userIds = [...new Set(changes.flatMap((row) => (row.changedByUserId ? [row.changedByUserId] : [])))];
+  const users = userIds.length
+    ? await prisma.user.findMany({ where: { id: { in: userIds }, organizationId }, select: { id: true, firstName: true, lastName: true } })
+    : [];
+  const names = new Map(users.map((user) => [user.id, `${user.firstName} ${user.lastName}`.trim()]));
+  return arrangePlaceChanges(
+    changes.map((row) => ({
+      id: row.id,
+      from: row.fromLocation ?? (row.fromPlaceName ? { id: null, name: row.fromPlaceName } : null),
+      to: row.toLocation ?? (row.toPlaceName ? { id: null, name: row.toPlaceName } : null),
+      source: row.source,
+      at: row.changedAt,
+      by: row.changedByUserId ? (names.get(row.changedByUserId) ?? null) : null,
+    })),
+    assignments,
+    currentLocationId,
+  );
 }
