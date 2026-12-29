@@ -52,7 +52,9 @@ export function RegisterSupplies({ items }: { items: RegisterSupply[] }) {
                 <span className="block font-medium tabular-nums">{item.available > 0 ? `${quantityLabel(item.available, item.unit)} left` : "None left"}</span>
                 <span className="block text-xs text-muted-foreground">{item.style === "SELF_SERVE" ? "Staff take it, you count" : "Record who gets it"}</span>
               </span>
-              <StockStatusBadge status={item.stock} />
+              <span className="sm:w-32 sm:text-right">
+                <StockStatusBadge status={item.stock} />
+              </span>
             </Link>
           </li>
         ))}
@@ -69,7 +71,7 @@ export function RegisterCards({ cards }: { cards: RegisterOverviewCard[] }) {
       {cards.map((card) => {
         const href = `/assets?register=${encodeURIComponent(card.id)}`;
         const figures = [
-          ...(card.equipment > 0 || card.supplies === 0 ? [{ label: "equipment", count: card.equipment, href: card.supplies ? `${href}&part=equipment` : href }] : []),
+          ...(card.equipment > 0 ? [{ label: "equipment", count: card.equipment, href: card.supplies ? `${href}&part=equipment` : href }] : []),
           ...(card.supplies > 0 ? [{ label: card.supplies === 1 ? "kind of supplies" : "kinds of supplies", count: card.supplies, href: `${href}&part=supplies` }] : []),
         ];
         return (
@@ -86,7 +88,8 @@ export function RegisterCards({ cards }: { cards: RegisterOverviewCard[] }) {
                 Open
               </Button>
             </header>
-            <div className="flex divide-x border-t">
+            {figures.length === 0 ? <p className="border-t px-4 py-3 text-sm text-muted-foreground">Nothing in it yet.</p> : null}
+            <div className={cn("flex divide-x", figures.length > 0 && "border-t")}>
               {figures.map((figure) => (
                 <Link key={figure.label} href={figure.href} className="min-w-0 flex-1 px-4 py-2.5 hover:bg-muted/50">
                   <span className="block text-xl font-semibold tabular-nums text-heading">{figure.count}</span>
