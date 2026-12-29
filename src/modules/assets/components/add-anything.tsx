@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { Laptop, Package, PackagePlus, Search } from "lucide-react";
+import { Tag, Package, PackagePlus, Search } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -26,7 +26,7 @@ const HOW = {
 const howOf = (choice: AddChoice) => (choice.type === "equipment" ? HOW.equipment : HOW[choice.style]);
 
 function Mark({ choice }: { choice: AddChoice }) {
-  const Icon = choice.type === "equipment" ? Laptop : choice.type === "item" ? Package : PackagePlus;
+  const Icon = choice.type === "equipment" ? Tag : choice.type === "item" ? Package : PackagePlus;
   return (
     <span className="nx-icon-badge size-9 shrink-0" data-tone="default" aria-hidden>
       <Icon className="size-4" />
