@@ -23,7 +23,7 @@ test("tabs and counts, then an asset opens over the list and closes", async ({ p
   await page.goto("/assets");
   // At desktop widths the Resources context panel replaces the section tabs.
   const tabs = page.locator("#ec-context-dock");
-  for (const label of ["Overview", "All items", "Locations", "Departments", "Verification", "Asset setup"]) {
+  for (const label of ["Overview", "All items", "Locations", "People and usage", "Activity", "Verification", "Asset setup"]) {
     await expect(tabs.getByRole("link", { name: label, exact: true })).toBeVisible();
   }
   const counts = page.getByTestId("asset-count-filters").filter({ visible: true }).first();
