@@ -1,4 +1,5 @@
 import { quantityLabel, type StockStatus } from "@/src/modules/inventory/lib/levels";
+import type { OrderAdvice } from "@/src/modules/inventory/lib/order-suggestion";
 
 /** Ordering low stock: what the overview says, and the requisition it starts. */
 
@@ -10,6 +11,8 @@ export type ReorderRow = {
   suggested: number | null;
   unit: { name: string; plural: string | null };
   levels: { reorderAt: number | null } | null;
+  /** The sum behind the amount. */
+  advice?: Pick<OrderAdvice, "why" | "countFirst"> | null;
 };
 
 /** "None left · reorder at 5 · suggest 10". */

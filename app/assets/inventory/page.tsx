@@ -19,6 +19,7 @@ import { StarterSetupButton } from "@/src/modules/inventory/components/settings-
 import { requireStockPage, type InventoryAccess } from "@/src/modules/inventory/data/inventory-access";
 import { getItemDetail, getRegister, listUnits, type RegisterRow } from "@/src/modules/inventory/data/get-inventory";
 import { quantityLabel, type StockStatus } from "@/src/modules/inventory/lib/levels";
+import { OrderWhy } from "@/src/modules/inventory/components/order-why";
 
 export const metadata: Metadata = { title: "Inventory" };
 export const dynamic = "force-dynamic";
@@ -277,6 +278,7 @@ function Inspection({ detail, closeHref, access }: { detail: NonNullable<Awaited
         </div>
 
         <LevelCallout available={detail.available} status={detail.status} reorderAt={levels?.reorderAt ?? null} suggested={detail.suggested} unit={unit} />
+        <OrderWhy advice={detail.advice} />
 
         <PanelSection title={detail.stock.length > 1 ? "Storage locations" : "Storage location"}>
           {detail.stock.length === 0 ? (
@@ -349,6 +351,8 @@ function LevelCallout({ available, status, reorderAt, suggested, unit }: { avail
       </PanelCallout>
     );
   }
+  // No reorder point typed: its use says it is running out.
+  if (status === "reorder") return <PanelCallout tone="warning">Running low for how fast it is used{order}</PanelCallout>;
   if (status === "early") return <PanelCallout tone="info">Getting low; reorder soon.</PanelCallout>;
   if (status === "over") return <PanelCallout tone="info">More than the maximum is in stock.</PanelCallout>;
   return null;

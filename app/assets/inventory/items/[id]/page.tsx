@@ -31,6 +31,7 @@ import { getFitOptions, listItemFits } from "@/src/modules/inventory/data/get-fi
 import { requireStockPage } from "@/src/modules/inventory/data/inventory-access";
 import { getItemDetail, getItemHistory, listMergeCandidates, listSuppliers, listUnits } from "@/src/modules/inventory/data/get-inventory";
 import { quantityLabel, STOCK_STATUS_LABELS } from "@/src/modules/inventory/lib/levels";
+import { OrderWhy } from "@/src/modules/inventory/components/order-why";
 
 export const metadata: Metadata = { title: "Inventory item" };
 export const dynamic = "force-dynamic";
@@ -201,12 +202,13 @@ export default async function InventoryItemPage({ params }: { params: Promise<{ 
                 <dd className="tabular-nums">{detail.levels.maxLevel ?? "—"}</dd>
               </dl>
             ) : (
-              <p className="mb-3 text-sm text-muted-foreground">No levels set, so no low-stock warnings for this item.</p>
+              <p className="mb-3 text-sm text-muted-foreground">No levels set, so no low-stock alerts for this item.</p>
             )}
             {detail.levelSource ? <p className="mb-3 text-xs text-muted-foreground">From {SOURCE_LABEL[detail.levelSource]}.</p> : null}
             {detail.suggested ? (
               <p className="mb-3 rounded-lg bg-warning-bg px-3 py-2 text-sm text-warning-ink">Time to reorder: about {quantityLabel(detail.suggested, unit)}.</p>
             ) : null}
+            <OrderWhy advice={detail.advice} open className="mb-3" />
             {canLevels ? (
               <details>
                 <summary className="cursor-pointer text-sm font-medium text-primary">Set this item&apos;s levels</summary>

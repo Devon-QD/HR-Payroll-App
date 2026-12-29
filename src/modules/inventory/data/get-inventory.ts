@@ -5,7 +5,6 @@ import { locationPathLabel, LOCATION_KIND_LABELS, isLocationKind } from "@/src/m
 import {
   resolveLevels,
   stockStatus,
-  suggestedOrder,
   worstStatus,
   type Levels,
   type LevelSource,
@@ -16,6 +15,9 @@ import { TRANSACTION_LABELS, isTransactionType } from "@/src/modules/inventory/l
 import { issueTargetLabel } from "@/src/modules/inventory/lib/issue-chain";
 import { isWithin, stockRegisterOf, type Within } from "@/src/modules/inventory/lib/stock-registers";
 import { isIssueStyle, issueStyleOf, type IssueStyle } from "@/src/modules/inventory/lib/issue-style";
+import { loadUseFacts } from "@/src/modules/inventory/data/get-use-facts";
+import { orderAdvice, statusWithAdvice, type OrderAdvice } from "@/src/modules/inventory/lib/order-suggestion";
+import { todayIsoDate } from "@/src/lib/today";
 
 const num = (v: { toString(): string } | null | undefined): number | null => (v === null || v === undefined ? null : Number(v.toString()));
 const num0 = (v: { toString(): string } | null | undefined): number => num(v) ?? 0;
@@ -206,6 +208,10 @@ export type RegisterRow = {
   levels: Levels | null;
   stock: StockStatus;
   suggested: number | null;
+  /** How that amount was worked out; null when nothing is due. */
+  advice: OrderAdvice | null;
+  /** On the list for how fast it is used, not for a level somebody typed. */
+  lowByUse: boolean;
   locations: { locationId: string; available: number; onHand: number }[];
   lastMovedAt: Date | null;
 };
@@ -213,7 +219,8 @@ export type RegisterRow = {
 export type RegisterFilters = { q?: string; category?: string; location?: string; status?: string; archived?: boolean };
 
 export async function getRegister(organizationId: string, filters: RegisterFilters = {}, within: Within = null) {
-  const [items, categories, policies, locations] = await Promise.all([
+  const [facts, items, categories, policies, locations] = await Promise.all([
+    loadUseFacts(organizationId),
     prisma.inventoryItem.findMany({
       where: { organizationId, status: filters.archived ? "ARCHIVED" : "ACTIVE", ...(within ? { categoryId: { in: [...within] } } : {}) },
       orderBy: { name: "asc" },
@@ -237,6 +244,7 @@ export async function getRegister(organizationId: string, filters: RegisterFilte
   ]);
   const categoryById = new Map(categories.map((c) => [c.id, c]));
 
+  const today = todayIsoDate();
   const all: RegisterRow[] = items.map((item) => {
     const chain = categoryChain(item.categoryId, categories);
     const onHand = item.balances.reduce((n, b) => n + num0(b.onHand), 0);
@@ -258,6 +266,11 @@ export async function getRegister(organizationId: string, filters: RegisterFilte
       }
     }
     const lastMovedAt = item.balances.reduce<Date | null>((d, b) => (!d || b.updatedAt > d ? b.updatedAt : d), null);
+    const byLevels = worstStatus(statuses);
+    // Archived stock is not ordered.
+    const use = facts.get(item.id);
+    const advice = use ? orderAdvice({ available, levels, facts: use, unit: item.baseUnit, today }) : null;
+    const stock = statusWithAdvice(byLevels, levels, advice);
     return {
       id: item.id,
       sku: item.sku,
@@ -274,8 +287,10 @@ export async function getRegister(organizationId: string, filters: RegisterFilte
       reserved,
       available,
       levels,
-      stock: worstStatus(statuses),
-      suggested: suggestedOrder(available, levels),
+      stock,
+      lowByUse: stock !== byLevels,
+      suggested: advice?.amount ?? null,
+      advice,
       locations: [...byLocation].map(([locationId, v]) => ({ locationId, onHand: v.onHand, available: v.onHand - v.reserved })).filter((l) => l.onHand !== 0),
       lastMovedAt,
     };
@@ -408,6 +423,8 @@ export async function getItemDetail(organizationId: string, id: string, within: 
     };
   });
 
+  const use = (await loadUseFacts(organizationId, item.id)).get(item.id);
+  const advice = use ? orderAdvice({ available, levels: resolved.levels, facts: use, unit: item.baseUnit, today: todayIsoDate() }) : null;
   return {
     item: {
       ...item,
@@ -424,8 +441,9 @@ export async function getItemDetail(organizationId: string, id: string, within: 
     levelSource: resolved.source as LevelSource,
     ownLevels: policies.find((p) => p.itemId === item.id && !p.locationId) ?? null,
     locationLevels: policies.filter((p) => p.itemId === item.id && p.locationId),
-    status: stockStatus(available, resolved.levels),
-    suggested: suggestedOrder(available, resolved.levels),
+    status: statusWithAdvice(stockStatus(available, resolved.levels), resolved.levels, advice),
+    suggested: advice?.amount ?? null,
+    advice,
     stock,
     movements,
     hasMovements: lineCount > 0,
