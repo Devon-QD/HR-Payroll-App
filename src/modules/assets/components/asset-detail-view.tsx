@@ -572,7 +572,7 @@ export function AssetDetailView({
           {retirement}
           {actions ? <AssetActionWindows data={actions} window={actionWindow} onWindow={setActionWindow} repairLine /> : null}
           {/* Layout B: stock first on the left beside the identifiers; the rest of the working cards follow on the right. */}
-          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_auto_auto_auto_auto_1fr]">
             {stock ? <div className="min-w-0 lg:col-start-1 lg:row-start-1">{stock}</div> : null}
             <div className="min-w-0 space-y-4 lg:col-start-1">
               {isSelfService ? (
@@ -667,7 +667,7 @@ export function AssetDetailView({
             </div>
 
             {/* Second in the DOM, so on phones custody and identifiers come before the notes. */}
-            <aside className="min-w-0 space-y-4 lg:col-start-2 lg:row-start-1 lg:row-span-4" aria-label="Asset summary">
+            <aside className="min-w-0 space-y-4 lg:col-start-2 lg:row-start-1 lg:row-span-6" aria-label="Asset summary">
               <CalmCard icon={Receipt} title="Warranty" headingLevel={3}>
                 <SideRow label="Cover" value={warrantyText} />
                 {warrantyLabel.kind !== "missing" ? (
