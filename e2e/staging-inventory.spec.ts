@@ -383,11 +383,11 @@ test("toner fits a printer: it shows on the printer's page and issues to it", as
   await expect(detail.getByRole("link", { name }).first()).toBeVisible();
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/stock-consumption-detail.png`, fullPage: true });
 
-  // The printer's card now counts what its consumables cost (the admin sees stock costs).
+  // The printer's Purchase tab counts what its consumables cost (the admin sees stock costs).
   await page.goto(`/assets/${assetId}`);
+  await page.getByTestId("asset-detail-tabs").getByText("Purchase", { exact: true }).click();
   const cost = page.getByTestId("asset-ownership-cost");
   await expect(cost).toBeVisible({ timeout: 30_000 });
-  await expect(cost).toContainText("Supplies");
   await expect(cost).toContainText("Supplies");
   await expect(cost).toContainText(/issues? since/);
 
