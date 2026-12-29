@@ -24,6 +24,7 @@ import {
   EditCategoryForm,
   ApplyFieldTemplateForm,
   CategoryDefaultsForm,
+  MustHaveForm,
   EditFieldForm,
   EditGroupForm,
   EndMemberForm,
@@ -32,6 +33,8 @@ import {
   NewGroupForm,
   StarterSetupForm,
 } from "@/src/modules/assets/components/asset-setup-forms";
+import { loadMustHaveRules } from "@/src/modules/assets/data/get-missing-details";
+import { mustHaveFor } from "@/src/modules/assets/lib/must-have";
 import { getAssetSetup, type AssetSetupCategory } from "@/src/modules/assets/data/get-asset-categories";
 import { STARTER_CATEGORIES } from "@/src/modules/assets/lib/asset-groups";
 import {
@@ -78,10 +81,11 @@ export default async function AssetSetupPage({
   const params = await searchParams;
   const view = params.view === "categories" ? "categories" : "groups";
 
-  const [setup, classificationOptions, categoryDefaults] = await Promise.all([
+  const [setup, classificationOptions, categoryDefaults, mustHaveRules] = await Promise.all([
     getAssetSetup(access.organizationId),
     loadClassificationOptions(access.organizationId),
     loadCategoryClassificationDefaults(access.organizationId),
+    loadMustHaveRules(access.organizationId),
   ]);
   const groupOptions = setup.groups
     .filter((group) => group.isActive)
@@ -95,6 +99,8 @@ export default async function AssetSetupPage({
 
   const pickedGroup =
     view === "groups" && !params.add ? (setup.groups.find((group) => group.id === params.group) ?? null) : null;
+  /** What the category follows without a choice of its own. */
+  const usualFor = (id: string) => mustHaveFor({ categoryDefinitionId: id, assetType: "" }, new Map([...mustHaveRules].map(([key, rule]) => [key, key === id ? { ...rule, mustHave: null } : rule])));
   const pickedCategory =
     view === "categories" && !params.add
       ? (setup.categories.find((category) => category.id === params.category) ?? null)
@@ -272,6 +278,13 @@ export default async function AssetSetupPage({
         </details>
         <p className="text-xs text-muted-foreground">A field&apos;s key and type are fixed once created.</p>
       </section>
+      <details className="rounded-lg border border-border/70 p-3">
+        <summary className="cursor-pointer text-sm font-medium">Details these assets must have</summary>
+        <div className="mt-3 space-y-3">
+          <p className="text-xs text-muted-foreground">Assets without them are listed under Missing details, and reports say how complete they are. Nobody is stopped from adding an asset.</p>
+          <MustHaveForm key={pickedCategory.id} categoryId={pickedCategory.id} chosen={mustHaveRules.get(pickedCategory.id)?.mustHave ?? null} inherited={usualFor(pickedCategory.id)} />
+        </div>
+      </details>
       <details className="rounded-lg border border-border/70 p-3">
         <summary className="cursor-pointer text-sm font-medium">Edit category</summary>
         <div className="mt-3">

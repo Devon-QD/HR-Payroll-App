@@ -43,6 +43,8 @@ export type AssetFigures = {
   warrantyEnding: number;
   overdueLoans: number;
   neverCounted: number;
+  /** Assets without a detail their kind must have; absent for people who can't fill them in. */
+  missingDetails?: number;
 };
 
 type LookRow = { id: string; count: number; tone: "blocked" | "check" | "note"; title: string; detail: string; action: string; href: string };
@@ -59,6 +61,8 @@ export function assetsToLookAt(f: AssetFigures, today: string): { rows: LookRow[
   if (f.warrantyEnded) rows.push({ id: "warranty", count: f.warrantyEnded, tone: "check", title: "Warranty has ended", detail: f.oldestWarrantyEnd ? `The oldest ended ${longAgo(f.oldestWarrantyEnd, today)} ago` : "", action: see, href: "/assets?warranty=expired" });
   if (f.warrantyEnding) rows.push({ id: "ending", count: f.warrantyEnding, tone: "note", title: "Warranty ends within 90 days", detail: "Time to renew or plan a repair", action: see, href: "/assets?warranty=90" });
   if (!f.warrantyEnded && !f.warrantyEnding) clear.push({ id: "warranty", label: "Warranties are current", href: "/assets" });
+  if (f.missingDetails) rows.push({ id: "details", count: f.missingDetails, tone: "note", title: "Details are missing", detail: "Such as supplier, cost or serial number", action: "Fill in", href: "/assets/setup/missing" });
+  else if (f.missingDetails === 0) clear.push({ id: "details", label: "No details missing", href: "/assets/setup/missing" });
   if (f.neverCounted) rows.push({ id: "counted", count: f.neverCounted, tone: "note", title: "Never counted", detail: f.neverCounted === f.total ? "No verification has been done yet" : "Not seen in any verification", action: "Start one", href: "/assets/verifications" });
   if (f.inRepair) rows.push({ id: "repair", count: f.inRepair, tone: "note", title: "In repair", detail: "Away from the people who use them", action: see, href: "/assets?status=IN_REPAIR" });
   else clear.push({ id: "repair", label: "Nothing in repair", href: "/assets" });

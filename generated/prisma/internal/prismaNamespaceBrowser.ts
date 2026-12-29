@@ -4966,6 +4966,7 @@ export const AssetCategoryDefinitionScalarFieldEnum = {
   defaultUsageClassificationId: 'defaultUsageClassificationId',
   defaultMobilityClassificationId: 'defaultMobilityClassificationId',
   defaultOwnershipClassificationId: 'defaultOwnershipClassificationId',
+  mustHave: 'mustHave',
   isActive: 'isActive',
   sortOrder: 'sortOrder',
   createdAt: 'createdAt',

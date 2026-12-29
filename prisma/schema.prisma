@@ -9353,6 +9353,8 @@ model AssetCategoryDefinition {
   defaultUsageClassificationId     String?
   defaultMobilityClassificationId  String?
   defaultOwnershipClassificationId String?
+  /// Details its assets must have (list of keys). Null = as the parent, else the usual ones for the kind.
+  mustHave          Json?
   isActive          Boolean        @default(true)
   sortOrder         Int            @default(0)
   createdAt         DateTime       @default(now())

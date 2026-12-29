@@ -22,6 +22,7 @@ import {
   parseFieldOptions,
   wouldCreateCycle,
 } from "@/src/modules/assets/lib/asset-fields";
+import { parseMustHave } from "@/src/modules/assets/lib/must-have";
 import { findFieldTemplate, templateFieldsToAdd } from "@/src/modules/assets/lib/asset-field-templates";
 import { codeFromName, uniqueCode } from "@/src/modules/assets/lib/asset-category-code";
 import {
@@ -899,4 +900,29 @@ export async function setCategoryClassificationDefaults(
     });
   });
   return done("Defaults saved. They apply to new assets; existing assets are not changed.");
+}
+
+/** Which details a category's assets must have; "usual" follows the parent, else the usual ones for the kind. */
+export async function setCategoryMustHave(
+  _previous: AssetSetupFormState,
+  formData: FormData,
+): Promise<AssetSetupFormState> {
+  const actor = await requireSetupActor("configure_categories");
+  if (!actor.ok) return fail(actor.message);
+  const id = text(formData, "categoryDefinitionId");
+  const category = await prisma.assetCategoryDefinition.findFirst({ where: { id, organizationId: actor.organizationId }, select: { name: true, mustHave: true } });
+  if (!category) return fail("We couldn't find this category. It may have been deleted — refresh the page.");
+  const mustHave = checked(formData, "usual") ? null : (parseMustHave(formData.getAll("mustHave")) ?? []);
+  await prisma.$transaction(async (tx) => {
+    await tx.assetCategoryDefinition.update({ where: { id }, data: { mustHave: mustHave ?? Prisma.DbNull } });
+    await audit(tx, actor, formData, {
+      action: "ASSET_CATEGORY_MUST_HAVE_UPDATED",
+      entityType: "AssetCategoryDefinition",
+      entityId: id,
+      description: `Changed which details ${category.name} must have.`,
+      oldValues: { mustHave: parseMustHave(category.mustHave) },
+      newValues: { mustHave },
+    });
+  });
+  return done(mustHave ? "Saved." : "Saved. It follows the usual ones.");
 }
