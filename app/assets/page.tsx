@@ -58,6 +58,9 @@ import {
 } from "@/src/modules/assets/lib/assets-shell";
 import { prisma } from "@/lib/prisma";
 import { AssetRegisterGroups, AssetShowBy } from "@/src/modules/assets/components/asset-register-groups";
+import { getStockAccess } from "@/src/modules/inventory/data/inventory-access";
+import { RegisterPartTabs, RegisterSupplies, type RegisterPart } from "@/src/modules/assets/components/register-parts";
+import { getRegisterSupplies } from "@/src/modules/assets/data/get-register-supplies";
 import { listNotSeenIds } from "@/src/modules/assets/data/get-last-seen";
 import { getRegisterGroups } from "@/src/modules/assets/data/get-register-groups";
 import { parseAssetGroupBy } from "@/src/modules/assets/lib/register-groups";
@@ -94,6 +97,8 @@ type SearchParams = Promise<{
   show?: string;
   /** Asset register (management group id), or "none"; empty = every one the viewer may see. */
   register?: string;
+  /** "equipment" or "supplies" of the open register; empty = both. */
+  part?: string;
 }>;
 
 function parseWarrantyFilter(value: string | undefined): {
@@ -125,6 +130,9 @@ export default async function AssetsPage({
   const [access, params] = await Promise.all([requireAssetAccess("view"), searchParams]);
   const registers = await getAssetRegisters(access, params.register);
   const register = registers.current;
+  const allSupplies = registers.tabs.length > 0 ? await getRegisterSupplies(await getStockAccess()) : [];
+  const supplies = register ? allSupplies.filter((item) => item.registerId === register.id) : [];
+  const part: RegisterPart = supplies.length === 0 ? "equipment" : params.part === "supplies" || params.part === "equipment" ? params.part : register?.count === 0 ? "supplies" : "all";
   const [attention, summary] = await Promise.all([
     getAssetAttentionMetrics(registers.where),
     getAssetRegisterSummary(registers.where),
@@ -335,10 +343,12 @@ export default async function AssetsPage({
       />
       <AssetSectionTabs access={access} current="register" />
       <AssetRegisterSwitcher
-        tabs={registers.tabs}
+        tabs={registers.tabs.map((tab) => ({ ...tab, count: tab.count + allSupplies.filter((item) => item.registerId === tab.id).length }))}
         currentId={registerParam ?? null}
         allLabel={registers.seesAll ? "Everything" : "All mine"}
       />
+
+      {register ? <RegisterPartTabs registerId={register.id} current={part} equipment={register.count} supplies={supplies.length} /> : null}
 
       {reviewParts.length > 0 ? (
         <PageAlert severity="warning" title={`${reviewParts.join("; ")}.`} data-testid="asset-review-banner">
@@ -349,6 +359,10 @@ export default async function AssetsPage({
         </PageAlert>
       ) : null}
 
+      {part === "supplies" ? (
+        <RegisterSupplies items={supplies} />
+      ) : (
+      <>
       <AssetCountFilters items={countItems} variant="strip" />
       <AssetShowBy current={groupBy} hrefFor={(by) => buildListFilterUrl("/assets", { ...listFilters, show: by ?? undefined })} />
 
@@ -410,6 +424,9 @@ export default async function AssetsPage({
           ) : null
         }
       />
+      {part === "all" && !preview ? <RegisterSupplies items={supplies} /> : null}
+      </>
+      )}
     </PageShell>
   );
 }

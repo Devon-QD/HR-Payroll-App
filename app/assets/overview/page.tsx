@@ -26,6 +26,10 @@ import { reorderDetail, reorderHref } from "@/src/modules/inventory/lib/reorder"
 import { askedOn, requestAction, requestActionId, type RequestStep } from "@/src/modules/inventory/lib/request-actions";
 import { CountTile } from "@/src/modules/payroll/components/count-tile";
 import { todayIsoDate } from "@/src/lib/today";
+import { RegisterCards } from "@/src/modules/assets/components/register-parts";
+import { getRegisterCards } from "@/src/modules/assets/data/get-register-cards";
+import { getRegisterSupplies } from "@/src/modules/assets/data/get-register-supplies";
+import { getStockAccess } from "@/src/modules/inventory/data/inventory-access";
 import { listOpenOrders } from "@/src/modules/inventory/data/get-on-order";
 import { leftOf } from "@/src/modules/inventory/lib/on-order";
 import { OrderWhy } from "@/src/modules/inventory/components/order-why";
@@ -69,6 +73,9 @@ export default async function ResourceOverviewPage() {
     hasStock ? getRequisitionTypeId() : null,
     hasStock || equipment ? listOpenOrders(organizationId, { within: hasStock ? null : [], equipment }) : [],
   ]);
+
+  const stockAccess = assetAccess ? await getStockAccess() : null;
+  const cards = hasAssets && assetAccess ? await getRegisterCards(assetAccess, stockAccess, await getRegisterSupplies(stockAccess)) : [];
 
   const reorder = stock?.reorder ?? [];
   // Oldest first, as on Stock requests.
@@ -115,6 +122,7 @@ export default async function ResourceOverviewPage() {
 
       <DecisionQueue actions={waiting.map(({ request, step }) => requestAction(request, step))}>
         <div className="grid gap-4" data-testid="resource-overview">
+          <RegisterCards cards={cards} />
           {reorder.length > 0 ? (
             <Card
               title={`Reorder ${reorder.length}`}

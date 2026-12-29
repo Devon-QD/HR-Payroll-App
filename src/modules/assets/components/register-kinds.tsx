@@ -240,11 +240,11 @@ export function RegisterKindsEditor({
       ) : null}
       <fieldset>
         <legend className="text-sm font-semibold text-heading">How often to count</legend>
-        <div className="mt-2 grid gap-3 sm:grid-cols-3">
+        <div className="mt-2 space-y-2">
           {COUNT_KINDS.map((kind) => (
-            <label key={kind} className="block text-xs text-muted-foreground">
+            <label key={kind} className="grid grid-cols-2 items-center gap-3 text-sm">
               {COUNT_KIND_LABELS[kind]}
-              <select aria-label={`How often to count ${COUNT_KIND_LABELS[kind].toLowerCase()}`} className={cn(selectClass, "mt-1 text-foreground")} value={chosen.every[kind]} onChange={(event) => setChosen({ ...chosen, every: { ...chosen.every, [kind]: Number(event.target.value) } })}>
+              <select aria-label={`How often to count ${COUNT_KIND_LABELS[kind].toLowerCase()}`} className={selectClass} value={chosen.every[kind]} onChange={(event) => setChosen({ ...chosen, every: { ...chosen.every, [kind]: Number(event.target.value) } })}>
                 {COUNT_EVERY.map((months) => (
                   <option key={months} value={months}>
                     {everyText(months)}

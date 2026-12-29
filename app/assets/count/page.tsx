@@ -56,7 +56,7 @@ function Row({ row, primary }: { row: CountListRow; primary: boolean }) {
           </span>
         </span>
         <span className="min-w-0 flex-1 basis-44 text-sm text-muted-foreground">{row.due ? what.how : `Next on ${formatDisplayDate(row.dueOn)}`}</span>
-        <Button size="sm" variant={primary ? "default" : "outline"} className="max-md:h-10" nativeButton={false} aria-label={`${what.action} ${row.register}: ${what.name}`} render={<Link href={hrefOf(row)} />}>
+        <Button size="sm" variant={primary ? "default" : "outline"} className="min-w-18 max-md:h-10" nativeButton={false} aria-label={`${what.action} ${row.register}: ${what.name}`} render={<Link href={hrefOf(row)} />}>
           {what.action}
         </Button>
       </div>
