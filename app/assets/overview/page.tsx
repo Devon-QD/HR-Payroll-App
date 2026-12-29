@@ -10,9 +10,10 @@ import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { ClearLinks } from "@/src/core/dashboard/dashboard-spotlight";
 import { DecideButton, DecisionQueue } from "@/src/core/dashboard/decision-queue";
+import { formatDisplayDate } from "@/src/lib/format";
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
 import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
-import { canSubmitAssetDrafts } from "@/src/modules/assets/authz/asset-draft-access";
+import { canSubmitAssetDrafts, entersAnyAsset } from "@/src/modules/assets/authz/asset-draft-access";
 import { AssetSectionTabs } from "@/src/modules/assets/components/asset-section-tabs";
 import { getAssetOverview, getStockOverview } from "@/src/modules/assets/data/get-resource-overview";
 import { ASSETS_SHELL_SIZE } from "@/src/modules/assets/lib/assets-shell";
@@ -25,6 +26,8 @@ import { reorderDetail, reorderHref } from "@/src/modules/inventory/lib/reorder"
 import { askedOn, requestAction, requestActionId, type RequestStep } from "@/src/modules/inventory/lib/request-actions";
 import { CountTile } from "@/src/modules/payroll/components/count-tile";
 import { todayIsoDate } from "@/src/lib/today";
+import { listOpenOrders } from "@/src/modules/inventory/data/get-on-order";
+import { leftOf } from "@/src/modules/inventory/lib/on-order";
 import { OrderWhy } from "@/src/modules/inventory/components/order-why";
 
 export const metadata: Metadata = { title: "Resources" };
@@ -57,11 +60,13 @@ export default async function ResourceOverviewPage() {
 
   const canIssue = capabilities.can("inventory.issue");
   const canReceive = capabilities.can("inventory.receive");
-  const [assets, stock, requests, requisitionTypeId] = await Promise.all([
+  const equipment = assetAccess !== null && entersAnyAsset(assetAccess);
+  const [assets, stock, requests, requisitionTypeId, orders] = await Promise.all([
     hasAssets && assetAccess ? getAssetOverview(organizationId, assetAccess) : null,
     hasStock ? getStockOverview(organizationId) : null,
     hasStock ? requireRequestViewer().then(listRequests) : null,
     hasStock ? getRequisitionTypeId() : null,
+    hasStock || equipment ? listOpenOrders(organizationId, { within: hasStock ? null : [], equipment }) : [],
   ]);
 
   const reorder = stock?.reorder ?? [];
@@ -145,6 +150,29 @@ export default async function ResourceOverviewPage() {
                   </Link>
                 </li>
               ) : null}
+            </Card>
+          ) : null}
+
+          {orders.length > 0 ? (
+            <Card title={`On order ${orders.length}`} testId="overview-orders" action={<Link href="/assets/inventory/orders" className={textLink}>See all</Link>}>
+              {orders.slice(0, LISTED).map((order) => {
+                const coming = order.lines.filter((line) => leftOf(line) > 0);
+                return (
+                  <li key={order.recordId} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
+                    <span className="min-w-0 flex-1 basis-48">
+                      <span className="block font-medium break-words text-heading">{coming.length === 1 ? coming[0]!.name : `${coming[0]!.name} and ${coming.length - 1} more`}</span>
+                      <span className="block text-sm break-words text-muted-foreground">
+                        {[order.reference, order.supplier, order.neededBy ? `needed by ${formatDisplayDate(order.neededBy)}` : null].filter(Boolean).join(" · ")}
+                      </span>
+                    </span>
+                    {canReceive || equipment ? (
+                      <Button size="sm" variant="outline" className="max-md:h-10" nativeButton={false} aria-label={`Receive ${order.reference}`} render={<Link href={`/assets/inventory/orders?order=${order.recordId}`} />}>
+                        Receive
+                      </Button>
+                    ) : null}
+                  </li>
+                );
+              })}
             </Card>
           ) : null}
 

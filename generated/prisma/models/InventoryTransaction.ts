@@ -378,6 +378,7 @@ export type InventoryTransactionWhereInput = {
   stocktake?: Prisma.XOR<Prisma.InventoryStocktakeNullableScalarRelationFilter, Prisma.InventoryStocktakeWhereInput> | null
   request?: Prisma.XOR<Prisma.InventoryRequestNullableScalarRelationFilter, Prisma.InventoryRequestWhereInput> | null
   handout?: Prisma.XOR<Prisma.AssetHandoutNullableScalarRelationFilter, Prisma.AssetHandoutWhereInput> | null
+  orderReceipts?: Prisma.InventoryOrderReceiptListRelationFilter
 }
 
 export type InventoryTransactionOrderByWithRelationInput = {
@@ -421,6 +422,7 @@ export type InventoryTransactionOrderByWithRelationInput = {
   stocktake?: Prisma.InventoryStocktakeOrderByWithRelationInput
   request?: Prisma.InventoryRequestOrderByWithRelationInput
   handout?: Prisma.AssetHandoutOrderByWithRelationInput
+  orderReceipts?: Prisma.InventoryOrderReceiptOrderByRelationAggregateInput
 }
 
 export type InventoryTransactionWhereUniqueInput = Prisma.AtLeast<{
@@ -469,6 +471,7 @@ export type InventoryTransactionWhereUniqueInput = Prisma.AtLeast<{
   stocktake?: Prisma.XOR<Prisma.InventoryStocktakeNullableScalarRelationFilter, Prisma.InventoryStocktakeWhereInput> | null
   request?: Prisma.XOR<Prisma.InventoryRequestNullableScalarRelationFilter, Prisma.InventoryRequestWhereInput> | null
   handout?: Prisma.XOR<Prisma.AssetHandoutNullableScalarRelationFilter, Prisma.AssetHandoutWhereInput> | null
+  orderReceipts?: Prisma.InventoryOrderReceiptListRelationFilter
 }, "id" | "reversesId" | "organizationId_number" | "organizationId_idempotencyKey">
 
 export type InventoryTransactionOrderByWithAggregationInput = {
@@ -572,6 +575,7 @@ export type InventoryTransactionCreateInput = {
   stocktake?: Prisma.InventoryStocktakeCreateNestedOneWithoutTransactionInput
   request?: Prisma.InventoryRequestCreateNestedOneWithoutTransactionsInput
   handout?: Prisma.AssetHandoutCreateNestedOneWithoutTransactionsInput
+  orderReceipts?: Prisma.InventoryOrderReceiptCreateNestedManyWithoutTransactionInput
 }
 
 export type InventoryTransactionUncheckedCreateInput = {
@@ -607,6 +611,7 @@ export type InventoryTransactionUncheckedCreateInput = {
   lines?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutTransactionInput
   documents?: Prisma.InventoryTransactionDocumentUncheckedCreateNestedManyWithoutTransactionInput
   stocktake?: Prisma.InventoryStocktakeUncheckedCreateNestedOneWithoutTransactionInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUncheckedCreateNestedManyWithoutTransactionInput
 }
 
 export type InventoryTransactionUpdateInput = {
@@ -642,6 +647,7 @@ export type InventoryTransactionUpdateInput = {
   stocktake?: Prisma.InventoryStocktakeUpdateOneWithoutTransactionNestedInput
   request?: Prisma.InventoryRequestUpdateOneWithoutTransactionsNestedInput
   handout?: Prisma.AssetHandoutUpdateOneWithoutTransactionsNestedInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUpdateManyWithoutTransactionNestedInput
 }
 
 export type InventoryTransactionUncheckedUpdateInput = {
@@ -677,6 +683,7 @@ export type InventoryTransactionUncheckedUpdateInput = {
   lines?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutTransactionNestedInput
   documents?: Prisma.InventoryTransactionDocumentUncheckedUpdateManyWithoutTransactionNestedInput
   stocktake?: Prisma.InventoryStocktakeUncheckedUpdateOneWithoutTransactionNestedInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUncheckedUpdateManyWithoutTransactionNestedInput
 }
 
 export type InventoryTransactionCreateManyInput = {
@@ -1231,6 +1238,22 @@ export type InventoryTransactionUpdateOneWithoutStocktakeNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.InventoryTransactionUpdateToOneWithWhereWithoutStocktakeInput, Prisma.InventoryTransactionUpdateWithoutStocktakeInput>, Prisma.InventoryTransactionUncheckedUpdateWithoutStocktakeInput>
 }
 
+export type InventoryTransactionCreateNestedOneWithoutOrderReceiptsInput = {
+  create?: Prisma.XOR<Prisma.InventoryTransactionCreateWithoutOrderReceiptsInput, Prisma.InventoryTransactionUncheckedCreateWithoutOrderReceiptsInput>
+  connectOrCreate?: Prisma.InventoryTransactionCreateOrConnectWithoutOrderReceiptsInput
+  connect?: Prisma.InventoryTransactionWhereUniqueInput
+}
+
+export type InventoryTransactionUpdateOneWithoutOrderReceiptsNestedInput = {
+  create?: Prisma.XOR<Prisma.InventoryTransactionCreateWithoutOrderReceiptsInput, Prisma.InventoryTransactionUncheckedCreateWithoutOrderReceiptsInput>
+  connectOrCreate?: Prisma.InventoryTransactionCreateOrConnectWithoutOrderReceiptsInput
+  upsert?: Prisma.InventoryTransactionUpsertWithoutOrderReceiptsInput
+  disconnect?: Prisma.InventoryTransactionWhereInput | boolean
+  delete?: Prisma.InventoryTransactionWhereInput | boolean
+  connect?: Prisma.InventoryTransactionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.InventoryTransactionUpdateToOneWithWhereWithoutOrderReceiptsInput, Prisma.InventoryTransactionUpdateWithoutOrderReceiptsInput>, Prisma.InventoryTransactionUncheckedUpdateWithoutOrderReceiptsInput>
+}
+
 export type InventoryTransactionCreateNestedManyWithoutRequestInput = {
   create?: Prisma.XOR<Prisma.InventoryTransactionCreateWithoutRequestInput, Prisma.InventoryTransactionUncheckedCreateWithoutRequestInput> | Prisma.InventoryTransactionCreateWithoutRequestInput[] | Prisma.InventoryTransactionUncheckedCreateWithoutRequestInput[]
   connectOrCreate?: Prisma.InventoryTransactionCreateOrConnectWithoutRequestInput | Prisma.InventoryTransactionCreateOrConnectWithoutRequestInput[]
@@ -1305,6 +1328,7 @@ export type InventoryTransactionCreateWithoutRecipientLocationInput = {
   stocktake?: Prisma.InventoryStocktakeCreateNestedOneWithoutTransactionInput
   request?: Prisma.InventoryRequestCreateNestedOneWithoutTransactionsInput
   handout?: Prisma.AssetHandoutCreateNestedOneWithoutTransactionsInput
+  orderReceipts?: Prisma.InventoryOrderReceiptCreateNestedManyWithoutTransactionInput
 }
 
 export type InventoryTransactionUncheckedCreateWithoutRecipientLocationInput = {
@@ -1339,6 +1363,7 @@ export type InventoryTransactionUncheckedCreateWithoutRecipientLocationInput = {
   lines?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutTransactionInput
   documents?: Prisma.InventoryTransactionDocumentUncheckedCreateNestedManyWithoutTransactionInput
   stocktake?: Prisma.InventoryStocktakeUncheckedCreateNestedOneWithoutTransactionInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUncheckedCreateNestedManyWithoutTransactionInput
 }
 
 export type InventoryTransactionCreateOrConnectWithoutRecipientLocationInput = {
@@ -1433,6 +1458,7 @@ export type InventoryTransactionCreateWithoutRecipientDepartmentInput = {
   stocktake?: Prisma.InventoryStocktakeCreateNestedOneWithoutTransactionInput
   request?: Prisma.InventoryRequestCreateNestedOneWithoutTransactionsInput
   handout?: Prisma.AssetHandoutCreateNestedOneWithoutTransactionsInput
+  orderReceipts?: Prisma.InventoryOrderReceiptCreateNestedManyWithoutTransactionInput
 }
 
 export type InventoryTransactionUncheckedCreateWithoutRecipientDepartmentInput = {
@@ -1467,6 +1493,7 @@ export type InventoryTransactionUncheckedCreateWithoutRecipientDepartmentInput =
   lines?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutTransactionInput
   documents?: Prisma.InventoryTransactionDocumentUncheckedCreateNestedManyWithoutTransactionInput
   stocktake?: Prisma.InventoryStocktakeUncheckedCreateNestedOneWithoutTransactionInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUncheckedCreateNestedManyWithoutTransactionInput
 }
 
 export type InventoryTransactionCreateOrConnectWithoutRecipientDepartmentInput = {
@@ -1527,6 +1554,7 @@ export type InventoryTransactionCreateWithoutRecipientEmployeeInput = {
   stocktake?: Prisma.InventoryStocktakeCreateNestedOneWithoutTransactionInput
   request?: Prisma.InventoryRequestCreateNestedOneWithoutTransactionsInput
   handout?: Prisma.AssetHandoutCreateNestedOneWithoutTransactionsInput
+  orderReceipts?: Prisma.InventoryOrderReceiptCreateNestedManyWithoutTransactionInput
 }
 
 export type InventoryTransactionUncheckedCreateWithoutRecipientEmployeeInput = {
@@ -1561,6 +1589,7 @@ export type InventoryTransactionUncheckedCreateWithoutRecipientEmployeeInput = {
   lines?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutTransactionInput
   documents?: Prisma.InventoryTransactionDocumentUncheckedCreateNestedManyWithoutTransactionInput
   stocktake?: Prisma.InventoryStocktakeUncheckedCreateNestedOneWithoutTransactionInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUncheckedCreateNestedManyWithoutTransactionInput
 }
 
 export type InventoryTransactionCreateOrConnectWithoutRecipientEmployeeInput = {
@@ -1621,6 +1650,7 @@ export type InventoryTransactionCreateWithoutRecipientAssetInput = {
   stocktake?: Prisma.InventoryStocktakeCreateNestedOneWithoutTransactionInput
   request?: Prisma.InventoryRequestCreateNestedOneWithoutTransactionsInput
   handout?: Prisma.AssetHandoutCreateNestedOneWithoutTransactionsInput
+  orderReceipts?: Prisma.InventoryOrderReceiptCreateNestedManyWithoutTransactionInput
 }
 
 export type InventoryTransactionUncheckedCreateWithoutRecipientAssetInput = {
@@ -1655,6 +1685,7 @@ export type InventoryTransactionUncheckedCreateWithoutRecipientAssetInput = {
   lines?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutTransactionInput
   documents?: Prisma.InventoryTransactionDocumentUncheckedCreateNestedManyWithoutTransactionInput
   stocktake?: Prisma.InventoryStocktakeUncheckedCreateNestedOneWithoutTransactionInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUncheckedCreateNestedManyWithoutTransactionInput
 }
 
 export type InventoryTransactionCreateOrConnectWithoutRecipientAssetInput = {
@@ -1715,6 +1746,7 @@ export type InventoryTransactionCreateWithoutHandoutInput = {
   documents?: Prisma.InventoryTransactionDocumentCreateNestedManyWithoutTransactionInput
   stocktake?: Prisma.InventoryStocktakeCreateNestedOneWithoutTransactionInput
   request?: Prisma.InventoryRequestCreateNestedOneWithoutTransactionsInput
+  orderReceipts?: Prisma.InventoryOrderReceiptCreateNestedManyWithoutTransactionInput
 }
 
 export type InventoryTransactionUncheckedCreateWithoutHandoutInput = {
@@ -1749,6 +1781,7 @@ export type InventoryTransactionUncheckedCreateWithoutHandoutInput = {
   lines?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutTransactionInput
   documents?: Prisma.InventoryTransactionDocumentUncheckedCreateNestedManyWithoutTransactionInput
   stocktake?: Prisma.InventoryStocktakeUncheckedCreateNestedOneWithoutTransactionInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUncheckedCreateNestedManyWithoutTransactionInput
 }
 
 export type InventoryTransactionCreateOrConnectWithoutHandoutInput = {
@@ -1809,6 +1842,7 @@ export type InventoryTransactionCreateWithoutSupplierInput = {
   stocktake?: Prisma.InventoryStocktakeCreateNestedOneWithoutTransactionInput
   request?: Prisma.InventoryRequestCreateNestedOneWithoutTransactionsInput
   handout?: Prisma.AssetHandoutCreateNestedOneWithoutTransactionsInput
+  orderReceipts?: Prisma.InventoryOrderReceiptCreateNestedManyWithoutTransactionInput
 }
 
 export type InventoryTransactionUncheckedCreateWithoutSupplierInput = {
@@ -1843,6 +1877,7 @@ export type InventoryTransactionUncheckedCreateWithoutSupplierInput = {
   lines?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutTransactionInput
   documents?: Prisma.InventoryTransactionDocumentUncheckedCreateNestedManyWithoutTransactionInput
   stocktake?: Prisma.InventoryStocktakeUncheckedCreateNestedOneWithoutTransactionInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUncheckedCreateNestedManyWithoutTransactionInput
 }
 
 export type InventoryTransactionCreateOrConnectWithoutSupplierInput = {
@@ -1903,6 +1938,7 @@ export type InventoryTransactionCreateWithoutReversedByInput = {
   stocktake?: Prisma.InventoryStocktakeCreateNestedOneWithoutTransactionInput
   request?: Prisma.InventoryRequestCreateNestedOneWithoutTransactionsInput
   handout?: Prisma.AssetHandoutCreateNestedOneWithoutTransactionsInput
+  orderReceipts?: Prisma.InventoryOrderReceiptCreateNestedManyWithoutTransactionInput
 }
 
 export type InventoryTransactionUncheckedCreateWithoutReversedByInput = {
@@ -1937,6 +1973,7 @@ export type InventoryTransactionUncheckedCreateWithoutReversedByInput = {
   lines?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutTransactionInput
   documents?: Prisma.InventoryTransactionDocumentUncheckedCreateNestedManyWithoutTransactionInput
   stocktake?: Prisma.InventoryStocktakeUncheckedCreateNestedOneWithoutTransactionInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUncheckedCreateNestedManyWithoutTransactionInput
 }
 
 export type InventoryTransactionCreateOrConnectWithoutReversedByInput = {
@@ -1976,6 +2013,7 @@ export type InventoryTransactionCreateWithoutReversesInput = {
   stocktake?: Prisma.InventoryStocktakeCreateNestedOneWithoutTransactionInput
   request?: Prisma.InventoryRequestCreateNestedOneWithoutTransactionsInput
   handout?: Prisma.AssetHandoutCreateNestedOneWithoutTransactionsInput
+  orderReceipts?: Prisma.InventoryOrderReceiptCreateNestedManyWithoutTransactionInput
 }
 
 export type InventoryTransactionUncheckedCreateWithoutReversesInput = {
@@ -2010,6 +2048,7 @@ export type InventoryTransactionUncheckedCreateWithoutReversesInput = {
   lines?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutTransactionInput
   documents?: Prisma.InventoryTransactionDocumentUncheckedCreateNestedManyWithoutTransactionInput
   stocktake?: Prisma.InventoryStocktakeUncheckedCreateNestedOneWithoutTransactionInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUncheckedCreateNestedManyWithoutTransactionInput
 }
 
 export type InventoryTransactionCreateOrConnectWithoutReversesInput = {
@@ -2060,6 +2099,7 @@ export type InventoryTransactionUpdateWithoutReversedByInput = {
   stocktake?: Prisma.InventoryStocktakeUpdateOneWithoutTransactionNestedInput
   request?: Prisma.InventoryRequestUpdateOneWithoutTransactionsNestedInput
   handout?: Prisma.AssetHandoutUpdateOneWithoutTransactionsNestedInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUpdateManyWithoutTransactionNestedInput
 }
 
 export type InventoryTransactionUncheckedUpdateWithoutReversedByInput = {
@@ -2094,6 +2134,7 @@ export type InventoryTransactionUncheckedUpdateWithoutReversedByInput = {
   lines?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutTransactionNestedInput
   documents?: Prisma.InventoryTransactionDocumentUncheckedUpdateManyWithoutTransactionNestedInput
   stocktake?: Prisma.InventoryStocktakeUncheckedUpdateOneWithoutTransactionNestedInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUncheckedUpdateManyWithoutTransactionNestedInput
 }
 
 export type InventoryTransactionUpsertWithoutReversesInput = {
@@ -2139,6 +2180,7 @@ export type InventoryTransactionUpdateWithoutReversesInput = {
   stocktake?: Prisma.InventoryStocktakeUpdateOneWithoutTransactionNestedInput
   request?: Prisma.InventoryRequestUpdateOneWithoutTransactionsNestedInput
   handout?: Prisma.AssetHandoutUpdateOneWithoutTransactionsNestedInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUpdateManyWithoutTransactionNestedInput
 }
 
 export type InventoryTransactionUncheckedUpdateWithoutReversesInput = {
@@ -2173,6 +2215,7 @@ export type InventoryTransactionUncheckedUpdateWithoutReversesInput = {
   lines?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutTransactionNestedInput
   documents?: Prisma.InventoryTransactionDocumentUncheckedUpdateManyWithoutTransactionNestedInput
   stocktake?: Prisma.InventoryStocktakeUncheckedUpdateOneWithoutTransactionNestedInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUncheckedUpdateManyWithoutTransactionNestedInput
 }
 
 export type InventoryTransactionCreateWithoutLinesInput = {
@@ -2207,6 +2250,7 @@ export type InventoryTransactionCreateWithoutLinesInput = {
   stocktake?: Prisma.InventoryStocktakeCreateNestedOneWithoutTransactionInput
   request?: Prisma.InventoryRequestCreateNestedOneWithoutTransactionsInput
   handout?: Prisma.AssetHandoutCreateNestedOneWithoutTransactionsInput
+  orderReceipts?: Prisma.InventoryOrderReceiptCreateNestedManyWithoutTransactionInput
 }
 
 export type InventoryTransactionUncheckedCreateWithoutLinesInput = {
@@ -2241,6 +2285,7 @@ export type InventoryTransactionUncheckedCreateWithoutLinesInput = {
   reversedBy?: Prisma.InventoryTransactionUncheckedCreateNestedOneWithoutReversesInput
   documents?: Prisma.InventoryTransactionDocumentUncheckedCreateNestedManyWithoutTransactionInput
   stocktake?: Prisma.InventoryStocktakeUncheckedCreateNestedOneWithoutTransactionInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUncheckedCreateNestedManyWithoutTransactionInput
 }
 
 export type InventoryTransactionCreateOrConnectWithoutLinesInput = {
@@ -2291,6 +2336,7 @@ export type InventoryTransactionUpdateWithoutLinesInput = {
   stocktake?: Prisma.InventoryStocktakeUpdateOneWithoutTransactionNestedInput
   request?: Prisma.InventoryRequestUpdateOneWithoutTransactionsNestedInput
   handout?: Prisma.AssetHandoutUpdateOneWithoutTransactionsNestedInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUpdateManyWithoutTransactionNestedInput
 }
 
 export type InventoryTransactionUncheckedUpdateWithoutLinesInput = {
@@ -2325,6 +2371,7 @@ export type InventoryTransactionUncheckedUpdateWithoutLinesInput = {
   reversedBy?: Prisma.InventoryTransactionUncheckedUpdateOneWithoutReversesNestedInput
   documents?: Prisma.InventoryTransactionDocumentUncheckedUpdateManyWithoutTransactionNestedInput
   stocktake?: Prisma.InventoryStocktakeUncheckedUpdateOneWithoutTransactionNestedInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUncheckedUpdateManyWithoutTransactionNestedInput
 }
 
 export type InventoryTransactionCreateWithoutDocumentsInput = {
@@ -2359,6 +2406,7 @@ export type InventoryTransactionCreateWithoutDocumentsInput = {
   stocktake?: Prisma.InventoryStocktakeCreateNestedOneWithoutTransactionInput
   request?: Prisma.InventoryRequestCreateNestedOneWithoutTransactionsInput
   handout?: Prisma.AssetHandoutCreateNestedOneWithoutTransactionsInput
+  orderReceipts?: Prisma.InventoryOrderReceiptCreateNestedManyWithoutTransactionInput
 }
 
 export type InventoryTransactionUncheckedCreateWithoutDocumentsInput = {
@@ -2393,6 +2441,7 @@ export type InventoryTransactionUncheckedCreateWithoutDocumentsInput = {
   reversedBy?: Prisma.InventoryTransactionUncheckedCreateNestedOneWithoutReversesInput
   lines?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutTransactionInput
   stocktake?: Prisma.InventoryStocktakeUncheckedCreateNestedOneWithoutTransactionInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUncheckedCreateNestedManyWithoutTransactionInput
 }
 
 export type InventoryTransactionCreateOrConnectWithoutDocumentsInput = {
@@ -2443,6 +2492,7 @@ export type InventoryTransactionUpdateWithoutDocumentsInput = {
   stocktake?: Prisma.InventoryStocktakeUpdateOneWithoutTransactionNestedInput
   request?: Prisma.InventoryRequestUpdateOneWithoutTransactionsNestedInput
   handout?: Prisma.AssetHandoutUpdateOneWithoutTransactionsNestedInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUpdateManyWithoutTransactionNestedInput
 }
 
 export type InventoryTransactionUncheckedUpdateWithoutDocumentsInput = {
@@ -2477,6 +2527,7 @@ export type InventoryTransactionUncheckedUpdateWithoutDocumentsInput = {
   reversedBy?: Prisma.InventoryTransactionUncheckedUpdateOneWithoutReversesNestedInput
   lines?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutTransactionNestedInput
   stocktake?: Prisma.InventoryStocktakeUncheckedUpdateOneWithoutTransactionNestedInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUncheckedUpdateManyWithoutTransactionNestedInput
 }
 
 export type InventoryTransactionCreateWithoutStocktakeInput = {
@@ -2511,6 +2562,7 @@ export type InventoryTransactionCreateWithoutStocktakeInput = {
   documents?: Prisma.InventoryTransactionDocumentCreateNestedManyWithoutTransactionInput
   request?: Prisma.InventoryRequestCreateNestedOneWithoutTransactionsInput
   handout?: Prisma.AssetHandoutCreateNestedOneWithoutTransactionsInput
+  orderReceipts?: Prisma.InventoryOrderReceiptCreateNestedManyWithoutTransactionInput
 }
 
 export type InventoryTransactionUncheckedCreateWithoutStocktakeInput = {
@@ -2545,6 +2597,7 @@ export type InventoryTransactionUncheckedCreateWithoutStocktakeInput = {
   reversedBy?: Prisma.InventoryTransactionUncheckedCreateNestedOneWithoutReversesInput
   lines?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutTransactionInput
   documents?: Prisma.InventoryTransactionDocumentUncheckedCreateNestedManyWithoutTransactionInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUncheckedCreateNestedManyWithoutTransactionInput
 }
 
 export type InventoryTransactionCreateOrConnectWithoutStocktakeInput = {
@@ -2595,6 +2648,7 @@ export type InventoryTransactionUpdateWithoutStocktakeInput = {
   documents?: Prisma.InventoryTransactionDocumentUpdateManyWithoutTransactionNestedInput
   request?: Prisma.InventoryRequestUpdateOneWithoutTransactionsNestedInput
   handout?: Prisma.AssetHandoutUpdateOneWithoutTransactionsNestedInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUpdateManyWithoutTransactionNestedInput
 }
 
 export type InventoryTransactionUncheckedUpdateWithoutStocktakeInput = {
@@ -2629,6 +2683,163 @@ export type InventoryTransactionUncheckedUpdateWithoutStocktakeInput = {
   reversedBy?: Prisma.InventoryTransactionUncheckedUpdateOneWithoutReversesNestedInput
   lines?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutTransactionNestedInput
   documents?: Prisma.InventoryTransactionDocumentUncheckedUpdateManyWithoutTransactionNestedInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUncheckedUpdateManyWithoutTransactionNestedInput
+}
+
+export type InventoryTransactionCreateWithoutOrderReceiptsInput = {
+  id?: string
+  organizationId: string
+  number: string
+  type: string
+  status?: string
+  occurredAt?: Date | string
+  postedAt?: Date | string | null
+  createdByUserId: string
+  postedByUserId?: string | null
+  recipientType?: string | null
+  recipientText?: string | null
+  reason?: string | null
+  reference?: string | null
+  notes?: string | null
+  idempotencyKey?: string | null
+  needsAcknowledgement?: boolean
+  acknowledgedAt?: Date | string | null
+  acknowledgedByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  recipientEmployee?: Prisma.EmployeeCreateNestedOneWithoutInventoryIssuedToInput
+  recipientDepartment?: Prisma.DepartmentCreateNestedOneWithoutInventoryIssuedToInput
+  recipientLocation?: Prisma.LocationCreateNestedOneWithoutInventoryIssuedToInput
+  recipientAsset?: Prisma.AssetCreateNestedOneWithoutInventoryIssuedToInput
+  supplier?: Prisma.InventorySupplierCreateNestedOneWithoutTransactionsInput
+  reverses?: Prisma.InventoryTransactionCreateNestedOneWithoutReversedByInput
+  reversedBy?: Prisma.InventoryTransactionCreateNestedOneWithoutReversesInput
+  lines?: Prisma.InventoryTransactionLineCreateNestedManyWithoutTransactionInput
+  documents?: Prisma.InventoryTransactionDocumentCreateNestedManyWithoutTransactionInput
+  stocktake?: Prisma.InventoryStocktakeCreateNestedOneWithoutTransactionInput
+  request?: Prisma.InventoryRequestCreateNestedOneWithoutTransactionsInput
+  handout?: Prisma.AssetHandoutCreateNestedOneWithoutTransactionsInput
+}
+
+export type InventoryTransactionUncheckedCreateWithoutOrderReceiptsInput = {
+  id?: string
+  organizationId: string
+  number: string
+  type: string
+  status?: string
+  occurredAt?: Date | string
+  postedAt?: Date | string | null
+  createdByUserId: string
+  postedByUserId?: string | null
+  recipientType?: string | null
+  recipientEmployeeId?: string | null
+  recipientDepartmentId?: string | null
+  recipientLocationId?: string | null
+  recipientAssetId?: string | null
+  recipientText?: string | null
+  supplierId?: string | null
+  reason?: string | null
+  reference?: string | null
+  notes?: string | null
+  idempotencyKey?: string | null
+  reversesId?: string | null
+  requestId?: string | null
+  handoutId?: string | null
+  needsAcknowledgement?: boolean
+  acknowledgedAt?: Date | string | null
+  acknowledgedByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  reversedBy?: Prisma.InventoryTransactionUncheckedCreateNestedOneWithoutReversesInput
+  lines?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutTransactionInput
+  documents?: Prisma.InventoryTransactionDocumentUncheckedCreateNestedManyWithoutTransactionInput
+  stocktake?: Prisma.InventoryStocktakeUncheckedCreateNestedOneWithoutTransactionInput
+}
+
+export type InventoryTransactionCreateOrConnectWithoutOrderReceiptsInput = {
+  where: Prisma.InventoryTransactionWhereUniqueInput
+  create: Prisma.XOR<Prisma.InventoryTransactionCreateWithoutOrderReceiptsInput, Prisma.InventoryTransactionUncheckedCreateWithoutOrderReceiptsInput>
+}
+
+export type InventoryTransactionUpsertWithoutOrderReceiptsInput = {
+  update: Prisma.XOR<Prisma.InventoryTransactionUpdateWithoutOrderReceiptsInput, Prisma.InventoryTransactionUncheckedUpdateWithoutOrderReceiptsInput>
+  create: Prisma.XOR<Prisma.InventoryTransactionCreateWithoutOrderReceiptsInput, Prisma.InventoryTransactionUncheckedCreateWithoutOrderReceiptsInput>
+  where?: Prisma.InventoryTransactionWhereInput
+}
+
+export type InventoryTransactionUpdateToOneWithWhereWithoutOrderReceiptsInput = {
+  where?: Prisma.InventoryTransactionWhereInput
+  data: Prisma.XOR<Prisma.InventoryTransactionUpdateWithoutOrderReceiptsInput, Prisma.InventoryTransactionUncheckedUpdateWithoutOrderReceiptsInput>
+}
+
+export type InventoryTransactionUpdateWithoutOrderReceiptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  postedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  postedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  needsAcknowledgement?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  recipientEmployee?: Prisma.EmployeeUpdateOneWithoutInventoryIssuedToNestedInput
+  recipientDepartment?: Prisma.DepartmentUpdateOneWithoutInventoryIssuedToNestedInput
+  recipientLocation?: Prisma.LocationUpdateOneWithoutInventoryIssuedToNestedInput
+  recipientAsset?: Prisma.AssetUpdateOneWithoutInventoryIssuedToNestedInput
+  supplier?: Prisma.InventorySupplierUpdateOneWithoutTransactionsNestedInput
+  reverses?: Prisma.InventoryTransactionUpdateOneWithoutReversedByNestedInput
+  reversedBy?: Prisma.InventoryTransactionUpdateOneWithoutReversesNestedInput
+  lines?: Prisma.InventoryTransactionLineUpdateManyWithoutTransactionNestedInput
+  documents?: Prisma.InventoryTransactionDocumentUpdateManyWithoutTransactionNestedInput
+  stocktake?: Prisma.InventoryStocktakeUpdateOneWithoutTransactionNestedInput
+  request?: Prisma.InventoryRequestUpdateOneWithoutTransactionsNestedInput
+  handout?: Prisma.AssetHandoutUpdateOneWithoutTransactionsNestedInput
+}
+
+export type InventoryTransactionUncheckedUpdateWithoutOrderReceiptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  postedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  postedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supplierId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reversesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  handoutId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  needsAcknowledgement?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acknowledgedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reversedBy?: Prisma.InventoryTransactionUncheckedUpdateOneWithoutReversesNestedInput
+  lines?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutTransactionNestedInput
+  documents?: Prisma.InventoryTransactionDocumentUncheckedUpdateManyWithoutTransactionNestedInput
+  stocktake?: Prisma.InventoryStocktakeUncheckedUpdateOneWithoutTransactionNestedInput
 }
 
 export type InventoryTransactionCreateWithoutRequestInput = {
@@ -2663,6 +2874,7 @@ export type InventoryTransactionCreateWithoutRequestInput = {
   documents?: Prisma.InventoryTransactionDocumentCreateNestedManyWithoutTransactionInput
   stocktake?: Prisma.InventoryStocktakeCreateNestedOneWithoutTransactionInput
   handout?: Prisma.AssetHandoutCreateNestedOneWithoutTransactionsInput
+  orderReceipts?: Prisma.InventoryOrderReceiptCreateNestedManyWithoutTransactionInput
 }
 
 export type InventoryTransactionUncheckedCreateWithoutRequestInput = {
@@ -2697,6 +2909,7 @@ export type InventoryTransactionUncheckedCreateWithoutRequestInput = {
   lines?: Prisma.InventoryTransactionLineUncheckedCreateNestedManyWithoutTransactionInput
   documents?: Prisma.InventoryTransactionDocumentUncheckedCreateNestedManyWithoutTransactionInput
   stocktake?: Prisma.InventoryStocktakeUncheckedCreateNestedOneWithoutTransactionInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUncheckedCreateNestedManyWithoutTransactionInput
 }
 
 export type InventoryTransactionCreateOrConnectWithoutRequestInput = {
@@ -2787,6 +3000,7 @@ export type InventoryTransactionUpdateWithoutRecipientLocationInput = {
   stocktake?: Prisma.InventoryStocktakeUpdateOneWithoutTransactionNestedInput
   request?: Prisma.InventoryRequestUpdateOneWithoutTransactionsNestedInput
   handout?: Prisma.AssetHandoutUpdateOneWithoutTransactionsNestedInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUpdateManyWithoutTransactionNestedInput
 }
 
 export type InventoryTransactionUncheckedUpdateWithoutRecipientLocationInput = {
@@ -2821,6 +3035,7 @@ export type InventoryTransactionUncheckedUpdateWithoutRecipientLocationInput = {
   lines?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutTransactionNestedInput
   documents?: Prisma.InventoryTransactionDocumentUncheckedUpdateManyWithoutTransactionNestedInput
   stocktake?: Prisma.InventoryStocktakeUncheckedUpdateOneWithoutTransactionNestedInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUncheckedUpdateManyWithoutTransactionNestedInput
 }
 
 export type InventoryTransactionUncheckedUpdateManyWithoutRecipientLocationInput = {
@@ -2915,6 +3130,7 @@ export type InventoryTransactionUpdateWithoutRecipientDepartmentInput = {
   stocktake?: Prisma.InventoryStocktakeUpdateOneWithoutTransactionNestedInput
   request?: Prisma.InventoryRequestUpdateOneWithoutTransactionsNestedInput
   handout?: Prisma.AssetHandoutUpdateOneWithoutTransactionsNestedInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUpdateManyWithoutTransactionNestedInput
 }
 
 export type InventoryTransactionUncheckedUpdateWithoutRecipientDepartmentInput = {
@@ -2949,6 +3165,7 @@ export type InventoryTransactionUncheckedUpdateWithoutRecipientDepartmentInput =
   lines?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutTransactionNestedInput
   documents?: Prisma.InventoryTransactionDocumentUncheckedUpdateManyWithoutTransactionNestedInput
   stocktake?: Prisma.InventoryStocktakeUncheckedUpdateOneWithoutTransactionNestedInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUncheckedUpdateManyWithoutTransactionNestedInput
 }
 
 export type InventoryTransactionUncheckedUpdateManyWithoutRecipientDepartmentInput = {
@@ -3043,6 +3260,7 @@ export type InventoryTransactionUpdateWithoutRecipientEmployeeInput = {
   stocktake?: Prisma.InventoryStocktakeUpdateOneWithoutTransactionNestedInput
   request?: Prisma.InventoryRequestUpdateOneWithoutTransactionsNestedInput
   handout?: Prisma.AssetHandoutUpdateOneWithoutTransactionsNestedInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUpdateManyWithoutTransactionNestedInput
 }
 
 export type InventoryTransactionUncheckedUpdateWithoutRecipientEmployeeInput = {
@@ -3077,6 +3295,7 @@ export type InventoryTransactionUncheckedUpdateWithoutRecipientEmployeeInput = {
   lines?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutTransactionNestedInput
   documents?: Prisma.InventoryTransactionDocumentUncheckedUpdateManyWithoutTransactionNestedInput
   stocktake?: Prisma.InventoryStocktakeUncheckedUpdateOneWithoutTransactionNestedInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUncheckedUpdateManyWithoutTransactionNestedInput
 }
 
 export type InventoryTransactionUncheckedUpdateManyWithoutRecipientEmployeeInput = {
@@ -3171,6 +3390,7 @@ export type InventoryTransactionUpdateWithoutRecipientAssetInput = {
   stocktake?: Prisma.InventoryStocktakeUpdateOneWithoutTransactionNestedInput
   request?: Prisma.InventoryRequestUpdateOneWithoutTransactionsNestedInput
   handout?: Prisma.AssetHandoutUpdateOneWithoutTransactionsNestedInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUpdateManyWithoutTransactionNestedInput
 }
 
 export type InventoryTransactionUncheckedUpdateWithoutRecipientAssetInput = {
@@ -3205,6 +3425,7 @@ export type InventoryTransactionUncheckedUpdateWithoutRecipientAssetInput = {
   lines?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutTransactionNestedInput
   documents?: Prisma.InventoryTransactionDocumentUncheckedUpdateManyWithoutTransactionNestedInput
   stocktake?: Prisma.InventoryStocktakeUncheckedUpdateOneWithoutTransactionNestedInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUncheckedUpdateManyWithoutTransactionNestedInput
 }
 
 export type InventoryTransactionUncheckedUpdateManyWithoutRecipientAssetInput = {
@@ -3299,6 +3520,7 @@ export type InventoryTransactionUpdateWithoutHandoutInput = {
   documents?: Prisma.InventoryTransactionDocumentUpdateManyWithoutTransactionNestedInput
   stocktake?: Prisma.InventoryStocktakeUpdateOneWithoutTransactionNestedInput
   request?: Prisma.InventoryRequestUpdateOneWithoutTransactionsNestedInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUpdateManyWithoutTransactionNestedInput
 }
 
 export type InventoryTransactionUncheckedUpdateWithoutHandoutInput = {
@@ -3333,6 +3555,7 @@ export type InventoryTransactionUncheckedUpdateWithoutHandoutInput = {
   lines?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutTransactionNestedInput
   documents?: Prisma.InventoryTransactionDocumentUncheckedUpdateManyWithoutTransactionNestedInput
   stocktake?: Prisma.InventoryStocktakeUncheckedUpdateOneWithoutTransactionNestedInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUncheckedUpdateManyWithoutTransactionNestedInput
 }
 
 export type InventoryTransactionUncheckedUpdateManyWithoutHandoutInput = {
@@ -3427,6 +3650,7 @@ export type InventoryTransactionUpdateWithoutSupplierInput = {
   stocktake?: Prisma.InventoryStocktakeUpdateOneWithoutTransactionNestedInput
   request?: Prisma.InventoryRequestUpdateOneWithoutTransactionsNestedInput
   handout?: Prisma.AssetHandoutUpdateOneWithoutTransactionsNestedInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUpdateManyWithoutTransactionNestedInput
 }
 
 export type InventoryTransactionUncheckedUpdateWithoutSupplierInput = {
@@ -3461,6 +3685,7 @@ export type InventoryTransactionUncheckedUpdateWithoutSupplierInput = {
   lines?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutTransactionNestedInput
   documents?: Prisma.InventoryTransactionDocumentUncheckedUpdateManyWithoutTransactionNestedInput
   stocktake?: Prisma.InventoryStocktakeUncheckedUpdateOneWithoutTransactionNestedInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUncheckedUpdateManyWithoutTransactionNestedInput
 }
 
 export type InventoryTransactionUncheckedUpdateManyWithoutSupplierInput = {
@@ -3555,6 +3780,7 @@ export type InventoryTransactionUpdateWithoutRequestInput = {
   documents?: Prisma.InventoryTransactionDocumentUpdateManyWithoutTransactionNestedInput
   stocktake?: Prisma.InventoryStocktakeUpdateOneWithoutTransactionNestedInput
   handout?: Prisma.AssetHandoutUpdateOneWithoutTransactionsNestedInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUpdateManyWithoutTransactionNestedInput
 }
 
 export type InventoryTransactionUncheckedUpdateWithoutRequestInput = {
@@ -3589,6 +3815,7 @@ export type InventoryTransactionUncheckedUpdateWithoutRequestInput = {
   lines?: Prisma.InventoryTransactionLineUncheckedUpdateManyWithoutTransactionNestedInput
   documents?: Prisma.InventoryTransactionDocumentUncheckedUpdateManyWithoutTransactionNestedInput
   stocktake?: Prisma.InventoryStocktakeUncheckedUpdateOneWithoutTransactionNestedInput
+  orderReceipts?: Prisma.InventoryOrderReceiptUncheckedUpdateManyWithoutTransactionNestedInput
 }
 
 export type InventoryTransactionUncheckedUpdateManyWithoutRequestInput = {
@@ -3629,11 +3856,13 @@ export type InventoryTransactionUncheckedUpdateManyWithoutRequestInput = {
 export type InventoryTransactionCountOutputType = {
   lines: number
   documents: number
+  orderReceipts: number
 }
 
 export type InventoryTransactionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   lines?: boolean | InventoryTransactionCountOutputTypeCountLinesArgs
   documents?: boolean | InventoryTransactionCountOutputTypeCountDocumentsArgs
+  orderReceipts?: boolean | InventoryTransactionCountOutputTypeCountOrderReceiptsArgs
 }
 
 /**
@@ -3658,6 +3887,13 @@ export type InventoryTransactionCountOutputTypeCountLinesArgs<ExtArgs extends ru
  */
 export type InventoryTransactionCountOutputTypeCountDocumentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.InventoryTransactionDocumentWhereInput
+}
+
+/**
+ * InventoryTransactionCountOutputType without action
+ */
+export type InventoryTransactionCountOutputTypeCountOrderReceiptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InventoryOrderReceiptWhereInput
 }
 
 
@@ -3702,6 +3938,7 @@ export type InventoryTransactionSelect<ExtArgs extends runtime.Types.Extensions.
   stocktake?: boolean | Prisma.InventoryTransaction$stocktakeArgs<ExtArgs>
   request?: boolean | Prisma.InventoryTransaction$requestArgs<ExtArgs>
   handout?: boolean | Prisma.InventoryTransaction$handoutArgs<ExtArgs>
+  orderReceipts?: boolean | Prisma.InventoryTransaction$orderReceiptsArgs<ExtArgs>
   _count?: boolean | Prisma.InventoryTransactionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["inventoryTransaction"]>
 
@@ -3828,6 +4065,7 @@ export type InventoryTransactionInclude<ExtArgs extends runtime.Types.Extensions
   stocktake?: boolean | Prisma.InventoryTransaction$stocktakeArgs<ExtArgs>
   request?: boolean | Prisma.InventoryTransaction$requestArgs<ExtArgs>
   handout?: boolean | Prisma.InventoryTransaction$handoutArgs<ExtArgs>
+  orderReceipts?: boolean | Prisma.InventoryTransaction$orderReceiptsArgs<ExtArgs>
   _count?: boolean | Prisma.InventoryTransactionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type InventoryTransactionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3866,6 +4104,7 @@ export type $InventoryTransactionPayload<ExtArgs extends runtime.Types.Extension
     stocktake: Prisma.$InventoryStocktakePayload<ExtArgs> | null
     request: Prisma.$InventoryRequestPayload<ExtArgs> | null
     handout: Prisma.$AssetHandoutPayload<ExtArgs> | null
+    orderReceipts: Prisma.$InventoryOrderReceiptPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -4320,6 +4559,7 @@ export interface Prisma__InventoryTransactionClient<T, Null = never, ExtArgs ext
   stocktake<T extends Prisma.InventoryTransaction$stocktakeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryTransaction$stocktakeArgs<ExtArgs>>): Prisma.Prisma__InventoryStocktakeClient<runtime.Types.Result.GetResult<Prisma.$InventoryStocktakePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   request<T extends Prisma.InventoryTransaction$requestArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryTransaction$requestArgs<ExtArgs>>): Prisma.Prisma__InventoryRequestClient<runtime.Types.Result.GetResult<Prisma.$InventoryRequestPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   handout<T extends Prisma.InventoryTransaction$handoutArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryTransaction$handoutArgs<ExtArgs>>): Prisma.Prisma__AssetHandoutClient<runtime.Types.Result.GetResult<Prisma.$AssetHandoutPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  orderReceipts<T extends Prisma.InventoryTransaction$orderReceiptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryTransaction$orderReceiptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryOrderReceiptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5013,6 +5253,30 @@ export type InventoryTransaction$handoutArgs<ExtArgs extends runtime.Types.Exten
    */
   include?: Prisma.AssetHandoutInclude<ExtArgs> | null
   where?: Prisma.AssetHandoutWhereInput
+}
+
+/**
+ * InventoryTransaction.orderReceipts
+ */
+export type InventoryTransaction$orderReceiptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InventoryOrderReceipt
+   */
+  select?: Prisma.InventoryOrderReceiptSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InventoryOrderReceipt
+   */
+  omit?: Prisma.InventoryOrderReceiptOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InventoryOrderReceiptInclude<ExtArgs> | null
+  where?: Prisma.InventoryOrderReceiptWhereInput
+  orderBy?: Prisma.InventoryOrderReceiptOrderByWithRelationInput | Prisma.InventoryOrderReceiptOrderByWithRelationInput[]
+  cursor?: Prisma.InventoryOrderReceiptWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InventoryOrderReceiptScalarFieldEnum | Prisma.InventoryOrderReceiptScalarFieldEnum[]
 }
 
 /**

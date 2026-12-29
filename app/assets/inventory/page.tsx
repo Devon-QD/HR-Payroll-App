@@ -19,6 +19,8 @@ import { StarterSetupButton } from "@/src/modules/inventory/components/settings-
 import { requireStockPage, type InventoryAccess } from "@/src/modules/inventory/data/inventory-access";
 import { getItemDetail, getRegister, listUnits, type RegisterRow } from "@/src/modules/inventory/data/get-inventory";
 import { quantityLabel, type StockStatus } from "@/src/modules/inventory/lib/levels";
+import { onOrderText } from "@/src/modules/inventory/lib/on-order";
+import { OnOrderNote } from "@/src/modules/inventory/components/on-order-note";
 import { OrderWhy } from "@/src/modules/inventory/components/order-why";
 
 export const metadata: Metadata = { title: "Inventory" };
@@ -194,6 +196,7 @@ export default async function InventoryStockPage({ searchParams }: { searchParam
                         <span className="mt-0.5 text-xs font-normal text-muted-foreground md:hidden">
                           {row.available > 0 ? `${quantityLabel(row.available, row.unit)} left` : "None left"}
                           {row.levels?.reorderAt != null ? ` · reorder at ${row.levels.reorderAt.toLocaleString("en-TT")}` : ""}
+                          {row.onOrder ? ` · ${onOrderText(row.onOrder, row.unit)}` : ""}
                         </span>
                         <LevelBar available={row.available} levels={row.levels} status={row.stock} className="mt-2 max-w-40 md:hidden" />
                       </span>
@@ -213,6 +216,7 @@ export default async function InventoryStockPage({ searchParams }: { searchParam
                         {row.reserved ? <span className="text-xs text-muted-foreground"> · {row.reserved} reserved</span> : null}
                       </span>
                       <LevelBar available={row.available} levels={row.levels} status={row.stock} className="max-w-40" />
+                      {row.onOrder ? <span className="text-xs text-muted-foreground">{onOrderText(row.onOrder, row.unit)}</span> : null}
                     </span>
                   ),
                 },
@@ -278,6 +282,7 @@ function Inspection({ detail, closeHref, access }: { detail: NonNullable<Awaited
         </div>
 
         <LevelCallout available={detail.available} status={detail.status} reorderAt={levels?.reorderAt ?? null} suggested={detail.suggested} unit={unit} />
+        <OnOrderNote onOrder={detail.onOrder} unit={unit} />
         <OrderWhy advice={detail.advice} />
 
         <PanelSection title={detail.stock.length > 1 ? "Storage locations" : "Storage location"}>

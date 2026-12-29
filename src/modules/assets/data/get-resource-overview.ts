@@ -77,7 +77,8 @@ export async function getAssetOverview(organizationId: string, access: AssetAcce
 export async function getStockOverview(organizationId: string) {
   const { rows, counts } = await getRegister(organizationId);
   const needing = rows
-    .filter((r) => NEEDS_ORDER.includes(r.stock))
+    // What is ordered already waits under On order instead.
+    .filter((r) => NEEDS_ORDER.includes(r.stock) && !r.onTheWay)
     .sort((a, b) => STATUS_ORDER.indexOf(a.stock) - STATUS_ORDER.indexOf(b.stock) || a.name.localeCompare(b.name));
   return { figures: { items: counts.all, restock: counts.attention, out: counts.out, low: counts.low }, reorder: needing };
 }

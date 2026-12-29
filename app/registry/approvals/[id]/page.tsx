@@ -7,6 +7,7 @@ import { CalmCard } from "@/src/components/record/detail";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { RequisitionPanel } from "@/src/modules/registry/components/requisition-panel";
+import { getOrderContext } from "@/src/modules/inventory/data/get-order-context";
 import { getRegistryViewer, hasWorkspaceAccess } from "@/src/modules/registry/data/registry-access";
 import { toRequisitionView } from "@/src/modules/registry/data/requisition-view";
 import { getRequisition } from "@/src/modules/registry/services/registry-requisitions";
@@ -25,6 +26,7 @@ export default async function RequisitionApprovalPage({ params }: { params: Prom
   const workspace = hasWorkspaceAccess(viewer);
   const detail = await getRequisition(viewer, id, workspace ? viewer : null);
   if (!detail) notFound();
+  const orderContext = await getOrderContext(detail);
   return (
     <PageShell size="lg">
       <PageHeader
@@ -42,7 +44,7 @@ export default async function RequisitionApprovalPage({ params }: { params: Prom
         }
       />
       <CalmCard title="Requisition">
-        <RequisitionPanel view={toRequisitionView(detail)} />
+        <RequisitionPanel view={toRequisitionView(detail)} {...orderContext} />
       </CalmCard>
     </PageShell>
   );

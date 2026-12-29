@@ -8457,6 +8457,7 @@ model RecordDraft {
   batchName        String?
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
+  orderReceipts InventoryOrderReceipt[]
 
   @@index([organizationId, kind, status])
   @@index([createdByUserId, status])
@@ -10314,10 +10315,20 @@ model RegistryRequisitionLine {
   unit        String?
   unitPrice   Decimal @db.Decimal(14, 2)
   amount      Decimal @db.Decimal(14, 2)
+  /// The stock item ordered; the quantity is then in its base unit.
+  inventoryItemId String?
+  /// Goes on the asset register when it arrives.
+  isEquipment     Boolean   @default(false)
+  /// The rest is not coming.
+  closedAt        DateTime?
+  closedByUserId  String?
 
   requisition RegistryRequisition @relation(fields: [recordId], references: [recordId], onDelete: Cascade)
+  inventoryItem InventoryItem?          @relation(fields: [inventoryItemId], references: [id], onDelete: SetNull)
+  receipts      InventoryOrderReceipt[]
 
   @@unique([recordId, lineNo])
+  @@index([inventoryItemId])
   @@map("registry_requisition_lines")
   @@schema("core")
 }
@@ -10960,6 +10971,7 @@ model InventoryItem {
   requestLines          InventoryRequestLine[]
   lines                 InventoryTransactionLine[]
   policies              InventoryReorderPolicy[]
+  orderLines RegistryRequisitionLine[]
 
   @@unique([organizationId, sku])
   @@index([organizationId, status])
@@ -11184,6 +11196,8 @@ model InventoryTransaction {
   stocktake           InventoryStocktake?
   request             InventoryRequest?              @relation(fields: [requestId], references: [id], onDelete: Restrict)
   handout             AssetHandout?                  @relation(fields: [handoutId], references: [id], onDelete: SetNull)
+  orderReceipts InventoryOrderReceipt[]
+
   @@unique([organizationId, number])
   @@unique([organizationId, idempotencyKey])
   @@index([organizationId, occurredAt])
@@ -11331,6 +11345,30 @@ model InventoryStocktake {
   @@unique([organizationId, number])
   @@index([organizationId, status])
   @@map("stocktakes")
+  @@schema("inventory")
+}
+
+/// What arrived against one line of a requisition: supplies as a stock receipt,
+/// equipment as an entry waiting for a second person. A reversed receipt or a
+/// discarded entry no longer counts.
+model InventoryOrderReceipt {
+  id               String   @id @default(cuid())
+  organizationId   String
+  lineId           String
+  quantity         Decimal  @db.Decimal(14, 3)
+  transactionId    String?
+  draftId          String?
+  receivedAt       DateTime @default(now())
+  receivedByUserId String
+
+  line        RegistryRequisitionLine @relation(fields: [lineId], references: [id], onDelete: Cascade)
+  transaction InventoryTransaction?   @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  draft       RecordDraft?            @relation(fields: [draftId], references: [id], onDelete: Cascade)
+
+  @@index([lineId])
+  @@index([transactionId])
+  @@index([draftId])
+  @@map("order_receipts")
   @@schema("inventory")
 }
 

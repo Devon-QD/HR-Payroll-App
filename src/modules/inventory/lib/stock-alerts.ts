@@ -20,6 +20,8 @@ export function stockAlertOf(row: {
   suggested: number | null;
   /** Low for how fast it is used, not against a level somebody typed. */
   lowByUse?: boolean;
+  /** Enough is ordered already. */
+  onTheWay?: boolean;
   unit: { name: string; plural: string | null };
 }): StockAlert | null {
   if (row.stock !== "out" && row.stock !== "critical" && row.stock !== "reorder") return null;
@@ -27,6 +29,8 @@ export function stockAlertOf(row: {
   if (row.levels && !row.levels.alertsOn) return null;
   // Low by its use alone shows on the lists; only a typed reorder point sends an alert.
   if (row.lowByUse) return null;
+  // Ordered already: nothing left to do until it arrives.
+  if (row.onTheWay) return null;
   const level: StockAlertLevel = row.stock;
   const parts = [
     level === "out" ? "None available" : `${quantityLabel(row.available, row.unit)} available`,

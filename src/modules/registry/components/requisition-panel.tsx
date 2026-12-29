@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Ban, Check, CornerUpLeft, Plus, Save, Send, Trash2, X } from "lucide-react";
+import { Ban, Check, CornerUpLeft, PackageCheck, Plus, Save, Send, Trash2, X } from "lucide-react";
 
+import Link from "@/src/components/app/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,6 +25,8 @@ import {
   submitRequisitionAction,
   type RequisitionState,
 } from "@/src/modules/registry/actions/registry-requisition-actions";
+import type { StockItemOption } from "@/src/modules/inventory/data/get-order-context";
+import type { RequisitionLineView } from "@/src/modules/registry/services/registry-requisitions";
 import { AREA, LABEL, useToastAction } from "@/src/modules/registry/components/ui";
 import { APPROVAL_STEP_STATUS_LABELS, REQUISITION_STATUS_LABELS, type RequisitionStatus } from "@/src/modules/registry/lib/registry-rules";
 
@@ -39,7 +42,7 @@ export type RequisitionView = {
   neededBy: string | null;
   supplier: string | null;
   budgetCode: string | null;
-  lines: { lineNo: number; description: string; quantity: string; unit: string | null; unitPrice: string; amount: string }[];
+  lines: RequisitionLineView[];
   steps: { id: string; round: number; sequence: number; label: string; who: string; status: string; note: string | null; decidedBy: string | null; decided: string | null; comment: string | null }[];
   round: number;
   canDecide: boolean;
@@ -56,26 +59,47 @@ const STATUS_TONE: Record<RequisitionStatus, "default" | "secondary" | "success"
   CANCELLED: "secondary",
 };
 
-type Row = { description: string; quantity: string; unit: string; unitPrice: string };
+type Row = { description: string; quantity: string; unit: string; unitPrice: string; inventoryItemId: string | null; isEquipment: boolean };
+
+const BLANK: Row = { description: "", quantity: "1", unit: "", unitPrice: "", inventoryItemId: null, isEquipment: false };
 
 function money(value: number): string {
   return Number.isFinite(value) ? value.toFixed(2) : "—";
 }
 
-function LinesEditor({ view }: { view: RequisitionView }) {
+const itemLabel = (item: StockItemOption) => `${item.name} · ${item.sku}`;
+
+function LinesEditor({ view, stockItems }: { view: RequisitionView; stockItems: StockItemOption[] }) {
   const [rows, setRows] = useState<Row[]>(() =>
     view.lines.length
-      ? view.lines.map((line) => ({ description: line.description, quantity: line.quantity, unit: line.unit ?? "", unitPrice: line.unitPrice }))
-      : [{ description: "", quantity: "1", unit: "", unitPrice: "" }],
+      ? view.lines.map((line) => ({ description: line.description, quantity: line.quantity, unit: line.unit ?? "", unitPrice: line.unitPrice, inventoryItemId: line.inventoryItemId, isEquipment: line.isEquipment }))
+      : [BLANK],
   );
   const [state, run, pending] = useToastAction(saveLinesAction, IDLE);
-  const set = (index: number, key: keyof Row, value: string) => setRows(rows.map((row, i) => (i === index ? { ...row, [key]: value } : row)));
+  const patch = (index: number, change: Partial<Row>) => setRows(rows.map((row, i) => (i === index ? { ...row, ...change } : row)));
+  const set = (index: number, key: "description" | "quantity" | "unit" | "unitPrice", value: string) => patch(index, { [key]: value });
+  /** Choosing one from the list links the line to that stock item, with its unit and last price. */
+  const describe = (index: number, value: string) => {
+    const item = stockItems.find((i) => itemLabel(i) === value);
+    if (!item) return set(index, "description", value);
+    patch(index, { description: item.name, inventoryItemId: item.id, isEquipment: false, unit: item.unit, unitPrice: rows[index]!.unitPrice || item.price || "" });
+  };
   const amount = (row: Row) => Number(row.quantity.replaceAll(",", "")) * Number(row.unitPrice.replaceAll(",", ""));
   const total = rows.reduce((sum, row) => sum + (amount(row) || 0), 0);
   return (
     <form onSubmit={submitKeepingValues(run)} className="space-y-3" data-testid="requisition-lines-form">
       <input type="hidden" name="recordId" value={view.recordId} />
       <input type="hidden" name="lines" value={JSON.stringify(rows)} />
+      {stockItems.length ? (
+        <>
+          <datalist id="requisition-stock-items">
+            {stockItems.map((item) => (
+              <option key={item.id} value={itemLabel(item)} />
+            ))}
+          </datalist>
+          <p className="text-xs text-muted-foreground">Start typing to choose a stock item, or describe anything else.</p>
+        </>
+      ) : null}
       <div className="overflow-x-auto">
         <table className="phone-cards w-full min-w-[40rem] text-sm">
           <thead className="text-left text-xs text-muted-foreground">
@@ -94,13 +118,26 @@ function LinesEditor({ view }: { view: RequisitionView }) {
               <tr key={index} className="align-top">
                 <td className="py-1 pt-3 text-xs text-muted-foreground">{index + 1}</td>
                 <td data-label="What is needed" className="py-1 pr-2">
-                  <Input value={row.description} onChange={(e) => set(index, "description", e.target.value)} maxLength={300} aria-label={`Line ${index + 1}: what is needed`} />
+                  <Input value={row.description} onChange={(e) => describe(index, e.target.value)} list={stockItems.length ? "requisition-stock-items" : undefined} autoComplete="off" maxLength={300} aria-label={`Line ${index + 1}: what is needed`} />
+                  {row.inventoryItemId ? (
+                    <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground" data-testid="line-stock-item">
+                      Stock item. It counts as on order once approved.
+                      <button type="button" className="py-1 font-medium text-primary hover:underline" onClick={() => patch(index, { inventoryItemId: null })} aria-label={`Line ${index + 1}: not a stock item`}>
+                        Not a stock item
+                      </button>
+                    </p>
+                  ) : row.description.trim() ? (
+                    <label className="mt-1 flex w-fit items-center gap-2 py-1 text-xs text-muted-foreground">
+                      <input type="checkbox" checked={row.isEquipment} onChange={(e) => patch(index, { isEquipment: e.target.checked })} aria-label={`Line ${index + 1}: goes on the asset register`} />
+                      Equipment for the asset register
+                    </label>
+                  ) : null}
                 </td>
                 <td data-label="Quantity" className="py-1 pr-2">
                   <Input value={row.quantity} onChange={(e) => set(index, "quantity", e.target.value)} inputMode="decimal" aria-label={`Line ${index + 1}: quantity`} />
                 </td>
                 <td data-label="Unit" className="py-1 pr-2">
-                  <Input value={row.unit} onChange={(e) => set(index, "unit", e.target.value)} maxLength={30} placeholder="e.g. each" aria-label={`Line ${index + 1}: unit`} />
+                  <Input value={row.unit} readOnly={row.inventoryItemId !== null} onChange={(e) => set(index, "unit", e.target.value)} maxLength={30} placeholder="e.g. each" aria-label={`Line ${index + 1}: unit`} />
                 </td>
                 <td data-label="Unit price" className="py-1 pr-2">
                   <Input value={row.unitPrice} onChange={(e) => set(index, "unitPrice", e.target.value)} inputMode="decimal" aria-label={`Line ${index + 1}: unit price`} />
@@ -133,7 +170,7 @@ function LinesEditor({ view }: { view: RequisitionView }) {
         </p>
       ) : null}
       <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="outline" size="sm" onClick={() => setRows([...rows, { description: "", quantity: "1", unit: "", unitPrice: "" }])} disabled={rows.length >= 50}>
+        <Button type="button" variant="outline" size="sm" onClick={() => setRows([...rows, BLANK])} disabled={rows.length >= 50}>
           <Plus />
           Add line
         </Button>
@@ -232,7 +269,8 @@ function DecisionForm({ recordId }: { recordId: string }) {
   );
 }
 
-export function RequisitionPanel({ view }: { view: RequisitionView }) {
+export function RequisitionPanel({ view, stockItems = [], receiveHref = null }: { view: RequisitionView; stockItems?: StockItemOption[]; receiveHref?: string | null }) {
+  const tracked = view.status === "APPROVED" && view.lines.some((line) => line.inventoryItemId || line.isEquipment);
   const editable = view.canChange && (view.status === "DRAFT" || view.status === "RETURNED");
   const rounds = [...new Set(view.steps.map((step) => step.round))].sort((a, b) => b - a);
   return (
@@ -270,7 +308,7 @@ export function RequisitionPanel({ view }: { view: RequisitionView }) {
       {view.mode === "REFERENCE_ONLY" ? (
         <p className="text-sm text-muted-foreground">Number only: the paper requisition is approved outside the app.</p>
       ) : editable ? (
-        <LinesEditor view={view} />
+        <LinesEditor view={view} stockItems={stockItems} />
       ) : view.lines.length ? (
         <div className="overflow-x-auto rounded-lg border">
           <table className="phone-cards w-full min-w-[36rem] text-sm" data-testid="requisition-lines">
@@ -279,6 +317,7 @@ export function RequisitionPanel({ view }: { view: RequisitionView }) {
                 <th className="px-3 py-2 font-medium">#</th>
                 <th className="px-3 py-2 font-medium">What is needed</th>
                 <th className="px-3 py-2 text-right font-medium">Quantity</th>
+                {tracked ? <th className="px-3 py-2 text-right font-medium">Arrived</th> : null}
                 <th className="px-3 py-2 text-right font-medium">Unit price</th>
                 <th className="px-3 py-2 text-right font-medium">Amount</th>
               </tr>
@@ -292,6 +331,11 @@ export function RequisitionPanel({ view }: { view: RequisitionView }) {
                     {line.quantity}
                     {line.unit ? ` ${line.unit}` : ""}
                   </td>
+                  {tracked ? (
+                    <td data-label="Arrived" className="px-3 py-2 text-right tabular-nums">
+                      {line.inventoryItemId || line.isEquipment ? `${line.arrived}${line.closed ? ", rest not coming" : ""}` : "—"}
+                    </td>
+                  ) : null}
                   <td data-label="Unit price" className="px-3 py-2 text-right tabular-nums">{line.unitPrice}</td>
                   <td data-label="Amount" className="px-3 py-2 text-right tabular-nums">{line.amount}</td>
                 </tr>
@@ -302,6 +346,13 @@ export function RequisitionPanel({ view }: { view: RequisitionView }) {
       ) : (
         <p className="text-sm text-muted-foreground">No lines.</p>
       )}
+
+      {receiveHref ? (
+        <Button size="sm" className="max-md:h-10" nativeButton={false} render={<Link href={receiveHref} />}>
+          <PackageCheck />
+          Receive delivery
+        </Button>
+      ) : null}
 
       {view.canChange && view.mode === "DIGITAL" && view.status !== "SUBMITTED" && view.status !== "APPROVED" && view.status !== "REJECTED" && view.status !== "CANCELLED" ? (
         <div className="flex flex-wrap items-center gap-2">

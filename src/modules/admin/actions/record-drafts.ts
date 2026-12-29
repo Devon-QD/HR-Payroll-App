@@ -14,6 +14,7 @@ import {
   draftReviewBlocker,
   draftTitle,
   draftValue,
+  bulkReceiveCount,
   type DraftKind,
   type DraftPayload,
   formDataToPayload,
@@ -31,6 +32,7 @@ import { bulkReceiveAssets } from "@/src/modules/assets/actions/pair-and-bulk";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { getUserCapabilities, requireActor, type UserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { recordEquipmentArrival } from "@/src/modules/inventory/services/order-receipts";
 import { notifyWithPreferences } from "@/src/modules/communication/inbox/services/notification-preference-service";
 import { METHOD_LABEL, registrationMethod, registrationProblems } from "@/src/modules/hr/lib/registration";
 import { validateEmployee } from "@/src/modules/hr/services/employee-form-values";
@@ -98,6 +100,9 @@ export async function submitRecordDraft(_previous: DraftFormState, formData: For
 
   let payload = formDataToPayload(formData.entries());
   delete payload.draftKind;
+  // Kept against the order, not on the entry.
+  const orderLineId = kind === "ASSET" ? draftValue(payload, "orderLineId") || null : null;
+  delete payload.orderLineId;
   if (kind === "EMPLOYEE" && draftValue(payload, "registrationMethod") === "BULK") return { status: "error", message: "Use the import page for a file." };
   const fieldErrors = requiredFieldErrors(kind, payload);
   if (kind === "ASSET" && !isBulkReceiveDraft(payload)) {
@@ -204,6 +209,10 @@ export async function submitRecordDraft(_previous: DraftFormState, formData: For
       saved = await tx.recordDraft.create({
         data: { organizationId, kind, title, payload: payload as Prisma.InputJsonValue, createdByUserId: session.actor.userId },
       });
+    }
+    if (kind === "ASSET") {
+      const quantity = isBulkReceiveDraft(payload) ? bulkReceiveCount(payload) : 1;
+      if (quantity > 0) await recordEquipmentArrival(tx, { organizationId, userId: session.actor.userId, lineId: orderLineId, draftId: saved.id, quantity });
     }
     await recordAuditEvent(tx, {
       userId: session.actor.userId,

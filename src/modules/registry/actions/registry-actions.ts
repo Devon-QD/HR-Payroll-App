@@ -6,6 +6,8 @@ import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { getRegistryViewer, hasWorkspaceAccess, type RegistryViewer } from "@/src/modules/registry/data/registry-access";
 import { previewNextReference, type ReferencePreview } from "@/src/modules/registry/data/get-registry";
 import { coerceConfidentiality, coerceLinkTarget, parseTags, type FieldErrors } from "@/src/modules/registry/lib/registry-rules";
+import { getReorderLines, getReorderStart } from "@/src/modules/inventory/data/get-reorder";
+import { saveRequisitionLines } from "@/src/modules/registry/services/registry-requisitions";
 import { parseKindDetails } from "@/src/modules/registry/services/registry-governance";
 import { normaliseProjectCode } from "@/src/modules/numbering/lib/numbering-format";
 import {
@@ -71,6 +73,13 @@ export async function generateReferenceAction(_previous: GenerateState, formData
   if (Object.keys(kindDetails.errors).length > 0) {
     return { status: "invalid", message: "Check the highlighted fields.", fieldErrors: kindDetails.errors as FieldErrors };
   }
+  // Ordering low stock: its items become the lines, so the amounts are kept in one place.
+  const details = kindDetails.details;
+  const orderLines = details?.kind === "REQUISITION" && details.requisition.mode === "DIGITAL" && text(formData, "reorder") ? await getReorderLines(viewer.organizationId, text(formData, "reorder")) : [];
+  const typed = text(formData, "description");
+  const startedAs = orderLines.length ? (await getReorderStart(viewer.organizationId, text(formData, "reorder")))?.description : null;
+  const sameText = (a: string, b: string) => a.replace(/\r\n/g, "\n").trim() === b.trim();
+  const description = startedAs && sameText(typed, startedAs) ? "Stock running low. The items and amounts are in the lines." : typed;
   const linkType = coerceLinkTarget(text(formData, "linkTargetType"));
   const linkId = text(formData, "linkTargetId").trim();
   const link = linkType && linkId ? { targetType: linkType, targetId: linkId } : null;
@@ -80,7 +89,7 @@ export async function generateReferenceAction(_previous: GenerateState, formData
     {
       referenceTypeId: text(formData, "referenceTypeId"),
       subject: text(formData, "subject"),
-      description: text(formData, "description"),
+      description,
       departmentId: optional(formData, "departmentId"),
       destinationId: optional(formData, "destinationId"),
       categoryId: optional(formData, "categoryId"),
@@ -98,6 +107,10 @@ export async function generateReferenceAction(_previous: GenerateState, formData
     await getAuditRequestMetadata(formData),
   );
   if (result.status === "issued") {
+    if (orderLines.length && !result.repeated) {
+      // The number is issued either way; without its lines they are added by hand.
+      await saveRequisitionLines(viewer, result.recordId, orderLines, await getAuditRequestMetadata(formData)).catch((error) => console.error("[registry] reorder lines failed:", error));
+    }
     revalidatePath("/registry");
     const back = text(formData, "returnTo");
     if (back.startsWith("/") && !back.startsWith("//")) revalidatePath(back);

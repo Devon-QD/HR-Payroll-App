@@ -42,6 +42,7 @@ export function AssetBulkReceiveForm({
   supplierNames = [],
   like,
   notice,
+  orderLineId,
 }: {
   locations: AssetLocationOption[];
   /** The register's makes and models, suggested as you type. */
@@ -51,6 +52,8 @@ export function AssetBulkReceiveForm({
   /** "Add several of this model": that machine and the details it shares. */
   like?: { assetId: string; payload: DraftPayload } | null;
   notice?: ReactNode;
+  /** Part of an order: what arrives is set against this line. */
+  orderLineId?: string;
   /** Resubmitting a returned batch. */
   draftId?: string;
   /** A returned batch that paired accessories reopens with the box ticked. */
@@ -87,6 +90,7 @@ export function AssetBulkReceiveForm({
       <input type="hidden" name="bulkReceive" value="1" />
       {draftId ? <input type="hidden" name="draftId" value={draftId} /> : null}
       {like ? <input type="hidden" name="likeAssetId" value={like.assetId} /> : null}
+      {orderLineId ? <input type="hidden" name="orderLineId" value={orderLineId} /> : null}
       <PageHeader
         title="Bulk receive"
         description="Several of one model at once: enter the shared details once, then one serial number per line. Someone else on the assets team reviews the batch and approves it, which adds each one as Available. Optionally include paired accessories (for example monitors under desktops)."

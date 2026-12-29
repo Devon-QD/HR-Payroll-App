@@ -11,6 +11,7 @@ import { CalmCard, DetailItem, DetailList } from "@/src/components/record/detail
 import { formatDisplayDate } from "@/src/lib/format";
 import { EditDetailsDialog, RecordActionsPanel, RecordReplyDialog } from "@/src/modules/registry/components/registry-governance-ui";
 import { RequisitionPanel } from "@/src/modules/registry/components/requisition-panel";
+import { getOrderContext } from "@/src/modules/inventory/data/get-order-context";
 import { toRequisitionView } from "@/src/modules/registry/data/requisition-view";
 import { getRequisition } from "@/src/modules/registry/services/registry-requisitions";
 import type { KindFieldValues } from "@/src/modules/registry/components/registry-kind-fields";
@@ -260,10 +261,11 @@ export async function RecordGovernanceCards({
     );
   } else if (kind === "REQUISITION") {
     const requisition = await getRequisition(viewer, recordId, viewer);
+    const orderContext = requisition ? await getOrderContext(requisition) : null;
     details = (
       <CalmCard icon={ClipboardCheck} title="Requisition">
         {requisition ? (
-          <RequisitionPanel view={toRequisitionView(requisition)} />
+          <RequisitionPanel view={toRequisitionView(requisition)} {...orderContext} />
         ) : (
           <p className="text-sm text-muted-foreground">No requisition details: this reference was issued before its type became a requisition.</p>
         )}

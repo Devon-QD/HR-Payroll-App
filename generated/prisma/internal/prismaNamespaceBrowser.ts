@@ -327,6 +327,7 @@ export const ModelName = {
   InventoryReorderPolicy: 'InventoryReorderPolicy',
   InventorySequence: 'InventorySequence',
   InventoryStocktake: 'InventoryStocktake',
+  InventoryOrderReceipt: 'InventoryOrderReceipt',
   InventoryStocktakeLine: 'InventoryStocktakeLine',
   InventoryRequest: 'InventoryRequest',
   InventoryRequestLine: 'InventoryRequestLine',
@@ -5528,7 +5529,11 @@ export const RegistryRequisitionLineScalarFieldEnum = {
   quantity: 'quantity',
   unit: 'unit',
   unitPrice: 'unitPrice',
-  amount: 'amount'
+  amount: 'amount',
+  inventoryItemId: 'inventoryItemId',
+  isEquipment: 'isEquipment',
+  closedAt: 'closedAt',
+  closedByUserId: 'closedByUserId'
 } as const
 
 export type RegistryRequisitionLineScalarFieldEnum = (typeof RegistryRequisitionLineScalarFieldEnum)[keyof typeof RegistryRequisitionLineScalarFieldEnum]
@@ -6187,6 +6192,20 @@ export const InventoryStocktakeScalarFieldEnum = {
 } as const
 
 export type InventoryStocktakeScalarFieldEnum = (typeof InventoryStocktakeScalarFieldEnum)[keyof typeof InventoryStocktakeScalarFieldEnum]
+
+
+export const InventoryOrderReceiptScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  lineId: 'lineId',
+  quantity: 'quantity',
+  transactionId: 'transactionId',
+  draftId: 'draftId',
+  receivedAt: 'receivedAt',
+  receivedByUserId: 'receivedByUserId'
+} as const
+
+export type InventoryOrderReceiptScalarFieldEnum = (typeof InventoryOrderReceiptScalarFieldEnum)[keyof typeof InventoryOrderReceiptScalarFieldEnum]
 
 
 export const InventoryStocktakeLineScalarFieldEnum = {

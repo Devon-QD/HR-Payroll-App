@@ -9,6 +9,7 @@ import { fail, FormError, text, type InventoryFormState } from "@/src/modules/in
 import { isMovementKind, type MovementKind } from "@/src/modules/inventory/lib/movements";
 import { unionWithin, type Within } from "@/src/modules/inventory/lib/stock-registers";
 import { prepareMovement } from "@/src/modules/inventory/services/movement-form";
+import { recordSuppliesArrival } from "@/src/modules/inventory/services/order-receipts";
 import { reverseStock } from "@/src/modules/inventory/services/stock-engine";
 
 const KIND_PERMISSIONS = {
@@ -51,8 +52,19 @@ export async function postMovement(_state: InventoryFormState, formData: FormDat
   if (!actor) return { status: "error", message: INVENTORY_DENIED };
 
   try {
+    const { userId, organizationId } = actor;
+    const orderId = kind === "receive" ? text(formData, "orderId", 40) : null;
+    if (orderId) await fillOrderedPrices(formData, organizationId, orderId);
     const write = await prepareMovement(formData, kind, actor);
-    const result = await prisma.$transaction(write, { timeout: 20_000 });
+    const result = await prisma.$transaction(
+      (tx) => (orderId ? recordSuppliesArrival(tx, { organizationId, userId, recordId: orderId, seen: text(formData, "orderSeen", 8000), post: () => write(tx) }) : write(tx)),
+      { timeout: 20_000 },
+    );
+    if (orderId) {
+      revalidatePath("/assets/overview");
+      revalidatePath(`/registry/${orderId}`);
+      revalidatePath(`/registry/approvals/${orderId}`);
+    }
 
     revalidatePath("/assets/inventory", "layout");
     return {
@@ -63,6 +75,30 @@ export async function postMovement(_state: InventoryFormState, formData: FormDat
   } catch (error) {
     return fail(error, "The stock could not be recorded. Try again.");
   }
+}
+
+/** Lines from an order with no cost typed take the ordered price, so what stock is worth stays known. */
+async function fillOrderedPrices(formData: FormData, organizationId: string, orderId: string) {
+  const ordered = await prisma.registryRequisitionLine.findMany({
+    where: { recordId: orderId, inventoryItemId: { not: null }, unitPrice: { gt: 0 }, requisition: { organizationId } },
+    select: { inventoryItemId: true, unitPrice: true, inventoryItem: { select: { baseUnitId: true } } },
+  });
+  let lines: unknown;
+  try {
+    lines = JSON.parse(String(formData.get("lines") ?? ""));
+  } catch {
+    return; // prepareMovement says what is wrong
+  }
+  if (!Array.isArray(lines)) return;
+  formData.set(
+    "lines",
+    JSON.stringify(
+      lines.map((line) => {
+        const own = ordered.find((o) => o.inventoryItemId === line?.itemId && o.inventoryItem?.baseUnitId === line?.unitId);
+        return own && !line.unitCost ? { ...line, unitCost: own.unitPrice.toString() } : line;
+      }),
+    ),
+  );
 }
 
 /**

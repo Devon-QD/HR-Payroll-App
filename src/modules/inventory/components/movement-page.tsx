@@ -2,7 +2,7 @@ import { APP_TIME_ZONE } from "@/src/lib/today";
 import { randomUUID } from "node:crypto";
 
 import { notFound } from "next/navigation";
-import { ArrowLeftRight, CalendarX, PackageCheck, PackageMinus, PackageX, ScanBarcode, SlidersHorizontal, Trash2, Undo2, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, CalendarX, PackageCheck, PackageMinus, PackageX, ScanBarcode, SlidersHorizontal, Trash2, Truck, Undo2, type LucideIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import Link from "@/src/components/app/link";
@@ -15,6 +15,9 @@ import { MovementForm } from "@/src/modules/inventory/components/movement-form";
 import { requireStockPage, type InventoryAccess } from "@/src/modules/inventory/data/inventory-access";
 import type { InventoryPermission } from "@/src/modules/inventory/lib/permissions";
 import { unionWithin, type Within } from "@/src/modules/inventory/lib/stock-registers";
+import { listOpenOrders, type OpenOrderLine } from "@/src/modules/inventory/data/get-on-order";
+import { leftOf } from "@/src/modules/inventory/lib/on-order";
+import { arrivedMark, orderArrivals } from "@/src/modules/inventory/services/order-receipts";
 import { getMovementOptions } from "@/src/modules/inventory/data/get-movements";
 import { NO_ASSET_WHERE } from "@/src/modules/assets/authz/asset-scope";
 import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
@@ -66,10 +69,28 @@ function recordWithin(access: InventoryAccess, kind: MovementKind): Within {
   return access.within(kind === "transfer" ? "inventory.transfer" : "inventory.adjust");
 }
 
-export async function MovementPage({ kind, searchParams }: { kind: MovementKind; searchParams: Promise<{ item?: string; location?: string; asset?: string; employee?: string }> }) {
+/** Still to come, one row for each item. */
+function comingByItem(lines: readonly OpenOrderLine[]) {
+  const out = new Map<string, { itemId: string; quantity: number; unitPrice: number }>();
+  for (const line of lines) {
+    const left = leftOf(line);
+    if (!line.itemId || left <= 0) continue;
+    const at = out.get(line.itemId);
+    if (at) at.quantity = Math.round((at.quantity + left) * 1000) / 1000;
+    else out.set(line.itemId, { itemId: line.itemId, quantity: left, unitPrice: line.unitPrice });
+  }
+  return [...out.values()];
+}
+
+export async function MovementPage({ kind, searchParams }: { kind: MovementKind; searchParams: Promise<{ item?: string; location?: string; asset?: string; employee?: string; order?: string }> }) {
   const [access, params] = await Promise.all([requireStockPage(), searchParams]);
   if (!canRecord(access, kind)) notFound();
   const [options, assetAccess] = await Promise.all([getMovementOptions(access.organizationId, kind, { within: recordWithin(access, kind), visibleAssets: access.assets?.where("view") ?? NO_ASSET_WHERE }), kind === "issue" || kind === "return" ? getAssetAccess() : null]);
+  const within = recordWithin(access, kind);
+  const orders = kind === "receive" ? await listOpenOrders(access.organizationId, { within, equipment: false, recordId: params.order }) : [];
+  const open = params.order ? orders[0] : undefined;
+  if (params.order && !open) notFound();
+  const order = open ? { recordId: open.recordId, reference: open.reference, supplier: open.supplier, seen: arrivedMark(await orderArrivals(open.recordId)), lines: comingByItem(open.lines) } : null;
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: APP_TIME_ZONE }).format(new Date());
   return (
     <PageShell size="lg">
@@ -78,7 +99,12 @@ export async function MovementPage({ kind, searchParams }: { kind: MovementKind;
         description={DESCRIPTION[kind]}
         icon={ICON[kind]}
         actions={
-          kind === "issue" || kind === "receive" ? (
+          kind === "receive" && !order && orders.length > 0 ? (
+            <Button nativeButton={false} render={<Link href="/assets/inventory/orders" />}>
+              <Truck data-icon="inline-start" />
+              Receive an order
+            </Button>
+          ) : kind === "issue" || kind === "receive" ? (
             <Button variant="outline" nativeButton={false} render={<Link href={`/assets/inventory/quick${kind === "receive" ? "?mode=receive" : ""}`} />}>
               <ScanBarcode data-icon="inline-start" />
               Quick screen
@@ -103,6 +129,7 @@ export async function MovementPage({ kind, searchParams }: { kind: MovementKind;
           kind={kind}
           options={options}
           key={kind}
+          order={order}
           formKey={randomUUID()}
           today={today}
           showCost={access.can("inventory.cost.view")}

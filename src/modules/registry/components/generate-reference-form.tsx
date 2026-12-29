@@ -60,7 +60,7 @@ type FormProps = {
   kindDefaults?: KindFieldValues;
   initialTypeId: string | null;
   /** Subject and description filled in to start with (reordering stock). */
-  starting?: { subject: string; description: string } | null;
+  starting?: { subject: string; description: string; reorder?: string } | null;
   viewerDepartmentId: string | null;
   /** Opened from a module page: the new reference is linked to this record. */
   link?: { targetType: string; targetId: string; label: string; typeLabel: string; returnTo: string | null } | null;
@@ -202,6 +202,7 @@ function GenerateRound({
     <form onSubmit={submitKeepingValues(formAction)} className="space-y-5" noValidate>
       <UnsavedFormGuard state={state} />
       <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
+      {starting?.reorder ? <input type="hidden" name="reorder" value={starting.reorder} /> : null}
       {link ? (
         <>
           <input type="hidden" name="linkTargetType" value={link.targetType} />
