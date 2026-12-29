@@ -31,7 +31,7 @@ test("an asset is retired with a reason, counted in the report, and put back in 
   const act = async (name: string) => {
     await page.goto(`/assets/${id}`);
     await expect(async () => {
-      await page.getByRole("button", { name: /more|actions/i }).filter({ visible: true }).first().click({ timeout: 2_000 });
+      await page.getByRole("button", { name: "Asset actions" }).filter({ visible: true }).first().click({ timeout: 2_000 });
       await page.getByRole("menuitem", { name }).click({ timeout: 2_000 });
     }).toPass({ timeout: 20_000 });
   };
