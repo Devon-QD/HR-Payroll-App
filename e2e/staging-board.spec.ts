@@ -251,9 +251,9 @@ test.describe("as HR / administrator", () => {
       if (value) await category.selectOption(value);
     }
     await page.getByRole("button", { name: "Submit for review" }).first().click();
-    await page.waitForURL(/\/assets\/drafts\?submitted=1/, { timeout: SETTLE_MS });
+    await page.waitForURL(/submitted=1/, { timeout: SETTLE_MS });
     const approver = await signedIn(browser, ASSET_APPROVER);
-    await approver.goto("/assets/drafts");
+    await approver.goto("/assets/attention?view=entries");
     const draft = approver.getByTestId("draft-row").filter({ hasText: model, visible: true }).first();
     await draft.getByRole("button", { name: "Approve and create" }).click();
     await approver.waitForURL((url) => /^\/assets\/[^/]+$/.test(url.pathname) && !/\/(new|drafts)$/.test(url.pathname), {

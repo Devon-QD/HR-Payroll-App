@@ -59,13 +59,13 @@ test("bulk receive also goes to review, and a returned batch reopens with its ti
   await form.locator('input[name="accessoryModelName"]').fill("E2E monitor");
   await form.locator('textarea[name="accessorySerialNumbers"]').fill(`${LAST}-M1\n${LAST}-M2`);
   await form.getByRole("button", { name: "Submit for review" }).first().click();
-  await page.waitForURL(/\/assets\/drafts\?submitted=1/, { timeout: 30_000 });
+  await page.waitForURL(/submitted=1/, { timeout: 30_000 });
   await expect(page.getByTestId("draft-row").filter({ hasText: `Bulk ${LAST}`, visible: true }).first()).toContainText("2 × E2E");
 
   // A second person on the assets team returns it.
   const approver = await browser.newPage({ ignoreHTTPSErrors: true });
   await signIn(approver, ASSET_APPROVER);
-  await approver.goto("/assets/drafts");
+  await approver.goto("/assets/attention?view=entries");
   const waiting = approver.getByTestId("draft-row").filter({ hasText: `Bulk ${LAST}`, visible: true }).first();
   await waiting.getByRole("button", { name: "Return…" }).click();
   await waiting.getByLabel("What needs fixing").fill("E2E check: wrong monitors.");
@@ -74,14 +74,14 @@ test("bulk receive also goes to review, and a returned batch reopens with its ti
   await approver.close();
 
   // The author reopens it: the tick-box and accessory fields come back.
-  await page.goto("/assets/drafts");
+  await page.goto("/assets/attention?view=entries");
   const returned = page.getByTestId("draft-row").filter({ hasText: `Bulk ${LAST}`, visible: true }).first();
   await returned.getByText("Fix and resubmit").click();
   await page.waitForURL(/\/assets\/receive\?draft=/);
   const reopened = page.getByTestId("bulk-receive-form");
   await expect(reopened.getByRole("checkbox", { name: /paired accessories/i })).toBeChecked();
   await expect(reopened.locator('input[name="accessoryModelName"]')).toHaveValue("E2E monitor");
-  await page.goto("/assets/drafts");
+  await page.goto("/assets/attention?view=entries");
   await page.getByTestId("draft-row").filter({ hasText: `Bulk ${LAST}`, visible: true }).first().getByRole("button", { name: "Discard" }).click();
   await expect(page.getByText("Draft discarded.")).toBeVisible();
 });
