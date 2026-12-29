@@ -49,6 +49,8 @@ test("a piece of equipment and a supply go out together, are undone together, an
   await expect(row).toBeVisible({ timeout: 20_000 });
   const id = new URL(`https://x${await row.getAttribute("href")}`).searchParams.get("asset")!;
   await page.goto(`/assets/${id}`);
+  // The page arrives in parts: its number is there once the asset itself is.
+  await expect(page.locator("main").getByText(/AST\s?-\s?\d+/).filter({ visible: true }).first()).toBeVisible({ timeout: 20_000 });
   const number = (await page.locator("body").innerText()).match(/AST\s?-\s?\d+/)![0].replace(/\s/g, "");
 
   const fill = async () => {
