@@ -19,6 +19,8 @@ export type AssetActionsData = AssetActionFacts & {
   pairedCount: number;
   repair: RepairView;
   showsCost: boolean;
+  /** May say it was seen today. */
+  canMarkSeen: boolean;
   suppliers: string[];
   /** Places to choose from; null for someone who may only look. */
   options: AssetFormOptions | null;
@@ -58,6 +60,7 @@ export async function getAssetActions(access: AssetAccess, id: string): Promise<
     pairedCount: asset._count.childAssets,
     repair,
     showsCost: access.canOn("view_cost", asset),
+    canMarkSeen: (edits || access.canOn("verify", asset)) && !["RETIRED", "LOST", "STOLEN"].includes(asset.status),
     suppliers,
     options,
     today: todayIsoDate(),

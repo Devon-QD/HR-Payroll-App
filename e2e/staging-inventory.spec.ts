@@ -76,7 +76,7 @@ test("set up inventory, add an item with opening stock, find it, edit and archiv
   await page.getByRole("link", { name: new RegExp(`^Open ${name} `) }).first().click();
   const panel = page.getByTestId("inventory-inspection");
   await expect(panel).toBeVisible();
-  await expect(panel.getByText("each available")).toBeVisible();
+  await expect(panel.getByText("5 each", { exact: true })).toBeVisible();
   await expect(panel.getByRole("meter", { name: /^5 available/ })).toBeVisible();
 
   // Edit the brand.
@@ -115,8 +115,7 @@ test("receive, issue, refuse an over-issue, take back, move, print and download"
   const itemId = itemUrl.split("/").pop()!;
 
   // Receive 10 at 100 each, with a delivery note number.
-  await page.getByRole("button", { name: "Receive", exact: true }).first().click();
-  await page.waitForURL(/\/assets\/inventory\/receive\?item=/);
+  await page.goto(`/assets/inventory/receive?item=${itemId}`);
   const receive = page.getByTestId("movement-form-receive");
   await receive.getByLabel(`Quantity of ${name}`).fill("10");
   const cost = receive.locator("#mv-cost-0");

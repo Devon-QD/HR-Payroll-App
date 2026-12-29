@@ -158,6 +158,22 @@ describe.skipIf(!url)("stocktakes (database)", () => {
     expect(await t.onHand(t.pens.id)).toBe(5);
   });
 
+  it("one item counted by someone who may correct stock: any item, with the reason", async () => {
+    const t = await setup();
+    await t.receive(t.pens.id, 10);
+    const count = (left: number, seen: number, reason: "LOST" | null) => st.saveQuickCount(t.actor, { locationId: t.main, entries: [{ itemId: t.pens.id, seen: seen * 1000, left: left * 1000 }], correct: { reason } });
+    await expect(count(8, 10, null)).rejects.toThrow(/Say why/);
+    await expect(count(8, 9, "LOST")).rejects.toThrow(/changed while you were counting/);
+    expect(await t.onHand(t.pens.id)).toBe(10);
+    const saved = await count(8, 10, "LOST");
+    expect(await t.onHand(t.pens.id)).toBe(8);
+    const posted = await prisma.inventoryTransaction.findMany({ where: { organizationId: t.organizationId, reference: saved.number }, include: { lines: true } });
+    expect(posted.map((p) => [p.type, p.lines[0].reason])).toEqual([["STOCKTAKE", "LOST"]]);
+    // A matching count is kept as a count and moves nothing.
+    const same = await count(8, 8, null);
+    expect(await prisma.inventoryStocktake.findUniqueOrThrow({ where: { id: same.id } })).toMatchObject({ status: "APPROVED", transactionId: null });
+  });
+
   it("full count: what staff took is issued, other differences are corrected", async () => {
     const t = await setup();
     await t.receive(t.pens.id, 10);

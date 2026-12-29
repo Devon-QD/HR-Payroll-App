@@ -20,6 +20,7 @@ import {
   submitStocktake,
   type CountEntry,
 } from "@/src/modules/inventory/services/stocktakes";
+import { isVarianceReason } from "@/src/modules/inventory/lib/stocktakes";
 
 async function actorFor(formData: FormData, ...permissions: InventoryPermission[]) {
   for (const permission of permissions) {
@@ -86,6 +87,29 @@ export async function saveQuickCountSheet(_state: InventoryFormState, formData: 
     refresh(saved.id);
     const parts = [saved.used ? `${saved.used} used some` : null, saved.more ? `${saved.more} had more than expected` : null].filter(Boolean);
     return { status: "success", message: `Counted ${saved.counted} item${saved.counted === 1 ? "" : "s"}${parts.length ? `: ${parts.join(", ")}` : ". Nothing changed"}.` };
+  } catch (error) {
+    return fail(error, "The count could not be saved. Try again.");
+  }
+}
+
+/** One item, counted from its panel. Whoever may correct stock counts any item; otherwise only what staff take. */
+export async function countItem(_state: InventoryFormState, formData: FormData): Promise<InventoryFormState> {
+  const adjuster = await actorFor(formData, "inventory.adjust");
+  const actor = adjuster ?? (await actorFor(formData, "inventory.stocktake"));
+  if (!actor) return DENIED;
+  try {
+    const left = readCount(formData.get("left"));
+    if (left === null) throw new FormError("Type how many are there.", "left");
+    const seen = Number(formData.get("seen"));
+    if (!Number.isInteger(seen)) throw new FormError("Something went wrong. Refresh the page and try again.");
+    const reason = formData.get("reason");
+    const saved = await saveQuickCount(actor, {
+      locationId: required(formData, "locationId", "the place", 40),
+      entries: [{ itemId: required(formData, "itemId", "the item", 40), seen, left }],
+      ...(adjuster ? { correct: { reason: isVarianceReason(reason) ? reason : null } } : {}),
+    });
+    refresh(saved.id);
+    return { status: "success", message: left === seen ? `Counted: as recorded (${saved.number}).` : `Counted: stock set to ${left / 1000} (${saved.number}).` };
   } catch (error) {
     return fail(error, "The count could not be saved. Try again.");
   }

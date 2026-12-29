@@ -1,112 +1,74 @@
-import { Pencil, X } from "lucide-react";
+import { Package } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
-import Link from "@/src/components/app/link";
-import { CalmCard } from "@/src/components/record/detail";
-import { ActivityTimeline, PanelActions, PanelCallout, PanelFigure, PanelPhoto, PanelSection } from "@/src/components/record/panel-parts";
-import { LevelBar, movementDay, StockStatusBadge } from "@/src/modules/inventory/components/inventory-ui";
-import { MovementButtons } from "@/src/modules/inventory/components/movement-buttons";
+import { ItemPanel } from "@/src/components/record/item-panel";
+import { PanelCallout, PanelPhoto } from "@/src/components/record/panel-parts";
+import { LevelBar, money, movementDay, StockStatusBadge } from "@/src/modules/inventory/components/inventory-ui";
+import { ItemActionButtons } from "@/src/modules/inventory/components/item-actions";
 import { OnOrderNote } from "@/src/modules/inventory/components/on-order-note";
 import { OrderWhy } from "@/src/modules/inventory/components/order-why";
-import type { getItemDetail } from "@/src/modules/inventory/data/get-inventory";
 import type { InventoryAccess } from "@/src/modules/inventory/data/inventory-access";
+import type { ItemDetail } from "@/src/modules/inventory/data/get-inventory";
+import type { ItemActionsData } from "@/src/modules/inventory/data/get-item-actions";
 import { quantityLabel, type StockStatus } from "@/src/modules/inventory/lib/levels";
 
-/** One supply beside the list: how much is left, where, what happened to it, and what to do next. */
-export function StockItemPanel({ detail, closeHref, access }: { detail: NonNullable<Awaited<ReturnType<typeof getItemDetail>>>; closeHref: string; access: InventoryAccess }) {
-  const { item, levels } = detail;
+const LISTED = 5;
+
+/** One supply beside the list: how much is left, where, what to do next, and what happened to it. */
+export function StockItemPanel({ detail, actions, closeHref, access }: { detail: ItemDetail; actions: ItemActionsData; closeHref: string; access: InventoryAccess }) {
+  const { item, levels, stock } = detail;
   const unit = { name: item.baseUnit.name, plural: item.baseUnit.plural };
-  const active = item.status === "ACTIVE";
-  const canEdit = access.can("inventory.items.manage") && active;
   return (
-    <CalmCard
-      title={
-        <span className="min-w-0">
-          <span className="block truncate text-lg">{item.name}</span>
-          <span className="block truncate text-xs font-normal text-muted-foreground">{[item.sku, item.categoryPath].join(" · ")}</span>
-        </span>
-      }
-      meta={
-        <span className="flex items-center gap-1.5">
-          <StockStatusBadge status={detail.status} />
-          <Link href={closeHref} aria-label="Close" className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground">
-            <X className="size-4" />
-          </Link>
-        </span>
-      }
-    >
-      <div className="space-y-4" data-testid="inventory-inspection">
-        {item.photoFileId ? <PanelPhoto src={`/assets/inventory/items/${item.id}/files/${item.photoFileId}`} alt={`Photo of ${item.name}`} /> : null}
-
-        <div className="space-y-2">
-          <PanelFigure value={detail.available.toLocaleString("en-TT", { maximumFractionDigits: 3 })} label={`${(detail.available === 1 ? unit.name : (unit.plural ?? unit.name)).toLowerCase()} available`} />
+    <ItemPanel
+      testId="inventory-inspection"
+      label={`Supply ${item.sku}`}
+      icon={<Package className="size-6" />}
+      title={item.name}
+      code={item.sku}
+      badges={<StockStatusBadge status={detail.status} />}
+      closeHref={closeHref}
+      photo={item.photoFileId ? <PanelPhoto src={`/assets/inventory/items/${item.id}/files/${item.photoFileId}`} alt={`Photo of ${item.name}`} /> : null}
+      facts={[
+        { label: "Left", value: `${quantityLabel(detail.available, unit)}` },
+        { label: "Where it is", value: stock.length === 0 ? "None in stock" : stock.length === 1 ? stock[0]!.path : `${stock.length} places` },
+        { label: "Reorder at", value: levels?.reorderAt != null ? quantityLabel(levels.reorderAt, unit) : "Not set" },
+        { label: "How it is given", value: actions.selfServe ? "Staff take it" : "Record who" },
+      ]}
+      actions={<ItemActionButtons data={actions} />}
+      notices={
+        <>
           <LevelBar available={detail.available} levels={levels} status={detail.status} className="h-2.5" />
-          <p className="flex justify-between gap-2 text-xs text-muted-foreground">
-            <span>{levels?.reorderAt !== null && levels?.reorderAt !== undefined ? `Reorder at ${levels.reorderAt}` : levels ? "No reorder point" : "No levels set"}</span>
-            {levels?.maxLevel !== null && levels?.maxLevel !== undefined ? <span>Max {levels.maxLevel}</span> : null}
-          </p>
-          {detail.reserved ? <p className="text-xs text-muted-foreground">{quantityLabel(detail.onHand, unit)} on hand, {detail.reserved} reserved for requests.</p> : null}
-        </div>
-
-        <LevelCallout available={detail.available} status={detail.status} reorderAt={levels?.reorderAt ?? null} suggested={detail.suggested} unit={unit} />
-        <OnOrderNote onOrder={detail.onOrder} unit={unit} />
-        <OrderWhy advice={detail.advice} />
-
-        <PanelSection title={detail.stock.length > 1 ? "Storage locations" : "Storage location"}>
-          {detail.stock.length === 0 ? (
-            <p className="text-sm text-muted-foreground">None in stock.</p>
-          ) : detail.stock.length === 1 ? (
-            <p className="text-sm font-medium">{detail.stock[0].path}</p>
-          ) : (
-            <ul className="space-y-1.5 text-sm">
-              {detail.stock.map((s) => (
-                <li key={s.locationId} className="flex items-center justify-between gap-2">
-                  <span className="min-w-0 truncate" title={s.path}>
-                    {s.path}
-                  </span>
-                  <span className="shrink-0 font-medium tabular-nums">{s.onHand}</span>
+          <LevelCallout available={detail.available} status={detail.status} reorderAt={levels?.reorderAt ?? null} suggested={detail.suggested} unit={unit} />
+          <OnOrderNote onOrder={detail.onOrder} unit={unit} />
+          <OrderWhy advice={detail.advice} />
+          {stock.length > 1 ? (
+            <ul className="space-y-1.5 text-sm" aria-label="Where it is">
+              {stock.map((place) => (
+                <li key={place.locationId} className="flex items-start justify-between gap-2">
+                  <span className="min-w-0 break-words">{place.path}</span>
+                  <span className="shrink-0 font-medium tabular-nums">{place.onHand}</span>
                 </li>
               ))}
             </ul>
-          )}
-        </PanelSection>
-
-        <PanelSection title="Recent movement">
-          <ActivityTimeline
-            empty="No movements yet."
-            entries={detail.movements.slice(0, 4).map((m) => ({
-              id: m.id,
-              href: `/assets/inventory/movements/${m.transactionId}`,
-              title: (
-                <>
-                  {m.label} {m.quantity.toLocaleString("en-TT", { maximumFractionDigits: 3 })}
-                  {m.toWhom ? <span className="font-normal text-muted-foreground"> · {m.toWhom}</span> : null}
-                </>
-              ),
-              meta: `${movementDay(m.occurredAt)} · ${m.number}`,
-              tone: m.sign > 0 ? "in" : m.sign < 0 ? "out" : "neutral",
-            }))}
-          />
-          {detail.movements.length > 4 ? (
-            <Link href={`/assets/inventory/movements?item=${item.id}`} className="mt-2 inline-block text-xs text-primary hover:underline">
-              All movements
-            </Link>
           ) : null}
-        </PanelSection>
-
-        <PanelActions>
-          {active ? <MovementButtons access={access} itemId={item.id} categoryId={item.categoryId} kinds={["issue", "receive"]} /> : null}
-          <Button variant="outline" nativeButton={false} render={<Link href={`/assets/inventory/items/${item.id}`} />}>
-            Open item
-          </Button>
-          {canEdit ? (
-            <Button variant="ghost" size="icon" aria-label={`Edit ${item.name}`} nativeButton={false} render={<Link href={`/assets/inventory/items/${item.id}/edit`} />} className="!flex-none">
-              <Pencil />
-            </Button>
-          ) : null}
-        </PanelActions>
-      </div>
-    </CalmCard>
+        </>
+      }
+      history={detail.movements.slice(0, LISTED).map((m) => ({
+        id: m.id,
+        href: `/assets/inventory/movements/${m.transactionId}`,
+        title: `${m.label} ${quantityLabel(m.quantity, unit)}${m.toWhom ? ` · ${m.toWhom}` : ""}`,
+        meta: `${movementDay(m.occurredAt)} · ${m.number}`,
+        tone: m.sign > 0 ? "in" : m.sign < 0 ? "out" : "neutral",
+      }))}
+      historyHref={detail.movements.length > LISTED ? `/assets/inventory/movements?item=${item.id}` : null}
+      details={[
+        { label: "Register", value: item.categoryPath },
+        ...(detail.reserved ? [{ label: "Reserved", value: `${quantityLabel(detail.reserved, unit)} for requests` }] : []),
+        ...(levels?.maxLevel != null ? [{ label: "Most to keep", value: quantityLabel(levels.maxLevel, unit) }] : []),
+        ...(actions.showsCost ? [{ label: "Last cost", value: detail.lastCost === null ? "Not recorded" : `${money(detail.lastCost)} each` }] : []),
+      ]}
+      recordHref={`/assets/inventory/items/${item.id}`}
+      editHref={access.can("inventory.items.manage") && item.status === "ACTIVE" ? `/assets/inventory/items/${item.id}/edit` : null}
+    />
   );
 }
 

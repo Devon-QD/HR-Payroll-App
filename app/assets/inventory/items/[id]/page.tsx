@@ -26,9 +26,11 @@ import {
 import { ItemThumb, LevelBar, LevelLegend, money, STATUS_CHIP_TONE, StockStatusBadge } from "@/src/modules/inventory/components/inventory-ui";
 import { LevelsForm } from "@/src/modules/inventory/components/settings-forms";
 import { MovementList } from "@/src/modules/inventory/components/movement-list";
+import { ItemActionButtons } from "@/src/modules/inventory/components/item-actions";
 import { MovementButtons } from "@/src/modules/inventory/components/movement-buttons";
 import { getFitOptions, listItemFits } from "@/src/modules/inventory/data/get-fits";
 import { requireStockPage } from "@/src/modules/inventory/data/inventory-access";
+import { getItemActions } from "@/src/modules/inventory/data/get-item-actions";
 import { getItemDetail, getItemHistory, listMergeCandidates, listSuppliers, listUnits } from "@/src/modules/inventory/data/get-inventory";
 import { quantityLabel, STOCK_STATUS_LABELS } from "@/src/modules/inventory/lib/levels";
 import { OnOrderNote } from "@/src/modules/inventory/components/on-order-note";
@@ -48,7 +50,8 @@ export default async function InventoryItemPage({ params }: { params: Promise<{ 
   const canLevels = access.canFor("inventory.thresholds.manage", item.categoryId);
   const canCost = access.canFor("inventory.cost.view", item.categoryId);
   const canMerge = canEdit && access.can("inventory.adjust") && item.status !== "ARCHIVED";
-  const [history, units, suppliers, mergeCandidates, fits, fitOptions] = await Promise.all([
+  const [itemActions, history, units, suppliers, mergeCandidates, fits, fitOptions] = await Promise.all([
+    getItemActions(access, detail),
     access.can("inventory.audit.view") ? getItemHistory(access.organizationId, item.id) : Promise.resolve(null),
     canEdit ? listUnits(access.organizationId) : Promise.resolve([]),
     canEdit ? listSuppliers(access.organizationId) : Promise.resolve([]),
@@ -79,7 +82,12 @@ export default async function InventoryItemPage({ params }: { params: Promise<{ 
         }
         actions={
           <div className="flex flex-wrap gap-2">
-            {archived ? null : <MovementButtons access={access} itemId={item.id} categoryId={item.categoryId} kinds={["issue", "receive", "transfer", "return", "adjust"]} />}
+            {archived ? null : (
+              <>
+                <ItemActionButtons data={itemActions} compact />
+                <MovementButtons access={access} itemId={item.id} categoryId={item.categoryId} kinds={["return", "adjust"]} primary={null} />
+              </>
+            )}
             {canEdit ? (
             <>
               {archived ? null : (

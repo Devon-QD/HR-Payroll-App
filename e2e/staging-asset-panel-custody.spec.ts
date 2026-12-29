@@ -66,7 +66,7 @@ test("Panel actions: move to someone else, then return to stock, staying on the 
 
   await expect(page).toHaveURL(new RegExp(`/assets\\?(.*&)?asset=${assetId}`), { timeout: 20_000 });
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(custody).toContainText("In stock");
+  await expect(custody).toContainText("in stock");
   await expect(panel.getByRole("button", { name: "Give out" })).toBeVisible();
 
   await page.goto(`/assets/${assetId}?section=custody`);
