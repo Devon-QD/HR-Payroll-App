@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { isBlankRow, MAX_LIST, parsePaste, placePaste, type ListCheck, type ListColumn, type ListRow, type ListSaved } from "@/src/lib/list-grid";
+import { isBlankRow, MAX_LIST, parsePaste, placePaste, problemColumn, type ListCheck, type ListColumn, type ListRow, type ListSaved } from "@/src/lib/list-grid";
 
 type Line = { id: number; cells: ListRow; problems: string[] };
 
@@ -114,6 +114,13 @@ export function ListGridForm({ columns, noun, saveLabel, check, save, doneHref, 
       setNote(`${left.length} ${left.length === 1 ? "line" : "lines"} still to fix. The rest are done.`);
       router.refresh();
     });
+  /** What to say under one box. Anything about the whole line, or about a box not on show, goes under the first. */
+  const problemsAt = (line: Line, key: string, first: boolean) =>
+    line.problems.flatMap((text) => {
+      const about = problemColumn(text, line.cells, columns);
+      const here = shown.some((c) => c.key === about) ? about : null;
+      return here === key || (first && here === null) ? [{ text, own: here !== null }] : [];
+    });
   const wrong = filled.filter((line) => line.problems.length > 0).length;
   const name = (count: number) => `${count} ${count === 1 ? noun.one : noun.many}`;
 
@@ -173,29 +180,33 @@ export function ListGridForm({ columns, noun, saveLabel, check, save, doneHref, 
                     <span className="sm:hidden">Line </span>
                     {row + 1}
                   </td>
-                  {shown.map((column, i) => (
-                    <td key={column.key} data-label={column.label} className="px-1.5 py-1.5">
-                      <Input
-                        value={line.cells[column.key] ?? ""}
-                        onChange={(event) => setCell(line.id, column.key, event.target.value)}
-                        onPaste={(event) => paste(event, row, column.key)}
-                        list={column.options ? `${base}-${column.key}` : undefined}
-                        inputMode={column.number ? "decimal" : undefined}
-                        autoComplete="off"
-                        aria-label={`${column.label}, line ${row + 1}`}
-                        aria-invalid={line.problems.length > 0 || undefined}
-                        aria-describedby={line.problems.length > 0 && i === 0 ? `${base}-problem-${line.id}` : undefined}
-                        className={column.number ? "min-w-20" : "min-w-32"}
-                      />
-                      {i === 0 && line.problems.length > 0 ? (
-                        <ul id={`${base}-problem-${line.id}`} className="mt-1 max-w-72 space-y-0.5 text-left text-xs text-destructive">
-                          {line.problems.map((problem) => (
-                            <li key={problem}>{problem}</li>
-                          ))}
-                        </ul>
-                      ) : null}
-                    </td>
-                  ))}
+                  {shown.map((column, i) => {
+                    const problems = problemsAt(line, column.key, i === 0);
+                    const problemId = `${base}-problem-${line.id}-${column.key}`;
+                    return (
+                      <td key={column.key} data-label={column.label} className="px-1.5 py-1.5">
+                        <Input
+                          value={line.cells[column.key] ?? ""}
+                          onChange={(event) => setCell(line.id, column.key, event.target.value)}
+                          onPaste={(event) => paste(event, row, column.key)}
+                          list={column.options ? `${base}-${column.key}` : undefined}
+                          inputMode={column.number ? "decimal" : undefined}
+                          autoComplete="off"
+                          aria-label={`${column.label}, line ${row + 1}`}
+                          aria-invalid={problems.some((p) => p.own) || undefined}
+                          aria-describedby={problems.length > 0 ? problemId : undefined}
+                          className={column.number ? "min-w-20" : "min-w-32"}
+                        />
+                        {problems.length > 0 ? (
+                          <ul id={problemId} className="mt-1 max-w-72 space-y-0.5 text-left text-xs text-destructive">
+                            {problems.map(({ text }) => (
+                              <li key={text}>{text}</li>
+                            ))}
+                          </ul>
+                        ) : null}
+                      </td>
+                    );
+                  })}
                   <td data-label="" className="py-1.5 pr-1.5">
                     <Button type="button" variant="ghost" size="icon" aria-label={`Remove line ${row + 1}`} disabled={lines.length === 1} onClick={() => change(lines.filter((l) => l.id !== line.id))}>
                       <X aria-hidden />
