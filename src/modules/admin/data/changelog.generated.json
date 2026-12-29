@@ -1,5 +1,54 @@
 [
   {
+    "version": "v0.285.0",
+    "title": "Quick count",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "For people who look after stock"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Quick count.** For pens, paper and other things staff just take: open Stocktakes, press Quick count, type how many are left and save. One person can do it.",
+                "children": []
+              },
+              {
+                "text": "**What went missing is recorded as used.** 40 last time, 50 delivered and 30 left shows 60 used, and the stock use report counts it. If there is more than expected, that is a correction.",
+                "children": []
+              },
+              {
+                "text": "**Leave blank what you did not count.** Only the items you typed are saved.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "For administrators"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Given out.** Settings on the Inventory page now ask how each kind of stock is given out: Staff just take it, or Record who gets it. Subcategories follow their parent unless you choose otherwise.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-29",
+    "live": false
+  },
+  {
     "version": "v0.284.0",
     "title": "Keep every move",
     "sections": [
