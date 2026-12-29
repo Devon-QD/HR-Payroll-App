@@ -65,11 +65,11 @@ test("a pasted list of assets is fixed, approved together, then changed together
   await page.getByRole("button", { name: "Check the list" }).click();
   await expect(page.getByTestId("list-result")).toHaveText("All 2 ready.", { timeout: 20_000 });
   await page.getByRole("button", { name: "Send 2 lines for review" }).click();
-  await page.waitForURL(/\/assets\/drafts/, { timeout: 30_000 });
+  await page.waitForURL(/submitted=1/, { timeout: 30_000 });
   await expect(page.getByTestId("draft-batch").filter({ hasText: MAKE })).toContainText("Waiting for someone else to approve.");
 
   const second = await signIn(browser, APPROVER);
-  await second.goto("/assets/drafts");
+  await second.goto("/assets/attention?view=entries");
   const batch = second.getByTestId("draft-batch").filter({ hasText: MAKE });
   await expect(batch).toContainText("2 assets from a list", { timeout: 30_000 });
   await shot(second, "review");

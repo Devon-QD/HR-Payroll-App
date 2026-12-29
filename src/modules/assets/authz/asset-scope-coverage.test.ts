@@ -65,6 +65,7 @@ const ALLOWED_UNSCOPED: Record<string, string> = {
   "src/modules/assets/services/repairs.ts":
     "Organisation check (by id) on an asset the action has already matched against the viewer's edit scope (manage-maintenance.ts uses access.where).",
   "src/modules/assets/data/get-repairs.ts": "By the id of an asset already read with scope; the list of repairs takes the scope as a parameter.",
+  "src/modules/inventory/data/get-item-actions.ts": "Side panel of one supply: only the machines it fits, by number, model and place, for someone who may issue that stock; the issue form lists the same ones.",
   "src/modules/assets/data/get-set-aside.ts":
     "Set-aside details for an asset the asset page already read with scope; the starter's list takes the viewer's reach (reach.where) from the joining tab.",
   "src/modules/reports/data/get-organisation-overview.ts":
