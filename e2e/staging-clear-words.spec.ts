@@ -54,7 +54,10 @@ test("an employee can ask for a change, ask for help and find a how-to", async (
 test("a sent leave request says who has it", async ({ page }) => {
   test.setTimeout(180_000);
   await signIn(page, EMPLOYEE);
-  const id = await applyForLeave(page, 53);
+  // This person's vacation opens in the last month of their contract year, 12 December to 11 January.
+  const now = new Date();
+  const opens = Date.UTC(now.getUTCFullYear() + (now.getUTCMonth() === 11 ? 1 : 0), 11, 12);
+  const id = await applyForLeave(page, Math.ceil((opens - now.getTime()) / (7 * 86_400_000)));
   await expect(page.getByTestId("leave-sent")).toContainText(/^Sent to |^Leave request sent/, { timeout: SETTLE });
   await shot(page, "leave-sent");
   // Opened later, it is a plain request again.

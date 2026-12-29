@@ -72,12 +72,24 @@ test("a whole kind moves in one step; one ticked asset moves on its own", async 
   const id = new URL(`https://x${await row.getAttribute("href")}`).searchParams.get("asset")!;
   const dialog = page.getByTestId("move-register-dialog");
 
-  await page.goto(`/assets/${id}`);
-  await expect(async () => {
-    await page.getByRole("button", { name: "Asset actions" }).filter({ visible: true }).first().click({ timeout: 2_000 });
-    await page.getByRole("menuitem", { name: "Move to another register" }).click({ timeout: 2_000 });
-    await expect(dialog).toBeVisible({ timeout: 2_000 });
-  }).toPass({ timeout: 20_000 });
+  const openWindow = async () => {
+    await page.goto(`/assets/${id}`);
+    await expect(async () => {
+      await page.getByRole("button", { name: "Asset actions" }).filter({ visible: true }).first().click({ timeout: 2_000 });
+      await page.getByRole("menuitem", { name: "Move to another register" }).click({ timeout: 2_000 });
+      await expect(dialog).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 20_000 });
+  };
+  await openWindow();
+  // The copied data may have it in ICT already: put its kind somewhere else first.
+  const now = dialog.getByText(/ · now: /);
+  await expect(now).toBeVisible();
+  if (/now: ICT$/.test((await now.innerText()).trim())) {
+    await dialog.getByRole("button", { name: "Facilities", exact: true }).click();
+    await dialog.getByRole("button", { name: "Move to Facilities" }).click();
+    await expect(dialog).toHaveCount(0, { timeout: 20_000 });
+    await openWindow();
+  }
   await dialog.getByRole("button", { name: "ICT", exact: true }).click();
   await expect(dialog.getByRole("radio", { name: /^Everything in Printers/ })).toBeChecked();
   await expect(dialog.getByTestId("move-register-summary")).toContainText("ICT");
