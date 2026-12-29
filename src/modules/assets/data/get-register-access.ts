@@ -3,16 +3,18 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import type { AssetAccess } from "@/src/modules/assets/authz/asset-access";
 import { expandDepartmentIds } from "@/src/modules/assets/authz/asset-scope";
-import { activeGrantWhere } from "@/src/modules/assets/authz/get-asset-access";
+import { activeGrantWhere, activeMembershipWhere } from "@/src/modules/assets/authz/get-asset-access";
 import { usersInDepartments } from "@/src/modules/assets/data/asset-audience";
 import { getAssetRegisters, NO_REGISTER } from "@/src/modules/assets/data/get-asset-registers";
 import { getDepartmentOptions, loadDepartmentNodes } from "@/src/modules/assets/data/get-departments";
 import { getLeavingManagers } from "@/src/modules/assets/data/get-leaving-managers";
 import { registerLevelOf, type RegisterLevel, simpleRegisterGrant } from "@/src/modules/assets/lib/asset-registers";
+import { ASSET_GROUP_MEMBER_ROLE_LABELS, isAssetGroupMemberRole } from "@/src/modules/assets/lib/asset-groups";
 import { registerCover } from "@/src/modules/assets/lib/register-cover";
 import { departmentPathLabel } from "@/src/modules/assets/lib/department-tree";
 import { isoDateInTimeZone } from "@/src/lib/today";
-import { findUsersWithPermission } from "@/src/modules/hr/data/find-users-with-permission";
+import { findUserIdsWithAllPermissions, findUsersWithPermission } from "@/src/modules/hr/data/find-users-with-permission";
+import { STOCK_LEVEL_PERMISSIONS, stockRegisterOf } from "@/src/modules/inventory/lib/stock-registers";
 import { staffOnlyUserWhere } from "@/src/modules/hr/lib/staff-only";
 
 export type RegisterAccessLine = {
@@ -25,13 +27,29 @@ export type RegisterAccessLine = {
   level: RegisterLevel;
 };
 
+export type RegisterListedPerson = {
+  memberId: string;
+  userId: string;
+  name: string;
+  as: string;
+  /** Older access given to "group members" reaches them. */
+  hasAccess: boolean;
+  /** They can be given the register here (a current member of staff with a sign-in). */
+  canGive: boolean;
+};
+
 export type RegisterAccessCard = {
   id: string;
   code: string;
   name: string;
   assets: number;
   categories: number;
+  /** Kinds of stock it looks after, and the items in them. */
+  stockKinds: number;
+  stockItems: number;
   lines: RegisterAccessLine[];
+  /** People recorded for it before registers were given out, who have not been given it. */
+  listed: RegisterListedPerson[];
   /** People who manage it for a while, now or soon (days as YYYY-MM-DD, both included). */
   cover: { grantId: string; name: string; from: string; until: string; started: boolean }[];
   /** Everyone who manages it is leaving. */
@@ -48,6 +66,8 @@ export type RegisterAccessView = {
   people: RegisterSubjectOption[];
   /** People whose role, or access to every asset, already covers every register. */
   fullAccess: Array<{ id: string; name: string; may: string }>;
+  /** What a person's role already covers on every register, assets and stock both. */
+  roleCovers: Record<string, RegisterLevel>;
   /** Assets in no register. */
   loose: number;
   today: string;
@@ -67,7 +87,7 @@ function everywhereLabel(actions: string[]): string {
 export async function getRegisterAccess(access: AssetAccess): Promise<RegisterAccessView> {
   const { organizationId, groups: index } = access;
   const now = new Date();
-  const [registers, groups, grants, nodes, departmentOptions, users, managers, viewers, coming, leaving] = await Promise.all([
+  const [registers, groups, grants, nodes, departmentOptions, users, managers, viewers, coming, leaving, members, stockNodes, stockItems, roleManages, roleViews] = await Promise.all([
     getAssetRegisters(access, undefined),
     prisma.assetManagementGroup.findMany({
       where: { organizationId, isActive: true },
@@ -90,6 +110,7 @@ export async function getRegisterAccess(access: AssetAccess): Promise<RegisterAc
         departmentIds: true,
         effectiveUntil: true,
         delegatedFromGrantId: true,
+        memberGroupId: true,
       },
     }),
     loadDepartmentNodes(organizationId),
@@ -104,6 +125,15 @@ export async function getRegisterAccess(access: AssetAccess): Promise<RegisterAc
     // Cover, also when it has not started yet.
     prisma.assetAccessGrant.findMany({ where: { organizationId, revokedAt: null, userId: { not: null }, effectiveUntil: { gt: now } }, orderBy: { effectiveFrom: "asc" } }),
     getLeavingManagers(access),
+    prisma.assetGroupMember.findMany({
+      where: { group: { organizationId }, user: { isActive: true }, ...activeMembershipWhere(now) },
+      orderBy: { createdAt: "asc" },
+      select: { id: true, groupId: true, userId: true, memberRole: true, user: { select: { firstName: true, lastName: true } } },
+    }),
+    prisma.inventoryCategory.findMany({ where: { organizationId, isActive: true }, select: { id: true, parentId: true, managementGroupId: true } }),
+    prisma.inventoryItem.groupBy({ by: ["categoryId"], where: { organizationId, status: "ACTIVE" }, _count: { _all: true } }),
+    findUserIdsWithAllPermissions(organizationId, ["assets.manage", ...STOCK_LEVEL_PERMISSIONS.MANAGE]),
+    findUserIdsWithAllPermissions(organizationId, ["assets.view", ...STOCK_LEVEL_PERMISSIONS.VIEW]),
   ]);
   const signedIn = await usersInDepartments(organizationId, nodes.map((node) => node.id));
   const headcount = (departmentId: string) => {
@@ -151,6 +181,23 @@ export async function getRegisterAccess(access: AssetAccess): Promise<RegisterAc
     }
   }
 
+  const itemsIn = new Map(stockItems.map((row) => [row.categoryId, row._count._all]));
+  const stockOf = (groupId: string) => stockNodes.filter((node) => stockRegisterOf(node.id, stockNodes) === groupId);
+  const groupsWithAccess = new Set(grants.flatMap((grant) => grant.memberGroupId ?? []));
+  const listedFor = (groupId: string): RegisterListedPerson[] =>
+    members
+      .filter((member) => member.groupId === groupId)
+      .map((member) => ({
+        memberId: member.id,
+        userId: member.userId,
+        name: fullName(member.user),
+        as: isAssetGroupMemberRole(member.memberRole) ? ASSET_GROUP_MEMBER_ROLE_LABELS[member.memberRole] : member.memberRole,
+        hasAccess: groupsWithAccess.has(groupId),
+        canGive: personById.has(member.userId),
+      }))
+      // Once given the register, the list above says it.
+      .filter((person) => person.hasAccess || !(lines.get(groupId) ?? []).some((line) => line.kind === "user" && line.id === person.userId));
+
   const count = new Map(registers.tabs.map((tab) => [tab.id, tab.count]));
   const full = new Map<string, { id: string; name: string; may: string }>();
   for (const user of viewers) full.set(user.id, { id: user.id, name: fullName(user), may: "View, with cost" });
@@ -164,6 +211,9 @@ export async function getRegisterAccess(access: AssetAccess): Promise<RegisterAc
       name: group.name,
       assets: count.get(group.id) ?? 0,
       categories: [...index.definitionGroups.values()].filter((groupId) => groupId === group.id).length,
+      stockKinds: stockOf(group.id).length,
+      stockItems: stockOf(group.id).reduce((sum, node) => sum + (itemsIn.get(node.id) ?? 0), 0),
+      listed: listedFor(group.id),
       lines: (lines.get(group.id) ?? []).sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name)),
       cover: cover.get(group.id) ?? [],
       leaving: leaving.get(group.id) ?? null,
@@ -172,6 +222,7 @@ export async function getRegisterAccess(access: AssetAccess): Promise<RegisterAc
     departments: departmentOptions.map((option) => ({ id: option.id, name: option.label, detail: people(headcount(option.id)) })),
     people: personOptions,
     fullAccess: [...full.values()].sort((a, b) => a.name.localeCompare(b.name)),
+    roleCovers: Object.fromEntries([...roleViews.map((id) => [id, "VIEW"] as const), ...roleManages.map((id) => [id, "MANAGE"] as const)]),
     loose: count.get(NO_REGISTER) ?? 0,
     today: isoDateInTimeZone(now),
   };

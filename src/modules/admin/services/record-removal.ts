@@ -634,7 +634,7 @@ export const REMOVAL_KINDS: Record<RemovableKind, RemovalKind> = {
     paths: ["/assets"],
   },
   departmentAssetRole: {
-    noun: "department asset role",
+    noun: "department asset contact",
     entityType: "DepartmentAssetRole",
     moduleKey: "assets",
     gate: assetPermission("manage_permissions"),

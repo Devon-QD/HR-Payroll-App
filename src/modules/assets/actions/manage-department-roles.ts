@@ -60,7 +60,7 @@ const currentRoleWhere = (now: Date) => ({
   OR: [{ effectiveUntil: null }, { effectiveUntil: { gt: now } }],
 });
 
-/** Name an employee as custodian, alternate, asset officer or technical authority. */
+/** Name an employee as custodian, alternate, or the day-to-day or technical contact. A record only: it gives no access. */
 export async function addDepartmentAssetRole(
   _previous: DepartmentRoleFormState,
   formData: FormData,
@@ -73,7 +73,7 @@ export async function addDepartmentAssetRole(
   const note = text(formData, "note") || null;
   const untilRaw = text(formData, "effectiveUntil");
   const effectiveUntil = untilRaw ? dateOnly(untilRaw) : null;
-  if (!isDepartmentAssetRole(role)) return fail("Choose a role.");
+  if (!isDepartmentAssetRole(role)) return fail("Choose what they are the contact for.");
   if (untilRaw && (!effectiveUntil || effectiveUntil <= new Date())) {
     return fail("The end date must be a future date (YYYY-MM-DD).");
   }
@@ -100,9 +100,9 @@ export async function addDepartmentAssetRole(
   ]);
   if (!department) return fail("That department was not found or is inactive.");
   if (!employee) return fail("Choose a current employee.");
-  if (sameRole > 0) return fail("That person already holds this role here.");
+  if (sameRole > 0) return fail("That person is already this contact here.");
   if (otherCustodian > 0) {
-    return fail("This department already has a custodian. End that role first, or add an alternate.");
+    return fail("This department already has a custodian. End that contact first, or add an alternate.");
   }
 
   const audit = await getAuditRequestMetadata(formData);
@@ -126,7 +126,7 @@ export async function addDepartmentAssetRole(
   });
   revalidatePath(DEPARTMENTS_PATH);
   revalidatePath(`${DEPARTMENTS_PATH}/${departmentId}`);
-  return { status: "success", message: "Role added." };
+  return { status: "success", message: "Contact added." };
 }
 
 /** End a role. The row stays as history. */
@@ -143,7 +143,7 @@ export async function endDepartmentAssetRole(
     where: { id, endedAt: null, department: { organizationId: actor.organizationId } },
     select: { id: true, departmentId: true, employeeId: true, role: true, department: { select: { name: true } } },
   });
-  if (!row) return fail("We couldn't find this role. It may have been deleted — refresh the page.");
+  if (!row) return fail("We couldn't find this contact. It may have been deleted — refresh the page.");
   const now = new Date();
   const audit = await getAuditRequestMetadata(formData);
   await prisma.$transaction(async (tx) => {
@@ -159,7 +159,7 @@ export async function endDepartmentAssetRole(
         action: "DEPARTMENT_ASSET_ROLE_ENDED",
         entityType: "DepartmentAssetRole",
         entityId: id,
-        description: `Ended a role for ${row.department.name}.`,
+        description: `Ended an asset contact for ${row.department.name}.`,
         oldValues: { departmentId: row.departmentId, employeeId: row.employeeId, role: row.role },
         newValues: { endedAt: now.toISOString(), reason },
         ...audit,
@@ -168,5 +168,5 @@ export async function endDepartmentAssetRole(
   });
   revalidatePath(DEPARTMENTS_PATH);
   revalidatePath(`${DEPARTMENTS_PATH}/${row.departmentId}`);
-  return { status: "success", message: "Role ended." };
+  return { status: "success", message: "Contact ended." };
 }

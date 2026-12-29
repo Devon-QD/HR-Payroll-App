@@ -11,7 +11,7 @@ export const REGISTER_LEVEL_LABELS: Record<RegisterLevel, string> = { VIEW: "Vie
 
 export const REGISTER_LEVEL_HELP: Record<RegisterLevel, string> = {
   VIEW: "See the list and each asset, and the stock this register looks after, without what it cost. Cannot change anything.",
-  MANAGE: "Add, edit, give out, take back, repair and retire assets in this register only. Also receive, issue and count the stock it looks after.",
+  MANAGE: "Add, edit, give out, take back, repair and retire assets in this register only. Also do every job on the stock it looks after: receive, issue, move, correct, count and set when to reorder. Someone else approves new assets and full counts.",
 };
 
 /** Cost is left out of VIEW on purpose (owner decision, 28 Dec 2026). */
@@ -102,6 +102,12 @@ export function parseRegisterEntries(raw: string): RegisterAccessEntry[] | null 
   }
   return out;
 }
+
+/** Nothing belongs to the register: no kind of asset and no kind of stock, so giving it opens nothing. */
+export const registerIsEmpty = (register: { categories: number; stockKinds: number }) => register.categories === 0 && register.stockKinds === 0;
+
+/** Their role already lets them do all this level opens, on assets and on stock. */
+export const alreadyCovered = (role: RegisterLevel | undefined, wanted: RegisterLevel) => role === "MANAGE" || (role === "VIEW" && wanted === "VIEW");
 
 /** What to end and what to give so the register ends up as chosen; unchanged rows are left alone. */
 export function planRegisterAccess(

@@ -74,13 +74,10 @@ export async function createAssetAccessGrant(
   const actorUserId = access.capabilities.userId;
   const organizationId = access.organizationId;
 
-  // Departments are given access on the registers (save-register-access.ts).
-  const kindRaw = text(formData, "subjectKind");
-  const subjectKind = kindRaw === "role" ? "role" : kindRaw === "group" ? "group" : "user";
-  const subjectId = text(
-    formData,
-    subjectKind === "role" ? "roleId" : subjectKind === "group" ? "memberGroupId" : "userId",
-  );
+  // Departments and whole registers are given on the cards (save-register-access.ts).
+  // Access already given to a group's members keeps working; no more is given that way.
+  const subjectKind = text(formData, "subjectKind") === "role" ? "role" : "user";
+  const subjectId = text(formData, subjectKind === "role" ? "roleId" : "userId");
   const effectiveFromRaw = text(formData, "effectiveFrom");
   const effectiveUntilRaw = text(formData, "effectiveUntil");
   const effectiveFrom = effectiveFromRaw ? dateOnly(effectiveFromRaw) : new Date();
@@ -101,11 +98,7 @@ export async function createAssetAccessGrant(
         ? prisma.user
             .count({ where: { id: subjectId, organizationId, isActive: true } })
             .then((count) => count > 0)
-        : subjectKind === "group"
-          ? prisma.assetManagementGroup
-              .count({ where: { id: subjectId, organizationId, isActive: true } })
-              .then((count) => count > 0)
-          : prisma.role
+        : prisma.role
             .count({
               where: {
                 id: subjectId,
@@ -200,7 +193,6 @@ export async function createAssetAccessGrant(
         organizationId,
         userId: grant.subjectKind === "user" ? grant.subjectId : null,
         roleId: grant.subjectKind === "role" ? grant.subjectId : null,
-        memberGroupId: grant.subjectKind === "group" ? grant.subjectId : null,
         actions: grant.actions,
         organisationWide: grant.organisationWide,
         categoryCodes: grant.categoryCodes,

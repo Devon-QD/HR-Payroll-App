@@ -155,7 +155,7 @@ test("toner goes under ICT, and someone given ICT reaches the toner only", async
   await shot(emp, "ict-stock");
   await emp.goto(soapUrl);
   await missing(emp);
-  for (const closed of ["/assets/inventory/items/new", "/assets/inventory/settings", "/assets/inventory/transfer"]) {
+  for (const closed of ["/assets/inventory/items/new", "/assets/inventory/settings"]) {
     await emp.goto(closed);
     await missing(emp);
   }
@@ -174,6 +174,22 @@ test("toner goes under ICT, and someone given ICT reaches the toner only", async
   await ticket.getByLabel(`Quantity of E2E register toner ${STAMP}`).fill("3");
   await ticket.getByTestId("quick-post").click();
   await expect(emp.getByText(/^Received: /).first()).toBeVisible({ timeout: 30_000 });
+
+  // The rest of the stock job, on their own stock: when to reorder, moving and correcting.
+  await emp.goto(tonerUrl);
+  await expect(emp.getByRole("link", { name: "Move", exact: true }).filter({ visible: true }).first()).toBeVisible({ timeout: 15_000 });
+  await expect(emp.getByRole("link", { name: "Edit", exact: true }).filter({ visible: true })).toHaveCount(0);
+  await emp.getByText("Set this item's levels").click();
+  await emp.locator('input[name="reorderAt"]').filter({ visible: true }).first().fill("2");
+  await shot(emp, "manager-item");
+  await emp.getByRole("button", { name: /^Save/ }).filter({ visible: true }).first().click();
+  await expect(emp.getByText("Stock levels saved.").first()).toBeVisible({ timeout: 15_000 });
+  await emp.getByRole("link", { name: "Correct", exact: true }).filter({ visible: true }).first().click();
+  await expect(emp.getByRole("heading", { level: 1 }).first()).toBeVisible({ timeout: 15_000 });
+  await expect(emp.getByText("Page not found")).toHaveCount(0);
+  await emp.goto("/assets/inventory/transfer");
+  await expect(emp.getByRole("heading", { level: 1 }).first()).toBeVisible({ timeout: 15_000 });
+  await expect(emp.getByText("Page not found")).toHaveCount(0);
 
   await emp.goto("/assets/inventory/movements");
   await expect(emp.getByText(`E2E register toner ${STAMP}`).filter({ visible: true }).first()).toBeVisible({ timeout: 15_000 });

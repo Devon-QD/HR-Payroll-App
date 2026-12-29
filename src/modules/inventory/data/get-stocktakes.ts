@@ -4,7 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { locationPathLabel } from "@/src/modules/assets/lib/location-tree";
 import { listLocationTree } from "@/src/modules/inventory/data/get-inventory";
 import { selfServeCategoryIds } from "@/src/modules/inventory/lib/issue-style";
-import type { Within } from "@/src/modules/inventory/lib/stock-registers";
+import type { InventoryAccess } from "@/src/modules/inventory/data/inventory-access";
+import { unionWithin, type Within } from "@/src/modules/inventory/lib/stock-registers";
 import { toMilli } from "@/src/modules/inventory/lib/quantity";
 import { staleLines, summarize, type CountLine, type StocktakeStatus } from "@/src/modules/inventory/lib/stocktakes";
 
@@ -30,6 +31,9 @@ export type StocktakeListRow = {
 
 /** Counts a person limited to some categories may open: every line is stock they look after. */
 export const countWithin = (within: Within) => (within ? { lines: { every: { item: { categoryId: { in: [...within] } } } } } : {});
+
+/** The categories whose counts this person may open, to count or to approve. */
+export const countsWithin = (access: InventoryAccess): Within => unionWithin(access.within("inventory.stocktake"), access.within("inventory.stocktake.approve"));
 
 export async function listStocktakes(organizationId: string, within: Within = null): Promise<StocktakeListRow[]> {
   const [rows, tree] = await Promise.all([
@@ -111,6 +115,7 @@ export async function getStocktake(organizationId: string, id: string, within: W
       item: {
         id: l.item.id,
         name: l.item.name,
+        categoryId: l.item.categoryId,
         sku: l.item.sku,
         barcodes: [l.item.barcode, ...l.item.units.map((u) => u.barcode)].filter((b): b is string => Boolean(b)),
         unit: { name: l.item.baseUnit.name, plural: l.item.baseUnit.plural },
@@ -150,6 +155,8 @@ export async function getStocktake(organizationId: string, id: string, within: W
     submittedAt: s.submittedAt,
     submittedBy: s.submittedByUserId ? (people.get(s.submittedByUserId) ?? null) : null,
     submittedByUserId: s.submittedByUserId,
+    /** Everyone who sent it or counted part of it. */
+    countedByUserIds: [...new Set([s.submittedByUserId, ...s.lines.map((l) => l.countedByUserId)].filter((x): x is string => Boolean(x)))],
     decidedAt: s.decidedAt,
     decidedBy: s.decidedByUserId ? (people.get(s.decidedByUserId) ?? null) : null,
     decisionNote: s.decisionNote,

@@ -20,6 +20,22 @@ export async function findUsersWithPermission(
   return findUsersWithAnyPermission(organizationId, [permissionCode]);
 }
 
+/** The ids of active users whose roles together hold every one of the permissions. */
+export async function findUserIdsWithAllPermissions(organizationId: string, permissionCodes: readonly string[]): Promise<string[]> {
+  if (permissionCodes.length === 0) return [];
+  const rows = await prisma.user.findMany({
+    where: {
+      organizationId,
+      isActive: true,
+      AND: permissionCodes.map((code) => ({
+        roles: { some: { ...effectiveUserRoleWhere(), role: { isActive: true, permissions: { some: { permission: { code, isActive: true } } } } } },
+      })),
+    },
+    select: { id: true },
+  });
+  return rows.map((row) => row.id);
+}
+
 /**
  * Active users who hold any of the given permissions.
  */

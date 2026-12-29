@@ -12,10 +12,11 @@ import { cn } from "@/lib/utils";
 import Link from "@/src/components/app/link";
 import { formatDisplayDate } from "@/src/lib/format";
 import { personInitials } from "@/src/lib/person-initials";
+import { endAssetGroupMember } from "@/src/modules/assets/actions/manage-asset-setup";
 import { addRegisterCover, endRegisterCover } from "@/src/modules/assets/actions/register-cover";
 import { saveRegisterAccess } from "@/src/modules/assets/actions/save-register-access";
 import type { RegisterAccessCard, RegisterAccessLine, RegisterAccessView, RegisterSubjectOption } from "@/src/modules/assets/data/get-register-access";
-import { REGISTER_LEVEL_HELP, REGISTER_LEVEL_LABELS, type RegisterLevel } from "@/src/modules/assets/lib/asset-registers";
+import { alreadyCovered, REGISTER_LEVEL_HELP, REGISTER_LEVEL_LABELS, registerIsEmpty, type RegisterLevel } from "@/src/modules/assets/lib/asset-registers";
 import { RegisterIcon } from "@/src/modules/assets/lib/register-icon";
 
 type Line = Omit<RegisterAccessLine, "grantId">;
@@ -99,7 +100,66 @@ function CoverSection({ register, people, today, onDone }: { register: RegisterA
   );
 }
 
-function RegisterCard({ register, onChange }: { register: RegisterAccessCard; onChange: () => void }) {
+/** Recorded in Asset setup before registers were given out here. The owner decides what each one gets. */
+function ListedBefore({ register, onGive }: { register: RegisterAccessCard; onGive: (userId: string) => void }) {
+  const [pending, startTransition] = useTransition();
+  if (register.listed.length === 0) return null;
+  const takeOff = (memberId: string) =>
+    startTransition(async () => {
+      const form = new FormData();
+      form.set("memberId", memberId);
+      form.set("reason", "Taken off on Who manages what");
+      const result = await endAssetGroupMember({ status: "idle", message: "" }, form);
+      if (result.status === "error") toast.error(result.message);
+      else toast.success(result.message);
+    });
+  return (
+    <section className="border-t border-border px-4 py-3 text-sm" data-testid="register-listed" aria-label={`Listed before for ${register.name}`}>
+      <h3 className="font-medium text-heading">Listed before</h3>
+      <ul className="mt-1 space-y-2">
+        {register.listed.map((person) => (
+          <li key={person.memberId} className="flex flex-wrap items-center gap-2">
+            <span className="min-w-0 flex-1 basis-40">
+              <span className="block break-words">{person.name}</span>
+              <span className="block text-xs text-muted-foreground">
+                {person.as} · {person.hasAccess ? "has access from the full list below" : "no access"}
+              </span>
+            </span>
+            {person.canGive && !person.hasAccess ? (
+              <Button type="button" size="sm" variant="outline" disabled={pending} aria-label={`Give access to ${person.name}`} onClick={() => onGive(person.userId)}>
+                Give access
+              </Button>
+            ) : null}
+            <Button type="button" size="sm" variant="ghost" disabled={pending} aria-label={`Take ${person.name} off the list`} onClick={() => takeOff(person.memberId)}>
+              {person.hasAccess ? "End access" : "Take off"}
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function EmptyRegisterNote({ register }: { register: RegisterAccessCard }) {
+  return (
+    <p className="flex items-start gap-2 text-sm text-warning-ink" data-testid="register-empty">
+      <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />
+      <span>
+        <span className="font-medium">Nothing belongs to {register.name} yet,</span> so giving it to someone opens nothing. Choose its{" "}
+        <Link href="/assets/setup?view=categories" className="underline underline-offset-2">
+          kinds of asset
+        </Link>{" "}
+        or{" "}
+        <Link href="/assets/inventory/settings" className="underline underline-offset-2">
+          kinds of stock
+        </Link>{" "}
+        first.
+      </span>
+    </p>
+  );
+}
+
+function RegisterCard({ register, onChange, onGive }: { register: RegisterAccessCard; onChange: () => void; onGive: (userId: string) => void }) {
   const nobody = register.lines.length === 0;
   return (
     <article className="flex flex-col rounded-xl border bg-card" data-testid="register-access-card" aria-label={register.name}>
@@ -111,12 +171,18 @@ function RegisterCard({ register, onChange }: { register: RegisterAccessCard; on
           <h2 className="font-semibold text-heading break-words">{register.name}</h2>
           <p className="text-xs text-muted-foreground">
             {register.assets} {register.assets === 1 ? "asset" : "assets"} · {register.categories} {register.categories === 1 ? "category" : "categories"}
+            {register.stockItems > 0 ? ` · ${register.stockItems} stock ${register.stockItems === 1 ? "item" : "items"}` : ""}
           </p>
         </div>
         <Button type="button" size="sm" variant={nobody ? "default" : "outline"} onClick={onChange} aria-label={`${nobody ? "Choose" : "Change"} who manages ${register.name}`}>
           {nobody ? "Choose" : "Change"}
         </Button>
       </header>
+      {registerIsEmpty(register) ? (
+        <div className="px-4 pt-4 last:pb-4">
+          <EmptyRegisterNote register={register} />
+        </div>
+      ) : null}
       {nobody ? (
         <p className="flex items-start gap-2 px-4 py-4 text-sm text-warning-ink">
           <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />
@@ -145,6 +211,7 @@ function RegisterCard({ register, onChange }: { register: RegisterAccessCard; on
           ))}
         </ul>
       )}
+      <ListedBefore register={register} onGive={onGive} />
       {register.leaving ? (
         <p className="flex items-start gap-2 border-t border-border px-4 py-3 text-sm text-warning-ink" data-testid="register-leaving">
           <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />
@@ -178,6 +245,7 @@ function EditList({
   lines,
   options,
   addLabel,
+  roleCovers = {},
   setLines,
 }: {
   title: string;
@@ -186,6 +254,7 @@ function EditList({
   lines: Line[];
   options: RegisterSubjectOption[];
   addLabel: string;
+  roleCovers?: Record<string, RegisterLevel>;
   setLines: (next: Line[]) => void;
 }) {
   const mine = lines.filter((line) => line.kind === kind);
@@ -231,6 +300,12 @@ function EditList({
               >
                 <X />
               </Button>
+              {alreadyCovered(roleCovers[line.id], line.level) ? (
+                <p className="flex basis-full items-start gap-1.5 text-xs text-warning-ink" data-testid="register-already-covered">
+                  <Info aria-hidden className="mt-px size-3.5 shrink-0" />
+                  Their role already gives them all of this on every register, so you don&apos;t need to add them.
+                </p>
+              ) : null}
             </li>
           ))}
         </ul>
@@ -256,8 +331,12 @@ function EditList({
   );
 }
 
-function AccessPanel({ register, view, onClose }: { register: RegisterAccessCard; view: RegisterAccessView; onClose: () => void }) {
-  const [lines, setLines] = useState<Line[]>(register.lines);
+function AccessPanel({ register, view, giveTo, onClose }: { register: RegisterAccessCard; view: RegisterAccessView; giveTo: string | null; onClose: () => void }) {
+  const [lines, setLines] = useState<Line[]>(() => {
+    // Opened with "Give access": the person is in the list, and nothing is given until Save.
+    const person = view.people.find((option) => option.id === giveTo);
+    return person && !register.lines.some((line) => line.kind === "user" && line.id === person.id) ? [...register.lines, { ...person, kind: "user", level: "VIEW" }] : register.lines;
+  });
   const [pending, startTransition] = useTransition();
   const save = () =>
     startTransition(async () => {
@@ -280,6 +359,7 @@ function AccessPanel({ register, view, onClose }: { register: RegisterAccessCard
         <SheetDescription>Who manages this register?</SheetDescription>
       </SheetHeader>
       <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-4 py-4">
+        {registerIsEmpty(register) ? <EmptyRegisterNote register={register} /> : null}
         <EditList
           title="Departments"
           kind="department"
@@ -295,6 +375,7 @@ function AccessPanel({ register, view, onClose }: { register: RegisterAccessCard
           lines={lines}
           setLines={setLines}
           options={view.people}
+          roleCovers={view.roleCovers}
           addLabel="Add a person"
           help="For someone outside those departments."
         />
@@ -322,8 +403,9 @@ function AccessPanel({ register, view, onClose }: { register: RegisterAccessCard
 
 /** One card per register with who looks after it, and a panel to change that. */
 export function RegisterAccessBoard(view: RegisterAccessView) {
-  const [openId, setOpenId] = useState<string | null>(null);
-  const open = view.registers.find((register) => register.id === openId) ?? null;
+  const [opened, setOpened] = useState<{ id: string; giveTo: string | null } | null>(null);
+  const open = view.registers.find((register) => register.id === opened?.id) ?? null;
+  const close = () => setOpened(null);
   const count = view.fullAccess.length;
   return (
     <div className="space-y-4" data-testid="register-access">
@@ -370,12 +452,12 @@ export function RegisterAccessBoard(view: RegisterAccessView) {
       ) : (
         <div className="grid items-start gap-4 lg:grid-cols-2">
           {view.registers.map((register) => (
-            <RegisterCard key={register.id} register={register} onChange={() => setOpenId(register.id)} />
+            <RegisterCard key={register.id} register={register} onChange={() => setOpened({ id: register.id, giveTo: null })} onGive={(userId) => setOpened({ id: register.id, giveTo: userId })} />
           ))}
         </div>
       )}
-      <Sheet open={open !== null} onOpenChange={(next) => (next ? undefined : setOpenId(null))}>
-        {open ? <AccessPanel key={open.id} register={open} view={view} onClose={() => setOpenId(null)} /> : null}
+      <Sheet open={open !== null} onOpenChange={(next) => (next ? undefined : close())}>
+        {open ? <AccessPanel key={open.id} register={open} view={view} giveTo={opened?.giveTo ?? null} onClose={close} /> : null}
       </Sheet>
     </div>
   );

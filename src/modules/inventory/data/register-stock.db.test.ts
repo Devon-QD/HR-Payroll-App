@@ -25,6 +25,9 @@ describe.skipIf(!process.env.HR_TEST_DATABASE_URL)("register people and stock (d
   let post: typeof import("../actions/post-movements");
   let countActions: typeof import("../actions/manage-stocktakes");
   let settings: typeof import("../actions/manage-settings");
+  let access: typeof import("@/src/modules/assets/data/get-register-access");
+  let assetGate: typeof import("@/src/modules/assets/authz/get-asset-access");
+  let setup: typeof import("@/src/modules/assets/actions/manage-asset-setup");
   let t: Awaited<ReturnType<typeof ready>>;
   const idle = { status: "idle" } as never;
   const form = (values: Record<string, string>) => {
@@ -35,9 +38,10 @@ describe.skipIf(!process.env.HR_TEST_DATABASE_URL)("register people and stock (d
 
   beforeAll(async () => {
     prisma = (await import("@/lib/prisma")).prisma;
-    [gate, stock, moves, counts, post, countActions, settings] = await Promise.all([
+    [gate, stock, moves, counts, post, countActions, settings, access, assetGate, setup] = await Promise.all([
       import("./inventory-access"), import("./get-inventory"), import("./get-movements"), import("./get-stocktakes"),
       import("../actions/post-movements"), import("../actions/manage-stocktakes"), import("../actions/manage-settings"),
+      import("@/src/modules/assets/data/get-register-access"), import("@/src/modules/assets/authz/get-asset-access"), import("@/src/modules/assets/actions/manage-asset-setup"),
     ]);
   });
   beforeEach(async () => {
@@ -114,7 +118,90 @@ describe.skipIf(!process.env.HR_TEST_DATABASE_URL)("register people and stock (d
     expect((await t.receive([t.cyan.id], "v")).status).toBe("error");
   });
 
-  it("a manager counts only their stock, and cannot approve or touch another count", async () => {
+  it("a manager moves, corrects, reverses and sets levels on their stock only", async () => {
+    t.as(t.admin, t.roles);
+    await t.receive([t.cyan.id, t.handSoap.id], "stock");
+    await t.receive([t.cyan.id], "own");
+    const [mixed, own] = await Promise.all([2, 1].map((n) => prisma.inventoryTransaction.findFirstOrThrow({ where: { organizationId: t.organizationId, lines: n === 2 ? { some: { itemId: t.handSoap.id } } : { every: { itemId: t.cyan.id } } } })));
+    const other = await prisma.location.create({ data: { organizationId: t.organizationId, name: "Shelf B", code: `B${Date.now()}`, locationType: "STORE" } as never });
+    await prisma.inventoryLocationSetting.create({ data: { organizationId: t.organizationId, locationId: other.id, holdsStock: true } });
+    t.as(await t.user("MANAGE"));
+    const move = (itemId: string) =>
+      post.postMovement(idle, form({ kind: "transfer", occurredOn: "2026-12-02", fromLocationId: t.place.id, toLocationId: other.id, formKey: `m${itemId}`, lines: JSON.stringify([{ itemId, unitId: t.unit.id, quantity: "1" }]) }));
+    expect(await move(t.cyan.id)).toMatchObject({ status: "success" });
+    expect((await move(t.handSoap.id)).status).toBe("error");
+    const lose = (itemId: string) =>
+      post.postMovement(idle, form({ kind: "damaged", occurredOn: "2026-12-02", fromLocationId: t.place.id, reason: "Leaked", formKey: `d${itemId}`, lines: JSON.stringify([{ itemId, unitId: t.unit.id, quantity: "1" }]) }));
+    expect(await lose(t.cyan.id)).toMatchObject({ status: "success" });
+    expect((await lose(t.handSoap.id)).status).toBe("error");
+
+    // A delivery with someone else's stock on it is not theirs to undo, though they see their own line.
+    expect((await post.reverseMovement(idle, form({ transactionId: mixed.id, reason: "Wrong" }))).status).toBe("error");
+    expect(await post.reverseMovement(idle, form({ transactionId: own.id, reason: "Wrong" }))).toMatchObject({ status: "success" });
+
+    const level = (scope: Record<string, string>) => settings.saveLevels(idle, form({ ...scope, reorderAt: "2" }));
+    expect(await level({ itemId: t.cyan.id })).toMatchObject({ status: "success" });
+    for (const scope of [{ itemId: t.handSoap.id }, { categoryId: t.toner.id }, {} as Record<string, string>]) expect((await level(scope)).status).toBe("error");
+    expect(await prisma.inventoryReorderPolicy.count({ where: { organizationId: t.organizationId } })).toBe(1);
+    // New items and the shared settings stay with the role.
+    const access = (await gate.getStockAccess())!;
+    for (const p of ["inventory.items.manage", "inventory.settings", "inventory.delete"] as const) expect(access.can(p)).toBe(false);
+  });
+
+  it("another manager approves a full count; whoever counted cannot", async () => {
+    t.as(t.admin, t.roles);
+    await t.receive([t.cyan.id, t.handSoap.id], "stock");
+    const [first, second] = [await t.user("MANAGE"), await t.user("MANAGE")];
+    t.as(first);
+    await countActions.startCount(idle, form({ title: "Mine" }));
+    const row = await prisma.inventoryStocktake.findFirstOrThrow({ where: { organizationId: t.organizationId }, include: { lines: true } });
+    const entries = JSON.stringify(row.lines.map((l) => ({ lineId: l.id, counted: "5" })));
+    expect(await countActions.saveCountSheet(idle, form({ stocktakeId: row.id, entries, then: "submit" }))).toMatchObject({ status: "success" });
+    const approve = () => countActions.decideCount(idle, form({ stocktakeId: row.id, decision: "approve" }));
+    expect(await approve()).toMatchObject({ status: "error", message: expect.stringContaining("someone else approves") });
+    // Sending it is taking part too, even when another person counted every line.
+    await prisma.inventoryStocktakeLine.updateMany({ where: { stocktakeId: row.id }, data: { countedByUserId: second } });
+    expect((await approve()).status).toBe("error");
+    t.as(second);
+    expect((await approve()).status).toBe("error");
+    t.as(await t.user("VIEW"));
+    expect((await approve()).status).toBe("error");
+    t.as(await t.user("MANAGE"));
+    expect(await approve()).toMatchObject({ status: "success" });
+  });
+
+  it("shows people listed before with no access, and gives them nothing by itself", async () => {
+    const listed = await t.user();
+    const member = await prisma.assetGroupMember.create({ data: { groupId: t.ict.id, userId: listed, memberRole: "PRIMARY" } });
+    const spare = await prisma.assetManagementGroup.create({ data: { organizationId: t.organizationId, code: `SP${Date.now()}`, name: "Spare" } });
+    t.as(t.admin, ["assets.manage", "assets.view", ...t.roles]);
+    const read = async () => (await access.getRegisterAccess((await assetGate.getAssetAccess())!)).registers;
+    const cards = await read();
+    const ict = cards.find((card) => card.id === t.ict.id)!;
+    expect(ict.listed).toMatchObject([{ memberId: member.id, userId: listed, as: "Primary officer", hasAccess: false, canGive: true }]);
+    expect([ict.stockKinds, ict.stockItems, ict.categories]).toEqual([1, 1, 0]);
+    expect(cards.find((card) => card.id === spare.id)).toMatchObject({ stockKinds: 0, categories: 0, listed: [] });
+    t.as(listed);
+    expect(await gate.getStockAccess()).toBeNull();
+
+    // Given the register, the list above says it; taken off, the row stays as history.
+    t.as(t.admin, ["assets.manage", "assets.view", ...t.roles]);
+    const given = await prisma.assetAccessGrant.create({ data: { organizationId: t.organizationId, userId: listed, actions: [...REGISTER_LEVEL_ACTIONS.VIEW], managementGroupIds: [t.ict.id] } });
+    expect((await read()).find((card) => card.id === t.ict.id)!.listed).toEqual([]);
+    await prisma.assetAccessGrant.update({ where: { id: given.id }, data: { revokedAt: new Date() } });
+    // Access given to a group's members long ago keeps working, and says so.
+    await prisma.assetAccessGrant.create({ data: { organizationId: t.organizationId, memberGroupId: t.ict.id, actions: [...REGISTER_LEVEL_ACTIONS.VIEW], managementGroupIds: [t.ict.id] } });
+    expect((await read()).find((card) => card.id === t.ict.id)!.listed).toMatchObject([{ hasAccess: true }]);
+    t.as(listed);
+    expect((await gate.getStockAccess())?.canFor("inventory.view", t.toner.id)).toBe(true);
+    t.as(t.admin, ["assets.manage", "assets.view", ...t.roles]);
+    expect(await setup.endAssetGroupMember({ status: "idle", message: "" }, form({ memberId: member.id, reason: "Taken off" }))).toMatchObject({ status: "success" });
+    expect((await prisma.assetGroupMember.findUniqueOrThrow({ where: { id: member.id } })).endedAt).not.toBeNull();
+    t.as(listed);
+    expect(await gate.getStockAccess()).toBeNull();
+  });
+
+  it("a manager counts only their stock, and cannot touch another count", async () => {
     t.as(t.admin, t.roles);
     await t.receive([t.cyan.id, t.handSoap.id], "stock");
     t.as(await t.user("MANAGE"));

@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
-import { formatDisplayDate } from "@/src/lib/format";
 import { AssetCountFilters } from "@/src/modules/assets/components/asset-count-filters";
 import {
   AssetListPanelLayout,
@@ -20,14 +19,12 @@ import {
 import { AssetSectionTabs, AssetSetupTabs } from "@/src/modules/assets/components/asset-section-tabs";
 import { requireAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import {
-  AddMemberForm,
   EditCategoryForm,
   ApplyFieldTemplateForm,
   CategoryDefaultsForm,
   MustHaveForm,
   EditFieldForm,
   EditGroupForm,
-  EndMemberForm,
   NewCategoryForm,
   NewFieldForm,
   NewGroupForm,
@@ -43,10 +40,6 @@ import {
 } from "@/src/modules/assets/data/get-asset-classifications";
 import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
 import { ASSET_FIELD_TYPE_LABELS } from "@/src/modules/assets/lib/asset-fields";
-import {
-  ASSET_GROUP_MEMBER_ROLE_LABELS,
-  isAssetGroupMemberRole,
-} from "@/src/modules/assets/lib/asset-groups";
 import { ASSETS_SHELL_SIZE } from "@/src/modules/assets/lib/assets-shell";
 
 export const metadata: Metadata = {
@@ -64,10 +57,9 @@ function fieldSummary(category: AssetSetupCategory): string {
 }
 
 /**
- * Management groups, their members, and configurable categories with their
- * own fields. Organisation-wide configure_categories (assets.manage today);
- * membership changes also need organisation-wide manage_permissions, because
- * access can be given to a group's members. Groups and categories are each a
+ * Management groups and configurable categories with their own fields.
+ * Organisation-wide configure_categories (assets.manage today). Who manages a
+ * group is chosen on Who manages what only. Groups and categories are each a
  * list; the picked one (or the "add" form) opens in the side panel.
  */
 export default async function AssetSetupPage({
@@ -77,7 +69,6 @@ export default async function AssetSetupPage({
 }) {
   const access = await requireAssetAccess("configure_categories");
   if (!access.canEverywhere("configure_categories")) notFound();
-  const canManageMembers = access.canEverywhere("manage_permissions");
   const params = await searchParams;
   const view = params.view === "categories" ? "categories" : "groups";
 
@@ -119,36 +110,9 @@ export default async function AssetSetupPage({
     >
       {pickedGroup.description ? <p className="text-sm text-muted-foreground">{pickedGroup.description}</p> : null}
       <section className="space-y-2">
-        <h3 className="text-sm font-semibold">Members</h3>
-        {pickedGroup.members.length === 0 ? (
-          <p className="text-sm text-warning-ink">No members yet.</p>
-        ) : (
-          <ul className="divide-y divide-border/60 rounded-lg border border-border/70 text-sm">
-            {pickedGroup.members.map((member) => (
-              <li key={member.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
-                <span className="min-w-0">
-                  <span className="font-medium">{member.label}</span>{" "}
-                  <Pill>
-                    {isAssetGroupMemberRole(member.memberRole)
-                      ? ASSET_GROUP_MEMBER_ROLE_LABELS[member.memberRole]
-                      : member.memberRole}
-                  </Pill>
-                  {member.effectiveUntil ? (
-                    <span className="block text-xs text-muted-foreground">
-                      Until {formatDisplayDate(member.effectiveUntil)}
-                    </span>
-                  ) : null}
-                </span>
-                {canManageMembers ? <EndMemberForm memberId={member.id} /> : null}
-              </li>
-            ))}
-          </ul>
-        )}
-        {canManageMembers && pickedGroup.isActive ? (
-          <AddMemberForm groupId={pickedGroup.id} users={setup.users} />
-        ) : null}
-        <p className="text-xs text-muted-foreground">
-          Each group is a register of its own. Being in it gives no access: choose who looks after it on{" "}
+        <h3 className="text-sm font-semibold">Who manages it</h3>
+        <p className="text-sm">
+          Each group is a register of its own. Give it to a department or to named people on{" "}
           <Link href="/assets/access" className="underline">
             Who manages what
           </Link>
@@ -180,7 +144,7 @@ export default async function AssetSetupPage({
       closeHref={params.add ? viewHref("groups") : undefined}
     >
       <p className="text-sm text-muted-foreground">
-        Groups are the teams that look after kinds of assets. Pick one on the left to see its members.
+        Groups are the teams that look after kinds of assets. Pick one on the left to change it.
       </p>
       <NewGroupForm />
     </AssetSidePanel>
@@ -366,11 +330,6 @@ export default async function AssetSetupPage({
                     end={plural(group.categoryCount, "category", "categories")}
                   >
                     <span className="font-semibold">{group.name}</span>
-                    {group.members.length === 0 ? (
-                      <Pill tone="warning">No members</Pill>
-                    ) : (
-                      <Pill>{plural(group.members.length, "member")}</Pill>
-                    )}
                     {group.isActive ? null : <Pill>Retired</Pill>}
                     {group.description ? (
                       <span className="w-full truncate text-xs text-muted-foreground">{group.description}</span>

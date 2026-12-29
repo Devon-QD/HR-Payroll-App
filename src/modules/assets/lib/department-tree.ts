@@ -1,5 +1,5 @@
 /**
- * Department hierarchy and asset roles (asset platform slice 1d). Pure and
+ * Department hierarchy and asset contacts (asset platform slice 1d). Pure and
  * client-safe.
  *
  * A department keeps its id through renames (history in DepartmentName), so
@@ -33,11 +33,12 @@ export function isDepartmentKind(value: string): value is DepartmentKind {
 export const DEPARTMENT_ASSET_ROLES = ["CUSTODIAN", "ALTERNATE", "ASSET_OFFICER", "TECH_AUTHORITY"] as const;
 export type DepartmentAssetRoleCode = (typeof DEPARTMENT_ASSET_ROLES)[number];
 
+/** Contacts: who to ask about a department's assets. They give no access; registers do. */
 export const DEPARTMENT_ASSET_ROLE_LABELS: Record<DepartmentAssetRoleCode, string> = {
   CUSTODIAN: "Custodian",
   ALTERNATE: "Alternate custodian",
-  ASSET_OFFICER: "Asset officer",
-  TECH_AUTHORITY: "Technical authority",
+  ASSET_OFFICER: "Day-to-day contact",
+  TECH_AUTHORITY: "Technical contact",
 };
 
 export function isDepartmentAssetRole(value: string): value is DepartmentAssetRoleCode {

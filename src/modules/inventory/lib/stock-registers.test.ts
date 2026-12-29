@@ -18,10 +18,13 @@ describe("stock looked after by a register", () => {
     expect(["supplies", "toner", "ink", "drums"].map((id) => stockRegisterOf(id, nodes))).toEqual([null, "ict", "ict", "fac"]);
   });
 
-  it("managers receive, issue and count; viewers only see, without cost", () => {
+  it("managers do every job on their stock, but not new items or settings; viewers only see, without cost", () => {
     const manager = registerStockScope([grant("MANAGE", ["ict"])], nodes);
-    expect([...manager.keys()].sort()).toEqual(["inventory.cost.view", "inventory.issue", "inventory.receive", "inventory.stocktake", "inventory.view"]);
-    expect(manager.get("inventory.issue")).toEqual(["toner", "ink"]);
+    expect([...manager.keys()].sort()).toEqual([
+      "inventory.adjust", "inventory.cost.view", "inventory.issue", "inventory.receive", "inventory.stocktake",
+      "inventory.stocktake.approve", "inventory.thresholds.manage", "inventory.transfer", "inventory.view",
+    ]);
+    for (const stock of manager.values()) expect(stock).toEqual(["toner", "ink"]);
     expect([...registerStockScope([grant("VIEW", ["ict"])], nodes)]).toEqual([["inventory.view", ["toner", "ink"]]]);
   });
 

@@ -24,7 +24,7 @@ export default async function InventoryCategoriesPage() {
   ]);
   const parents = categories.filter((c) => c.depth < 3).map((c) => ({ id: c.id, path: c.path, depth: c.depth }));
   return (
-    <SettingsFrame access={access} current="categories" description="How stock is grouped, and which register looks after each kind. People who manage that register can receive, issue and count it.">
+    <SettingsFrame access={access} current="categories" description="How stock is grouped, and which register looks after each kind. People who manage that register do every job on it.">
       <CalmCard title="Categories" meta={categories.length === 0 ? <StarterSetupButton /> : <span className="text-xs text-muted-foreground">{categories.length} in all</span>}>
         {categories.length === 0 ? (
           <p className="mb-4 text-sm text-muted-foreground">

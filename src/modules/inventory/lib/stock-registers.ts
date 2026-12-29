@@ -11,10 +11,14 @@ export type Within = readonly string[] | null;
 
 export type StockCategoryNode = { id: string; parentId: string | null; managementGroupId: string | null };
 
-/** What each register level opens on the register's stock. Cost is left out of VIEW, as for assets. */
+/**
+ * What each register level opens on the register's stock. Cost is left out of
+ * VIEW, as for assets. MANAGE is the whole stock job; adding new items and
+ * changing the stock settings are shared by every register, so they stay with the role.
+ */
 export const STOCK_LEVEL_PERMISSIONS = {
   VIEW: ["inventory.view"],
-  MANAGE: ["inventory.view", "inventory.cost.view", "inventory.receive", "inventory.issue", "inventory.stocktake"],
+  MANAGE: ["inventory.view", "inventory.cost.view", "inventory.receive", "inventory.issue", "inventory.transfer", "inventory.adjust", "inventory.stocktake", "inventory.stocktake.approve", "inventory.thresholds.manage"],
 } as const satisfies Record<string, readonly InventoryPermission[]>;
 
 /** The register looking after a category: its own, else its nearest parent's. */
