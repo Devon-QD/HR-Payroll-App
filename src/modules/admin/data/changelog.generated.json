@@ -1,5 +1,44 @@
 [
   {
+    "version": "v0.292.0",
+    "title": "The full record",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**What it has cost.** Each asset has one card with its price, repairs, service, supplies and the total so far, and about how much that is a year.",
+                "children": []
+              },
+              {
+                "text": "**When to replace it.** The card says so when repairs reach half the price within a year, or the full price in all.",
+                "children": []
+              },
+              {
+                "text": "**Missing details, on one page.** Every asset with a gap is listed with a box for each blank. Fill in what you know and save; copy one answer to every row.",
+                "children": []
+              },
+              {
+                "text": "**You choose what each kind must have.** Supplier and cost for everything. Serial number and warranty too for computers, phones and printers. Change it for any category in Setup.",
+                "children": []
+              },
+              {
+                "text": "**Reports say how complete they are.** For example, \"What it cost is recorded for 62 of the 80 assets that need it\", with a link to fill in the rest.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-29",
+    "live": false
+  },
+  {
     "version": "v0.291.0",
     "title": "On order and receiving",
     "sections": [
