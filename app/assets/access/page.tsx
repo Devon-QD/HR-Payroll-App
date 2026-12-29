@@ -23,6 +23,7 @@ import {
   listAssetGrants,
   type AssetGrantRow,
 } from "@/src/modules/assets/data/get-asset-grants";
+import { accessDay } from "@/src/modules/assets/lib/register-cover";
 import { REGISTER_LEVEL_LABELS, registerLevelOf } from "@/src/modules/assets/lib/asset-registers";
 import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
 import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
@@ -51,7 +52,7 @@ function scopeLabel(row: AssetGrantRow): string {
 
 function statusLabel(row: AssetGrantRow): string {
   if (row.revokedAt) return `Revoked ${formatDisplayDate(row.revokedAt)}`;
-  if (row.active) return row.effectiveUntil ? `Until ${formatDisplayDate(row.effectiveUntil)}` : "Active";
+  if (row.active) return row.effectiveUntil ? `Until ${formatDisplayDate(accessDay(row.effectiveUntil))}` : "Active";
   if (new Date(row.effectiveFrom) > new Date()) return `From ${formatDisplayDate(row.effectiveFrom)}`;
   return "Ended";
 }
