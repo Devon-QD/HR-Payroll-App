@@ -5,6 +5,9 @@ import type { AssetAccess } from "@/src/modules/assets/authz/asset-access";
 import { getLeavingManagers } from "@/src/modules/assets/data/get-leaving-managers";
 import { getFillable } from "@/src/modules/assets/data/get-missing-details";
 import { listMaintenanceDue } from "@/src/modules/assets/data/get-maintenance";
+import { listRepairsOut } from "@/src/modules/assets/data/get-repairs";
+import { repairDue } from "@/src/modules/assets/lib/repairs";
+import { formatDisplayDate } from "@/src/lib/format";
 import { todayIsoDate } from "@/src/lib/today";
 import { WARRANTY_EXPIRING_SOON_DAYS } from "@/src/modules/assets/lib/asset-attention-rules";
 import { warrantyFilterCutoff } from "@/src/modules/assets/lib/asset-enums";
@@ -38,8 +41,10 @@ export async function getAssetOverview(organizationId: string, access: AssetAcce
       select: { employeeId: true },
     }),
   ]);
-  const [due, fillable, unmanaged] = await Promise.all([
-    listMaintenanceDue(organizationId, scope, todayIsoDate()),
+  const today = todayIsoDate();
+  const [due, out, fillable, unmanaged] = await Promise.all([
+    listMaintenanceDue(organizationId, scope, today),
+    listRepairsOut(organizationId, scope),
     access.can("edit") ? getFillable(access) : null,
     access.canEverywhere("manage_permissions") ? getLeavingManagers(access) : null,
   ]);
@@ -51,6 +56,17 @@ export async function getAssetOverview(organizationId: string, access: AssetAcce
     tone: m.due.state === "overdue" ? "warning" : "info",
     href: `/assets/${m.assetId}`,
   }));
+  const repairs = out.map((r) => {
+    const state = repairDue(r.dueBackOn, today);
+    return {
+      key: r.id,
+      title: `${r.assetNumber} · ${r.fault}`,
+      detail: [r.supplier ? `At ${r.supplier}` : null, `since ${formatDisplayDate(r.sentOn)}`, r.dueBackOn ? `due back ${formatDisplayDate(r.dueBackOn)}` : "no date given"].filter(Boolean).join(" · "),
+      late: state?.state === "overdue",
+      badge: state?.state === "overdue" ? state.label : null,
+      href: `/assets/${r.assetId}`,
+    };
+  });
   const count = (status: string) => statusGroups.find((g) => g.status === status)?._count._all ?? 0;
   const total = statusGroups.reduce((sum, g) => sum + g._count._all, 0);
 
@@ -69,6 +85,7 @@ export async function getAssetOverview(organizationId: string, access: AssetAcce
       assigned: count("ASSIGNED"),
       available: count("AVAILABLE"),
       inRepair: count("IN_REPAIR"),
+      repairsLate: repairs.filter((r) => r.late).length,
       warrantyEnded: ended,
       warrantyEnding: ending,
       oldestWarrantyEnd: oldestEnded?.warrantyEndsOn?.toISOString().slice(0, 10) ?? null,
@@ -79,6 +96,7 @@ export async function getAssetOverview(organizationId: string, access: AssetAcce
       leaving: held.reduce((sum, h) => sum + (h.assignedEmployeeId ? h._count._all : 0), 0),
     },
     maintenance,
+    repairs,
   };
 }
 

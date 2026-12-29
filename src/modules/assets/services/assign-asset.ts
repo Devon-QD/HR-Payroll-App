@@ -12,6 +12,7 @@ import { assignSetAsideRefusal } from "@/src/modules/assets/lib/set-aside";
 import { receiveWhileLeaving } from "@/src/modules/assets/services/exit-assets";
 import type { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import type { DatePrecision } from "@/src/modules/assets/lib/asset-certainty";
+import { openRepair, OUT_FOR_REPAIR } from "@/src/modules/assets/services/repairs";
 import { noteAssetMove } from "@/src/modules/assets/lib/asset-place";
 
 type Tx = Prisma.TransactionClient;
@@ -136,6 +137,9 @@ export async function assignAssetCustody(input: AssignAssetInput, outer?: Tx): P
 
   if (asset.status === "RETIRED" || asset.status === "LOST" || asset.status === "STOLEN") {
     return { ok: false, message: `This asset is ${asset.status.toLowerCase()} and cannot be assigned.` };
+  }
+  if (asset.status === "IN_REPAIR" && (await openRepair(db, asset.id))) {
+    return { ok: false, message: OUT_FOR_REPAIR };
   }
   if (asset.status === "AWAITING_CHECK") {
     return { ok: false, message: "This asset is waiting to be checked. Edit it and set it to Available once it is ready to issue." };

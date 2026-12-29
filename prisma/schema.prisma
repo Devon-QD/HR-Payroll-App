@@ -6984,6 +6984,7 @@ model Asset {
   inventoryCompatibility InventoryCompatibility[] @relation("InventoryCompatibility")
   inventoryIssuedTo      InventoryTransaction[]   @relation("InventoryRecipientAsset")
   maintenance            AssetMaintenance[]
+  repairs                AssetRepair[]
   maintenanceSchedules   AssetMaintenanceSchedule[]
   setAsideFor          Employee?          @relation("AssetSetAsideFor", fields: [setAsideForEmployeeId], references: [id], onDelete: SetNull)
   supplier             InventorySupplier? @relation("AssetSupplier", fields: [supplierId], references: [id], onDelete: SetNull)
@@ -7038,12 +7039,45 @@ model AssetMaintenance {
   asset    Asset                     @relation(fields: [assetId], references: [id], onDelete: Cascade)
   supplier InventorySupplier?        @relation(fields: [supplierId], references: [id], onDelete: SetNull)
   schedule AssetMaintenanceSchedule? @relation(fields: [scheduleId], references: [id], onDelete: SetNull)
+  repair   AssetRepair?
 
   @@index([organizationId, performedOn])
   @@index([assetId, performedOn])
   @@index([supplierId])
   @@index([scheduleId])
   @@map("maintenance")
+  @@schema("assets")
+}
+
+/// Out for repair (v0.301.0): one open row per asset (backOn null). A database
+/// trigger ends it when the asset leaves IN_REPAIR any other way.
+model AssetRepair {
+  id             String    @id @default(cuid())
+  organizationId String
+  assetId        String
+  fault          String
+  supplierId     String?
+  reference      String?
+  sentOn         DateTime  @db.Date
+  dueBackOn      DateTime? @db.Date
+  sentByUserId   String?
+  backOn         DateTime? @db.Date
+  /// FIXED | NOT_FIXED | CLOSED
+  result         String?
+  backByUserId   String?
+  /// The work done and its cost, recorded when it came back.
+  maintenanceId  String?   @unique
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  asset       Asset              @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  supplier    InventorySupplier? @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  maintenance AssetMaintenance?  @relation(fields: [maintenanceId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, backOn, dueBackOn])
+  @@index([assetId, sentOn])
+  @@index([supplierId])
+  @@map("asset_repairs")
   @@schema("assets")
 }
 
@@ -11054,6 +11088,7 @@ model InventorySupplier {
   transactions InventoryTransaction[]
   assets       Asset[]                 @relation("AssetSupplier")
   maintenance  AssetMaintenance[]
+  repairs      AssetRepair[]
 
   @@unique([organizationId, name])
   @@map("suppliers")

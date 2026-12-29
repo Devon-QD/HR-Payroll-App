@@ -60,6 +60,7 @@ import { AssetDocumentsPanel } from "@/src/modules/assets/components/asset-docum
 import { AssetKitPanel } from "@/src/modules/assets/components/asset-kit-panel";
 import type { AssetPlaceHistory } from "@/src/modules/assets/lib/asset-place";
 import { AssetMovementHistory } from "@/src/modules/assets/components/asset-movement-history";
+import { AssetRepair, type AssetRepairProps, type RepairWindow } from "@/src/modules/assets/components/asset-repair";
 import { EssAssetActionsPanel } from "@/src/modules/assets/components/ess-asset-actions-panel";
 import type { AssetDocumentRow } from "@/src/modules/assets/data/get-asset-documents";
 import type { AssetHistoryEntry, AssetVerificationEntry } from "@/src/modules/assets/data/get-asset-overview";
@@ -165,6 +166,7 @@ export function AssetDetailView({
   places = null,
   lastSeen,
   retirement,
+  repair = null,
   canMarkSeen = false,
   hasClassifications = false,
   comments = null,
@@ -199,6 +201,8 @@ export function AssetDetailView({
   lastSeen?: LastSeen | null;
   /** Why and when it stopped being used, on a retired, lost or stolen asset. */
   retirement?: React.ReactNode;
+  /** Out for repair or back; its window opens from the ⋯ menu too. Left out on My assets. */
+  repair?: Omit<AssetRepairProps, "assetId" | "assetNumber" | "status" | "condition" | "held" | "window" | "onWindow"> | null;
   canMarkSeen?: boolean;
   /** The organisation has usage / mobility / ownership lists (so a blank one is worth naming). */
   hasClassifications?: boolean;
@@ -223,6 +227,7 @@ export function AssetDetailView({
   const canDelete = canDeleteProp && deletionAllowed;
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [moveOpen, setMoveOpen] = useState(false);
+  const [repairWindow, setRepairWindow] = useState<RepairWindow>(null);
   const [section, setSection] = useState<AssetDetailSection>(
     visibleAssetDetailSection(initialSection, isSelfService),
   );
@@ -384,6 +389,11 @@ export function AssetDetailView({
   const overflowItems = [
     ...(canActOnCustody && isAssigned
       ? [{ key: "return", label: "Return", onSelect: () => setReturnOpen(true) }]
+      : []),
+    ...(repair?.canAct && !isDisposed
+      ? asset.status === "IN_REPAIR"
+        ? [{ key: "repair-back", label: "Back from repair", onSelect: () => setRepairWindow("back") }]
+        : [{ key: "repair-send", label: "Send for repair", onSelect: () => setRepairWindow("send") }]
       : []),
     ...(!isSelfService
       ? [{ key: "label", label: "Print label", href: `/assets/${asset.id}/label/print` }]
@@ -630,6 +640,18 @@ export function AssetDetailView({
           ) : null}
 
           {retirement}
+          {repair ? (
+            <AssetRepair
+              {...repair}
+              assetId={asset.id}
+              assetNumber={asset.assetNumber}
+              status={asset.status}
+              condition={asset.condition}
+              held={isAssigned}
+              window={repairWindow}
+              onWindow={setRepairWindow}
+            />
+          ) : null}
           {/* Layout B: stock first on the left beside Custody; the rest of the working cards follow on the right. */}
           <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
             {stock ? <div className="min-w-0 lg:col-start-1 lg:row-start-1">{stock}</div> : null}

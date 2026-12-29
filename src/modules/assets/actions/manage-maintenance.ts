@@ -9,7 +9,12 @@ import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
 import { requireAssetActor } from "@/src/modules/assets/authz/get-asset-access";
 import { getDefaultOrganizationId } from "@/src/modules/assets/data/get-assets";
 import { isMaintenanceKind } from "@/src/modules/assets/lib/maintenance";
+import { isRepairResult } from "@/src/modules/assets/lib/repairs";
+import { parseAssetCondition } from "@/src/modules/assets/lib/asset-enums";
 import * as svc from "@/src/modules/assets/services/maintenance";
+import * as repairs from "@/src/modules/assets/services/repairs";
+import { refreshExits } from "@/src/modules/hr/services/refresh-exits";
+import { todayIsoDate } from "@/src/lib/today";
 
 export type MaintenanceFormState = { status: "idle" | "success" | "error"; message: string; field?: string };
 
@@ -168,4 +173,53 @@ export async function deleteMaintenanceSchedule(_s: MaintenanceFormState, fd: Fo
   } catch (e) {
     return failed(e, "The schedule could not be deleted. Try again.");
   }
+}
+
+const notLater = (iso: string, name: string) => {
+  if (iso > todayIsoDate()) throw new Bad("The date cannot be in the future.", name);
+  return iso;
+};
+
+function repairDetails(fd: FormData) {
+  return { fault: required(fd, "fault", "what is wrong", 300), supplierName: text(fd, "supplierName", 160), reference: text(fd, "reference", 120), dueBackOn: text(fd, "dueBackOn", 10) ? date(fd, "dueBackOn", "when it is due back") : null };
+}
+
+async function repairAction(fd: FormData, work: (actor: svc.MaintenanceActor, assetId: string) => Promise<svc.MaintenanceResult>): Promise<MaintenanceFormState> {
+  const assetId = String(fd.get("assetId") ?? "");
+  const actor = await actorFor(fd, assetId);
+  if (!actor) return DENIED;
+  try {
+    const result = await work(actor, assetId);
+    if (result.ok) {
+      const asset = await prisma.asset.findUnique({ where: { id: assetId }, select: { assignedEmployeeId: true } });
+      await refreshExits(actor.organizationId, { assetId, employeeIds: [asset?.assignedEmployeeId ?? null] });
+      revalidatePath("/assets");
+      revalidatePath(`/me/assets/${assetId}`);
+    }
+    return done(result, assetId);
+  } catch (e) {
+    return failed(e, "It could not be saved. Try again.");
+  }
+}
+
+export async function sendAssetForRepair(_s: MaintenanceFormState, fd: FormData): Promise<MaintenanceFormState> {
+  return repairAction(fd, (actor, assetId) => repairs.sendForRepair(actor, assetId, { ...repairDetails(fd), sentOn: notLater(date(fd, "sentOn", "the day it went"), "sentOn") }));
+}
+
+export async function changeAssetRepair(_s: MaintenanceFormState, fd: FormData): Promise<MaintenanceFormState> {
+  return repairAction(fd, (actor, assetId) => repairs.changeRepair(actor, assetId, repairDetails(fd)));
+}
+
+export async function assetBackFromRepair(_s: MaintenanceFormState, fd: FormData): Promise<MaintenanceFormState> {
+  return repairAction(fd, (actor, assetId) => {
+    const result = fd.get("result");
+    if (!isRepairResult(result)) throw new Bad("Say if it was fixed.", "result");
+    return repairs.backFromRepair(actor, assetId, {
+      result,
+      backOn: notLater(date(fd, "backOn", "the day it came back"), "backOn"),
+      done: text(fd, "done", 160),
+      cost: money(fd, "cost"),
+      condition: parseAssetCondition(text(fd, "condition", 20) ?? "") ?? null,
+    });
+  });
 }
