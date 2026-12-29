@@ -268,7 +268,7 @@ function EditList({
           {mine.map((line) => (
             <li key={line.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5" data-testid="register-access-line">
               <SubjectMark line={line} />
-              <span className="min-w-0 flex-1 basis-32">
+              <span className="min-w-0 flex-1 basis-24">
                 <span className="block font-medium break-words">{line.name}</span>
                 <span className="block text-xs text-muted-foreground">{line.detail}</span>
               </span>
