@@ -4,7 +4,7 @@ import type { AssetGroupRow } from "@/src/modules/assets/components/asset-regist
 import { getAssetRegisterGroupRows, type AssetRegisterFilters } from "@/src/modules/assets/data/get-assets";
 import { loadDepartmentNodes } from "@/src/modules/assets/data/get-departments";
 import { loadLocationCatalogue } from "@/src/modules/assets/data/get-locations";
-import { groupAssets, type AssetGroup, type AssetGroupBy } from "@/src/modules/assets/lib/asset-groups";
+import { groupAssets, type AssetGroup, type AssetGroupBy } from "@/src/modules/assets/lib/register-groups";
 import { employeeDisplayName } from "@/src/modules/assets/lib/employee-label";
 import { locationPathLabel } from "@/src/modules/assets/lib/location-tree";
 
