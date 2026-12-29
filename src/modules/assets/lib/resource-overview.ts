@@ -37,6 +37,8 @@ export type AssetFigures = {
   total: number;
   available: number;
   inRepair: number;
+  /** Not back from repair by the day they were due. */
+  repairsLate?: number;
   leaving: number;
   warrantyEnded: number;
   oldestWarrantyEnd: string | null;
@@ -58,6 +60,7 @@ export function assetsToLookAt(f: AssetFigures, today: string): { rows: LookRow[
   const see = "See them";
   if (f.overdueLoans) rows.push({ id: "loans", count: f.overdueLoans, tone: "blocked", title: f.overdueLoans === 1 ? "Loan is overdue" : "Loans are overdue", detail: "Past the day they were due back", action: see, href: "/assets?loan=overdue" });
   else clear.push({ id: "loans", label: "No overdue loans", href: "/assets" });
+  if (f.repairsLate) rows.push({ id: "repairs-late", count: f.repairsLate, tone: "blocked", title: f.repairsLate === 1 ? "Repair is overdue" : "Repairs are overdue", detail: "Not back on the day they were due", action: see, href: "#out-for-repair" });
   if (f.leaving) rows.push({ id: "leavers", count: f.leaving, tone: "check", title: "Held by people who are leaving", detail: "To return before their last day", action: see, href: "/people/lifecycle" });
   else clear.push({ id: "leavers", label: "Nothing held by leavers", href: "/people/lifecycle" });
   if (f.losingManagers) rows.push({ id: "managers", count: f.losingManagers, tone: "check", title: f.losingManagers === 1 ? "Register is losing its manager" : "Registers are losing their managers", detail: "Everyone who manages it is leaving", action: "Choose", href: "/assets/access" });

@@ -10,6 +10,7 @@ import type { parseAssetCondition } from "@/src/modules/assets/lib/asset-enums";
 import { listChildAssets } from "@/src/modules/assets/lib/asset-kit";
 import { noteAssetMove } from "@/src/modules/assets/lib/asset-place";
 import { ASSET_NOT_FOUND, inTx, KIT_OUT_OF_SCOPE_MESSAGE, kitChildrenInScope, scopedAssetWhere } from "@/src/modules/assets/services/assign-asset";
+import { openRepair } from "@/src/modules/assets/services/repairs";
 import { recordDisposal } from "@/src/modules/assets/services/asset-disposal";
 
 const toDateOnlyIso = (value: Date) => value.toISOString().slice(0, 10);
@@ -57,7 +58,6 @@ export async function executeAssetReturn(
     actorUserId,
     returnedAt,
     conditionAtReturn,
-    nextStatus,
     notes,
     audit,
     expectedEmployeeId,
@@ -141,6 +141,10 @@ export async function executeAssetReturn(
     }
   }
 
+  // A repairer still has it: it leaves the person's name, and stays in repair until it is back.
+  const atRepairer = input.nextStatus !== "RETIRED" && asset.status === "IN_REPAIR" && (await openRepair(db, asset.id)) !== null;
+  const nextStatus: AssetReturnNextStatus = atRepairer ? "IN_REPAIR" : input.nextStatus;
+
   const previousEmployeeId = asset.assignedEmployeeId;
   const wasOfficeAssignment =
     Boolean(openAssignment.locationId) && !openAssignment.employeeId;
@@ -223,7 +227,8 @@ export async function executeAssetReturn(
               : targetWasOffice || (target.id === assetId && wasOfficeAssignment)
                 ? { locationId: null }
                 : {}),
-            status: nextStatus,
+            // Only the item at the repairer stays in repair, not what is paired with it.
+            status: target.id === assetId ? nextStatus : input.nextStatus,
             condition: conditionAtReturn ?? target.condition,
           },
         });

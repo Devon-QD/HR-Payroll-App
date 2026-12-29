@@ -219,6 +219,27 @@ export default async function ResourceOverviewPage() {
             ) : null}
           </div>
 
+          {assets && assets.repairs.length > 0 ? (
+            <div id="out-for-repair" className="scroll-mt-24">
+              <Card title="Out for repair" testId="overview-repairs">
+                {assets.repairs.slice(0, LISTED).map((row) => (
+                  <li key={row.key} className="flex items-center gap-3 px-4 py-3">
+                    <Link href={row.href} className="min-w-0 flex-1 underline-offset-4 hover:underline">
+                      <span className="block font-medium break-words text-heading">{row.title}</span>
+                      <span className="block text-sm text-muted-foreground">{row.detail}</span>
+                    </Link>
+                    {row.badge ? <Badge variant="destructive">{row.badge}</Badge> : null}
+                  </li>
+                ))}
+                {assets.repairs.length > LISTED ? (
+                  <li className="px-4 py-3">
+                    <Link href="/assets?status=IN_REPAIR" className={textLink}>{`See all ${assets.repairs.length}`}</Link>
+                  </li>
+                ) : null}
+              </Card>
+            </div>
+          ) : null}
+
           {/* Due soon, one by one: each opens its asset. */}
           {assets && assets.maintenance.length > 0 ? (
             <Card title="Maintenance due" testId="overview-maintenance">

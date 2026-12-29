@@ -24,6 +24,7 @@ import {
   kitChildrenInScope,
   scopedAssetWhere,
 } from "@/src/modules/assets/services/assign-asset";
+import { openRepair } from "@/src/modules/assets/services/repairs";
 import { executeAssetReturn, leaverEquipmentNeedsCheck, type AssetReturnNextStatus } from "@/src/modules/assets/services/return-asset";
 import {
   ConcurrentChangeError,
@@ -1171,7 +1172,8 @@ export async function updateAssetAssignment(
           data: {
             assignedEmployeeId: null,
             ...(wasOfficeAssignment ? { locationId: null } : {}),
-            status: "AVAILABLE",
+            // What a repairer still has is not ready to give out.
+            status: (await openRepair(tx, assetId)) ? "IN_REPAIR" : "AVAILABLE",
           },
         });
       }

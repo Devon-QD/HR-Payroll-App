@@ -4,6 +4,7 @@ import { purgeStaleUserSessions } from "@/src/modules/auth/services/user-session
 import { withScheduledJobsLock } from "@/src/modules/jobs/scheduled-jobs-lock";
 import { notifyAssetLoanOverdueReminders } from "@/src/modules/assets/services/notify-asset-loan-overdue";
 import { notifyMaintenanceDue } from "@/src/modules/assets/services/notify-maintenance-due";
+import { notifyRepairsOverdue } from "@/src/modules/assets/services/notify-repairs-overdue";
 import { notifyStockLevels } from "@/src/modules/inventory/services/notify-stock-levels";
 import { notifyAssetWarrantyExpiryReminders } from "@/src/modules/assets/services/notify-asset-warranty-expiry";
 import { notifyBoardAssetReturns } from "@/src/modules/assets/services/notify-board-asset-returns";
@@ -293,6 +294,11 @@ const jobs: ScheduledJob[] = [
     // Asset maintenance due within a week, then overdue: tell asset managers.
     name: "asset-maintenance-reminders",
     run: () => notifyMaintenanceDue(),
+  },
+  {
+    // Not back from repair by the day it was due: tell asset managers.
+    name: "asset-repair-overdue-alerts",
+    run: () => notifyRepairsOverdue(),
   },
   {
     // Board members holding assets when their term ends or they leave:
