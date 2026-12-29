@@ -2,12 +2,16 @@ import { cache } from "react";
 
 import { prisma } from "@/lib/prisma";
 import type { ShellServerNav } from "@/src/config/app-modules";
-import { canSubmitAssetDrafts, entersAnyAsset } from "@/src/modules/assets/authz/asset-draft-access";
+import { canSubmitAssetDrafts } from "@/src/modules/assets/authz/asset-draft-access";
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
 import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import { getStockAccess } from "@/src/modules/inventory/data/inventory-access";
 import { assetSections, assetSetupLinks } from "@/src/modules/assets/lib/asset-sections";
 import type { InventoryPermission } from "@/src/modules/inventory/lib/permissions";
+import type { AssetAccess } from "@/src/modules/assets/authz/asset-access";
+import { getAssetRegisters } from "@/src/modules/assets/data/get-asset-registers";
+import { countRegisterSupplies } from "@/src/modules/assets/data/get-register-supplies";
+import type { InventoryAccess } from "@/src/modules/inventory/data/inventory-access";
 import type { UserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 
 const EMPTY: ShellServerNav = {
@@ -35,6 +39,20 @@ async function loadMeFlags(employeeId: string): Promise<ShellServerNav["me"]> {
   const directReports =
     employee?.assignments[0]?.position?._count.directReports ?? employee?.position?._count.directReports ?? 0;
   return { hasDirectReports: directReports > 0, hasAppraisals: appraisals > 0 };
+}
+
+/** The registers in the menu, and how much each holds. A failed count never takes the menu away. */
+async function countItems(access: AssetAccess | null, stock: InventoryAccess | null) {
+  const [registers, supplies] = await Promise.all([
+    access ? getAssetRegisters(access, undefined).catch(() => null) : null,
+    countRegisterSupplies(stock).catch(() => new Map<string | null, number>()),
+  ]);
+  const tabs = registers?.tabs ?? [];
+  const sum = (values: Iterable<number>) => [...values].reduce((total, value) => total + value, 0);
+  return {
+    registers: tabs.map((tab) => ({ id: tab.id, code: tab.code, name: tab.name, total: tab.count + (supplies.get(tab.id) ?? 0) })),
+    allItems: (registers?.total ?? 0) + sum(supplies.values()),
+  };
 }
 
 /**
@@ -66,9 +84,8 @@ export const getShellServerNav = cache(
           sections: assetSections(navAccess),
           setup: hasAssets && access ? assetSetupLinks(access) : [],
           canSubmitDrafts: hasAssets && access !== null && canSubmitAssetDrafts(access),
-          canBulkReceive: hasAssets && access !== null && entersAnyAsset(access),
-          canFindByTag: hasAssets,
           hasAssets,
+          ...(await countItems(hasAssets ? access : null, stock)),
           inventory: hasStock
             ? {
                 receive: can("inventory.receive"),

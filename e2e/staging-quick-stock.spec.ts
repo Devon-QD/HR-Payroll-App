@@ -26,11 +26,11 @@ async function signIn(page: Page) {
 test("quick receive, then issue a toner into the exact printer", async ({ page }) => {
   await signIn(page);
 
-  // Home and the stock register both lead to it.
+  // Home and All items both lead to it.
   await page.goto("/");
   await expect(page.getByRole("link", { name: "Quick issue and receive" }).first()).toBeVisible({ timeout: 30_000 });
   await page.goto("/assets/inventory");
-  await page.getByTestId("stock-quick-link").click();
+  await page.getByTestId("items-give-out").click();
   await expect(page).toHaveURL(/\/assets\/inventory\/quick$/, { timeout: 30_000 });
 
   // A toner with a model number of its own.

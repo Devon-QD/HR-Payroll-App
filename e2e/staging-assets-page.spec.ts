@@ -23,13 +23,14 @@ test("tabs and counts, then an asset opens over the list and closes", async ({ p
   await page.goto("/assets");
   // At desktop widths the Resources context panel replaces the section tabs.
   const tabs = page.locator("#ec-context-dock");
-  for (const label of ["Overview", "Asset register", "Locations", "Departments", "Verification", "Asset setup"]) {
+  for (const label of ["Overview", "All items", "Locations", "Departments", "Verification", "Asset setup"]) {
     await expect(tabs.getByRole("link", { name: label, exact: true })).toBeVisible();
   }
   const counts = page.getByTestId("asset-count-filters").filter({ visible: true }).first();
-  for (const label of ["All", "Assigned", "Available", "In repair", "Overdue loans", "Needs attention"]) {
+  for (const label of ["Equipment", "With someone", "Ready", "In repair"]) {
     await expect(counts.getByRole("link", { name: new RegExp(`^${label} \\d+$`) })).toBeVisible();
   }
+  await page.goto("/assets?part=equipment");
   // Core columns; holder and location share "Held by"; the last count shares a column with the
   // register (once registers are set up) or the warranty.
   const header = (name: string | RegExp) => page.getByRole("columnheader", { name, exact: true }).filter({ visible: true });
@@ -46,10 +47,10 @@ test("tabs and counts, then an asset opens over the list and closes", async ({ p
   await expect(header("Department").first()).toBeVisible();
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/assets-register.png` });
   // A count filters the list and shows as selected.
-  await counts.getByRole("link", { name: /^Assigned \d+$/ }).click();
+  await counts.getByRole("link", { name: /^With someone \d+$/ }).click();
   await expect(page).toHaveURL(/status=ASSIGNED/);
   await expect(
-    page.getByTestId("asset-count-filters").filter({ visible: true }).first().getByRole("link", { name: /^Assigned \d+$/ }),
+    page.getByTestId("asset-count-filters").filter({ visible: true }).first().getByRole("link", { name: /^With someone \d+$/ }),
   ).toHaveAttribute("aria-current", "page");
 
   const firstRow = page.locator('a[href^="/assets?"][href*="asset="]').filter({ visible: true }).first();
@@ -123,7 +124,7 @@ test("bulk selection prints labels, and an admin deletes an asset permanently", 
 
   // Delete the last asset on the page.
   await bar.getByRole("button", { name: "Clear" }).click();
-  const total = async () => Number((await page.getByRole("heading", { name: /^Asset register \(\d+\)$/ }).first().textContent())?.match(/\d+/)?.[0]);
+  const total = async () => Number((await page.getByRole("heading", { name: /^Items \(\d+\)$/ }).first().textContent())?.match(/\d+/)?.[0]);
   const before = await total();
   const last = boxes.last();
   const label = (await last.getAttribute("aria-label")) ?? "";

@@ -139,7 +139,7 @@ export type AssetRegisterData = {
   totalPages: number;
 };
 
-const REGISTER_PAGE_SIZE = 50;
+export const REGISTER_PAGE_SIZE = 50;
 
 export const getDefaultOrganizationId = cache(async (): Promise<string | null> => {
   return getSessionOrganizationId();
@@ -262,11 +262,13 @@ function buildWhere(
           assignedEmployee: {
             OR: [
               { firstName: { contains: query, mode: "insensitive" } },
+              { preferredName: { contains: query, mode: "insensitive" } },
               { lastName: { contains: query, mode: "insensitive" } },
               { employeeNumber: { contains: query, mode: "insensitive" } },
             ],
           },
         },
+        { location: { name: { contains: query, mode: "insensitive" } } },
       ],
     });
   }
@@ -451,6 +453,17 @@ export async function getAssetRegister(
   filters: AssetRegisterFilters = {},
 ): Promise<AssetRegisterData> {
   return loadAssetRegister(filters, await assetWhereFor("view"));
+}
+
+/** Id and name of every asset the filters match, to page equipment and supplies together. */
+export async function listAssetRegisterNames(filters: AssetRegisterFilters = {}): Promise<{ id: string; name: string }[]> {
+  const organizationId = await getDefaultOrganizationId();
+  if (!organizationId) return [];
+  const rows = await prisma.asset.findMany({
+    where: buildWhere(organizationId, filters, await assetWhereFor("view")),
+    select: { id: true, assetNumber: true, manufacturer: true, modelName: true },
+  });
+  return rows.map((row) => ({ id: row.id, name: [row.manufacturer, row.modelName].filter(Boolean).join(" ") || row.assetNumber }));
 }
 
 /**

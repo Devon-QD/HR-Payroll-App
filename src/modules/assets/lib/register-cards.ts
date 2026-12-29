@@ -15,7 +15,7 @@ export function registerNote(registerId: string, supplies: readonly CardSupply[]
       title: low.length === 1 ? first.name : `${first.name} and ${low.length - 1} more`,
       detail: first.stock === "out" ? "None left" : `${first.left} left`,
       action: "See",
-      href: low.length === 1 ? `/assets/inventory?item=${first.id}` : `/assets?register=${registerId}&part=supplies`,
+      href: low.length === 1 ? `/assets?item=${first.id}` : `/assets?register=${registerId}&part=supplies`,
       tone: "warning",
     };
   }

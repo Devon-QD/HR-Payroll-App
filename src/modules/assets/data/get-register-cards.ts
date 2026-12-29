@@ -5,7 +5,7 @@ import type { AssetAccess } from "@/src/modules/assets/authz/asset-access";
 import { activeGrantWhere } from "@/src/modules/assets/authz/get-asset-access";
 import { getAssetRegisters, NO_REGISTER } from "@/src/modules/assets/data/get-asset-registers";
 import { getCountList } from "@/src/modules/assets/data/get-count-list";
-import type { RegisterSupply } from "@/src/modules/assets/data/get-register-supplies";
+import type { SupplyListItem } from "@/src/modules/assets/lib/all-items";
 import { simpleRegisterGrant } from "@/src/modules/assets/lib/asset-registers";
 import { managersText, registerNote, type RegisterNote } from "@/src/modules/assets/lib/register-cards";
 import type { InventoryAccess } from "@/src/modules/inventory/data/inventory-access";
@@ -14,7 +14,7 @@ import { quantityLabel } from "@/src/modules/inventory/lib/levels";
 export type RegisterOverviewCard = { id: string; code: string | null; name: string; managers: string; equipment: number; supplies: number; note: RegisterNote };
 
 /** Each register this person looks after: how much is in it, who manages it, and the one thing to do. */
-export async function getRegisterCards(access: AssetAccess, stock: InventoryAccess | null, supplies: readonly RegisterSupply[]): Promise<RegisterOverviewCard[]> {
+export async function getRegisterCards(access: AssetAccess, stock: InventoryAccess | null, supplies: readonly SupplyListItem[]): Promise<RegisterOverviewCard[]> {
   const [registers, grants, counts] = await Promise.all([
     getAssetRegisters(access, undefined),
     prisma.assetAccessGrant.findMany({
@@ -33,7 +33,7 @@ export async function getRegisterCards(access: AssetAccess, stock: InventoryAcce
   return registers.tabs
     .filter((tab) => tab.id !== NO_REGISTER)
     .map((tab) => {
-      const own = supplies.filter((item) => item.registerId === tab.id);
+      const own = supplies.filter((item) => item.register?.id === tab.id);
       return {
         id: tab.id,
         code: tab.code,

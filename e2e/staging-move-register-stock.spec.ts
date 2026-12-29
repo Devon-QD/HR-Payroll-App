@@ -98,7 +98,7 @@ test("a whole kind moves in one step; one ticked asset moves on its own", async 
   await expect(dialog).toHaveCount(0, { timeout: 20_000 });
 
   await page.goto("/assets");
-  await page.getByTestId("asset-registers").filter({ visible: true }).first().getByRole("link", { name: /^ICT/ }).click();
+  await page.locator("#ec-context-dock").getByRole("group", { name: "Registers", exact: true }).getByRole("link", { name: /^ICT/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "ICT" })).toBeVisible({ timeout: 15_000 });
   await expect(page.locator(`a[href*="asset=${id}"]`).filter({ visible: true }).first()).toBeVisible();
 

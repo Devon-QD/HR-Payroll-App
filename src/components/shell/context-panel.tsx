@@ -117,6 +117,8 @@ export function ContextPanel({
                           >
                             {badgeText(count)}
                           </span>
+                        ) : item.total ? (
+                          <span className="ml-auto pl-2 text-xs tabular-nums opacity-70">{item.total.toLocaleString("en-TT")}</span>
                         ) : null}
                       </HoverPrefetchLink>
                     </li>

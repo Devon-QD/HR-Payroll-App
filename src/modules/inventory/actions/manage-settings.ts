@@ -40,7 +40,7 @@ async function audit(formData: FormData, actor: Actor, action: string, entityTyp
 }
 
 function refresh() {
-  revalidatePath("/assets/inventory", "layout");
+  revalidatePath("/assets", "layout");
 }
 
 // ─── Starters ───────────────────────────────────────────────────────────────

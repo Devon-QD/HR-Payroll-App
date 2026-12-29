@@ -57,7 +57,7 @@ describe("home decision ids", () => {
     expect(homeDecisionStockRequestId("stockreq-cms1")).toBe("cms1");
     expect(canDecideOnHome({ id: "stockreq-cms1", href: "/assets/inventory/requests/cms1" })).toBe(true);
     for (const id of ["stock-cmi1", "stock-more", "stock-requests", "stockreq-"]) {
-      expect(canDecideOnHome({ id, href: "/assets/inventory" })).toBe(false);
+      expect(canDecideOnHome({ id, href: "/assets?part=supplies" })).toBe(false);
     }
   });
 });

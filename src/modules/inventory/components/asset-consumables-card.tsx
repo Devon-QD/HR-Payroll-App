@@ -33,7 +33,7 @@ export function AssetConsumablesCard({
       title="Consumables"
       headingLevel={3}
       meta={
-        <Link href="/assets/inventory" className="text-xs font-medium text-primary underline-offset-2 hover:underline">
+        <Link href="/assets?part=supplies" className="text-xs font-medium text-primary underline-offset-2 hover:underline">
           Inventory
         </Link>
       }

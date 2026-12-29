@@ -27,7 +27,7 @@ const STATIC_SEGMENT_LABELS: Record<string, string> = {
   assets: "Assets",
   audit: "Audit trail",
   balances: "Balances",
-  "by-tag": "Find asset",
+  "by-tag": "Scan for a verification",
   verifications: "Verification",
   chart: "Chart",
   close: "Close",

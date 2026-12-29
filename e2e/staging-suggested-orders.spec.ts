@@ -26,7 +26,7 @@ test("an order amount shows the sum behind it", async ({ page }) => {
   await page.goto("/assets/overview");
   const card = page.getByTestId("overview-reorder");
   await expect(card).toBeVisible({ timeout: 30_000 });
-  const row = card.getByRole("listitem").filter({ has: page.locator('a[href*="/assets/inventory?item="]') }).filter({ has: page.getByTestId("order-why") }).first();
+  const row = card.getByRole("listitem").filter({ has: page.locator('a[href*="/assets?item="]') }).filter({ has: page.getByTestId("order-why") }).first();
   await row.getByText("How this was worked out").click();
   const sum = row.getByTestId("order-why").getByRole("listitem");
   await expect(sum.first()).toBeVisible();
@@ -38,7 +38,7 @@ test("an order amount shows the sum behind it", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
 
   // The item's own page gives the same sum, open.
-  const id = new URL(`https://x${await row.locator('a[href*="/assets/inventory?item="]').first().getAttribute("href")}`).searchParams.get("item")!;
+  const id = new URL(`https://x${await row.locator('a[href*="/assets?item="]').first().getAttribute("href")}`).searchParams.get("item")!;
   await page.goto(`/assets/inventory/items/${id}`);
   await expect(page.getByTestId("order-why").first()).toContainText(said, { timeout: 20_000 });
   await shot(page, "item");

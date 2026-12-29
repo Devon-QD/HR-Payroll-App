@@ -4,9 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { AssetActionButtons } from "@/src/modules/assets/components/asset-actions";
 import { RecordObservationForm } from "@/src/modules/assets/components/verification-campaign-forms";
-import type { AssetActionsData } from "@/src/modules/assets/data/get-asset-actions";
 import type { AssetScanCard } from "@/src/modules/assets/data/get-verifications";
 import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
 import { employeeLabel } from "@/src/modules/assets/lib/employee-label";
@@ -14,20 +12,15 @@ import { BoardHolderChip } from "@/src/modules/assets/components/board-holder-ch
 
 export function AssetScanResultPanel({
   asset,
-  actions,
   canVerify,
   campaignId,
   openCampaigns,
-  returnTo,
 }: {
   asset: AssetScanCard;
-  /** Give out, Take back, Move and Repair. */
-  actions: AssetActionsData | null;
   /** Recording it in a count. */
   canVerify: boolean;
   campaignId: string | null;
   openCampaigns: Array<{ id: string; name: string }>;
-  returnTo: string;
 }) {
   const [selectedCampaignId, setSelectedCampaignId] = useState(
     campaignId ?? openCampaigns[0]?.id ?? "",
@@ -73,8 +66,6 @@ export function AssetScanResultPanel({
           Open record
         </Button>
       </div>
-
-      {actions ? <div className="border-t border-border/60 pt-4"><AssetActionButtons data={actions} returnTo={returnTo} /></div> : null}
 
       {canVerify ? (
         <div className="space-y-3 rounded-md border border-border/60 p-3">

@@ -22,9 +22,10 @@ test("scan, move, give out and take back on one page", async ({ page }) => {
   const number = (await page.locator("body").innerText()).match(/AST-\d+/)?.[0];
   test.skip(!number, "no asset number on the label");
 
+  // The address on every printed label opens the item in All items.
   await page.goto(`/assets/by-tag?q=${number}`);
-  await expect(page).toHaveURL(/by-tag/);
-  const actions = page.getByTestId("asset-actions");
+  await expect(page).toHaveURL(new RegExp(`/assets\\?query=${number}`));
+  const actions = page.getByTestId("asset-actions").filter({ visible: true });
   await expect(actions.getByRole("button", { name: "Give out" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/scan-actions-phone.png` });
@@ -44,7 +45,7 @@ test("scan, move, give out and take back on one page", async ({ page }) => {
   await dialog.getByRole("button", { name: "Give out" }).click();
   await expect(actions.getByRole("button", { name: "Take back" })).toBeVisible({ timeout: 20_000 });
   await expect(dialog).toHaveCount(0);
-  await expect(page).toHaveURL(/by-tag/);
+  await expect(page).toHaveURL(/\/assets\?/);
 
   await actions.getByRole("button", { name: "Take back" }).click();
   await dialog.getByRole("button", { name: "Take back" }).click();

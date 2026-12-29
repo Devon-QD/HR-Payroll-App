@@ -53,7 +53,7 @@ async function auditItem(
 }
 
 function refresh(itemId?: string) {
-  revalidatePath("/assets/inventory", "layout");
+  revalidatePath("/assets", "layout");
   if (itemId) revalidatePath(`/assets/inventory/items/${itemId}`);
 }
 
@@ -328,7 +328,7 @@ export async function deleteItem(_prev: InventoryFormState, formData: FormData):
       await auditItem(tx, formData, actor, id, "INVENTORY_ITEM_DELETED", `Deleted ${item.name} (${item.sku}).`);
     });
     refresh();
-    return { status: "success", message: `Deleted ${item.name}.`, redirectTo: "/assets/inventory" };
+    return { status: "success", message: `Deleted ${item.name}.`, redirectTo: "/assets?part=supplies" };
   } catch (error) {
     return fail(error, "The item could not be deleted.");
   }

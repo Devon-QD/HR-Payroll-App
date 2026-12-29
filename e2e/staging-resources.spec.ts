@@ -31,13 +31,15 @@ test("Resources groups assets and stock in one menu, and its Overview opens the 
     await expect(quick.getByRole("button", { name: label, exact: true })).toBeVisible();
   }
 
-  // One menu, grouped by engine, every existing page still in it.
+  // One list for everything, the registers under it, then what is left of the other pages.
   const menu = page.locator('[data-slot="context-nav"]').filter({ visible: true });
+  await expect(menu.getByRole("link", { name: /^All items/ })).toBeVisible();
+  await expect(menu.getByRole("group", { name: "Registers", exact: true }).getByRole("link").first()).toBeVisible();
+  for (const gone of ["Asset register", "Stock register", "Find by tag"]) await expect(menu.getByRole("link", { name: gone, exact: true })).toHaveCount(0);
   for (const [group, links] of [
-    ["Assets", ["Asset register", "Verification"]],
-    ["Inventory", ["Stock register", "Receive stock", "Issue stock", "Stocktakes"]],
-    ["Operations", ["Find by tag", "Move stock", "Stock history"]],
-    ["Management", ["Locations", "Departments", "Reports", "Stock settings", "Asset setup"]],
+    ["Track", ["Locations", "Departments", "Stock history", "Verification", "Stocktakes"]],
+    ["Work", ["Receive stock", "Issue stock", "Move stock", "Stock requests"]],
+    ["Manage", ["Reports", "Stock settings", "Asset setup"]],
   ] as const) {
     const g = menu.getByRole("group", { name: group, exact: true });
     for (const name of links) await expect(g.getByRole("link", { name, exact: true })).toBeVisible();
@@ -47,7 +49,7 @@ test("Resources groups assets and stock in one menu, and its Overview opens the 
   // What to order comes first; each item opens its record and starts a requisition.
   const reorder = page.getByTestId("overview-reorder");
   if (await reorder.count()) {
-    await expect(reorder.getByRole("link").first()).toHaveAttribute("href", /^\/assets\/inventory\?item=/);
+    await expect(reorder.getByRole("link").first()).toHaveAttribute("href", /^\/assets\?item=/);
     const start = reorder.locator('a[href^="/registry/new?"], [role="button"][href^="/registry/new?"]').last();
     if (await start.count()) {
       await start.click();
@@ -64,9 +66,9 @@ test("Resources groups assets and stock in one menu, and its Overview opens the 
 
   // Old addresses keep working.
   await page.goto("/assets");
-  await expect(page.getByRole("heading", { level: 1, name: "Asset register" })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("heading", { level: 1, name: "All items" })).toBeVisible({ timeout: 30_000 });
   await page.goto("/assets/inventory");
-  await expect(page.getByRole("heading", { level: 1, name: "Inventory" })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("heading", { level: 1, name: "All items" })).toBeVisible({ timeout: 30_000 });
 });
 
 test("stock to reorder reaches Home's Needs you, and the header dot is not green", async ({ page }) => {
@@ -74,7 +76,7 @@ test("stock to reorder reaches Home's Needs you, and the header dot is not green
   // Staging carries production's stock: check only when some of it needs ordering.
   await page.goto("/assets/overview");
   await expect(page.getByTestId("resource-overview")).toBeVisible({ timeout: 30_000 });
-  const needing = page.getByTestId("overview-reorder").locator('a[href^="/assets/inventory?item="]');
+  const needing = page.getByTestId("overview-reorder").locator('a[href^="/assets?item="]');
   test.skip((await needing.count()) === 0, "no stock at or below its reorder point on this copy");
 
   await page.goto("/");

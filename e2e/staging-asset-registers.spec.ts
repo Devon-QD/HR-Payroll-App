@@ -62,9 +62,10 @@ test("each register is a list of its own, with its own column and export", async
     await expect(page.getByText(/^Added \d+/).first()).toBeVisible({ timeout: 15_000 });
   }
   await page.goto("/assets");
-  const registers = shown(page, "asset-registers");
+  const registers = page.locator("#ec-context-dock").getByRole("group", { name: "Registers", exact: true });
+  const tabs = shown(page, "asset-count-filters");
   const header = (name: string) => page.getByRole("columnheader", { name, exact: true }).filter({ visible: true }).first();
-  await expect(registers.getByRole("link", { name: /^Everything/ })).toHaveAttribute("aria-current", "page");
+  await expect(tabs.getByRole("link", { name: /^(Everything|Equipment) \d+$/ }).first()).toHaveAttribute("aria-current", "page");
   await expect(header("Register / count")).toBeVisible();
   await shot(page, "everything");
 
@@ -75,10 +76,12 @@ test("each register is a list of its own, with its own column and export", async
   ictAsset = new URL(`https://x${await row.getAttribute("href")}`).searchParams.get("asset") ?? "";
   expect(ictAsset).not.toBe("");
   // Filtering keeps the register open.
-  await shown(page, "asset-count-filters").getByRole("link", { name: /^Available \d+$/ }).click();
+  await shown(page, "asset-count-filters").getByRole("link", { name: /^Ready \d+$/ }).click();
   await expect(page).toHaveURL(/register=.*status=AVAILABLE|status=AVAILABLE.*register=/);
   await expect(page.getByRole("heading", { level: 1, name: "ICT" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Export this register" }).or(page.getByRole("button", { name: "Export this register" })).first()).toBeVisible();
+  await page.getByRole("button", { name: "More for items" }).filter({ visible: true }).click();
+  await expect(page.getByRole("menuitem", { name: "Download equipment in Excel" })).toBeVisible();
+  await page.keyboard.press("Escape");
   await shot(page, "ict");
 });
 
@@ -107,8 +110,8 @@ test("Furniture goes to a department: someone in it sees, adds and nothing else"
   await signIn(emp, EMPLOYEE);
   await emp.goto("/assets");
   await expect(emp.getByRole("heading", { level: 1, name: FURNITURE })).toBeVisible({ timeout: 15_000 });
-  await expect(emp.getByTestId("asset-registers")).toHaveCount(0);
-  await expect(emp.getByRole("columnheader", { name: "Condition / count" }).filter({ visible: true }).or(emp.getByText("No assets yet.")).first()).toBeVisible();
+  await expect(emp.locator("#ec-context-dock").getByRole("group", { name: "Registers", exact: true }).getByRole("link")).toHaveCount(1);
+  await expect(emp.getByRole("columnheader", { name: "Condition / count" }).filter({ visible: true }).or(emp.getByText("Nothing here yet.")).first()).toBeVisible();
   await emp.goto(`/assets/${ictAsset}`);
   await expect(emp.getByText("Page not found").first()).toBeVisible({ timeout: 15_000 });
   await emp.goto("/assets/receive");

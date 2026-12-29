@@ -75,6 +75,8 @@ export type DataTableSelection = {
   formId?: string;
   /** Bulk actions shown while rows are selected. */
   actions?: ReactNode;
+  /** Ids of rows that cannot be ticked (the bulk actions do not apply to them). */
+  exceptIds?: readonly string[];
 };
 
 export type DataTableProps<T> = {
@@ -261,7 +263,7 @@ function CardView<T>({
               />
             ) : null}
             <div className={cn("flex gap-3", joined ? "items-center" : "items-start")}>
-              {selection ? (
+              {selection && !selection.exceptIds?.includes(id) ? (
                 <div className="relative z-[2] pt-0.5">
                   <RowSelectCheckbox id={id} label={`Select ${label}`} />
                 </div>
@@ -394,7 +396,7 @@ export function DataTable<T>({
     : [];
   const sortState: SortState = sort ?? { field: undefined, order: "asc" };
   const hasActions = Boolean(rowActions);
-  const ids = selection ? rows.map(getRowId) : [];
+  const ids = selection ? rows.map(getRowId).filter((id) => !selection.exceptIds?.includes(id)) : [];
 
   const table = (
     <DensityFrame
@@ -523,7 +525,7 @@ export function DataTable<T>({
                 >
                   {selection ? (
                     <td className={cn(CELL_PADDING, "relative w-10")}>
-                      <RowSelectCheckbox id={id} label={`Select ${label}`} />
+                      {selection.exceptIds?.includes(id) ? null : <RowSelectCheckbox id={id} label={`Select ${label}`} />}
                     </td>
                   ) : null}
                   {columns.map((column, index) => (

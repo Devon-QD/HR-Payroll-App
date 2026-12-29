@@ -37,7 +37,7 @@ const DENIED: InventoryFormState = { status: "error", message: "You don't have a
 const page = (id: string) => `/assets/inventory/stocktakes/${id}`;
 
 function refresh(id?: string) {
-  revalidatePath("/assets/inventory", "layout");
+  revalidatePath("/assets", "layout");
   if (id) revalidatePath(page(id));
 }
 

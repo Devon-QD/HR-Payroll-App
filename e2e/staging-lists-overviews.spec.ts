@@ -106,7 +106,7 @@ test("the Organisation overview compares with the month before, and Resources st
   // The register's warranty text stays inside its table.
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/assets");
-  await expect(page.getByRole("heading", { level: 1, name: "Asset register" })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("heading", { level: 1, name: "All items" })).toBeVisible({ timeout: 30_000 });
   const spill = await page.locator("table:visible td").evaluateAll((cells) => cells.filter((cell) => cell.scrollWidth > cell.clientWidth + 1).length);
   expect(spill).toBe(0);
   await shot(page, "asset-register");

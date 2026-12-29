@@ -28,7 +28,7 @@ import { CountTile } from "@/src/modules/payroll/components/count-tile";
 import { todayIsoDate } from "@/src/lib/today";
 import { RegisterCards } from "@/src/modules/assets/components/register-parts";
 import { getRegisterCards } from "@/src/modules/assets/data/get-register-cards";
-import { getRegisterSupplies } from "@/src/modules/assets/data/get-register-supplies";
+import { getSupplyList } from "@/src/modules/assets/data/get-register-supplies";
 import { getStockAccess } from "@/src/modules/inventory/data/inventory-access";
 import { listOpenOrders } from "@/src/modules/inventory/data/get-on-order";
 import { leftOf } from "@/src/modules/inventory/lib/on-order";
@@ -75,7 +75,7 @@ export default async function ResourceOverviewPage() {
     hasStock || equipment ? listOpenOrders(organizationId, { within: stockAccess ? stockAccess.within("inventory.view") : [], equipment }) : [],
   ]);
 
-  const cards = hasAssets && assetAccess ? await getRegisterCards(assetAccess, stockAccess, await getRegisterSupplies(stockAccess)) : [];
+  const cards = hasAssets && assetAccess ? await getRegisterCards(assetAccess, stockAccess, (await getSupplyList(stockAccess)).items) : [];
 
   const reorder = stock?.reorder ?? [];
   // Oldest first, as on Stock requests.
@@ -87,7 +87,7 @@ export default async function ResourceOverviewPage() {
   ];
   const look = assets ? assetsToLookAt(assets.figures, todayIsoDate()) : { rows: [], clear: [] };
   const clear = [
-    ...(stock && reorder.length === 0 ? [{ id: "stock", label: "No stock to reorder", href: "/assets/inventory" }] : []),
+    ...(stock && reorder.length === 0 ? [{ id: "stock", label: "No stock to reorder", href: "/assets?part=supplies" }] : []),
     ...(requests && waiting.length === 0 ? [{ id: "requests", label: "No requests waiting for you", href: "/assets/inventory/requests" }] : []),
     ...look.clear,
   ];
@@ -138,7 +138,7 @@ export default async function ResourceOverviewPage() {
               {reorder.slice(0, LISTED).map((item) => (
                 <li key={item.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
                   <span className="min-w-0 flex-1 basis-48">
-                    <Link href={`/assets/inventory?item=${item.id}`} className="block font-medium break-words text-heading underline-offset-4 hover:underline">
+                    <Link href={`/assets?item=${item.id}`} className="block font-medium break-words text-heading underline-offset-4 hover:underline">
                       {item.name}
                     </Link>
                     <span className="block text-sm text-muted-foreground">{reorderDetail(item)}</span>
@@ -154,7 +154,7 @@ export default async function ResourceOverviewPage() {
               ))}
               {reorder.length > LISTED ? (
                 <li className="px-4 py-3">
-                  <Link href="/assets/inventory?status=attention" className={textLink}>
+                  <Link href="/assets?part=supplies&stock=attention" className={textLink}>
                     See all {reorder.length}
                   </Link>
                 </li>

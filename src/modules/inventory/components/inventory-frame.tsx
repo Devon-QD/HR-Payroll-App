@@ -15,7 +15,7 @@ export type InventoryTabKey = "stock" | "movements" | "requests" | "stocktakes" 
 /** Inventory's own tabs. More arrive with later phases (Overview, Requests, Stocktakes, Replenish). */
 export function inventoryTabs(access: InventoryAccess): { key: InventoryTabKey; label: string; href: string }[] {
   return [
-    { key: "stock" as const, label: "Stock", href: "/assets/inventory" },
+    { key: "stock" as const, label: "Supplies", href: "/assets?part=supplies" },
     { key: "movements" as const, label: "Movements", href: "/assets/inventory/movements" },
     { key: "requests" as const, label: "Requests", href: "/assets/inventory/requests" },
     access.can("inventory.stocktake") || access.can("inventory.stocktake.approve")
@@ -55,7 +55,7 @@ export function InventoryFrame({
       <PageHeader title={title} description={description} icon={icon} actions={actions} />
       {/* One drop-down does this on a phone. */}
       <div className="hidden md:contents">
-        <AssetSectionTabs access={inventoryNavAccess(access)} current="inventory" />
+        <AssetSectionTabs access={inventoryNavAccess(access)} current="register" />
         {tabs.length > 1 ? (
           <WorkspaceEntityTabs
             ariaLabel="Inventory pages"
