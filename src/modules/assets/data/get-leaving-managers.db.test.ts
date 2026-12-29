@@ -1,6 +1,8 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { REGISTER_LEVEL_ACTIONS } from "@/src/modules/assets/lib/asset-registers";
+
+vi.mock("server-only", () => ({}));
 
 const url = process.env.HR_TEST_DATABASE_URL;
 
