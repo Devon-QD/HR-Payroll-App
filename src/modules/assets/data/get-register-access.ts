@@ -43,6 +43,7 @@ export type RegisterAccessCard = {
   code: string;
   name: string;
   assets: number;
+  categories: number;
   /** Kinds of stock it looks after, and the items in them. */
   stockKinds: number;
   stockItems: number;
@@ -209,6 +210,7 @@ export async function getRegisterAccess(access: AssetAccess): Promise<RegisterAc
       code: group.code,
       name: group.name,
       assets: count.get(group.id) ?? 0,
+      categories: [...index.definitionGroups.values()].filter((groupId) => groupId === group.id).length,
       stockKinds: stockOf(group.id).length,
       stockItems: stockOf(group.id).reduce((sum, node) => sum + (itemsIn.get(node.id) ?? 0), 0),
       listed: listedFor(group.id),
