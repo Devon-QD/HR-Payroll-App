@@ -168,7 +168,7 @@ describe.skipIf(!url)("stocktakes (database)", () => {
     const saved = await count(8, 10, "LOST");
     expect(await t.onHand(t.pens.id)).toBe(8);
     const posted = await prisma.inventoryTransaction.findMany({ where: { organizationId: t.organizationId, reference: saved.number }, include: { lines: true } });
-    expect(posted.map((p) => [p.type, p.lines[0].reason])).toEqual([["STOCKTAKE", "LOST"]]);
+    expect(posted.map((p) => [p.type, p.lines[0].reason])).toEqual([["STOCKTAKE", "Lost or missing"]]);
     // A matching count is kept as a count and moves nothing.
     const same = await count(8, 8, null);
     expect(await prisma.inventoryStocktake.findUniqueOrThrow({ where: { id: same.id } })).toMatchObject({ status: "APPROVED", transactionId: null });
