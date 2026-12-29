@@ -202,7 +202,7 @@ export function AssetForm({
       ].filter(Boolean).length
     : 0;
 
-  const inCustody = Boolean(asset?.assignedEmployeeId || asset?.status === "ASSIGNED");
+  const inCustody = Boolean(asset?.isHeld || asset?.assignedEmployeeId || asset?.status === "ASSIGNED");
   const cancelHref = asset ? `/assets/${asset.id}` : "/assets";
   const holder = asset?.assignedEmployee ?? null;
   const holderName = holder ? `${holder.preferredName ?? holder.firstName} ${holder.lastName}`.trim() : null;
@@ -366,23 +366,19 @@ export function AssetForm({
               <select
                 name="status"
                 required
-                defaultValue={inCustody ? "ASSIGNED" : (asset?.status ?? "AVAILABLE")}
-                disabled={inCustody}
-                className={`${selectClass} disabled:opacity-70`}
+                defaultValue={inCustody && asset?.status !== "IN_REPAIR" ? "ASSIGNED" : (asset?.status ?? "AVAILABLE")}
+                className={selectClass}
               >
-                {ASSET_STATUSES.filter((value) => !isAssetDisposalStatus(value)).map((value) => (
+                {ASSET_STATUSES.filter((value) => (inCustody ? value === "ASSIGNED" || value === "IN_REPAIR" : !isAssetDisposalStatus(value))).map((value) => (
                   <option key={value} value={value}>
                     {labelAssetEnum(value)}
                   </option>
                 ))}
               </select>
               {inCustody ? (
-                <>
-                  <input type="hidden" name="status" value="ASSIGNED" />
-                  <span className="text-xs text-muted-foreground">
-                    Stays Assigned while someone holds it. Use Return or move on the asset page to change it.
-                  </span>
-                </>
+                <span className="text-xs text-muted-foreground">
+                  Someone has it now. To take it back or move it, use Return or move on the asset page.
+                </span>
               ) : (
                 <span className="text-xs text-muted-foreground">
                   Retired, lost or stolen: use Dispose on the asset page.

@@ -43,6 +43,8 @@ export type AssetPreview = {
   /** For the panel's Return or move: who holds it now and whether custody can change. */
   custody: {
     assignedEmployeeId: string | null;
+    /** Where it is recorded while a person has it. */
+    keptAt: string | null;
     isAssigned: boolean;
     pairedChildCount: number;
     /** A paired item moves with its parent; a disposed asset no longer moves. */
@@ -126,6 +128,7 @@ export async function getAssetPreview(id: string, now = new Date()): Promise<Ass
     activity: activity.slice(0, 3),
     custody: {
       assignedEmployeeId: asset.assignedEmployeeId,
+      keptAt: asset.assignedEmployeeId ? (asset.location?.name ?? null) : null,
       // Held by someone or placed at an office; a stored location alone (in stock there) is not custody.
       isAssigned: Boolean(open) || Boolean(asset.assignedEmployeeId) || asset.status === "ASSIGNED",
       pairedChildCount: asset.childAssets.length,

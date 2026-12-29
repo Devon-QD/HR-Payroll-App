@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { todayIsoDate } from "@/src/lib/today";
 import { didSteps, type DidStep } from "@/src/lib/who-did-what";
 import { userNames } from "@/src/lib/user-names";
+import { getAssetLocations } from "@/src/modules/assets/data/get-assets";
 import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import { EXCEPTION_LABEL, isOutstanding, staysInOffice, type ExceptionKind, type ExitItemState } from "@/src/modules/assets/lib/exit-assets";
 import { readExitAssets } from "@/src/modules/assets/services/exit-assets";
@@ -34,6 +35,8 @@ export type ExitView = {
   ownCase: boolean;
   items: ExitItemView[];
   canReturn: boolean;
+  /** Where equipment that comes back can go. */
+  places: { id: string; name: string }[];
   canExcept: boolean;
   login: { active: boolean; exists: boolean; endsOn: string | null; followsLastDay: boolean; closedAt: string | null; problem: string | null; overdue: boolean; steps: DidStep[] };
   handover: Handover;
@@ -73,6 +76,7 @@ export async function getExitView(organizationId: string, employeeId: string, vi
       steps: i.state === "EXCEPTION" ? didSteps(names, [{ action: "Allowed", userId: i.exceptionByUserId, at: i.exceptionAt }]) : [],
     })),
     canReturn: access?.can("assign") ?? false,
+    places: access?.can("assign") ? (await getAssetLocations()).map(({ id, name }) => ({ id, name })) : [],
     canExcept: !ownCase && (access?.can("approve_disposal") ?? false),
     login: {
       exists: login != null, active: login?.isActive ?? false, endsOn: iso(row.accessEndsOn), followsLastDay: row.accessFollowsLastDay, closedAt: iso(row.accessClosedAt), problem: row.accessProblem,

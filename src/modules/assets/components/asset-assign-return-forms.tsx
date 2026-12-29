@@ -405,8 +405,13 @@ export function AssetReturnForm({
   onCancel,
   hideChrome = false,
   redirectTo,
+  locations,
+  place = null,
 }: {
   assetId: string;
+  locations: AssetFormOptions["locations"];
+  /** Where it stays recorded when no place is chosen. */
+  place?: string | null;
   /** Where to go after the return (an in-app path); the asset's page when unset. */
   redirectTo?: string | null;
   alwaysOpen?: boolean;
@@ -474,6 +479,17 @@ export function AssetReturnForm({
         <Input type="date" name="returnedAt" required defaultValue={today} />
       </label>
       <label className="grid gap-1.5 text-sm">
+        <span className="font-medium">Where is it going?</span>
+        <select name="toLocationId" defaultValue="" className="h-9 rounded-md border border-input bg-transparent px-3" data-testid="asset-return-place">
+          <option value="">{place ? `Where it was kept: ${place}` : "Not decided yet"}</option>
+          {locations.map((location) => (
+            <option key={location.id} value={location.id}>
+              {location.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="grid gap-1.5 text-sm">
         <span className="font-medium">Condition on return</span>
         <select
           name="conditionAtReturn"
@@ -501,7 +517,7 @@ export function AssetReturnForm({
         </select>
       </label>
       <label className="grid gap-1.5 text-sm">
-        <span className="font-medium">Notes</span>
+        <span className="font-medium">Note on its return</span>
         <Textarea name="notes" rows={2} />
       </label>
       {state.status === "error" ? (

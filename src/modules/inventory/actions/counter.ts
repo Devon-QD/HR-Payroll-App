@@ -109,7 +109,7 @@ export async function takeBackTicket(_state: InventoryFormState, formData: FormD
       if (!may) return { status: "error", message: INVENTORY_DENIED };
       stock = await prepareMovement(formData, "return", { userId: by.userId, organizationId: by.organizationId, within: may.within });
     }
-    const done = await takeBack(by, { assets, at: today(), notes: text(formData, "notes", 1000), stock });
+    const done = await takeBack(by, { assets, at: today(), notes: text(formData, "notes", 1000), toLocationId: text(formData, "equipmentLocationId", 40), stock });
     await refresh(by.organizationId, done.assets);
     const checks = done.assets.filter((a) => a.toCheck).map((a) => a.assetNumber);
     return {

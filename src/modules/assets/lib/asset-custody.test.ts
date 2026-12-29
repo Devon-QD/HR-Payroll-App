@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ConcurrentChangeError } from "@/src/lib/db-concurrency";
 
 import {
+  heldStatus,
   CUSTODY_CHANGED_MESSAGE,
   PAIRED_CHILD_ASSIGN_MESSAGE,
   lockAssetCustody,
@@ -146,5 +147,14 @@ describe("lockAssetCustody", () => {
     expect(losses).toHaveLength(1);
     expect(losses[0]).toMatchObject({ error: CUSTODY_CHANGED_MESSAGE });
     expect(assignedEmployeeId).toBe(wins[0]!.employeeId);
+  });
+});
+
+describe("heldStatus", () => {
+  it("keeps something in repair when other details are saved, and changes only when asked", () => {
+    expect(heldStatus("IN_REPAIR", "")).toBe("IN_REPAIR");
+    expect(heldStatus("ASSIGNED", "AVAILABLE")).toBe("ASSIGNED");
+    expect(heldStatus("IN_REPAIR", "ASSIGNED")).toBe("ASSIGNED");
+    expect(heldStatus("ASSIGNED", "IN_REPAIR")).toBe("IN_REPAIR");
   });
 });

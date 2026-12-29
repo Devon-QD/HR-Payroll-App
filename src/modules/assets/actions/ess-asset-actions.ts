@@ -8,6 +8,9 @@ import { ConcurrentChangeError } from "@/src/lib/db-concurrency";
 import { lockAssetCustody } from "@/src/modules/assets/lib/asset-custody";
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { notifyDamageReported } from "@/src/modules/assets/services/notify-damage-reported";
+import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
+import { employeeDisplayName } from "@/src/modules/assets/lib/employee-label";
 import { getDefaultOrganizationId } from "@/src/modules/assets/data/get-assets";
 import {
   ASSETS_ESS_MUTATION_CAPABILITY,
@@ -59,6 +62,10 @@ async function loadOwnOpenCustody(input: {
       condition: true,
       assignedEmployeeId: true,
       locationId: true,
+      category: true,
+      categoryDefinitionId: true,
+      responsibleDepartmentId: true,
+      assignedEmployee: { select: { firstName: true, lastName: true, preferredName: true } },
     },
   });
 
@@ -316,9 +323,10 @@ export async function reportAssetDamage(
   const previousCondition = asset.condition;
   const previousStatus = asset.status;
   const nextStatus = markInRepair ? ("IN_REPAIR" as const) : asset.status;
+  let reportId: string;
 
   try {
-    await prisma.$transaction(async (tx) => {
+    reportId = await prisma.$transaction(async (tx) => {
       await lockAssetCustody(tx, asset);
 
       const stillOpen = await tx.assetAssignment.findFirst({
@@ -382,6 +390,7 @@ export async function reportAssetDamage(
           ...audit,
         },
       });
+      return report.id;
     });
   } catch (error) {
     if (error instanceof ConcurrentChangeError) {
@@ -396,11 +405,22 @@ export async function reportAssetDamage(
     throw error;
   }
 
+  const told = await notifyDamageReported({
+    organizationId,
+    reportId,
+    reporterUserId: actor.actor.userId,
+    reporterName: asset.assignedEmployee ? employeeDisplayName(asset.assignedEmployee) : "The person who has it",
+    asset,
+    needsRepair: markInRepair,
+    condition: labelAssetEnum(condition),
+    notes: notes!,
+  });
+
   revalidateEssAssetPaths(asset.id, actor.actor.employeeId);
   return {
     status: "success",
-    message: markInRepair
-      ? "Damage reported and marked for repair. IT/HR have been notified via the audit trail."
-      : "Damage reported. IT/HR can review the asset register.",
+    message: `${markInRepair ? "Damage reported and marked for repair." : "Damage reported."} ${
+      told > 0 ? "The people who look after it have been told." : "It is saved, but nobody is set to be told about it. Please tell your asset officer."
+    }`,
   };
 }

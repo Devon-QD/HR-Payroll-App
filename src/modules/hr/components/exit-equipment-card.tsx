@@ -39,10 +39,11 @@ function Item({ item, view }: { item: ExitItemView; view: ExitView }) {
   const [next, setNext] = useState(item.isComputer ? "AWAITING_CHECK" : "AVAILABLE");
   const [kind, setKind] = useState("");
   const [note, setNote] = useState("");
+  const [place, setPlace] = useState("");
   const open = (what: "return" | "except" | "undo") => { change.clear(); setNote(""); setKind(item.state === "MISSING" ? "MISSING" : ""); setAsk(what); };
   const giveBack = async () => {
     const data = new FormData();
-    for (const [key, value] of Object.entries({ assetId: item.assetId, employeeId: view.employeeId, returnedAt: date, conditionAtReturn: condition, nextStatus: next, notes: note, checked: "yes" })) data.set(key, value);
+    for (const [key, value] of Object.entries({ assetId: item.assetId, employeeId: view.employeeId, returnedAt: date, conditionAtReturn: condition, nextStatus: next, notes: note, toLocationId: place, checked: "yes" })) data.set(key, value);
     const result = await returnEmployeeAsset({ status: "idle", message: "" }, data);
     return { ok: result.status === "success", message: result.message };
   };
@@ -96,6 +97,12 @@ function Item({ item, view }: { item: ExitItemView; view: ExitView }) {
                 <option value="AVAILABLE">{item.isComputer ? "Checked and data removed: ready to issue" : "Ready to issue"}</option>
                 <option value="IN_REPAIR">Needs repair</option>
                 <option value="RETIRED">Retire it</option>
+              </select>
+            </div>
+            <div><FieldLabel htmlFor={`${id}-place`}>Where is it going?</FieldLabel>
+              <select id={`${id}-place`} className={SELECT} value={place} onChange={(e) => setPlace(e.target.value)}>
+                <option value="">Where it was kept before</option>
+                {view.places.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
             </div>
             <div><FieldLabel htmlFor={`${id}-note`}>Notes, such as missing accessories</FieldLabel><Textarea id={`${id}-note`} className="mt-1.5" rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} /></div>

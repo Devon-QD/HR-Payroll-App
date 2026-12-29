@@ -34,12 +34,15 @@ export function AssetPreviewCustodyActions({
   isAssigned,
   pairedChildCount,
   returnTo,
+  place,
 }: {
   assetId: string;
   options: AssetFormOptions;
   assignedEmployeeId: string | null;
   isAssigned: boolean;
   pairedChildCount: number;
+  /** Where it is recorded when a person has it. */
+  place: string | null;
   /** The register URL (filters, page and this asset) to land on afterwards. */
   returnTo: string;
 }) {
@@ -102,10 +105,12 @@ export function AssetPreviewCustodyActions({
           <DialogContent className="max-w-lg">
             <DialogHeader>
               <DialogTitle>Return asset</DialogTitle>
-              <DialogDescription>Record when this asset came back into stock and its condition.</DialogDescription>
+              <DialogDescription>Say when it came back, where it is going and how it is.</DialogDescription>
             </DialogHeader>
             <AssetReturnForm
               assetId={assetId}
+              locations={options.locations}
+              place={place}
               redirectTo={returnTo}
               alwaysOpen
               hideChrome

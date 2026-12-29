@@ -23,7 +23,10 @@ export type ExecuteAssetReturnInput = {
   returnedAt: Date;
   conditionAtReturn?: ReturnType<typeof parseAssetCondition>;
   nextStatus: AssetReturnNextStatus;
+  /** Kept beside what was said when it was given out. */
   notes: string | null;
+  /** Where it goes now. Left out: a person's item stays recorded where it was; an office item has no place until one is chosen. */
+  toLocationId?: string | null;
   audit: Awaited<ReturnType<typeof getAuditRequestMetadata>>;
   /** When set, asset must currently be assigned to this employee. */
   expectedEmployeeId?: string | null;
@@ -60,6 +63,7 @@ export async function executeAssetReturn(
     expectedEmployeeId,
     access,
   } = input;
+  const toLocationId = input.toLocationId || null;
 
   const asset = await db.asset.findFirst({
     where: scopedAssetWhere(access, "assign", assetId, organizationId),
@@ -83,13 +87,6 @@ export async function executeAssetReturn(
     };
   }
 
-  const isAssigned =
-    Boolean(asset.assignedEmployeeId) || asset.status === "ASSIGNED";
-
-  if (!isAssigned) {
-    return { ok: false, message: "This asset is not currently assigned." };
-  }
-
   const openAssignment = await db.assetAssignment.findFirst({
     where: {
       assetId,
@@ -107,7 +104,7 @@ export async function executeAssetReturn(
   if (!openAssignment) {
     return {
       ok: false,
-      message: "No open assignment was found to return.",
+      message: "Nobody has this asset, so there is nothing to take back. Refresh the page.",
     };
   }
 
@@ -126,6 +123,22 @@ export async function executeAssetReturn(
       ok: false,
       message: "The return date cannot be before the assignment date.",
     };
+  }
+
+  if (toLocationId) {
+    const place = await db.location.findFirst({ where: { id: toLocationId, organizationId, status: "ACTIVE" }, select: { id: true } });
+    if (!place) {
+      return { ok: false, message: "We couldn't find the place you chose. It may have been removed. Refresh the page and choose again." };
+    }
+    // Putting it somewhere moves it: the same rule as giving it to an office.
+    const paired = asset.parentAssetId ? [] : await listChildAssets(db, assetId, organizationId);
+    const moved = await db.asset.findMany({
+      where: { id: { in: [asset.id, ...paired.map((child) => child.id)] } },
+      select: { category: true, locationId: true, categoryDefinitionId: true, responsibleDepartmentId: true },
+    });
+    if (moved.some((row) => !access.canMove("assign", row, { ...row, locationId: toLocationId }))) {
+      return { ok: false, message: "Your asset access does not cover that place. Choose another one." };
+    }
   }
 
   const previousEmployeeId = asset.assignedEmployeeId;
@@ -191,9 +204,10 @@ export async function executeAssetReturn(
           data: {
             returnedAt,
             conditionAtReturn,
-            notes:
+            returnedByUserId: actorUserId,
+            returnNotes:
               target.id === assetId
-                ? (notes ?? undefined)
+                ? notes
                 : notes
                   ? `${notes} (returned with parent ${asset.assetNumber})`
                   : `Returned with parent ${asset.assetNumber}`,
@@ -204,10 +218,11 @@ export async function executeAssetReturn(
           where: { id: target.id },
           data: {
             assignedEmployeeId: null,
-            ...(targetWasOffice ||
-            (target.id === assetId && wasOfficeAssignment)
-              ? { locationId: null }
-              : {}),
+            ...(toLocationId
+              ? { locationId: toLocationId }
+              : targetWasOffice || (target.id === assetId && wasOfficeAssignment)
+                ? { locationId: null }
+                : {}),
             status: nextStatus,
             condition: conditionAtReturn ?? target.condition,
           },
@@ -231,6 +246,7 @@ export async function executeAssetReturn(
             nextStatus,
             returnedAt: toDateOnlyIso(returnedAt),
             childAssetIds: children.map((child) => child.id),
+            ...(toLocationId ? { locationId: toLocationId } : {}),
           },
           ...audit,
         },

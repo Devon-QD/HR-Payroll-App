@@ -194,6 +194,7 @@ export function AssetPreviewPanel({
             isAssigned={asset.custody.isAssigned}
             pairedChildCount={asset.custody.pairedChildCount}
             returnTo={returnTo}
+            place={asset.custody.keptAt}
           />
         ) : null}
         <Button size="sm" variant="outline" className="flex-1" nativeButton={false} render={<Link href={detail} />}>

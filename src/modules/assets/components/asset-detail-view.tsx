@@ -260,9 +260,10 @@ export function AssetDetailView({
     labelAssetEnum(asset.assetType);
   const categoryName = categoryDisplay?.categoryName ?? labelAssetEnum(asset.category);
 
+  // Kept somewhere is not the same as given to someone: only the latter can come back.
   const isAssigned =
     Boolean(asset.assignedEmployeeId) ||
-    Boolean(asset.locationId) ||
+    asset.assignments.some((row) => !row.returnedAt) ||
     asset.status === "ASSIGNED";
   const isPairedChild = Boolean(asset.parentAssetId);
 
@@ -1016,9 +1017,9 @@ export function AssetDetailView({
             <DialogContent className="max-w-lg">
               <DialogHeader>
                 <DialogTitle>Return asset</DialogTitle>
-                <DialogDescription>Record when this asset came back into stock and its condition.</DialogDescription>
+                <DialogDescription>Say when it came back, where it is going and how it is.</DialogDescription>
               </DialogHeader>
-              <AssetReturnForm assetId={asset.id} alwaysOpen hideChrome onCancel={() => setReturnOpen(false)} />
+              <AssetReturnForm assetId={asset.id} locations={options.locations} place={asset.assignedEmployeeId ? (asset.location?.name ?? null) : null} alwaysOpen hideChrome onCancel={() => setReturnOpen(false)} />
             </DialogContent>
           </Dialog>
         </>

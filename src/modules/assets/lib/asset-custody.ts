@@ -59,3 +59,12 @@ export function pairedChildAssignRefusal(
   }
   return null;
 }
+
+/**
+ * The status of something a person or office has: with them, or in repair.
+ * `asked` is what the edit form sent; anything else keeps how it stands.
+ */
+export function heldStatus(current: string, asked: string): "ASSIGNED" | "IN_REPAIR" {
+  if (asked === "ASSIGNED" || asked === "IN_REPAIR") return asked;
+  return current === "IN_REPAIR" ? "IN_REPAIR" : "ASSIGNED";
+}

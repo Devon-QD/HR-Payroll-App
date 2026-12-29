@@ -958,6 +958,7 @@ model User {
   createdPayrollRecurringItems       EmployeePayrollRecurringItem[] @relation("PayrollRecurringItemCreator")
   assignedAssetAssignments           AssetAssignment[] @relation("AssetAssignmentAssignedBy")
   acknowledgedAssetAssignments       AssetAssignment[] @relation("AssetAssignmentReceiptAcknowledger")
+  returnedAssetAssignments           AssetAssignment[] @relation("AssetAssignmentReturnedBy")
   uploadedAssetDocuments             AssetDocument[] @relation("AssetDocumentUploader")
   reportedAssetEssReports            AssetEssReport[] @relation("AssetEssReportReporter")
   createdAssetVerificationCampaigns  AssetVerificationCampaign[] @relation("AssetVerificationCampaignCreator")
@@ -7181,8 +7182,13 @@ model AssetAssignment {
   returnedAt       DateTime?
   conditionAtIssue AssetCondition?
   conditionAtReturn AssetCondition?
+  /// Said when it was given out. On hand-overs closed before v0.300.0 a note made on return may have replaced it.
   notes            String?
   assignedByUserId String?
+  /// Said when it came back.
+  returnNotes      String?
+  /// Who took it back, or closed the hand-over. Empty before v0.300.0.
+  returnedByUserId String?
   /// ESS: employee confirmed physical receipt of this open custody row.
   receiptAcknowledgedAt        DateTime?
   receiptAcknowledgedByUserId  String?
@@ -7201,6 +7207,7 @@ model AssetAssignment {
   employee     Employee?    @relation(fields: [employeeId], references: [id], onDelete: Restrict)
   location     Location?    @relation(fields: [locationId], references: [id], onDelete: Restrict)
   assignedBy   User?        @relation("AssetAssignmentAssignedBy", fields: [assignedByUserId], references: [id], onDelete: SetNull)
+  returnedBy   User?        @relation("AssetAssignmentReturnedBy", fields: [returnedByUserId], references: [id], onDelete: SetNull)
   receiptAcknowledgedBy User? @relation("AssetAssignmentReceiptAcknowledger", fields: [receiptAcknowledgedByUserId], references: [id], onDelete: SetNull)
   handout      AssetHandout? @relation(fields: [handoutId], references: [id], onDelete: SetNull)
   essReports   AssetEssReport[]
@@ -7210,6 +7217,7 @@ model AssetAssignment {
   @@index([locationId, returnedAt])
   @@index([assetId, assignedAt])
   @@index([assignedByUserId])
+  @@index([returnedByUserId])
   @@index([receiptAcknowledgedByUserId])
   @@index([organizationId, expectedReturnAt, returnedAt])
   @@index([organizationId, receiptAcknowledgedAt, returnedAt])

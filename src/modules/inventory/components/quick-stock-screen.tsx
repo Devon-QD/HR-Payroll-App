@@ -125,6 +125,8 @@ export function QuickStockScreen({
   const defaultPlace = options.locations.find((l) => l.isDefault)?.id ?? options.locations[0]?.id ?? "";
   const [from, setFrom] = useState(defaultPlace);
   const [into, setInto] = useState(defaultPlace);
+  /** Where equipment goes when it comes back; empty leaves it recorded where it was. */
+  const [putAt, setPutAt] = useState("");
   const [machineId, setMachineId] = useState<string | null>(null);
   const [personId, setPersonId] = useState<string | null>(null);
   const [departmentId, setDepartmentId] = useState<string | null>(null);
@@ -399,6 +401,7 @@ export function QuickStockScreen({
       form.set("toLocationId", into);
     }
     if (returning) form.set("reason", whyBack);
+    if (returning && putAt) form.set("equipmentLocationId", putAt);
     if (recipient) {
       form.set("recipientType", recipient.recipientType);
       if (recipient.recipientId) form.set("recipientId", recipient.recipientId);
@@ -423,6 +426,7 @@ export function QuickStockScreen({
       setLines(() => []);
       setPiecesBy((all) => ({ ...all, [mode]: [] }));
       setDueBack("");
+      setPutAt("");
       setRequestId(null);
       setKitAsks([]);
       setMachineId(null);
@@ -832,6 +836,21 @@ export function QuickStockScreen({
                   </li>
                 );
               })}
+              {returning ? (
+                <li className="grid gap-1.5 py-2.5 text-sm">
+                  <label htmlFor="quick-put-at" className="text-muted-foreground">
+                    {pieces.length === 1 ? "Where is it going?" : "Where are they going?"}
+                  </label>
+                  <select id="quick-put-at" value={putAt} onChange={(e) => setPutAt(e.target.value)} className={cn(selectClass, "h-9 text-sm")}>
+                    <option value="">Where it was kept before</option>
+                    {options.places.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                </li>
+              ) : null}
               {issuing ? (
                 <li className="flex items-center justify-between gap-2 py-2.5 text-sm">
                   <label htmlFor="quick-due" className="text-muted-foreground">

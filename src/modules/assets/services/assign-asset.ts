@@ -199,7 +199,7 @@ export async function assignAssetCustody(input: AssignAssetInput, outer?: Tx): P
         if (open) {
           if (previousReturnedAt < open.assignedAt) throw new Error("PREVIOUS_RETURN_BEFORE_ASSIGN");
           if (assignedAt < previousReturnedAt) throw new Error("ASSIGN_BEFORE_PREVIOUS_RETURN");
-          await tx.assetAssignment.update({ where: { id: open.id }, data: { returnedAt: previousReturnedAt } });
+          await tx.assetAssignment.update({ where: { id: open.id }, data: { returnedAt: previousReturnedAt, returnedByUserId: input.actorUserId } });
         }
 
         await tx.assetAssignment.create({

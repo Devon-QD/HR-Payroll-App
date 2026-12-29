@@ -47,6 +47,7 @@ import { getDefaultOrganizationId, getAssetAssignEmployees } from "@/src/modules
 import type { AssetEmployeeOption } from "@/src/modules/assets/data/get-assets";
 import {
   CUSTODY_CHANGED_MESSAGE,
+  heldStatus,
   lockAssetCustody,
 } from "@/src/modules/assets/lib/asset-custody";
 import {
@@ -602,6 +603,7 @@ export async function updateAsset(
       ownershipClassificationId: true,
       manufacturer: true,
       modelName: true,
+      _count: { select: { assignments: { where: { returnedAt: null } } } },
     },
   });
 
@@ -652,11 +654,12 @@ export async function updateAsset(
   // Without edit_financial the cost field is hidden; keep the stored value.
   const keepCost = !actor.access.canOn("edit_financial", existing);
 
-  // Keep custody status in sync: employee or office assignment stays ASSIGNED.
+  // While someone has it, it is either with them or in repair. Saving other
+  // details never takes it out of repair; only choosing so does.
   const isInCustody =
-    Boolean(existing.assignedEmployeeId) || existing.status === "ASSIGNED";
+    Boolean(existing.assignedEmployeeId) || existing.status === "ASSIGNED" || existing._count.assignments > 0;
   const nextStatus: typeof validation.values.status = isInCustody
-    ? "ASSIGNED"
+    ? heldStatus(existing.status, textValue(formData, "status"))
     : validation.values.status === "ASSIGNED"
       ? "AVAILABLE"
       : validation.values.status;
@@ -848,6 +851,7 @@ function parseAssetReturnForm(formData: FormData):
       conditionAtReturn: ReturnType<typeof parseAssetCondition> | undefined;
       nextStatus: AssetReturnNextStatus;
       returnedAt: Date;
+      toLocationId: string | null;
     }
   | { ok: false; message: string } {
   const assetId = textValue(formData, "assetId");
@@ -883,6 +887,7 @@ function parseAssetReturnForm(formData: FormData):
       undefined,
     nextStatus: nextStatusRaw,
     returnedAt: returnedAtResult.value,
+    toLocationId: nullableText(formData, "toLocationId"),
   };
 }
 
@@ -918,6 +923,7 @@ export async function returnAsset(
     conditionAtReturn: parsed.conditionAtReturn,
     nextStatus: parsed.nextStatus,
     notes: parsed.notes,
+    toLocationId: parsed.toLocationId,
     audit: await getAuditRequestMetadata(formData),
     access: actor.access,
   });
@@ -986,6 +992,7 @@ export async function returnEmployeeAsset(
     conditionAtReturn: parsed.conditionAtReturn,
     nextStatus: unchecked ? "AWAITING_CHECK" : parsed.nextStatus,
     notes: parsed.notes,
+    toLocationId: parsed.toLocationId,
     audit: await getAuditRequestMetadata(formData),
     access: actor.access,
     expectedEmployeeId: employeeId,
@@ -1150,6 +1157,9 @@ export async function updateAssetAssignment(
           assignedAt,
           expectedReturnAt,
           returnedAt,
+          // Correcting the date of a hand-over that was already closed does not change who took it back.
+          ...(wasOpen && !willBeOpen ? { returnedByUserId: actor.actor.userId } : {}),
+          ...(!wasOpen && willBeOpen ? { returnedByUserId: null } : {}),
         },
       });
 
@@ -1356,7 +1366,8 @@ export async function disposeAsset(
             data: {
               returnedAt: returnAt,
               conditionAtReturn: target.condition,
-              notes: `Closed on disposal: ${why}`,
+              returnedByUserId: actor.actor.userId,
+              returnNotes: `Closed on disposal: ${why}`,
             },
           });
         }

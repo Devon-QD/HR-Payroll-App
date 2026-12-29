@@ -57,10 +57,24 @@ test("Return or move: move to someone else, then return to stock, staying on the
   await panel.getByTestId("asset-preview-return-or-move").click();
   await page.getByRole("menuitem", { name: "Return to stock" }).click();
   await expect(page.getByRole("dialog").getByRole("heading", { name: "Return asset" })).toBeVisible();
+  // Where it goes and what was said about it are kept (v0.300.0).
+  const place = page.getByRole("dialog").getByTestId("asset-return-place");
+  const placeOption = place.locator("option").nth(1);
+  const placeName = (await placeOption.textContent())!.trim();
+  await place.selectOption((await placeOption.getAttribute("value"))!);
+  const said = `E2E back ${Date.now().toString(36)}`;
+  await page.getByRole("dialog").getByLabel("Note on its return").fill(said);
   await page.getByRole("dialog").getByRole("button", { name: "Mark returned" }).click();
 
   await expect(page).toHaveURL(new RegExp(`/assets\\?(.*&)?asset=${assetId}`), { timeout: 20_000 });
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(custody).toContainText("In stock");
   await expect(panel.getByRole("button", { name: "Assign" })).toBeVisible();
+
+  await page.goto(`/assets/${assetId}`);
+  await page.getByRole("button", { name: /^History \(/ }).click();
+  const timeline = page.getByTestId("asset-timeline");
+  await expect(timeline).toContainText(`Taken back · ${said}`);
+  await expect(timeline.getByText(/Back · .* by /).first()).toBeVisible();
+  await expect(page.getByText(placeName.split(" › ").pop()!).first()).toBeVisible();
 });

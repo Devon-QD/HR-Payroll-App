@@ -166,7 +166,7 @@ export function EssAssetActionsPanel({
                 required
                 minLength={8}
                 rows={4}
-                placeholder="Describe the damage, when you noticed it, and anything IT should know."
+                placeholder="Describe the damage, when you noticed it, and anything they should know."
               />
               {damageState.fieldErrors?.notes ? (
                 <p className="text-xs text-destructive">
@@ -182,10 +182,9 @@ export function EssAssetActionsPanel({
                 className="mt-1 size-4 rounded border border-input"
               />
               <span>
-                Mark as in repair
+                It needs repair
                 <span className="mt-0.5 block text-xs text-muted-foreground">
-                  Keeps the asset assigned to you and sets status to In repair
-                  for IT.
+                  It stays in your name. The people who look after it are told.
                 </span>
               </span>
             </label>

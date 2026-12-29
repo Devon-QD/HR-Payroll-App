@@ -696,7 +696,7 @@ export async function reconcileVerificationLine(
       if (open) {
         await tx.assetAssignment.update({
           where: { id: open.id },
-          data: { returnedAt: reconciledAt },
+          data: { returnedAt: reconciledAt, returnedByUserId: actor.actor.userId, returnNotes: `Missing in the check “${line.campaign.name}”` },
         });
       }
       await tx.asset.update({

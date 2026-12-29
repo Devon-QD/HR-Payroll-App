@@ -165,7 +165,7 @@ export async function undoHandout(by: HandoutActor, handoutId: string): Promise<
       const was = before.get(row.assetId);
       await tx.assetAssignment.update({
         where: { id: row.id },
-        data: { returnedAt: now > row.assignedAt ? now : row.assignedAt, notes: [row.notes, "Undone at the counter"].filter(Boolean).join(" · ") },
+        data: { returnedAt: now > row.assignedAt ? now : row.assignedAt, returnNotes: "Undone at the counter", returnedByUserId: by.userId },
       });
       await tx.asset.update({
         where: { id: row.assetId },
@@ -214,7 +214,7 @@ async function reopenRequest(tx: Tx, requestId: string, lines: { itemId: string;
 export const TAKE_BACK_STATUSES = ["AVAILABLE", "AWAITING_CHECK", "IN_REPAIR"] as const;
 export type TakeBackStatus = (typeof TAKE_BACK_STATUSES)[number];
 
-export type TakeBackInput = { assets: readonly { id: string; status: TakeBackStatus }[]; at: Date; notes: string | null; stock: StockWrite | null };
+export type TakeBackInput = { assets: readonly { id: string; status: TakeBackStatus }[]; at: Date; notes: string | null; /** Where the equipment goes; left out, it stays recorded where it was. */ toLocationId?: string | null; stock: StockWrite | null };
 export type TakeBackResult = { assets: { id: string; assetNumber: string; employeeId: string | null; toCheck: boolean }[]; movement: PostStockResult | null };
 
 /** Equipment and unused supplies back over the counter, together or not at all. */
@@ -227,7 +227,7 @@ export async function takeBack(by: HandoutActor, input: TakeBackInput): Promise<
     for (const row of [...input.assets].sort((a, b) => a.id.localeCompare(b.id))) {
       const toCheck = row.status === "AVAILABLE" && (await leaverEquipmentNeedsCheck(by.organizationId, row.id, tx));
       const back = await executeAssetReturn(
-        { organizationId: by.organizationId, access: by.assets!, actorUserId: by.userId, assetId: row.id, returnedAt: input.at, nextStatus: toCheck ? "AWAITING_CHECK" : row.status, notes: input.notes, audit: by.audit },
+        { organizationId: by.organizationId, access: by.assets!, actorUserId: by.userId, assetId: row.id, returnedAt: input.at, nextStatus: toCheck ? "AWAITING_CHECK" : row.status, notes: input.notes, toLocationId: input.toLocationId, audit: by.audit },
         tx,
       );
       if (!back.ok) {

@@ -160,6 +160,7 @@ export function AssetMovementHistory({
                     {assignment.conditionAtIssue
                       ? ` · ${labelAssetEnum(assignment.conditionAtIssue)}`
                       : ""}
+                    {assignment.assignedBy ? ` · by ${assignment.assignedBy}` : ""}
                   </div>
                   <div>
                     <span className="font-medium text-foreground">Back · </span>
@@ -168,7 +169,7 @@ export function AssetMovementHistory({
                           assignment.conditionAtReturn
                             ? ` · ${labelAssetEnum(assignment.conditionAtReturn)}`
                             : ""
-                        }`
+                        }${assignment.returnedBy ? ` · by ${assignment.returnedBy}` : ""}`
                       : assignment.location
                         ? "Still at location"
                         : "Still with employee"}
@@ -217,7 +218,15 @@ export function AssetMovementHistory({
                 </dl>
                 {assignment.notes ? (
                   <p className="mt-2 text-xs text-muted-foreground">
+                    {/* Closed before both notes were kept: it may be either one, so it is not labelled. */}
+                    {isCurrent || assignment.returnedBy || assignment.returnNotes ? <span className="font-medium text-foreground">Given out · </span> : null}
                     {assignment.notes}
+                  </p>
+                ) : null}
+                {assignment.returnNotes ? (
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    <span className="font-medium text-foreground">Taken back · </span>
+                    {assignment.returnNotes}
                   </p>
                 ) : null}
                 {canManage ? (

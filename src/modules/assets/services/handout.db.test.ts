@@ -102,6 +102,25 @@ describe.skipIf(!url)("the counter (database)", () => {
     expect((await prisma.asset.findUniqueOrThrow({ where: { id: kept.id } })).setAsideForEmployeeId).toBe(t.employee.id);
   });
 
+  it("keeps both notes, both names and the chosen place when it comes back", async () => {
+    const t = await ready();
+    const [laptop, office] = [await t.asset(1), await prisma.location.create({ data: { organizationId: t.organizationId, code: `O-${randomUUID().slice(0, 6)}`, name: "ICT office", locationType: "OFFICE" } })];
+    const mouse = await t.asset(2, { parentAssetId: laptop.id });
+    await t.give({ assetIds: [laptop.id], notes: "With charger" });
+    // Reported for repair while they have it: it can still come back.
+    await prisma.asset.update({ where: { id: laptop.id }, data: { status: "IN_REPAIR" } });
+    const back = (toLocationId: string | null) => counter.takeBack(t.by, { assets: [{ id: laptop.id, status: "AVAILABLE" }], at: new Date(), notes: "Charger missing", toLocationId, stock: null });
+    await expect(back("nowhere")).rejects.toThrow("couldn't find the place");
+    expect(await prisma.assetAssignment.count({ where: { assetId: laptop.id, returnedAt: null } })).toBe(1);
+
+    await back(office.id);
+    expect(await prisma.assetAssignment.findFirstOrThrow({ where: { assetId: laptop.id } })).toMatchObject({ notes: "With charger", returnNotes: "Charger missing", assignedByUserId: t.user.id, returnedByUserId: t.user.id });
+    expect(await prisma.asset.findMany({ where: { id: { in: [laptop.id, mouse.id] } }, select: { locationId: true, status: true } })).toEqual([{ locationId: office.id, status: "AVAILABLE" }, { locationId: office.id, status: "AVAILABLE" }]);
+    const moves = await prisma.assetPlaceChange.findMany({ where: { assetId: laptop.id, toLocationId: office.id } });
+    expect(moves).toMatchObject([{ source: "CUSTODY" }]);
+    await expect(back(null)).rejects.toThrow("nothing to take back");
+  });
+
   it("gives out a staff request, reopens it on undo, and gives it out again", async () => {
     const t = await ready();
     const asked = await rq.createRequest({ organizationId: t.organizationId, userId: t.asker.id }, { employeeId: t.employee.id, lines: [{ itemId: t.mouse.id, quantity: 2000 }] });

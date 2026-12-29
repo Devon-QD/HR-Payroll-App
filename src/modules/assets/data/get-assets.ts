@@ -644,6 +644,8 @@ export type AssetDetail = {
   } | null;
   parentAsset: AssetKitMember | null;
   childAssets: AssetKitMember[];
+  /** Edit form only: a person or an office has it now. */
+  isHeld?: boolean;
   assignments: Array<{
     id: string;
     assignmentType: string;
@@ -657,6 +659,11 @@ export type AssetDetail = {
     conditionAtIssue: string | null;
     conditionAtReturn: string | null;
     notes: string | null;
+    /** Said when it came back. `notes` is what was said when it went out. */
+    returnNotes: string | null;
+    assignedBy: string | null;
+    /** Null on hand-overs closed before this was kept. */
+    returnedBy: string | null;
     /** ESS receipt acknowledgement (ISO), when the assignee confirmed receipt. */
     receiptAcknowledgedAt: string | null;
     employee: {
@@ -693,6 +700,8 @@ export function attributeRecord(value: unknown): Record<string, unknown> | null 
     ? (value as Record<string, unknown>)
     : null;
 }
+
+const signedInName = (user: { firstName: string; lastName: string } | null) => (user ? `${user.firstName} ${user.lastName}`.trim() || null : null);
 
 function mapAssetDetail(asset: {
   id: string;
@@ -750,6 +759,9 @@ function mapAssetDetail(asset: {
     conditionAtIssue: AssetDetail["assignments"][number]["conditionAtIssue"];
     conditionAtReturn: AssetDetail["assignments"][number]["conditionAtReturn"];
     notes: string | null;
+    returnNotes: string | null;
+    assignedBy: { firstName: string; lastName: string } | null;
+    returnedBy: { firstName: string; lastName: string } | null;
     receiptAcknowledgedAt?: Date | null;
     employee: AssetDetail["assignments"][number]["employee"];
     location: AssetDetail["assignments"][number]["location"];
@@ -813,6 +825,9 @@ function mapAssetDetail(asset: {
       conditionAtIssue: assignment.conditionAtIssue,
       conditionAtReturn: assignment.conditionAtReturn,
       notes: assignment.notes,
+      returnNotes: assignment.returnNotes,
+      assignedBy: signedInName(assignment.assignedBy),
+      returnedBy: signedInName(assignment.returnedBy),
       receiptAcknowledgedAt:
         assignment.receiptAcknowledgedAt?.toISOString() ?? null,
       employee: assignment.employee,
@@ -860,6 +875,9 @@ const assetDetailInclude = {
       conditionAtIssue: true,
       conditionAtReturn: true,
       notes: true,
+      returnNotes: true,
+      assignedBy: { select: { firstName: true, lastName: true } },
+      returnedBy: { select: { firstName: true, lastName: true } },
       receiptAcknowledgedAt: true,
       employee: {
         select: {
@@ -1054,6 +1072,7 @@ export const getAssetForEdit = cache(async function getAssetForEdit(
       location: {
         select: { id: true, code: true, name: true },
       },
+      _count: { select: { assignments: { where: { returnedAt: null } } } },
     },
   });
 
@@ -1062,6 +1081,7 @@ export const getAssetForEdit = cache(async function getAssetForEdit(
   }
 
   return {
+    isHeld: asset._count.assignments > 0,
     id: asset.id,
     assetNumber: asset.assetNumber,
     assetTag: asset.assetTag,
