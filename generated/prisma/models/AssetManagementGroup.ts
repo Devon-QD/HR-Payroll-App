@@ -30,16 +30,10 @@ export type AggregateAssetManagementGroup = {
 
 export type AssetManagementGroupAvgAggregateOutputType = {
   sortOrder: number | null
-  countSelfServeMonths: number | null
-  countSuppliesMonths: number | null
-  checkEquipmentMonths: number | null
 }
 
 export type AssetManagementGroupSumAggregateOutputType = {
   sortOrder: number | null
-  countSelfServeMonths: number | null
-  countSuppliesMonths: number | null
-  checkEquipmentMonths: number | null
 }
 
 export type AssetManagementGroupMinAggregateOutputType = {
@@ -50,9 +44,6 @@ export type AssetManagementGroupMinAggregateOutputType = {
   description: string | null
   isActive: boolean | null
   sortOrder: number | null
-  countSelfServeMonths: number | null
-  countSuppliesMonths: number | null
-  checkEquipmentMonths: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -65,9 +56,6 @@ export type AssetManagementGroupMaxAggregateOutputType = {
   description: string | null
   isActive: boolean | null
   sortOrder: number | null
-  countSelfServeMonths: number | null
-  countSuppliesMonths: number | null
-  checkEquipmentMonths: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -80,9 +68,6 @@ export type AssetManagementGroupCountAggregateOutputType = {
   description: number
   isActive: number
   sortOrder: number
-  countSelfServeMonths: number
-  countSuppliesMonths: number
-  checkEquipmentMonths: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -91,16 +76,10 @@ export type AssetManagementGroupCountAggregateOutputType = {
 
 export type AssetManagementGroupAvgAggregateInputType = {
   sortOrder?: true
-  countSelfServeMonths?: true
-  countSuppliesMonths?: true
-  checkEquipmentMonths?: true
 }
 
 export type AssetManagementGroupSumAggregateInputType = {
   sortOrder?: true
-  countSelfServeMonths?: true
-  countSuppliesMonths?: true
-  checkEquipmentMonths?: true
 }
 
 export type AssetManagementGroupMinAggregateInputType = {
@@ -111,9 +90,6 @@ export type AssetManagementGroupMinAggregateInputType = {
   description?: true
   isActive?: true
   sortOrder?: true
-  countSelfServeMonths?: true
-  countSuppliesMonths?: true
-  checkEquipmentMonths?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -126,9 +102,6 @@ export type AssetManagementGroupMaxAggregateInputType = {
   description?: true
   isActive?: true
   sortOrder?: true
-  countSelfServeMonths?: true
-  countSuppliesMonths?: true
-  checkEquipmentMonths?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -141,9 +114,6 @@ export type AssetManagementGroupCountAggregateInputType = {
   description?: true
   isActive?: true
   sortOrder?: true
-  countSelfServeMonths?: true
-  countSuppliesMonths?: true
-  checkEquipmentMonths?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -243,9 +213,6 @@ export type AssetManagementGroupGroupByOutputType = {
   description: string | null
   isActive: boolean
   sortOrder: number
-  countSelfServeMonths: number | null
-  countSuppliesMonths: number | null
-  checkEquipmentMonths: number | null
   createdAt: Date
   updatedAt: Date
   _count: AssetManagementGroupCountAggregateOutputType | null
@@ -281,9 +248,6 @@ export type AssetManagementGroupWhereInput = {
   description?: Prisma.StringNullableFilter<"AssetManagementGroup"> | string | null
   isActive?: Prisma.BoolFilter<"AssetManagementGroup"> | boolean
   sortOrder?: Prisma.IntFilter<"AssetManagementGroup"> | number
-  countSelfServeMonths?: Prisma.IntNullableFilter<"AssetManagementGroup"> | number | null
-  countSuppliesMonths?: Prisma.IntNullableFilter<"AssetManagementGroup"> | number | null
-  checkEquipmentMonths?: Prisma.IntNullableFilter<"AssetManagementGroup"> | number | null
   createdAt?: Prisma.DateTimeFilter<"AssetManagementGroup"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AssetManagementGroup"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
@@ -301,9 +265,6 @@ export type AssetManagementGroupOrderByWithRelationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
-  countSelfServeMonths?: Prisma.SortOrderInput | Prisma.SortOrder
-  countSuppliesMonths?: Prisma.SortOrderInput | Prisma.SortOrder
-  checkEquipmentMonths?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
@@ -325,9 +286,6 @@ export type AssetManagementGroupWhereUniqueInput = Prisma.AtLeast<{
   description?: Prisma.StringNullableFilter<"AssetManagementGroup"> | string | null
   isActive?: Prisma.BoolFilter<"AssetManagementGroup"> | boolean
   sortOrder?: Prisma.IntFilter<"AssetManagementGroup"> | number
-  countSelfServeMonths?: Prisma.IntNullableFilter<"AssetManagementGroup"> | number | null
-  countSuppliesMonths?: Prisma.IntNullableFilter<"AssetManagementGroup"> | number | null
-  checkEquipmentMonths?: Prisma.IntNullableFilter<"AssetManagementGroup"> | number | null
   createdAt?: Prisma.DateTimeFilter<"AssetManagementGroup"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AssetManagementGroup"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
@@ -345,9 +303,6 @@ export type AssetManagementGroupOrderByWithAggregationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
-  countSelfServeMonths?: Prisma.SortOrderInput | Prisma.SortOrder
-  countSuppliesMonths?: Prisma.SortOrderInput | Prisma.SortOrder
-  checkEquipmentMonths?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.AssetManagementGroupCountOrderByAggregateInput
@@ -368,9 +323,6 @@ export type AssetManagementGroupScalarWhereWithAggregatesInput = {
   description?: Prisma.StringNullableWithAggregatesFilter<"AssetManagementGroup"> | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"AssetManagementGroup"> | boolean
   sortOrder?: Prisma.IntWithAggregatesFilter<"AssetManagementGroup"> | number
-  countSelfServeMonths?: Prisma.IntNullableWithAggregatesFilter<"AssetManagementGroup"> | number | null
-  countSuppliesMonths?: Prisma.IntNullableWithAggregatesFilter<"AssetManagementGroup"> | number | null
-  checkEquipmentMonths?: Prisma.IntNullableWithAggregatesFilter<"AssetManagementGroup"> | number | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AssetManagementGroup"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"AssetManagementGroup"> | Date | string
 }
@@ -382,9 +334,6 @@ export type AssetManagementGroupCreateInput = {
   description?: string | null
   isActive?: boolean
   sortOrder?: number
-  countSelfServeMonths?: number | null
-  countSuppliesMonths?: number | null
-  checkEquipmentMonths?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutAssetManagementGroupsInput
@@ -402,9 +351,6 @@ export type AssetManagementGroupUncheckedCreateInput = {
   description?: string | null
   isActive?: boolean
   sortOrder?: number
-  countSelfServeMonths?: number | null
-  countSuppliesMonths?: number | null
-  checkEquipmentMonths?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutGroupInput
@@ -420,9 +366,6 @@ export type AssetManagementGroupUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
-  countSelfServeMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  countSuppliesMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  checkEquipmentMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutAssetManagementGroupsNestedInput
@@ -440,9 +383,6 @@ export type AssetManagementGroupUncheckedUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
-  countSelfServeMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  countSuppliesMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  checkEquipmentMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutGroupNestedInput
@@ -459,9 +399,6 @@ export type AssetManagementGroupCreateManyInput = {
   description?: string | null
   isActive?: boolean
   sortOrder?: number
-  countSelfServeMonths?: number | null
-  countSuppliesMonths?: number | null
-  checkEquipmentMonths?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -473,9 +410,6 @@ export type AssetManagementGroupUpdateManyMutationInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
-  countSelfServeMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  countSuppliesMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  checkEquipmentMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -488,9 +422,6 @@ export type AssetManagementGroupUncheckedUpdateManyInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
-  countSelfServeMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  countSuppliesMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  checkEquipmentMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -523,18 +454,12 @@ export type AssetManagementGroupCountOrderByAggregateInput = {
   description?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
-  countSelfServeMonths?: Prisma.SortOrder
-  countSuppliesMonths?: Prisma.SortOrder
-  checkEquipmentMonths?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type AssetManagementGroupAvgOrderByAggregateInput = {
   sortOrder?: Prisma.SortOrder
-  countSelfServeMonths?: Prisma.SortOrder
-  countSuppliesMonths?: Prisma.SortOrder
-  checkEquipmentMonths?: Prisma.SortOrder
 }
 
 export type AssetManagementGroupMaxOrderByAggregateInput = {
@@ -545,9 +470,6 @@ export type AssetManagementGroupMaxOrderByAggregateInput = {
   description?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
-  countSelfServeMonths?: Prisma.SortOrder
-  countSuppliesMonths?: Prisma.SortOrder
-  checkEquipmentMonths?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -560,18 +482,12 @@ export type AssetManagementGroupMinOrderByAggregateInput = {
   description?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
-  countSelfServeMonths?: Prisma.SortOrder
-  countSuppliesMonths?: Prisma.SortOrder
-  checkEquipmentMonths?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type AssetManagementGroupSumOrderByAggregateInput = {
   sortOrder?: Prisma.SortOrder
-  countSelfServeMonths?: Prisma.SortOrder
-  countSuppliesMonths?: Prisma.SortOrder
-  checkEquipmentMonths?: Prisma.SortOrder
 }
 
 export type AssetManagementGroupScalarRelationFilter = {
@@ -690,9 +606,6 @@ export type AssetManagementGroupCreateWithoutOrganizationInput = {
   description?: string | null
   isActive?: boolean
   sortOrder?: number
-  countSelfServeMonths?: number | null
-  countSuppliesMonths?: number | null
-  checkEquipmentMonths?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.AssetGroupMemberCreateNestedManyWithoutGroupInput
@@ -708,9 +621,6 @@ export type AssetManagementGroupUncheckedCreateWithoutOrganizationInput = {
   description?: string | null
   isActive?: boolean
   sortOrder?: number
-  countSelfServeMonths?: number | null
-  countSuppliesMonths?: number | null
-  checkEquipmentMonths?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutGroupInput
@@ -756,9 +666,6 @@ export type AssetManagementGroupScalarWhereInput = {
   description?: Prisma.StringNullableFilter<"AssetManagementGroup"> | string | null
   isActive?: Prisma.BoolFilter<"AssetManagementGroup"> | boolean
   sortOrder?: Prisma.IntFilter<"AssetManagementGroup"> | number
-  countSelfServeMonths?: Prisma.IntNullableFilter<"AssetManagementGroup"> | number | null
-  countSuppliesMonths?: Prisma.IntNullableFilter<"AssetManagementGroup"> | number | null
-  checkEquipmentMonths?: Prisma.IntNullableFilter<"AssetManagementGroup"> | number | null
   createdAt?: Prisma.DateTimeFilter<"AssetManagementGroup"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AssetManagementGroup"> | Date | string
 }
@@ -770,9 +677,6 @@ export type AssetManagementGroupCreateWithoutGrantsInput = {
   description?: string | null
   isActive?: boolean
   sortOrder?: number
-  countSelfServeMonths?: number | null
-  countSuppliesMonths?: number | null
-  checkEquipmentMonths?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutAssetManagementGroupsInput
@@ -789,9 +693,6 @@ export type AssetManagementGroupUncheckedCreateWithoutGrantsInput = {
   description?: string | null
   isActive?: boolean
   sortOrder?: number
-  countSelfServeMonths?: number | null
-  countSuppliesMonths?: number | null
-  checkEquipmentMonths?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutGroupInput
@@ -822,9 +723,6 @@ export type AssetManagementGroupUpdateWithoutGrantsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
-  countSelfServeMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  countSuppliesMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  checkEquipmentMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutAssetManagementGroupsNestedInput
@@ -841,9 +739,6 @@ export type AssetManagementGroupUncheckedUpdateWithoutGrantsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
-  countSelfServeMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  countSuppliesMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  checkEquipmentMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutGroupNestedInput
@@ -858,9 +753,6 @@ export type AssetManagementGroupCreateWithoutMembersInput = {
   description?: string | null
   isActive?: boolean
   sortOrder?: number
-  countSelfServeMonths?: number | null
-  countSuppliesMonths?: number | null
-  checkEquipmentMonths?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutAssetManagementGroupsInput
@@ -877,9 +769,6 @@ export type AssetManagementGroupUncheckedCreateWithoutMembersInput = {
   description?: string | null
   isActive?: boolean
   sortOrder?: number
-  countSelfServeMonths?: number | null
-  countSuppliesMonths?: number | null
-  checkEquipmentMonths?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   categories?: Prisma.AssetCategoryDefinitionUncheckedCreateNestedManyWithoutManagementGroupInput
@@ -910,9 +799,6 @@ export type AssetManagementGroupUpdateWithoutMembersInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
-  countSelfServeMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  countSuppliesMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  checkEquipmentMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutAssetManagementGroupsNestedInput
@@ -929,9 +815,6 @@ export type AssetManagementGroupUncheckedUpdateWithoutMembersInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
-  countSelfServeMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  countSuppliesMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  checkEquipmentMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   categories?: Prisma.AssetCategoryDefinitionUncheckedUpdateManyWithoutManagementGroupNestedInput
@@ -946,9 +829,6 @@ export type AssetManagementGroupCreateWithoutCategoriesInput = {
   description?: string | null
   isActive?: boolean
   sortOrder?: number
-  countSelfServeMonths?: number | null
-  countSuppliesMonths?: number | null
-  checkEquipmentMonths?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutAssetManagementGroupsInput
@@ -965,9 +845,6 @@ export type AssetManagementGroupUncheckedCreateWithoutCategoriesInput = {
   description?: string | null
   isActive?: boolean
   sortOrder?: number
-  countSelfServeMonths?: number | null
-  countSuppliesMonths?: number | null
-  checkEquipmentMonths?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutGroupInput
@@ -998,9 +875,6 @@ export type AssetManagementGroupUpdateWithoutCategoriesInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
-  countSelfServeMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  countSuppliesMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  checkEquipmentMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutAssetManagementGroupsNestedInput
@@ -1017,9 +891,6 @@ export type AssetManagementGroupUncheckedUpdateWithoutCategoriesInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
-  countSelfServeMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  countSuppliesMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  checkEquipmentMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutGroupNestedInput
@@ -1034,9 +905,6 @@ export type AssetManagementGroupCreateWithoutStockCategoriesInput = {
   description?: string | null
   isActive?: boolean
   sortOrder?: number
-  countSelfServeMonths?: number | null
-  countSuppliesMonths?: number | null
-  checkEquipmentMonths?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutAssetManagementGroupsInput
@@ -1053,9 +921,6 @@ export type AssetManagementGroupUncheckedCreateWithoutStockCategoriesInput = {
   description?: string | null
   isActive?: boolean
   sortOrder?: number
-  countSelfServeMonths?: number | null
-  countSuppliesMonths?: number | null
-  checkEquipmentMonths?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutGroupInput
@@ -1086,9 +951,6 @@ export type AssetManagementGroupUpdateWithoutStockCategoriesInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
-  countSelfServeMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  countSuppliesMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  checkEquipmentMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutAssetManagementGroupsNestedInput
@@ -1105,9 +967,6 @@ export type AssetManagementGroupUncheckedUpdateWithoutStockCategoriesInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
-  countSelfServeMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  countSuppliesMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  checkEquipmentMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutGroupNestedInput
@@ -1122,9 +981,6 @@ export type AssetManagementGroupCreateManyOrganizationInput = {
   description?: string | null
   isActive?: boolean
   sortOrder?: number
-  countSelfServeMonths?: number | null
-  countSuppliesMonths?: number | null
-  checkEquipmentMonths?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1136,9 +992,6 @@ export type AssetManagementGroupUpdateWithoutOrganizationInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
-  countSelfServeMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  countSuppliesMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  checkEquipmentMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.AssetGroupMemberUpdateManyWithoutGroupNestedInput
@@ -1154,9 +1007,6 @@ export type AssetManagementGroupUncheckedUpdateWithoutOrganizationInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
-  countSelfServeMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  countSuppliesMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  checkEquipmentMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutGroupNestedInput
@@ -1172,9 +1022,6 @@ export type AssetManagementGroupUncheckedUpdateManyWithoutOrganizationInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
-  countSelfServeMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  countSuppliesMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  checkEquipmentMonths?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1245,9 +1092,6 @@ export type AssetManagementGroupSelect<ExtArgs extends runtime.Types.Extensions.
   description?: boolean
   isActive?: boolean
   sortOrder?: boolean
-  countSelfServeMonths?: boolean
-  countSuppliesMonths?: boolean
-  checkEquipmentMonths?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -1266,9 +1110,6 @@ export type AssetManagementGroupSelectCreateManyAndReturn<ExtArgs extends runtim
   description?: boolean
   isActive?: boolean
   sortOrder?: boolean
-  countSelfServeMonths?: boolean
-  countSuppliesMonths?: boolean
-  checkEquipmentMonths?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -1282,9 +1123,6 @@ export type AssetManagementGroupSelectUpdateManyAndReturn<ExtArgs extends runtim
   description?: boolean
   isActive?: boolean
   sortOrder?: boolean
-  countSelfServeMonths?: boolean
-  countSuppliesMonths?: boolean
-  checkEquipmentMonths?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -1298,14 +1136,11 @@ export type AssetManagementGroupSelectScalar = {
   description?: boolean
   isActive?: boolean
   sortOrder?: boolean
-  countSelfServeMonths?: boolean
-  countSuppliesMonths?: boolean
-  checkEquipmentMonths?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type AssetManagementGroupOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "description" | "isActive" | "sortOrder" | "countSelfServeMonths" | "countSuppliesMonths" | "checkEquipmentMonths" | "createdAt" | "updatedAt", ExtArgs["result"]["assetManagementGroup"]>
+export type AssetManagementGroupOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "description" | "isActive" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["assetManagementGroup"]>
 export type AssetManagementGroupInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   members?: boolean | Prisma.AssetManagementGroup$membersArgs<ExtArgs>
@@ -1338,12 +1173,6 @@ export type $AssetManagementGroupPayload<ExtArgs extends runtime.Types.Extension
     description: string | null
     isActive: boolean
     sortOrder: number
-    /**
-     * How often it is counted, in months. Null = the usual (count-due.ts), 0 = never.
-     */
-    countSelfServeMonths: number | null
-    countSuppliesMonths: number | null
-    checkEquipmentMonths: number | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["assetManagementGroup"]>
@@ -1781,9 +1610,6 @@ export interface AssetManagementGroupFieldRefs {
   readonly description: Prisma.FieldRef<"AssetManagementGroup", 'String'>
   readonly isActive: Prisma.FieldRef<"AssetManagementGroup", 'Boolean'>
   readonly sortOrder: Prisma.FieldRef<"AssetManagementGroup", 'Int'>
-  readonly countSelfServeMonths: Prisma.FieldRef<"AssetManagementGroup", 'Int'>
-  readonly countSuppliesMonths: Prisma.FieldRef<"AssetManagementGroup", 'Int'>
-  readonly checkEquipmentMonths: Prisma.FieldRef<"AssetManagementGroup", 'Int'>
   readonly createdAt: Prisma.FieldRef<"AssetManagementGroup", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"AssetManagementGroup", 'DateTime'>
 }
