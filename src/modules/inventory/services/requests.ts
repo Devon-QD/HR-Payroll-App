@@ -65,6 +65,11 @@ async function lockRequest(tx: Tx, organizationId: string, id: string) {
 type LockedRequest = Awaited<ReturnType<typeof lockRequest>>;
 
 const milli = (d: Prisma.Decimal | null | undefined): Milli => toMilli(d) ?? 0;
+/** After an undo the same amounts go out again: a new movement, not a repeat of the undone one. */
+async function undoneMark(tx: Tx, requestId: string): Promise<string> {
+  const undone = await tx.inventoryTransaction.count({ where: { requestId, reversedBy: { isNot: null } } });
+  return undone > 0 ? `:undone${undone}` : "";
+}
 const heldOn = (line: LockedRequest["lines"][number]) => line.reservations.reduce((s, r) => s + milli(r.quantity), 0);
 
 async function linkMovement(tx: Tx, transactionId: string, requestId: string) {
@@ -248,7 +253,7 @@ async function reserveInTx(tx: Tx, actor: RequestActor, requestId: string): Prom
     actorUserId: actor.userId,
     type: "RESERVE",
     lines: lines.map(({ requestLineId: _unused, ...l }) => (void _unused, l)),
-    idempotencyKey: `request:${r.id}:reserve:${heldBefore}`,
+    idempotencyKey: `request:${r.id}:reserve:${heldBefore}${await undoneMark(tx, r.id)}`,
     reason: `Held for stock request ${r.number}`,
     reference: r.number,
     audit: actor.audit,
@@ -267,51 +272,60 @@ async function reserveInTx(tx: Tx, actor: RequestActor, requestId: string): Prom
 
 // ─── Issue ───────────────────────────────────────────────────────────────────
 
+export type IssuedRequest = { number: string; transactionId: string; status: string; requestNumber: string; tellUserId: string };
+
+/** Give out what is held for the request inside a caller's transaction. Tell the person afterwards with `tellIssued`. */
+export async function issueRequestInTx(tx: Tx, actor: RequestActor, input: { requestId: string; now?: Date }): Promise<IssuedRequest> {
+  const before = await lockRequest(tx, actor.organizationId, input.requestId);
+  if (before.status !== "APPROVED") throw new InventoryRefusal(before.status === "PENDING" ? "It is still waiting for approval." : "It is no longer open.");
+  await reserveInTx(tx, actor, input.requestId);
+  const r = await lockRequest(tx, actor.organizationId, input.requestId);
+  const pieces = r.lines.flatMap((line) => line.reservations.filter((h) => milli(h.quantity) > 0).map((h) => ({ line, h, quantity: milli(h.quantity) })));
+  if (pieces.length === 0) throw new InventoryRefusal("Nothing is in stock for it yet. Receive stock first, or close what is left.");
+  // The person's department goes on the issue, as Issue stock records it (v0.233.0).
+  const person = await tx.employee.findUnique({ where: { id: r.employeeId }, select: { departmentId: true } });
+  const posted = await postStockInTx(tx, {
+    organizationId: actor.organizationId,
+    actorUserId: actor.userId,
+    type: "ISSUE",
+    occurredAt: input.now,
+    lines: pieces.map(({ line, h, quantity }) => ({ itemId: line.itemId, batchId: h.batchId, fromLocationId: h.locationId, enteredQuantity: quantity, enteredUnitId: line.item.baseUnitId, fromReserved: quantity })),
+    recipient: { type: "EMPLOYEE", employeeId: r.employeeId, departmentId: person?.departmentId ?? null },
+    idempotencyKey: `request:${r.id}:issue:${r.lines.reduce((s, l) => s + milli(l.issued), 0)}${await undoneMark(tx, r.id)}`,
+    reason: `Stock request ${r.number}`,
+    reference: r.number,
+    audit: actor.audit,
+  });
+  await linkMovement(tx, posted.transactionId, r.id);
+  for (const { h } of pieces) await tx.inventoryReservation.update({ where: { id: h.id }, data: { quantity: new Prisma.Decimal(0) } });
+  const issuedNow = new Map<string, Milli>();
+  for (const p of pieces) issuedNow.set(p.line.id, (issuedNow.get(p.line.id) ?? 0) + p.quantity);
+  const after = r.lines.map((l) => ({ id: l.id, quantity: milli(l.quantity), issued: milli(l.issued) + (issuedNow.get(l.id) ?? 0) }));
+  for (const l of after) if (issuedNow.has(l.id)) await tx.inventoryRequestLine.update({ where: { id: l.id }, data: { issued: new Prisma.Decimal(fromMilli(l.issued)) } });
+  const status = settledStatus(after);
+  await tx.inventoryRequest.update({ where: { id: r.id }, data: { status, ...(status === "ISSUED" ? { closedAt: new Date(), closedByUserId: actor.userId } : {}) } });
+  await audit(tx, actor, r.id, "UPDATE", `Issued stock for ${r.number} (${posted.number}).`);
+  return { number: posted.number, transactionId: posted.transactionId, status, requestNumber: r.number, tellUserId: r.requestedByUserId };
+}
+
+export async function tellIssued(actor: RequestActor, requestId: string, out: IssuedRequest): Promise<void> {
+  await tell(actor.organizationId, [out.tellUserId], {
+    title: out.status === "ISSUED" ? "Your stock is ready" : "Part of your stock is ready",
+    message: `Stock request ${out.requestNumber}: ${out.status === "ISSUED" ? "everything was" : "what was in stock was"} given out (${out.number}).`,
+    requestId,
+  });
+}
+
 /** Give out everything held for the request (topping up first), to the person it is for. */
 export async function issueRequest(actor: RequestActor, input: { requestId: string; now?: Date }): Promise<RequestResult<{ number: string }>> {
-  let out: { number: string; status: string; requestNumber: string; tellUserId: string } | null = null;
+  let out: IssuedRequest;
   try {
-    out = await prisma.$transaction(async (tx) => {
-      const before = await lockRequest(tx, actor.organizationId, input.requestId);
-      if (before.status !== "APPROVED") throw new InventoryRefusal(before.status === "PENDING" ? "It is still waiting for approval." : "It is no longer open.");
-      await reserveInTx(tx, actor, input.requestId);
-      const r = await lockRequest(tx, actor.organizationId, input.requestId);
-      const pieces = r.lines.flatMap((line) => line.reservations.filter((h) => milli(h.quantity) > 0).map((h) => ({ line, h, quantity: milli(h.quantity) })));
-      if (pieces.length === 0) throw new InventoryRefusal("Nothing is in stock for it yet. Receive stock first, or close what is left.");
-      // The person's department goes on the issue, as Issue stock records it (v0.233.0).
-      const person = await tx.employee.findUnique({ where: { id: r.employeeId }, select: { departmentId: true } });
-      const posted = await postStockInTx(tx, {
-        organizationId: actor.organizationId,
-        actorUserId: actor.userId,
-        type: "ISSUE",
-        occurredAt: input.now,
-        lines: pieces.map(({ line, h, quantity }) => ({ itemId: line.itemId, batchId: h.batchId, fromLocationId: h.locationId, enteredQuantity: quantity, enteredUnitId: line.item.baseUnitId, fromReserved: quantity })),
-        recipient: { type: "EMPLOYEE", employeeId: r.employeeId, departmentId: person?.departmentId ?? null },
-        idempotencyKey: `request:${r.id}:issue:${r.lines.reduce((s, l) => s + milli(l.issued), 0)}`,
-        reason: `Stock request ${r.number}`,
-        reference: r.number,
-        audit: actor.audit,
-      });
-      await linkMovement(tx, posted.transactionId, r.id);
-      for (const { h } of pieces) await tx.inventoryReservation.update({ where: { id: h.id }, data: { quantity: new Prisma.Decimal(0) } });
-      const issuedNow = new Map<string, Milli>();
-      for (const p of pieces) issuedNow.set(p.line.id, (issuedNow.get(p.line.id) ?? 0) + p.quantity);
-      const after = r.lines.map((l) => ({ id: l.id, quantity: milli(l.quantity), issued: milli(l.issued) + (issuedNow.get(l.id) ?? 0) }));
-      for (const l of after) if (issuedNow.has(l.id)) await tx.inventoryRequestLine.update({ where: { id: l.id }, data: { issued: new Prisma.Decimal(fromMilli(l.issued)) } });
-      const status = settledStatus(after);
-      await tx.inventoryRequest.update({ where: { id: r.id }, data: { status, ...(status === "ISSUED" ? { closedAt: new Date(), closedByUserId: actor.userId } : {}) } });
-      await audit(tx, actor, r.id, "UPDATE", `Issued stock for ${r.number} (${posted.number}).`);
-      return { number: posted.number, status, requestNumber: r.number, tellUserId: r.requestedByUserId };
-    }, TX);
+    out = await prisma.$transaction((tx) => issueRequestInTx(tx, actor, input), TX);
   } catch (error) {
     if (error instanceof InventoryRefusal) return refuse(error.message);
     throw error;
   }
-  await tell(actor.organizationId, [out.tellUserId], {
-    title: out.status === "ISSUED" ? "Your stock is ready" : "Part of your stock is ready",
-    message: `Stock request ${out.requestNumber}: ${out.status === "ISSUED" ? "everything was" : "what was in stock was"} given out (${out.number}).`,
-    requestId: input.requestId,
-  });
+  await tellIssued(actor, input.requestId, out);
   return { ok: true, message: out.status === "ISSUED" ? `Issued (${out.number}).` : `Issued what was in stock (${out.number}); the rest waits.`, number: out.number };
 }
 

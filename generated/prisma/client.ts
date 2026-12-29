@@ -848,6 +848,11 @@ export type AssetMaintenance = Prisma.AssetMaintenanceModel
  */
 export type AssetMaintenanceSchedule = Prisma.AssetMaintenanceScheduleModel
 /**
+ * Model AssetHandout
+ * One ticket at the counter: the equipment and supplies given out together, so one Undo reverses both.
+ */
+export type AssetHandout = Prisma.AssetHandoutModel
+/**
  * Model AssetSighting
  * Someone saw the asset ("I have seen it", or a check of a place).
  */

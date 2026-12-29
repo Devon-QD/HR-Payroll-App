@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { machineCheck, machinesByItem, quickRecipient, quickSearch, type QuickItem, type QuickMachine } from "@/src/modules/inventory/lib/quick-stock";
+import { counterAssetByCode, counterAssetMatches, machineCheck, machinesByItem, neededSoon, quickRecipient, quickSearch, type CounterAsset, type QuickItem, type QuickMachine } from "@/src/modules/inventory/lib/quick-stock";
 
 const item = (id: string, name: string, extra: Partial<QuickItem> = {}): QuickItem => ({
   id,
@@ -93,5 +93,28 @@ describe("quickRecipient", () => {
     expect(quickRecipient({ machineId: null, personId: "e1", departmentId: "fin" })).toEqual({ recipientType: "EMPLOYEE", recipientId: "e1", forEmployeeId: null, departmentId: "fin" });
     expect(quickRecipient({ machineId: null, personId: null, departmentId: "fin" })).toEqual({ recipientType: "DEPARTMENT", recipientId: null, forEmployeeId: null, departmentId: "fin" });
     expect(quickRecipient({ machineId: null, personId: null, departmentId: null })).toBeNull();
+  });
+});
+
+describe("why so soon", () => {
+  const use = { itemId: "k", targetId: "m1", times: 3, first: "2026-01-01", last: "2026-05-01" };
+  it("asks when it is needed in under half the usual time", () => {
+    expect(neededSoon(use, "2026-05-10")).toEqual({ days: 9, usual: 60 });
+    expect(neededSoon(use, "2026-06-15")).toBeNull();
+  });
+  it("does not ask before there is a usual, or for things used every few days", () => {
+    expect(neededSoon({ ...use, times: 2 }, "2026-05-02")).toBeNull();
+    expect(neededSoon({ ...use, first: "2026-04-20" }, "2026-05-02")).toBeNull();
+    expect(neededSoon(undefined, "2026-05-02")).toBeNull();
+  });
+});
+
+describe("equipment at the counter", () => {
+  const laptop: CounterAsset = { id: "a", assetNumber: "AST-000007", tag: "T7", serial: "5CD9", label: "Dell Latitude", categoryName: "Laptops", place: "Store", holderId: null, holder: null, keptForId: null, keptFor: null };
+  it("is found by tag, asset number or serial number, and by words", () => {
+    expect(counterAssetByCode([laptop], " 5cd9 ")?.id).toBe("a");
+    expect(counterAssetByCode([laptop], "t7")?.id).toBe("a");
+    expect(counterAssetByCode([laptop], "")).toBeUndefined();
+    expect(counterAssetMatches(laptop, ["dell", "laptops"])).toBe(true);
   });
 });

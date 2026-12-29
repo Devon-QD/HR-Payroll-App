@@ -415,7 +415,8 @@ export async function listMovementLines(organizationId: string, filters: Movemen
 
 // ─── One movement ───────────────────────────────────────────────────────────
 
-export async function getMovement(organizationId: string, id: string, within: Within = null) {
+/** `visibleAssets` limits the equipment named beside it to what the viewer may see. */
+export async function getMovement(organizationId: string, id: string, within: Within = null, visibleAssets: Prisma.AssetWhereInput = { id: { in: [] } }) {
   const [t, tree] = await Promise.all([
     prisma.inventoryTransaction.findFirst({
       where: { id, organizationId, status: { in: ["POSTED", "REVERSED"] }, ...(within ? { lines: { some: lineWithin(within) } } : {}) },
@@ -433,6 +434,7 @@ export async function getMovement(organizationId: string, id: string, within: Wi
         createdByUserId: true,
         reverses: { select: { id: true, number: true } },
         reversedBy: { select: { id: true, number: true } },
+        handout: { select: { assignments: { where: { asset: { AND: [{ parentAssetId: null }, visibleAssets] } }, select: { asset: { select: { id: true, assetNumber: true, manufacturer: true, modelName: true } } } } } },
         ...RECIPIENT_SELECT,
         _count: { select: { lines: true } },
         lines: {
@@ -447,6 +449,7 @@ export async function getMovement(organizationId: string, id: string, within: Wi
             fromLocationId: true,
             toLocationId: true,
             enteredUnit: { select: { name: true, plural: true } },
+            reason: true,
             batch: { select: { batchNumber: true, expiresOn: true } },
             item: { select: { id: true, name: true, sku: true, categoryId: true, baseUnit: { select: { name: true, plural: true } } } },
           },
@@ -465,6 +468,7 @@ export async function getMovement(organizationId: string, id: string, within: Wi
     return {
       id: l.id,
       item: l.item,
+      reason: l.reason,
       quantity,
       entered: num0(l.enteredQuantity),
       enteredUnit: l.enteredUnit,
@@ -485,6 +489,8 @@ export async function getMovement(organizationId: string, id: string, within: Wi
     /** For the detail page and receipt: what it was for, and the department on its own line. */
     target: issueTargetLabel({ ...t, recipientDepartment: null }),
     parts: recipientParts(t),
+    /** Equipment that went out on the same ticket. */
+    together: (t.handout?.assignments ?? []).map(({ asset }) => ({ id: asset.id, assetNumber: asset.assetNumber, label: modelLabel(asset.manufacturer, asset.modelName) })),
     by: names.get(t.createdByUserId) ?? null,
     /** Lines of stock this person does not look after. */
     hiddenLines: t._count.lines - lines.length,

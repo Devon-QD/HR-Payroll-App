@@ -225,67 +225,69 @@ export async function postStockInTx(tx: Tx, input: PostStockInput, reversal?: { 
  * stays as it was. Refused when the stock has since moved on (e.g. a receipt
  * whose items were already issued).
  */
-export async function reverseStock(input: { organizationId: string; actorUserId: string; transactionId: string; reason: string; audit?: AuditRequestMetadata }): Promise<PostStockResult> {
+export async function reverseStock(input: ReverseStockInput): Promise<PostStockResult> {
+  return prisma.$transaction((tx) => reverseStockInTx(tx, input), { timeout: 20_000, maxWait: 10_000 });
+}
+
+export type ReverseStockInput = { organizationId: string; actorUserId: string; transactionId: string; reason: string; audit?: AuditRequestMetadata };
+
+/** Undo inside a caller's transaction: all or nothing together. */
+export async function reverseStockInTx(tx: Tx, input: ReverseStockInput): Promise<PostStockResult> {
   const reason = input.reason.trim();
   if (!reason) throw new InventoryRefusal("Give the reason for reversing it.");
-  return prisma.$transaction(
-    async (tx) => {
-      await tx.$queryRaw`SELECT "id" FROM "inventory"."transactions" WHERE "id" = ${input.transactionId} FOR UPDATE`;
-      const original = await tx.inventoryTransaction.findFirst({
-        where: { id: input.transactionId, organizationId: input.organizationId },
-        include: { lines: { orderBy: { lineNo: "asc" } }, reversedBy: { select: { number: true } } },
-      });
-      if (!original) throw new InventoryRefusal("We couldn't find this movement. It may have been deleted — refresh the page.");
-      if (original.status !== "POSTED") throw new InventoryRefusal("Only confirmed movements are reversed; a draft can be changed or deleted.");
-      if (original.reversedBy) throw new InventoryRefusal(`It was already reversed by ${original.reversedBy.number}.`);
-      if (original.reversesId) throw new InventoryRefusal("This is itself a reversal. Record a new movement instead.");
-      const mirror = reversalOf(
-        original.type as TransactionType,
-        original.lines.map((l) => ({
-          itemId: l.itemId,
-          batchId: l.batchId,
-          fromLocationId: l.fromLocationId,
-          toLocationId: l.toLocationId,
-          quantity: toMilli(l.quantity) ?? 0,
-          fromReserved: toMilli(l.fromReserved) ?? 0,
-        })),
-      );
-      return postStockInTx(
-        tx,
-        {
-          organizationId: input.organizationId,
-          actorUserId: input.actorUserId,
-          type: mirror.type,
-          reason,
-          reference: original.number,
-          recipient: original.recipientType
-            ? {
-                type: original.recipientType as StockRecipient["type"],
-                employeeId: original.recipientEmployeeId,
-                departmentId: original.recipientDepartmentId,
-                locationId: original.recipientLocationId,
-                assetId: original.recipientAssetId,
-                text: original.recipientText,
-              }
-            : null,
-          supplierId: original.supplierId,
-          lines: mirror.lines.map((l, i) => ({
-            itemId: l.itemId,
-            batchId: l.batchId,
-            fromLocationId: l.fromLocationId,
-            toLocationId: l.toLocationId,
-            enteredQuantity: toMilli(original.lines[i].enteredQuantity) ?? l.quantity,
-            enteredUnitId: original.lines[i].enteredUnitId,
-            unitCost: original.lines[i].unitCost?.toString() ?? null,
-            fromReserved: l.fromReserved,
-            reason: original.lines[i].reason,
-          })),
-          audit: input.audit,
-        },
-        { of: { id: original.id, number: original.number } },
-      );
+  await tx.$queryRaw`SELECT "id" FROM "inventory"."transactions" WHERE "id" = ${input.transactionId} FOR UPDATE`;
+  const original = await tx.inventoryTransaction.findFirst({
+    where: { id: input.transactionId, organizationId: input.organizationId },
+    include: { lines: { orderBy: { lineNo: "asc" } }, reversedBy: { select: { number: true } } },
+  });
+  if (!original) throw new InventoryRefusal("We couldn't find this movement. It may have been deleted — refresh the page.");
+  if (original.status !== "POSTED") throw new InventoryRefusal("Only confirmed movements are reversed; a draft can be changed or deleted.");
+  if (original.reversedBy) throw new InventoryRefusal(`It was already reversed by ${original.reversedBy.number}.`);
+  if (original.reversesId) throw new InventoryRefusal("This is itself a reversal. Record a new movement instead.");
+  const mirror = reversalOf(
+    original.type as TransactionType,
+    original.lines.map((l) => ({
+      itemId: l.itemId,
+      batchId: l.batchId,
+      fromLocationId: l.fromLocationId,
+      toLocationId: l.toLocationId,
+      quantity: toMilli(l.quantity) ?? 0,
+      fromReserved: toMilli(l.fromReserved) ?? 0,
+    })),
+  );
+  return postStockInTx(
+    tx,
+    {
+      organizationId: input.organizationId,
+      actorUserId: input.actorUserId,
+      type: mirror.type,
+      reason,
+      reference: original.number,
+      recipient: original.recipientType
+        ? {
+            type: original.recipientType as StockRecipient["type"],
+            employeeId: original.recipientEmployeeId,
+            departmentId: original.recipientDepartmentId,
+            locationId: original.recipientLocationId,
+            assetId: original.recipientAssetId,
+            text: original.recipientText,
+          }
+        : null,
+      supplierId: original.supplierId,
+      lines: mirror.lines.map((l, i) => ({
+        itemId: l.itemId,
+        batchId: l.batchId,
+        fromLocationId: l.fromLocationId,
+        toLocationId: l.toLocationId,
+        enteredQuantity: toMilli(original.lines[i].enteredQuantity) ?? l.quantity,
+        enteredUnitId: original.lines[i].enteredUnitId,
+        unitCost: original.lines[i].unitCost?.toString() ?? null,
+        fromReserved: l.fromReserved,
+        reason: original.lines[i].reason,
+      })),
+      audit: input.audit,
     },
-    { timeout: 20_000, maxWait: 10_000 },
+    { of: { id: original.id, number: original.number } },
   );
 }
 

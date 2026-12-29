@@ -14,6 +14,13 @@ import type { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import type { DatePrecision } from "@/src/modules/assets/lib/asset-certainty";
 import { noteAssetMove } from "@/src/modules/assets/lib/asset-place";
 
+type Tx = Prisma.TransactionClient;
+
+/** Writes in the caller's transaction when there is one, else in its own. A caller must throw on a refusal, so all is undone. */
+export function inTx<T>(tx: Tx | undefined, write: (tx: Tx) => Promise<T>): Promise<T> {
+  return tx ? write(tx) : prisma.$transaction(write);
+}
+
 /** Out-of-scope assets look exactly like missing ones. */
 export const ASSET_NOT_FOUND = "We couldn't find this asset. It may have been deleted — refresh the page.";
 
@@ -29,9 +36,9 @@ export function scopedAssetWhere(access: AssetAccess, action: AssetAction, asset
  * every child too — otherwise a parent in scope could carry an out-of-scope
  * child along.
  */
-export async function kitChildrenInScope(access: AssetAccess, action: AssetAction, assetId: string, organizationId: string): Promise<boolean> {
+export async function kitChildrenInScope(access: AssetAccess, action: AssetAction, assetId: string, organizationId: string, db: Tx = prisma): Promise<boolean> {
   if (access.canEverywhere(action)) return true;
-  const outside = await prisma.asset.count({
+  const outside = await db.asset.count({
     where: { parentAssetId: assetId, organizationId, archivedAt: null, NOT: access.where(action) },
   });
   return outside === 0;
@@ -61,6 +68,8 @@ export type AssignAssetInput = {
   assignmentType: string;
   /** Undefined leaves the responsible department as it is; null clears it. */
   responsibleDepartmentId?: string | null;
+  /** The counter ticket it goes out on. */
+  handoutId?: string | null;
   audit: Awaited<ReturnType<typeof getAuditRequestMetadata>>;
 };
 
@@ -71,14 +80,15 @@ export type AssignAssetResult = { ok: true; previousEmployeeId: string | null; a
  * the asset page and Deploy, so both apply the same scope, set-aside,
  * transfer and date rules.
  */
-export async function assignAssetCustody(input: AssignAssetInput): Promise<AssignAssetResult> {
+export async function assignAssetCustody(input: AssignAssetInput, outer?: Tx): Promise<AssignAssetResult> {
+  const db: Tx = outer ?? prisma;
   const { organizationId, access, assetId, assigneeKind, employeeId, locationId, notes, conditionAtIssue, assignedAt, expectedReturnAt } = input;
   const previousReturnedAt = input.previousReturnedAt ?? assignedAt;
 
   if (assigneeKind === "employee" && !employeeId) return { ok: false, message: "Select an employee to assign this asset to." };
   if (assigneeKind === "location" && !locationId) return { ok: false, message: "Select a location / office to assign this asset to." };
 
-  const asset = await prisma.asset.findFirst({ where: scopedAssetWhere(access, "assign", assetId, organizationId) });
+  const asset = await db.asset.findFirst({ where: scopedAssetWhere(access, "assign", assetId, organizationId) });
   if (!asset) return { ok: false, message: ASSET_NOT_FOUND };
 
   // Assigning to an office moves the asset there: needs assign on both sides.
@@ -99,7 +109,7 @@ export async function assignAssetCustody(input: AssignAssetInput): Promise<Assig
   const changesDepartment = departmentId !== undefined && departmentId !== asset.responsibleDepartmentId;
   if (changesDepartment) {
     if (departmentId) {
-      const found = await prisma.department.count({ where: { id: departmentId, organizationId, isActive: true } });
+      const found = await db.department.count({ where: { id: departmentId, organizationId, isActive: true } });
       if (!found) return { ok: false, message: "Choose a department from the list." };
     }
     const after = {
@@ -111,7 +121,7 @@ export async function assignAssetCustody(input: AssignAssetInput): Promise<Assig
     if (!access.canMove("edit", asset, after)) return { ok: false, message: "Your asset access does not cover that department." };
   }
 
-  if (!(await kitChildrenInScope(access, "assign", assetId, organizationId))) {
+  if (!(await kitChildrenInScope(access, "assign", assetId, organizationId, db))) {
     return { ok: false, message: KIT_OUT_OF_SCOPE_MESSAGE };
   }
 
@@ -119,7 +129,7 @@ export async function assignAssetCustody(input: AssignAssetInput): Promise<Assig
   if (pairedRefusal) return { ok: false, message: pairedRefusal };
 
   const keptFor = asset.setAsideForEmployeeId
-    ? await prisma.employee.findUnique({ where: { id: asset.setAsideForEmployeeId }, select: { firstName: true, lastName: true, preferredName: true } })
+    ? await db.employee.findUnique({ where: { id: asset.setAsideForEmployeeId }, select: { firstName: true, lastName: true, preferredName: true } })
     : null;
   const keptRefusal = assignSetAsideRefusal(asset, { kind: assigneeKind, employeeId }, keptFor ? `${keptFor.preferredName?.trim() || keptFor.firstName} ${keptFor.lastName}` : null);
   if (keptRefusal) return { ok: false, message: keptRefusal };
@@ -132,14 +142,14 @@ export async function assignAssetCustody(input: AssignAssetInput): Promise<Assig
   }
 
   if (assigneeKind === "employee") {
-    const employee = await prisma.employee.findFirst({ where: { id: employeeId!, organizationId, isArchived: false }, select: { id: true } });
+    const employee = await db.employee.findFirst({ where: { id: employeeId!, organizationId, isArchived: false }, select: { id: true } });
     if (!employee) return { ok: false, message: "We couldn't find this employee. Their record may have been deleted — refresh the page." };
   } else {
-    const location = await prisma.location.findFirst({ where: { id: locationId!, organizationId, status: "ACTIVE" }, select: { id: true } });
+    const location = await db.location.findFirst({ where: { id: locationId!, organizationId, status: "ACTIVE" }, select: { id: true } });
     if (!location) return { ok: false, message: "We couldn't find the location you chose. It may have been removed — refresh the page and choose again." };
   }
 
-  const openAssignment = await prisma.assetAssignment.findFirst({
+  const openAssignment = await db.assetAssignment.findFirst({
     where: { assetId, organizationId, returnedAt: null },
     select: { id: true, assignedAt: true, employeeId: true, locationId: true },
   });
@@ -171,7 +181,7 @@ export async function assignAssetCustody(input: AssignAssetInput): Promise<Assig
   if (expectedReturnAt && expectedReturnAt < assignedAt) return { ok: false, message: "Expected return cannot be before the assignment date." };
 
   try {
-    await prisma.$transaction(async (tx) => {
+    await inTx(outer, async (tx) => {
       await noteAssetMove(tx, input.actorUserId, "CUSTODY");
       await lockAssetCustody(tx, asset);
       const children = await listChildAssets(tx, assetId, organizationId);
@@ -211,6 +221,7 @@ export async function assignAssetCustody(input: AssignAssetInput): Promise<Assig
                   : `Moved with parent ${asset.assetNumber}`,
             conditionAtIssue,
             assignedByUserId: input.actorUserId,
+            handoutId: input.handoutId ?? null,
           },
         });
 

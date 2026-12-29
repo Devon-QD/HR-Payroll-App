@@ -127,3 +127,47 @@ export function quickRecipient(choice: { machineId: string | null; personId: str
 export function machineDetail(machine: QuickMachine, departmentName: string | null): string {
   return [machine.categoryName, machine.place, machine.holder, departmentName].filter(Boolean).join(" · ");
 }
+
+/** How often an item went to the same machine or person: how many times, first and last (YYYY-MM-DD). */
+export type UsualUse = { itemId: string; targetId: string; times: number; first: string; last: string };
+
+const dayNumber = (iso: string) => Math.round(Date.parse(`${iso}T00:00:00Z`) / 86_400_000);
+
+/**
+ * Needed much earlier than usual: given at least three times, usually two
+ * weeks or more apart, and less than half that time since the last one.
+ */
+export function neededSoon(use: UsualUse | undefined, today: string): { days: number; usual: number } | null {
+  if (!use || use.times < 3) return null;
+  const usual = Math.round((dayNumber(use.last) - dayNumber(use.first)) / (use.times - 1));
+  const days = dayNumber(today) - dayNumber(use.last);
+  return usual >= 14 && days >= 0 && days < usual / 2 ? { days, usual } : null;
+}
+
+export const WHY_SO_SOON = ["Used a lot", "Faulty", "Lost or damaged", "Extra this time"] as const;
+
+/** Equipment at the counter: on the shelf, or with someone. */
+export type CounterAsset = {
+  id: string;
+  assetNumber: string;
+  tag: string | null;
+  serial: string | null;
+  label: string;
+  categoryName: string | null;
+  place: string | null;
+  holderId: string | null;
+  holder: string | null;
+  /** Kept for someone who is joining. */
+  keptForId: string | null;
+  keptFor: string | null;
+};
+
+export function counterAssetMatches(asset: CounterAsset, words: string[]): boolean {
+  return hasAll([asset.assetNumber, asset.tag, asset.serial, asset.label, asset.categoryName, asset.holder], words);
+}
+
+/** A scanned tag, asset number or serial number. */
+export function counterAssetByCode<A extends CounterAsset>(assets: readonly A[], code: string): A | undefined {
+  const q = code.trim().toLowerCase();
+  return q ? assets.find((a) => [a.assetNumber, a.tag, a.serial].some((v) => v?.toLowerCase() === q)) : undefined;
+}
