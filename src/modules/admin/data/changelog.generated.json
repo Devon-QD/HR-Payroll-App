@@ -1,5 +1,40 @@
 [
   {
+    "version": "v0.297.0",
+    "title": "One place to add what came in",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**One Add.** Resources → Overview, the asset register and the stock register now have one Add button. Type or scan what came in, equipment or supplies, and pick it from the list.",
+                "children": []
+              },
+              {
+                "text": "**The kind decides the rest.** Twelve chairs become twelve separate records, sent for approval. Twenty reams of paper are added to what is on the shelf.",
+                "children": []
+              },
+              {
+                "text": "**Something new** asks one question: does each one get its own record, or is it counted by quantity?",
+                "children": []
+              },
+              {
+                "text": "**A lot at once** is on the same page: paste a list, scan a delivery, or receive from an order.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-29",
+    "live": false
+  },
+  {
     "version": "v0.296.0",
     "title": "One Registers page",
     "sections": [
