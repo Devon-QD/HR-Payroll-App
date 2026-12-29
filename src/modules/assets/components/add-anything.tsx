@@ -96,7 +96,7 @@ function EquipmentEntryForm({ choice, options, onDone }: { choice: EquipmentChoi
       if (problems.length) return setError([...new Set(problems)].join(" "));
       const result = await sendAssets(lines.rows, key);
       if (!result.ok) return setError(result.message);
-      toast.success(result.message, { action: { label: "Open", onClick: () => router.push("/assets/drafts?submitted=1") } });
+      toast.success(result.message, { action: { label: "Open", onClick: () => router.push("/assets/attention?view=entries&submitted=1") } });
       onDone();
     });
   };
@@ -406,7 +406,7 @@ export function AddAnything({ options, start, registerId, today }: { options: Ad
             <Button size="sm" variant="outline" nativeButton={false} render={<Link href="/assets/inventory/quick?mode=receive" />}>
               Scan a delivery
             </Button>
-            <Button size="sm" variant="outline" nativeButton={false} render={<Link href="/assets/inventory/orders" />}>
+            <Button size="sm" variant="outline" nativeButton={false} render={<Link href="/assets/attention?view=orders" />}>
               From an order
             </Button>
           </>

@@ -126,11 +126,11 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
         title: "Ask for something from stock",
         anyOf: ["inventory.request"],
         steps: [
-          "Open Stock requests and choose Ask for stock.",
+          "Open Needs attention → Stock requests and choose Ask for stock.",
           "Choose what you need and how many, say what it is for, then choose Send the request.",
           "Open the request to see whether it is approved, held for you or given out. You can withdraw it while it waits.",
         ],
-        link: { label: "Stock requests", href: "/assets/inventory/requests" },
+        link: { label: "Stock requests", href: "/assets/attention?view=requests" },
       },
       {
         id: "update-details",
@@ -320,9 +320,9 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
         title: "Adding assets needs a second person",
         steps: [
           "New asset and Bulk receive send the entry for review.",
-          "Someone else on the assets team approves it under Resources → Drafts, which adds it to the register.",
+          "Someone else on the assets team approves it under Resources → Needs attention → New entries, which adds it to the register.",
         ],
-        link: { label: "New assets to review", href: "/assets/drafts" },
+        link: { label: "New assets to review", href: "/assets/attention?view=entries" },
       },
       {
         id: "assets-page",
@@ -356,11 +356,11 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
         id: "issue-request",
         title: "Issue what someone asked for",
         steps: [
-          "Open Stock requests and choose the request.",
+          "Open Needs attention → Stock requests and choose the request.",
           "Once it is approved, choose Issue. What is held for it is given out in one movement.",
           "Anything still out of stock stays open. Hold it when it comes in, or choose Close the rest.",
         ],
-        link: { label: "Stock requests", href: "/assets/inventory/requests" },
+        link: { label: "Stock requests", href: "/assets/attention?view=requests" },
       },
     ],
   },
@@ -431,7 +431,7 @@ const HELP_ANCHORS: readonly (readonly [prefix: string, anchor: string])[] = [
   ["/reports/payroll/nis-return", "nis"],
   ["/reports/payroll/nis-detail", "nis"],
   ["/reports/people/leave-register", "bradford-factor"],
-  ["/assets/drafts", "new-assets"],
+  ["/assets/attention", "new-assets"],
   ["/assets/inventory/stocktakes", "stocktake"],
   ["/assets/inventory/requests", "ask-for-stock"],
   ["/assets/inventory", "issue-stock"],

@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { cleanRows, type ListCheck, type ListRow, type ListSaved } from "@/src/lib/list-grid";
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
-import { DRAFT_HOME, DRAFT_PERMISSIONS } from "@/src/modules/admin/lib/record-drafts";
+import { DRAFT_HOME, DRAFT_PATH, DRAFT_PERMISSIONS } from "@/src/modules/admin/lib/record-drafts";
 import { canSubmitAssetDrafts, draftAssetFacts } from "@/src/modules/assets/authz/asset-draft-access";
 import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import { loadAssetAudience } from "@/src/modules/assets/data/asset-audience";
@@ -57,6 +57,6 @@ export async function sendAssets(rows: ListRow[], key: string): Promise<ListSave
       relatedId: sent.firstDraftId,
     }).catch((error) => console.error("[asset list] notify failed:", error));
   }
-  revalidatePath(DRAFT_HOME.ASSET);
+  revalidatePath(DRAFT_PATH.ASSET);
   return { ok: true, message: `${what} sent for review.`, problems: {} };
 }

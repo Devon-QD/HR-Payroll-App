@@ -46,7 +46,7 @@ export default async function AssetListPage() {
           saveLabel="Send {n} for review"
           check={checkAssets}
           save={sendAssets}
-          doneHref="/assets/drafts?submitted=1"
+          doneHref="/assets/attention?view=entries&submitted=1"
           testId="asset-list"
         />
       </div>

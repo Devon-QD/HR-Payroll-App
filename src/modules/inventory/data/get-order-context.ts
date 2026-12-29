@@ -32,5 +32,5 @@ export async function getOrderContext(detail: RequisitionDetail): Promise<{ stoc
   if (!supplies && !equipment) return none;
   const [stock, assets] = await Promise.all([getStockAccess(), getAssetAccess()]);
   const may = (supplies && stock?.can("inventory.receive")) || (equipment && assets !== null && entersAnyAsset(assets));
-  return { stockItems: [], receiveHref: may ? `/assets/inventory/orders?order=${detail.recordId}` : null };
+  return { stockItems: [], receiveHref: may ? `/assets/attention?view=orders&order=${detail.recordId}` : null };
 }

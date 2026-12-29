@@ -42,8 +42,8 @@ test("send for repair, see it overdue on the Overview, and record it back", asyn
   await expect(strip).toContainText("overdue");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/asset-repair.png` });
 
-  await page.goto("/assets/overview");
-  await expect(page.getByTestId("overview-repairs")).toContainText(fault);
+  await page.goto("/assets/attention");
+  await expect(page.getByTestId("attention-list")).toContainText(fault);
 
   await page.goto(`/assets/${id}`);
   await page.getByTestId("asset-repair").getByRole("button", { name: "Back from repair" }).click();
@@ -59,6 +59,7 @@ test("send for repair, see it overdue on the Overview, and record it back", asyn
   await history.getByRole("button", { name: "Repairs and service" }).click();
   await expect(history.getByTestId("history-event").first()).toHaveAttribute("data-group", "repairs");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/asset-history.png` });
-  await page.goto("/assets/overview");
+  await page.goto("/assets/attention");
+  await expect(page.getByRole("heading", { level: 1, name: "Needs attention" })).toBeVisible();
   await expect(page.getByText(fault)).toHaveCount(0);
 });

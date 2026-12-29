@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { assetsToLookAt, longAgo, overviewSummary, type AssetFigures } from "./resource-overview";
+import { assetsToLookAt, longAgo, type AssetFigures } from "./resource-overview";
 
 const figures = (over: Partial<AssetFigures> = {}): AssetFigures => ({
   total: 8,
@@ -16,16 +16,8 @@ const figures = (over: Partial<AssetFigures> = {}): AssetFigures => ({
 });
 
 describe("Resources overview", () => {
-  it("sums up what waits in the header", () => {
-    expect(overviewSummary({ reorder: 2, decide: 1, giveOut: 1 })).toBe("2 items to reorder, 1 request to decide, 1 to give out");
-    expect(overviewSummary({ reorder: 0, decide: 0, giveOut: 0 })).toBe("Nothing is waiting for you.");
-  });
   it("says how long ago", () => {
     expect([longAgo("2025-12-01", "2026-12-25"), longAgo("2026-09-20", "2026-12-25"), longAgo("2026-12-24", "2026-12-25")]).toEqual(["1 year", "3 months", "1 day"]);
-  });
-  it("puts repairs that are not back in time near the top, and leads to the list", () => {
-    const { rows } = assetsToLookAt(figures({ inRepair: 3, repairsLate: 2 }), "2026-12-25");
-    expect(rows.map((r) => [r.id, r.count, r.href])).toEqual([["repairs-late", 2, "#out-for-repair"], ["repair", 3, "/assets?status=IN_REPAIR"]]);
   });
   it("folds what is fine into short lines", () => {
     const { rows, clear } = assetsToLookAt(figures(), "2026-12-25");

@@ -11,7 +11,7 @@ import type { RequestViewer } from "@/src/modules/inventory/data/get-requests";
 export function RequestsFrame({ viewer, title, description, actions, children }: { viewer: RequestViewer; title: string; description: string; actions?: ReactNode; children: ReactNode }) {
   if (viewer.inventory) {
     return (
-      <InventoryFrame access={viewer.inventory} current="requests" title={title} description={description} icon={ClipboardList} actions={actions}>
+      <InventoryFrame access={viewer.inventory} title={title} description={description} icon={ClipboardList} actions={actions}>
         {children}
       </InventoryFrame>
     );

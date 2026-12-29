@@ -12,7 +12,7 @@ import { PageShell } from "@/src/components/layout/page-shell";
 import { formatDisplayDate } from "@/src/lib/format";
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
 import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
-import { getCountList, type CountListRow } from "@/src/modules/assets/data/get-count-list";
+import { countHref, getCountList, type CountListRow } from "@/src/modules/assets/data/get-count-list";
 import { NO_REGISTER } from "@/src/modules/assets/data/get-asset-registers";
 import { everyText } from "@/src/modules/assets/lib/count-due";
 import { RegisterIcon } from "@/src/modules/assets/lib/register-icon";
@@ -29,13 +29,6 @@ const WHAT = {
   supplies: { name: "supplies", how: "Someone else approves the result.", action: "Start" },
   equipment: { name: "equipment", how: "Tick or scan each one, room by room.", action: "Check" },
 } as const;
-
-function hrefOf(row: CountListRow): string {
-  const register = encodeURIComponent(row.registerId);
-  if (row.kind === "selfServe") return `/assets/inventory/stocktakes/quick?register=${register}`;
-  if (row.kind === "supplies") return `/assets/inventory/stocktakes?register=${register}`;
-  return row.places[0] ? `/assets/locations/${row.places[0].id}/check` : `/assets?register=${register}`;
-}
 
 function Row({ row, primary }: { row: CountListRow; primary: boolean }) {
   const what = WHAT[row.kind];
@@ -56,7 +49,7 @@ function Row({ row, primary }: { row: CountListRow; primary: boolean }) {
           </span>
         </span>
         <span className="min-w-0 flex-1 basis-44 text-sm text-muted-foreground">{row.due ? what.how : `Next on ${formatDisplayDate(row.dueOn)}`}</span>
-        <Button size="sm" variant={primary ? "default" : "outline"} className="min-w-18 max-md:h-10" nativeButton={false} aria-label={`${what.action} ${row.register}: ${what.name}`} render={<Link href={hrefOf(row)} />}>
+        <Button size="sm" variant={primary ? "default" : "outline"} className="min-w-18 max-md:h-10" nativeButton={false} aria-label={`${what.action} ${row.register}: ${what.name}`} render={<Link href={countHref(row)} />}>
           {what.action}
         </Button>
       </div>

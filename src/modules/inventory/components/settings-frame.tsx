@@ -35,7 +35,6 @@ export function SettingsFrame({ access, current, description, children }: { acce
   return (
     <InventoryFrame
       access={access}
-      current="settings"
       title="Inventory settings"
       icon={Settings2}
       description={description}

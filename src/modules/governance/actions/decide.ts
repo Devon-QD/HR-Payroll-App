@@ -56,7 +56,7 @@ export async function decideGovernedTask(_previous: DecisionState, form: FormDat
       await reserveForRequest({ organizationId: user.organizationId, userId: user.id }, row.stockRequestId);
     }
     revalidatePath(`/assets/inventory/requests/${row.stockRequestId}`);
-    revalidatePath("/assets/inventory/requests");
+    revalidatePath("/assets", "layout");
     return { status: "success", message: result.message };
   } else if (row && "path" in row) {
     await deliverSoon(user.organizationId);

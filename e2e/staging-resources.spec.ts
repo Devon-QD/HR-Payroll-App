@@ -35,10 +35,11 @@ test("Resources groups assets and stock in one menu, and its Overview opens the 
   const menu = page.locator('[data-slot="context-nav"]').filter({ visible: true });
   await expect(menu.getByRole("link", { name: /^All items/ })).toBeVisible();
   await expect(menu.getByRole("group", { name: "Registers", exact: true }).getByRole("link").first()).toBeVisible();
-  for (const gone of ["Asset register", "Stock register", "Find by tag"]) await expect(menu.getByRole("link", { name: gone, exact: true })).toHaveCount(0);
+  await expect(menu.getByRole("link", { name: /^Needs attention/ })).toBeVisible();
+  for (const gone of ["Asset register", "Stock register", "Find by tag", "Drafts", "Stock requests"]) await expect(menu.getByRole("link", { name: gone, exact: true })).toHaveCount(0);
   for (const [group, links] of [
     ["Track", ["Locations", "Departments", "Stock history", "Verification", "Stocktakes"]],
-    ["Work", ["Receive stock", "Issue stock", "Move stock", "Stock requests"]],
+    ["Work", ["Receive stock", "Issue stock", "Move stock"]],
     ["Manage", ["Reports", "Stock settings", "Asset setup"]],
   ] as const) {
     const g = menu.getByRole("group", { name: group, exact: true });
@@ -46,23 +47,27 @@ test("Resources groups assets and stock in one menu, and its Overview opens the 
   }
   await expect(menu.getByRole("link", { name: "Overview", exact: true })).toHaveAttribute("aria-current", "page");
 
-  // What to order comes first; each item opens its record and starts a requisition.
-  const reorder = page.getByTestId("overview-reorder");
+  // What waits is one list, most urgent first; the Overview shows its first rows.
+  await expect(page.getByTestId("overview-figure").first()).toBeVisible();
+  await expect(page.getByTestId("overview-attention")).toBeVisible();
+  await page.goto("/assets/attention");
+  await expect(page.getByRole("heading", { level: 1, name: "Needs attention" })).toBeVisible({ timeout: 30_000 });
+  const tones = await page.getByTestId("attention-list").locator("li").evaluateAll((rows) => rows.map((row) => ["now", "soon", "later"].indexOf(row.getAttribute("data-tone") ?? "")));
+  expect(tones).toEqual([...tones].sort((a, b) => a - b));
+  // The menu's count is the same list, without what can wait.
+  const waiting = tones.filter((tone) => tone < 2).length;
+  if (waiting) await expect(menu.getByTestId("nav-live-count")).toHaveText(String(waiting), { timeout: 20_000 });
+  const reorder = page.getByTestId("attention-list").locator('li[data-kind="supply"]').first();
   if (await reorder.count()) {
     await expect(reorder.getByRole("link").first()).toHaveAttribute("href", /^\/assets\?item=/);
-    const start = reorder.locator('a[href^="/registry/new?"], [role="button"][href^="/registry/new?"]').last();
+    const start = reorder.locator('[href^="/registry/new?"]').first();
     if (await start.count()) {
       await start.click();
       // Filled in, and nothing is issued until the person says so.
       await expect(page.locator('input[name="subject"]')).toHaveValue(/^Reorder /, { timeout: 30_000 });
       await expect(page.locator('textarea[name="description"]')).not.toHaveValue("");
-      await page.goto("/assets/overview");
     }
-  } else {
-    await expect(page.getByText("No stock to reorder")).toBeVisible();
   }
-  // Every asset figure is either a line to look at or part of All clear.
-  await expect(page.getByTestId("resource-overview").getByText(/Warranty has ended|Warranty ends within 90 days|Warranties are current/).first()).toBeVisible();
 
   // Old addresses keep working.
   await page.goto("/assets");
@@ -74,9 +79,9 @@ test("Resources groups assets and stock in one menu, and its Overview opens the 
 test("stock to reorder reaches Home's Needs you, and the header dot is not green", async ({ page }) => {
   await signIn(page);
   // Staging carries production's stock: check only when some of it needs ordering.
-  await page.goto("/assets/overview");
-  await expect(page.getByTestId("resource-overview")).toBeVisible({ timeout: 30_000 });
-  const needing = page.getByTestId("overview-reorder").locator('a[href^="/assets?item="]');
+  await page.goto("/assets/attention");
+  await expect(page.getByRole("heading", { level: 1, name: "Needs attention" })).toBeVisible({ timeout: 30_000 });
+  const needing = page.getByTestId("attention-list").locator('li[data-kind="supply"]');
   test.skip((await needing.count()) === 0, "no stock at or below its reorder point on this copy");
 
   await page.goto("/");
@@ -112,9 +117,8 @@ test("ask for stock, see it wait for a decision, and withdraw it", async ({ page
   await page.getByRole("dialog").getByRole("button", { name: "Withdraw" }).click();
   await expect(page.getByTestId("request-status")).toHaveText("Withdrawn", { timeout: 20_000 });
 
-  // The menu lists it under Work.
-  const menu = page.locator('[data-slot="context-nav"]').filter({ visible: true });
-  await expect(menu.getByRole("group", { name: "Work", exact: true }).getByRole("link", { name: "Stock requests", exact: true })).toBeVisible();
+  // It stays under Needs attention in the menu.
+  await expect(page.locator('[data-slot="context-nav"]').filter({ visible: true }).getByRole("link", { name: /^Needs attention/ })).toHaveAttribute("aria-current", "page");
 });
 
 test("assets share the supplier register: the asset form suggests its names", async ({ page }) => {

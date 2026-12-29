@@ -25,10 +25,10 @@ test("a register shows its equipment and supplies together", async ({ page }) =>
   await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 30_000 });
 
   await page.goto("/assets/overview");
-  const card = page.getByTestId("overview-registers").getByRole("article", { name: "ICT", exact: true });
+  const card = page.getByTestId("overview-registers").getByRole("listitem").filter({ has: page.getByRole("button", { name: "Open ICT", exact: true }) });
   await expect(card).toBeVisible({ timeout: 15_000 });
   await expect(card).toContainText("equipment");
-  await expect(card).toContainText("supplies");
+  await expect(card).toContainText(/suppl(y|ies)/);
   await shots(page, "overview");
 
   await card.getByRole("button", { name: "Open ICT" }).click();

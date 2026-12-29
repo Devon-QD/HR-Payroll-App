@@ -23,8 +23,8 @@ test("an order amount shows the sum behind it", async ({ page }) => {
   await page.locator('button[type="submit"]').first().click();
   await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 30_000 });
 
-  await page.goto("/assets/overview");
-  const card = page.getByTestId("overview-reorder");
+  await page.goto("/assets/attention");
+  const card = page.getByTestId("attention-list");
   await expect(card).toBeVisible({ timeout: 30_000 });
   const row = card.getByRole("listitem").filter({ has: page.locator('a[href*="/assets?item="]') }).filter({ has: page.getByTestId("order-why") }).first();
   await row.getByText("How this was worked out").click();

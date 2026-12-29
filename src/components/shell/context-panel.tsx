@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { LiveItemCount } from "@/src/components/shell/live-item-count";
 import { HoverPrefetchLink } from "@/src/components/shell/hover-prefetch-link";
 import { PanelLeftClose, Pin, X } from "lucide-react";
 
@@ -117,6 +118,8 @@ export function ContextPanel({
                           >
                             {badgeText(count)}
                           </span>
+                        ) : item.countUrl ? (
+                          <LiveItemCount url={item.countUrl} label="waiting for you" />
                         ) : item.total ? (
                           <span className="ml-auto pl-2 text-xs tabular-nums opacity-70">{item.total.toLocaleString("en-TT")}</span>
                         ) : null}

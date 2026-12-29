@@ -16,8 +16,11 @@ export const DRAFT_PERMISSIONS: Record<DraftKind, { submit: readonly string[]; a
 
 export const DRAFT_HOME: Record<DraftKind, string> = {
   EMPLOYEE: "/people/drafts",
-  ASSET: "/assets/drafts",
+  ASSET: "/assets/attention?view=entries",
 };
+
+/** The page that shows them, without its tab, for refreshing it after a change. */
+export const DRAFT_PATH: Record<DraftKind, string> = { EMPLOYEE: "/people/drafts", ASSET: "/assets/attention" };
 
 export const DRAFT_NEW_FORM: Record<DraftKind, string> = {
   EMPLOYEE: "/people/employees/new",

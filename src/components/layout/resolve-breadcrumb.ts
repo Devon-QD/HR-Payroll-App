@@ -170,6 +170,7 @@ const HIDDEN_SEGMENTS = new Set([
 const PATH_LABELS: Record<string, string> = {
   "/payroll/final-pay": "Leavers",
   "/assets/overview": "Overview",
+  "/assets/attention": "Needs attention",
   "/assets/access": "Who manages what",
   "/assets/setup/missing": "Missing details",
   "/assets/inventory/settings/kits": "Starter kits",

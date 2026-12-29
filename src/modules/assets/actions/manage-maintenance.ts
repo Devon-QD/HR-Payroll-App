@@ -67,7 +67,7 @@ const DENIED: MaintenanceFormState = { status: "error", message: "You don't have
 function done(result: svc.MaintenanceResult, assetId: string): MaintenanceFormState {
   if (result.ok) {
     revalidatePath(`/assets/${assetId}`);
-    revalidatePath("/assets/overview");
+    revalidatePath("/assets", "layout");
   }
   return { status: result.ok ? "success" : "error", message: result.message };
 }

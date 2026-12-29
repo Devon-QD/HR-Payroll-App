@@ -14,7 +14,7 @@ import { warrantyFilterCutoff } from "@/src/modules/assets/lib/asset-enums";
 import { getRegister } from "@/src/modules/inventory/data/get-inventory";
 import type { Within } from "@/src/modules/inventory/lib/stock-registers";
 import { STATUS_ORDER, type StockStatus } from "@/src/modules/inventory/lib/levels";
-import { utcDay, type AttentionRow } from "@/src/modules/assets/lib/resource-overview";
+import { utcDay } from "@/src/modules/assets/lib/resource-overview";
 
 /**
  * The Resources overview: a few figures from each engine and one list of
@@ -49,24 +49,11 @@ export async function getAssetOverview(organizationId: string, access: AssetAcce
     access.can("edit") ? getFillable(access) : null,
     access.canEverywhere("manage_permissions") ? getLeavingManagers(access) : null,
   ]);
-  const maintenance: AttentionRow[] = due.map((m) => ({
-    key: `maintenance-${m.scheduleId}`,
-    title: m.title,
-    detail: `${m.assetNumber} · ${m.due.label}`,
-    badge: "Maintenance",
-    tone: m.due.state === "overdue" ? "warning" : "info",
-    href: `/assets/${m.assetId}`,
-  }));
-  const repairs = out.map((r) => {
+  const service = due.map((m) => ({ id: m.scheduleId, assetId: m.assetId, title: m.title, detail: `${m.assetNumber} · ${m.due.label}`, overdue: m.due.state === "overdue" }));
+  const repairsLate = out.flatMap((r) => {
     const state = repairDue(r.dueBackOn, today);
-    return {
-      key: r.id,
-      title: `${r.assetNumber} · ${r.fault}`,
-      detail: [r.supplier ? `At ${r.supplier}` : null, `since ${formatDisplayDate(r.sentOn)}`, r.dueBackOn ? `due back ${formatDisplayDate(r.dueBackOn)}` : "no date given"].filter(Boolean).join(" · "),
-      late: state?.state === "overdue",
-      badge: state?.state === "overdue" ? state.label : null,
-      href: `/assets/${r.assetId}`,
-    };
+    if (state?.state !== "overdue") return [];
+    return [{ id: r.id, assetId: r.assetId, title: `${r.assetNumber}: ${r.fault}`, detail: [r.supplier ? `at ${r.supplier}` : null, `since ${formatDisplayDate(r.sentOn)}`].filter(Boolean).join(" "), late: state.label }];
   });
   const count = (status: string) => statusGroups.find((g) => g.status === status)?._count._all ?? 0;
   const total = statusGroups.reduce((sum, g) => sum + g._count._all, 0);
@@ -86,7 +73,6 @@ export async function getAssetOverview(organizationId: string, access: AssetAcce
       assigned: count("ASSIGNED"),
       available: count("AVAILABLE"),
       inRepair: count("IN_REPAIR"),
-      repairsLate: repairs.filter((r) => r.late).length,
       warrantyEnded: ended,
       warrantyEnding: ending,
       oldestWarrantyEnd: oldestEnded?.warrantyEndsOn?.toISOString().slice(0, 10) ?? null,
@@ -96,8 +82,8 @@ export async function getAssetOverview(organizationId: string, access: AssetAcce
       ...(fillable ? { missingDetails: fillable.rows.length } : {}),
       leaving: held.reduce((sum, h) => sum + (h.assignedEmployeeId ? h._count._all : 0), 0),
     },
-    maintenance,
-    repairs,
+    service,
+    repairsLate,
   };
 }
 
