@@ -1,5 +1,40 @@
 [
   {
+    "version": "v0.298.0",
+    "title": "One list of what to count",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**One Count list.** Resources → Overview → Count shows what is due for every register you look after: what staff take, other supplies, and equipment.",
+                "children": []
+              },
+              {
+                "text": "**Each line opens the right count.** Pens and paper open the quick count. Toner opens a full count with its kinds already ticked. Equipment opens a room to tick or scan, with how many are left to see in each room.",
+                "children": []
+              },
+              {
+                "text": "**Counts already started** are at the top, with the ones waiting for approval.",
+                "children": []
+              },
+              {
+                "text": "**How often** is chosen for each register on Who manages what: every month up to every year, or never.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-29",
+    "live": false
+  },
+  {
     "version": "v0.297.0",
     "title": "One place to add what came in",
     "sections": [
