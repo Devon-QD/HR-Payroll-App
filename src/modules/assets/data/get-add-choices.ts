@@ -25,21 +25,21 @@ export type AddOptions = {
 };
 
 /** Everything "What came in?" can find, limited to what this person may add to. */
-export async function getAddOptions(organizationId: string, assets: AssetAccess | null, stock: InventoryAccess | null): Promise<AddOptions> {
-  const canEquipment = Boolean(assets && canSubmitAssetDrafts(assets));
+export async function getAddOptions(organizationId: string, access: AssetAccess | null, stock: InventoryAccess | null): Promise<AddOptions> {
+  const canEquipment = Boolean(access && canSubmitAssetDrafts(access));
   const canReceive = stock?.can("inventory.receive") ?? false;
   const canNewItem = stock?.can("inventory.items.manage") ?? false;
   const showCost = stock?.can("inventory.cost.view") ?? false;
   const within = stock && canReceive ? stock.within("inventory.receive") : [];
   const [kinds, list, models, movement, categories, bought, codes] = await Promise.all([
-    canEquipment && assets
-      ? getRegistrationCategories(organizationId, null, entersAnyAsset(assets) ? undefined : (category) => assets.canInCategory("register", category))
+    canEquipment && access
+      ? getRegistrationCategories(organizationId, null, entersAnyAsset(access) ? undefined : (category) => access.canInCategory("register", category))
       : Promise.resolve([]),
     canEquipment ? loadAssetListChoices(organizationId) : null,
-    canEquipment && assets
+    canEquipment && access
       ? prisma.asset.groupBy({
           by: ["categoryDefinitionId", "manufacturer", "modelName"],
-          where: { AND: [{ organizationId, archivedAt: null, categoryDefinitionId: { not: null }, modelName: { not: null } }, assets.where("view")] },
+          where: { AND: [{ organizationId, archivedAt: null, categoryDefinitionId: { not: null }, modelName: { not: null } }, access.where("view")] },
           _count: { _all: true },
           orderBy: { _count: { modelName: "desc" } },
           take: 300,

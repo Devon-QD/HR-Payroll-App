@@ -25,11 +25,11 @@ export type StartedCount = { id: string; title: string; href: string; done: numb
 export type CountList = { started: StartedCount[]; due: CountListRow[]; later: CountListRow[] };
 
 /** Everything this person may count, by register, with what is late first. */
-export async function getCountList(organizationId: string, stock: InventoryAccess | null, assets: AssetAccess | null, now = new Date()): Promise<CountList> {
+export async function getCountList(organizationId: string, stock: InventoryAccess | null, access: AssetAccess | null, now = new Date()): Promise<CountList> {
   const today = isoDateInTimeZone(now);
   const counts = stock?.can("inventory.stocktake") ?? false;
   const approves = stock?.can("inventory.stocktake.approve") ?? false;
-  const checks = assets !== null && (assets.can("edit") || assets.can("verify"));
+  const checks = access !== null && (access.can("edit") || access.can("verify"));
   const within = counts ? stock!.within("inventory.stocktake") : [];
   const [groups, categories, balances, equipment, stocktakes, campaigns] = await Promise.all([
     prisma.assetManagementGroup.findMany({
@@ -46,12 +46,12 @@ export async function getCountList(organizationId: string, stock: InventoryAcces
       : Promise.resolve([]),
     checks
       ? prisma.asset.findMany({
-          where: { AND: [{ organizationId, archivedAt: null, status: { notIn: ["RETIRED", "LOST", "STOLEN"] } }, assets.where("view"), { OR: [assets.where("edit"), assets.where("verify")] }] },
+          where: { AND: [{ organizationId, archivedAt: null, status: { notIn: ["RETIRED", "LOST", "STOLEN"] } }, access.where("view"), { OR: [access.where("edit"), access.where("verify")] }] },
           select: { id: true, createdAt: true, category: true, categoryDefinitionId: true, locationId: true },
         })
       : Promise.resolve([]),
     counts || approves ? listStocktakes(organizationId, countsWithin(stock!)) : Promise.resolve([]),
-    assets?.canEverywhere("verify")
+    access?.canEverywhere("verify")
       ? prisma.assetVerificationCampaign.findMany({ where: { organizationId, status: "OPEN" }, orderBy: { startedAt: "asc" }, select: { id: true, name: true, expectedCount: true, observedCount: true } })
       : Promise.resolve([]),
   ]);
@@ -87,7 +87,7 @@ export async function getCountList(organizationId: string, stock: InventoryAcces
   const every = new Map([...groups.map((group) => [group.id, countEvery(group)] as const), [NO_REGISTER, countEvery(null)] as const]);
   const left = new Map<string, Map<string | null, number>>();
   for (const asset of equipment) {
-    const group = assets ? effectiveGroupId({ category: asset.category, categoryDefinitionId: asset.categoryDefinitionId, locationId: null, responsibleDepartmentId: null }, assets.groups) : null;
+    const group = access ? effectiveGroupId({ category: asset.category, categoryDefinitionId: asset.categoryDefinitionId, locationId: null, responsibleDepartmentId: null }, access.groups) : null;
     const registerId = group && known.has(group) ? group : NO_REGISTER;
     const at = seen.get(asset.id)?.at;
     const last = at ? day(new Date(at)) : null;
