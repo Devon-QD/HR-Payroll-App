@@ -237,7 +237,7 @@ describe.skipIf(!process.env.HR_TEST_DATABASE_URL)("register people and stock (d
     const manager = await t.user("MANAGE");
     const [toner, soap, both] = [await ask(t.cyan.id), await ask(t.handSoap.id), await ask(t.cyan.id, t.handSoap.id)];
     // The manager of that stock is told, and only about theirs.
-    expect(await prisma.notification.findMany({ where: { userId: manager, relatedType: "InventoryRequest" }, select: { relatedId: true } })).toEqual([{ relatedId: toner }]);
+    expect(await prisma.notification.findMany({ where: { recipients: { some: { userId: manager } }, relatedType: "InventoryRequest" }, select: { relatedId: true } })).toEqual([{ relatedId: toner }]);
 
     t.as(manager);
     const viewer = await asks.requireRequestViewer();

@@ -14,7 +14,7 @@ vi.mock("@/src/modules/admin/lib/feature-control", () => ({ isFeatureEnabled: as
 vi.mock("@/src/modules/auth/lib/organization-scope", () => ({ getSessionOrganizationId: async () => session.organizationId, getDefaultOrganizationId: async () => session.organizationId }));
 vi.mock("@/src/modules/auth/data/get-user-capabilities", () => {
   const who = async () => ({ userId: session.userId, employeeId: null, roleCodes: [], permissions: session.permissions, can: (p: string) => session.permissions.includes(p), canAny: (...p: string[]) => p.some((x) => session.permissions.includes(x)) });
-  return { getUserCapabilities: who, requireActor: async () => ({ ok: true, actor: await who() }) };
+  return { getUserCapabilities: who, requireCapability: who, requireActor: async () => ({ ok: true, actor: await who() }) };
 });
 const url = process.env.HR_TEST_DATABASE_URL;
 

@@ -13,6 +13,7 @@ import { FIELD_LABELS } from "@/src/modules/hr/lib/employee-change-request";
 import { resolveEmployeePositionTitle } from "@/src/modules/hr/lib/employee-position";
 import { probationDecisionsFromDate, probationUndecidedWhere } from "@/src/modules/hr/lib/probation-decision-where";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
+import { getStockAccess } from "@/src/modules/inventory/data/inventory-access";
 import { getStockRequestsWaiting, NO_STOCK_REQUESTS, type StockRequestsWaiting } from "@/src/modules/inventory/data/get-request-counts";
 
 /**
