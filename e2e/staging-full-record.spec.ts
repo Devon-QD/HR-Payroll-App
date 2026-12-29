@@ -48,7 +48,7 @@ test("fill in a missing detail, then see the record and the reports", async ({ p
 
   await page.goto(asset);
   // What was paid, and to whom, is on the Purchase tab.
-  await page.getByTestId("asset-detail-tabs").getByText("Purchase", { exact: true }).click();
+  await page.getByTestId("asset-detail-tabs").getByRole("button", { name: /^Purchase/ }).click();
   await expect(page.getByText("Staging Supplies Ltd").first()).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId("asset-ownership-cost")).toContainText("Price");
   await shot(page, "asset");

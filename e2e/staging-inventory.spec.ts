@@ -385,7 +385,7 @@ test("toner fits a printer: it shows on the printer's page and issues to it", as
 
   // The printer's Purchase tab counts what its consumables cost (the admin sees stock costs).
   await page.goto(`/assets/${assetId}`);
-  await page.getByTestId("asset-detail-tabs").getByText("Purchase", { exact: true }).click();
+  await page.getByTestId("asset-detail-tabs").getByRole("button", { name: /^Purchase/ }).click();
   const cost = page.getByTestId("asset-ownership-cost");
   await expect(cost).toBeVisible({ timeout: 30_000 });
   await expect(cost).toContainText("Supplies");
