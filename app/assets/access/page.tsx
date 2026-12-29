@@ -11,8 +11,10 @@ import { PageShell } from "@/src/components/layout/page-shell";
 import { formatDisplayDate } from "@/src/lib/format";
 import { describeAssetActions, ENFORCED_ASSET_ACTIONS } from "@/src/modules/assets/authz/asset-actions";
 import { RegisterAccessBoard } from "@/src/modules/assets/components/register-access-board";
+import { getRegisterKinds } from "@/src/modules/assets/data/get-register-kinds";
 import { getRegisterAccess } from "@/src/modules/assets/data/get-register-access";
 import { AssetSectionTabs, AssetSetupTabs } from "@/src/modules/assets/components/asset-section-tabs";
+import type { AssetAccess } from "@/src/modules/assets/authz/asset-access";
 import { requireAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import {
   GiveAssetAccessForm,
@@ -57,6 +59,45 @@ function statusLabel(row: AssetGrantRow): string {
   return "Ended";
 }
 
+/** The settings that are set once, so they stay out of the way of the registers. */
+function LessUsedSettings({ access }: { access: AssetAccess }) {
+  const links = [
+    ...(access.canEverywhere("configure_categories")
+      ? [
+          { href: "/assets/setup?view=categories", label: "Details asked for each kind of equipment" },
+          { href: "/assets/setup/lists", label: "Usage and ownership" },
+        ]
+      : []),
+    ...(access.canEverywhere("edit") ? [{ href: "/assets/setup/names", label: "Model names" }] : []),
+    ...(access.capabilities.can("inventory.items.manage")
+      ? [
+          { href: "/assets/inventory/settings", label: "Kinds of supplies" },
+          { href: "/assets/inventory/settings/units", label: "Units" },
+          { href: "/assets/inventory/settings/suppliers", label: "Suppliers" },
+          { href: "/assets/inventory/settings/stock-locations", label: "Store rooms" },
+          { href: "/assets/inventory/settings/levels", label: "When to reorder" },
+          { href: "/assets/inventory/settings/kits", label: "Starter kits" },
+          { href: "/assets/inventory/settings/fields", label: "Extra details for supplies" },
+        ]
+      : []),
+  ];
+  if (links.length === 0) return null;
+  return (
+    <details className="rounded-lg border border-border/70" data-testid="register-less-used">
+      <summary className="cursor-pointer px-4 py-3 text-sm font-semibold">Less used settings</summary>
+      <ul className="grid gap-x-6 border-t border-border/70 p-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
+        {links.map((link) => (
+          <li key={link.href}>
+            <Link href={link.href} className="inline-flex min-h-9 items-center underline underline-offset-2">
+              {link.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
 /**
  * Who looks after each asset register. Role permissions (assets.view /
  * assets.manage) still give organisation-wide access; what is given here adds
@@ -67,8 +108,9 @@ export default async function AssetAccessPage() {
   const access = await requireAssetAccess("manage_permissions");
   if (!access.canEverywhere("manage_permissions")) notFound();
 
-  const [registers, rows, options] = await Promise.all([
+  const [registers, kinds, rows, options] = await Promise.all([
     getRegisterAccess(access),
+    getRegisterKinds(access),
     listAssetGrants(access.organizationId),
     getAssetGrantOptions(access.organizationId),
   ]);
@@ -76,8 +118,8 @@ export default async function AssetAccessPage() {
   return (
     <PageShell size="lg">
       <PageHeader
-        title="Who manages what"
-        description="Give each register to a department, to named people, or both."
+        title="Registers and who manages them"
+        description="What belongs to each register, how it is tracked and who looks after it."
         icon={ShieldCheck}
         actions={
           access.canEverywhere("configure_categories") ? (
@@ -91,7 +133,9 @@ export default async function AssetAccessPage() {
       <AssetSectionTabs access={access} current="setup" />
       <AssetSetupTabs access={access} current="access" />
 
-      <RegisterAccessBoard {...registers} />
+      <RegisterAccessBoard view={registers} kinds={kinds} />
+
+      <LessUsedSettings access={access} />
 
       <details className="rounded-lg border border-border/70" data-testid="asset-access-other">
         <summary className="cursor-pointer px-4 py-3 text-sm font-semibold">

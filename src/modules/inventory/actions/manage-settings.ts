@@ -13,7 +13,8 @@ import { checked, fail, FormError, quantity, required, text, wholeNumber, type I
 import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import { levelsError } from "@/src/modules/inventory/lib/levels";
 import { isWithin } from "@/src/modules/inventory/lib/stock-registers";
-import { FIELD_TYPES, fieldKey, STARTER_CATEGORIES, STARTER_UNITS, type FieldType } from "@/src/modules/inventory/lib/starters";
+import { addStarterCategories } from "@/src/modules/inventory/services/add-starter-categories";
+import { FIELD_TYPES, fieldKey, STARTER_UNITS, type FieldType } from "@/src/modules/inventory/lib/starters";
 
 type Actor = { userId: string; organizationId: string };
 
@@ -50,23 +51,8 @@ export async function addStarterSetup(_prev: InventoryFormState, formData: FormD
   if (refused(actor)) return actor;
   try {
     const added = await prisma.$transaction(async (tx) => {
-      const [cats, units] = await Promise.all([
-        tx.inventoryCategory.findMany({ where: { organizationId: actor.organizationId }, select: { id: true, name: true, parentId: true } }),
-        tx.inventoryUnit.findMany({ where: { organizationId: actor.organizationId }, select: { code: true } }),
-      ]);
-      let categories = 0;
-      for (const [index, starter] of STARTER_CATEGORIES.entries()) {
-        let parent = cats.find((c) => !c.parentId && c.name.toLowerCase() === starter.name.toLowerCase());
-        if (!parent) {
-          parent = await tx.inventoryCategory.create({ data: { organizationId: actor.organizationId, name: starter.name, sortOrder: index }, select: { id: true, name: true, parentId: true } });
-          categories++;
-        }
-        for (const [childIndex, child] of starter.children.entries()) {
-          if (cats.some((c) => c.parentId === parent!.id && c.name.toLowerCase() === child.toLowerCase())) continue;
-          await tx.inventoryCategory.create({ data: { organizationId: actor.organizationId, parentId: parent.id, name: child, sortOrder: childIndex } });
-          categories++;
-        }
-      }
+      const categories = await addStarterCategories(tx, actor.organizationId);
+      const units = await tx.inventoryUnit.findMany({ where: { organizationId: actor.organizationId }, select: { code: true } });
       const have = new Set(units.map((u) => u.code));
       const missingUnits = STARTER_UNITS.filter((u) => !have.has(u.code));
       if (missingUnits.length) {
