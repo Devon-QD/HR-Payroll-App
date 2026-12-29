@@ -10,7 +10,6 @@ import {
   BookMarked,
   BookOpen,
   Boxes,
-  Building2,
   CalendarCheck,
   CalendarDays,
   ChartColumnBig,
@@ -741,8 +740,8 @@ export const APP_MODULES: readonly AppModuleDefinition[] = [
       const verification = section("verification");
       const track = pick([
         hasAssets && section("locations") && link("assets-locations", "Locations", "/assets/locations", MapPin),
-        hasAssets && section("departments") && link("assets-departments", "Departments", "/assets/departments", Building2),
-        inv && link("assets-inventory-movements", "Stock history", "/assets/inventory/movements", History),
+        (hasAssets || inv) && link("assets-people", "People and usage", "/assets/people", Users, { match: ["/assets/departments", "/assets/holders"] }),
+        (hasAssets || inv) && link("assets-activity", "Activity", "/assets/activity", History, { match: ["/assets/inventory/movements"] }),
         hasAssets && verification && link("assets-verification", "Verification", verification.href, PackageCheck),
         inv?.stocktake && link("assets-inventory-stocktakes", "Stocktakes", "/assets/inventory/stocktakes", ClipboardCheck),
       ]);

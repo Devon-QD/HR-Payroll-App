@@ -69,6 +69,15 @@ describe.skipIf(!url)("one history (database)", () => {
 
     expect((await of({ locationIds: [office.id] })).map((e) => e.title)).toEqual(["Came in from Store"]);
     expect((await of({ locationIds: [store.id] })).map((e) => e.title).sort()).toEqual(["Came in", "Left for ICT office", "Supplies given out to Ana Taker", "Supplies received"]);
+    // All of it between two days names each asset, and leaves out what was before or after.
+    const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+    const everything = await of({ from: yesterday, to: today });
+    expect(everything.find((e) => e.title === "Given to Ana Taker")).toMatchObject({ asset: { id: laptop.id, number: laptop.assetNumber }, href: `/assets/${laptop.id}` });
+    expect(everything.find((e) => e.title === "Sent for repair to Massy")?.asset?.id).toBe(laptop.id);
+    for (const title of ["Supplies received", "Supplies given out to Ana Taker", "Moved from Store to ICT office", "Added to the register"]) expect(everything.map((e) => e.title)).toContain(title);
+    expect(everything.every((e) => !e.detail?.includes("850"))).toBe(true);
+    expect(await of({ from: "2020-01-01", to: "2020-12-31" })).toEqual([]);
+    expect(await of({ from: yesterday, to: today }, { assets: { id: "none" }, stock: undefined })).toEqual([]);
     expect(await reads.listSuppliesKept(organizationId, [store.id], null)).toMatchObject([{ name: "Mouse", quantity: "4 each" }]);
     expect(await reads.listSuppliesKept(organizationId, [store.id], [])).toEqual([]);
   });

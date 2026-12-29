@@ -124,7 +124,7 @@ export async function addDepartmentAssetRole(
       },
     });
   });
-  revalidatePath(DEPARTMENTS_PATH);
+  revalidatePath("/assets/people");
   revalidatePath(`${DEPARTMENTS_PATH}/${departmentId}`);
   return { status: "success", message: "Contact added." };
 }
@@ -166,7 +166,7 @@ export async function endDepartmentAssetRole(
       },
     });
   });
-  revalidatePath(DEPARTMENTS_PATH);
+  revalidatePath("/assets/people");
   revalidatePath(`${DEPARTMENTS_PATH}/${row.departmentId}`);
   return { status: "success", message: "Contact ended." };
 }

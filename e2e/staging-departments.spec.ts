@@ -62,7 +62,7 @@ async function departmentIdByName(page: Page, name: string): Promise<string> {
     .filter({ has: page.getByText(name, { exact: true }) })
     .first();
   const href = await row.getAttribute("href");
-  expect(href).toMatch(/^\/assets\/departments\?selected=[^&]+$/);
+  expect(href).toMatch(/^\/assets\/people\?view=departments&selected=[^&]+$/);
   return new URL(`https://x${href}`).searchParams.get("selected")!;
 }
 

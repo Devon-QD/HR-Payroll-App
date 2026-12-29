@@ -41,7 +41,7 @@ const SPEC: Record<HandoverKind, Spec> = {
   exceptions: { label: "People they approve leave for by exception", href: "/people/leave/approvals", link: "Leave approvals", permission: ["leave.manage"] },
   cases: { label: "Joining and leaving cases they run", href: "/people/lifecycle", link: "People lifecycle", permission: ["people.manage"] },
   tasks: { label: "Joining and leaving tasks", href: "/people/lifecycle", link: "People lifecycle", permission: ["people.manage"] },
-  assetRoles: { label: "Departments whose equipment they look after", href: "/assets/departments", link: "Asset departments", permission: null },
+  assetRoles: { label: "Departments whose equipment they look after", href: "/assets/people?view=departments", link: "Asset departments", permission: null },
   policies: { label: "Policies they answer questions on", href: "/sign-off", link: "Policies", permission: null },
   leave: { label: "Leave waiting for them", href: "/people/leave/approvals", link: "Leave approvals", permission: null },
   contracts: { label: "Contracts waiting for them", href: "/contracts", link: "Contracts", permission: null },

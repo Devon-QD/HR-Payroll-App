@@ -4,7 +4,7 @@
  * tab never leads to a page that would refuse them.
  */
 
-export type AssetSectionKey = "overview" | "register" | "locations" | "departments" | "verification" | "setup";
+export type AssetSectionKey = "overview" | "register" | "locations" | "people" | "activity" | "verification" | "setup";
 export type AssetSetupKey = "groups" | "lists" | "access" | "classify" | "missing" | "names";
 
 export type AssetNavLink<K extends string> = { key: K; label: string; href: string };
@@ -48,7 +48,8 @@ export function assetSections(access: AssetNavAccess): AssetNavLink<AssetSection
     { key: "overview" as const, label: "Overview", href: "/assets/overview" },
     { key: "register" as const, label: "All items", href: "/assets" },
     { key: "locations" as const, label: "Locations", href: "/assets/locations" },
-    { key: "departments" as const, label: "Departments", href: "/assets/departments" },
+    { key: "people" as const, label: "People and usage", href: "/assets/people" },
+    { key: "activity" as const, label: "Activity", href: "/assets/activity" },
     // Same rule as the page: counters, or anyone who sees the whole register.
     access.canEverywhere("verify") || access.canEverywhere("view")
       ? { key: "verification" as const, label: "Verification", href: "/assets/verifications" }
