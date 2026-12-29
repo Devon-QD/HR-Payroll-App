@@ -1,5 +1,44 @@
 [
   {
+    "version": "v0.303.0",
+    "title": "One set of actions",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**The same buttons everywhere.** Give out, Take back, Move and Send for repair have the same names and windows on the asset's page, in the register's side panel and after a scan. The most likely one comes first.",
+                "children": []
+              },
+              {
+                "text": "**Scan and act.** Scanning a label shows what it is, who has it and the buttons, on one page. There is no separate assign mode any more.",
+                "children": []
+              },
+              {
+                "text": "**Move on its own.** Change where something is without opening Edit. Whoever has it keeps it, and paired items go with it.",
+                "children": []
+              },
+              {
+                "text": "**Shorter windows.** Giving something out asks who, when it is due back and for a note. The date, condition and type are folded below, already filled in.",
+                "children": []
+              },
+              {
+                "text": "**Condition is not improved by accident.** The windows start from the condition on record. Before, they always started from Good.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-29",
+    "live": false
+  },
+  {
     "version": "v0.302.0",
     "title": "One history",
     "sections": [

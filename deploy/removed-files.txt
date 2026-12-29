@@ -122,6 +122,7 @@ src/modules/appearance/lib/calendar-art.test.ts
 src/modules/appearance/lib/calendar-art.ts
 src/modules/appearance/lib/login-layout.test.ts
 src/modules/appearance/lib/login-layout.ts
+src/modules/assets/components/asset-preview-custody-actions.tsx
 src/modules/assets/components/asset-register-aside.tsx
 src/modules/assets/components/asset-register-breakdown.tsx
 src/modules/assets/components/asset-workspace-mode-toggle.tsx
