@@ -8,7 +8,6 @@ import { getMovementOptions, type MovementOptions } from "@/src/modules/inventor
 import { listSuppliers } from "@/src/modules/inventory/data/get-inventory";
 import { selfServeCategoryIds } from "@/src/modules/inventory/lib/issue-style";
 import type { CounterAsset, UsualUse } from "@/src/modules/inventory/lib/quick-stock";
-import { getAssetLocations } from "@/src/modules/assets/data/get-assets";
 import { APP_TIME_ZONE } from "@/src/lib/today";
 
 export type QuickStockOptions = MovementOptions & {
@@ -18,8 +17,6 @@ export type QuickStockOptions = MovementOptions & {
   lastBought: Record<string, { supplierId: string; price: number | null }>;
   /** Equipment this person may give out or take back. */
   equipment: CounterAsset[];
-  /** Every place equipment can be put, not only the rooms that hold stock. */
-  places: { id: string; name: string }[];
   /** Items given to the same machine or person three times or more, for "Why so soon?". */
   usual: UsualUse[];
   /** Approved staff requests with something still to give out. */
@@ -43,7 +40,7 @@ export async function getQuickStockOptions(
   limit: { within: Within; visibleAssets: Prisma.AssetWhereInput; assignable?: Prisma.AssetWhereInput | null; requests?: boolean } = { within: null, visibleAssets: {} },
 ): Promise<QuickStockOptions> {
   const inScope = limit.within ? { categoryId: { in: [...limit.within] } } : {};
-  const [options, suppliers, popular, bought, equipment, places, usual, waiting, kits] = await Promise.all([
+  const [options, suppliers, popular, bought, equipment, usual, waiting, kits] = await Promise.all([
     getMovementOptions(organizationId, "issue", limit),
     listSuppliers(organizationId),
     prisma.inventoryTransactionLine.groupBy({
@@ -60,7 +57,6 @@ export async function getQuickStockOptions(
       select: { itemId: true, supplierId: true, lastPrice: true, isPreferred: true },
     }),
     limit.assignable ? loadEquipment(organizationId, limit.assignable) : Promise.resolve([]),
-    limit.assignable ? getAssetLocations() : Promise.resolve([]),
     loadUsual(organizationId, now),
     limit.requests ? loadWaiting(organizationId) : Promise.resolve([]),
     getStarterKits(organizationId),
@@ -81,7 +77,6 @@ export async function getQuickStockOptions(
       .slice(0, 8),
     lastBought,
     equipment,
-    places: places.map(({ id, name }) => ({ id, name })),
     usual: usual.filter((row) => shown.has(row.itemId)),
     waiting,
     kits,
