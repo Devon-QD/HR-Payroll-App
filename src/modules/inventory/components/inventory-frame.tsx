@@ -22,7 +22,8 @@ export function inventoryTabs(access: InventoryAccess): { key: InventoryTabKey; 
     access.can("inventory.stocktake") || access.can("inventory.stocktake.approve")
       ? { key: "stocktakes" as const, label: "Stocktakes", href: "/assets/inventory/stocktakes" }
       : null,
-    access.can("inventory.settings") || access.can("inventory.items.manage") || access.can("inventory.thresholds.manage")
+    // Settings are for all stock; a register's own levels are set on each item.
+    access.can("inventory.settings") || access.can("inventory.items.manage") || access.capabilities.can("inventory.thresholds.manage")
       ? { key: "settings" as const, label: "Settings", href: "/assets/inventory/settings" }
       : null,
   ].filter((t): t is { key: InventoryTabKey; label: string; href: string } => t !== null);

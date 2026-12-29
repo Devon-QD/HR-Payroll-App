@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-/** One department for the asset register: roles over time, sub-departments, its assets. */
+/** One department for the asset register: contacts over time, sub-departments, its assets. */
 export default async function AssetDepartmentPage({ params }: { params: Promise<{ id: string }> }) {
   const access = await requireAssetAccess("view");
   const { id } = await params;
@@ -53,7 +53,19 @@ export default async function AssetDepartmentPage({ params }: { params: Promise<
 
       <section className="mt-6 grid gap-6 md:grid-cols-2">
         <div className="space-y-2">
-          <h2 className="text-sm font-semibold">Who answers for its assets</h2>
+          <h2 className="text-sm font-semibold">Asset contacts</h2>
+          <p className="text-xs text-muted-foreground">
+            Who to ask about this department&apos;s assets. Being a contact gives no access
+            {canManage ? (
+              <>
+                : that is chosen on{" "}
+                <Link href="/assets/access" className="underline">
+                  Who manages what
+                </Link>
+              </>
+            ) : null}
+            .
+          </p>
           {current.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               {detail.inheritsCustodianFrom ? (
@@ -83,7 +95,7 @@ export default async function AssetDepartmentPage({ params }: { params: Promise<
                   {canManage ? (
                     <span className="flex items-center gap-1">
                       <EndDepartmentRoleForm roleId={r.id} />
-                      <RemoveRecordButton kind="departmentAssetRole" id={r.id} name="this role" iconOnly />
+                      <RemoveRecordButton kind="departmentAssetRole" id={r.id} name="this contact" iconOnly />
                     </span>
                   ) : null}
                 </li>
@@ -92,7 +104,7 @@ export default async function AssetDepartmentPage({ params }: { params: Promise<
           )}
           {past.length > 0 ? (
             <details className="text-sm">
-              <summary className="cursor-pointer text-xs text-muted-foreground">Earlier roles ({past.length})</summary>
+              <summary className="cursor-pointer text-xs text-muted-foreground">Earlier contacts ({past.length})</summary>
               <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
                 {past.map((r) => (
                   <li key={r.id}>
@@ -169,7 +181,7 @@ export default async function AssetDepartmentPage({ params }: { params: Promise<
 
       {canManage ? (
         <section className="mt-10 rounded-lg border border-border/70 p-4">
-          <h2 className="mb-3 text-sm font-semibold">Name a custodian or officer</h2>
+          <h2 className="mb-3 text-sm font-semibold">Add a contact</h2>
           <AddDepartmentRoleForm departmentId={node.id} employees={employees} />
         </section>
       ) : null}

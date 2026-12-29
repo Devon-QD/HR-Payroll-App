@@ -26,7 +26,7 @@ export const DELETABLE_RECORDS = [
   "Policies (signatures already given are always kept)",
   "Appraisals, appraisal rounds and appraisal templates",
   "Settings lists people add: leave types and rules, holidays, letter templates, allowance and expense categories, pay components, banks, asset groups, categories, fields, classifications and locations, employment models and fields, registry types, destinations and categories, numbering sequences",
-  "Letters, onboarding and offboarding checklists, recurring pay items, asset access grants and department roles, verification campaigns, registry records",
+  "Letters, onboarding and offboarding checklists, recurring pay items, asset access grants and department contacts, verification campaigns, registry records",
   "Sign-in accounts not linked to a person (people are deleted from their record)",
   "Positions, employment contracts, leave requests, leave overrides and leave workflow profiles, employee-file entries, duty forms",
   "Announcements, roles, approval workflows, registry document templates, notes on records",

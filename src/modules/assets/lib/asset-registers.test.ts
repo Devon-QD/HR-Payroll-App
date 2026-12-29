@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { isAssetAction } from "@/src/modules/assets/authz/asset-actions";
 import {
+  alreadyCovered,
+  registerIsEmpty,
   parseRegisterEntries,
   planRegisterAccess,
   REGISTER_LEVEL_ACTIONS,
@@ -100,6 +102,22 @@ describe("saving the panel", () => {
     for (const bad of ["nope", "{}", "[null]", '[{"kind":"role","id":"r","level":"VIEW"}]', '[{"kind":"user","id":"u","level":"ALL"}]', '[{"kind":"user","id":"u","level":"VIEW"},{"kind":"user","id":"u","level":"MANAGE"}]']) {
       expect(parseRegisterEntries(bad)).toBeNull();
     }
+  });
+});
+
+describe("warnings when giving a register", () => {
+  it("says when nothing belongs to it", () => {
+    expect(registerIsEmpty({ categories: 0, stockKinds: 0 })).toBe(true);
+    expect(registerIsEmpty({ categories: 1, stockKinds: 0 })).toBe(false);
+    expect(registerIsEmpty({ categories: 0, stockKinds: 1 })).toBe(false);
+  });
+
+  it("says when the person's role already gives all of it, and not when it gives less", () => {
+    expect(alreadyCovered("MANAGE", "VIEW")).toBe(true);
+    expect(alreadyCovered("MANAGE", "MANAGE")).toBe(true);
+    expect(alreadyCovered("VIEW", "VIEW")).toBe(true);
+    expect(alreadyCovered("VIEW", "MANAGE")).toBe(false);
+    expect(alreadyCovered(undefined, "VIEW")).toBe(false);
   });
 });
 

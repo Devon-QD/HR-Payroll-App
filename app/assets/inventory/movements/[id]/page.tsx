@@ -29,6 +29,7 @@ export default async function InventoryMovementPage({ params }: { params: Promis
   const m = await getMovement(access.organizationId, id, access.within("inventory.view"), access.assets?.where("view"));
   if (!m) notFound();
   const showCost = m.lines.every((l) => access.canFor("inventory.cost.view", l.item.categoryId));
+  const canReverse = m.hiddenLines === 0 && m.lines.every((l) => access.canFor("inventory.adjust", l.item.categoryId));
   const Icon = ICON[m.type] ?? FileText;
   const printable = isTransactionType(m.type) && DOCUMENT_TITLE[m.type] && !m.reverses;
   const anyBatch = m.lines.some((l) => l.batch);
@@ -167,7 +168,7 @@ export default async function InventoryMovementPage({ params }: { params: Promis
               ) : null}
             </DetailList>
           </CalmCard>
-          {access.can("inventory.adjust") && !m.reverses && !m.reversedBy && m.type !== "STOCKTAKE" ? (
+          {canReverse && !m.reverses && !m.reversedBy && m.type !== "STOCKTAKE" ? (
             <CalmCard title="Recorded by mistake?">
               <p className="mb-3 text-sm text-muted-foreground">Reversing puts the stock back as it was. It is refused if the stock has since been used.</p>
               <ReverseMovementForm transactionId={m.id} number={m.number} />

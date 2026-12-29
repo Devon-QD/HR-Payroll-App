@@ -3,7 +3,6 @@ import "server-only";
 import { cache } from "react";
 
 import { prisma } from "@/lib/prisma";
-import { activeMembershipWhere } from "@/src/modules/assets/authz/get-asset-access";
 import {
   categoryTreeOrder,
   effectiveEntryLevel,
@@ -162,13 +161,6 @@ export type AssetSetupGroup = {
   name: string;
   description: string | null;
   isActive: boolean;
-  members: Array<{
-    id: string;
-    userId: string;
-    label: string;
-    memberRole: string;
-    effectiveUntil: string | null;
-  }>;
   categoryCount: number;
 };
 
@@ -185,13 +177,11 @@ export type AssetSetupCategory = CategoryNode & {
 export type AssetSetup = {
   groups: AssetSetupGroup[];
   categories: AssetSetupCategory[];
-  users: Array<{ id: string; label: string }>;
 };
 
 /** Everything the setup page shows (administrators only). */
 export async function getAssetSetup(organizationId: string): Promise<AssetSetup> {
-  const now = new Date();
-  const [groups, catalogue, descriptions, counts, users] = await Promise.all([
+  const [groups, catalogue, descriptions, counts] = await Promise.all([
     prisma.assetManagementGroup.findMany({
       where: { organizationId },
       orderBy: [{ isActive: "desc" }, { sortOrder: "asc" }, { name: "asc" }],
@@ -202,17 +192,6 @@ export async function getAssetSetup(organizationId: string): Promise<AssetSetup>
         description: true,
         isActive: true,
         _count: { select: { categories: true } },
-        members: {
-          where: activeMembershipWhere(now),
-          orderBy: { createdAt: "asc" },
-          select: {
-            id: true,
-            userId: true,
-            memberRole: true,
-            effectiveUntil: true,
-            user: { select: { firstName: true, lastName: true, email: true } },
-          },
-        },
       },
     }),
     loadCategoryCatalogue(organizationId),
@@ -226,11 +205,6 @@ export async function getAssetSetup(organizationId: string): Promise<AssetSetup>
       where: { organizationId, archivedAt: null, categoryDefinitionId: { not: null } },
       _count: { _all: true },
     }),
-    prisma.user.findMany({
-      where: { organizationId, isActive: true },
-      orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
-      select: { id: true, firstName: true, lastName: true, email: true },
-    }),
   ]);
   const description = new Map(descriptions.map((d) => [d.id, d.description]));
   const count = new Map(counts.map((c) => [c.categoryDefinitionId, c._count._all]));
@@ -243,13 +217,6 @@ export async function getAssetSetup(organizationId: string): Promise<AssetSetup>
       description: group.description,
       isActive: group.isActive,
       categoryCount: group._count.categories,
-      members: group.members.map((member) => ({
-        id: member.id,
-        userId: member.userId,
-        label: `${member.user.firstName} ${member.user.lastName}`.trim() || member.user.email,
-        memberRole: member.memberRole,
-        effectiveUntil: member.effectiveUntil?.toISOString() ?? null,
-      })),
     })),
     categories: categoryTreeOrder(catalogue.nodes).map((node) => ({
       ...node,
@@ -260,10 +227,6 @@ export async function getAssetSetup(organizationId: string): Promise<AssetSetup>
       fields: catalogue.fields
         .filter((field) => field.categoryDefinitionId === node.id)
         .sort((a, b) => a.sortOrder - b.sortOrder || a.label.localeCompare(b.label)),
-    })),
-    users: users.map((u) => ({
-      id: u.id,
-      label: `${`${u.firstName} ${u.lastName}`.trim()} · ${u.email}`,
     })),
   };
 }

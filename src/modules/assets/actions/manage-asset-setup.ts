@@ -8,10 +8,7 @@ import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
 import { requireCapability } from "@/src/modules/auth/data/get-user-capabilities";
 import type { AssetAction } from "@/src/modules/assets/authz/asset-actions";
-import {
-  activeMembershipWhere,
-  getAssetAccess,
-} from "@/src/modules/assets/authz/get-asset-access";
+import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import { ASSET_CATEGORIES } from "@/src/modules/assets/lib/asset-enums";
 import {
   FIELD_KEY_PATTERN,
@@ -38,7 +35,6 @@ import {
 import {
   STARTER_CATEGORIES,
   STARTER_GROUPS,
-  isAssetGroupMemberRole,
 } from "@/src/modules/assets/lib/asset-groups";
 
 export type AssetSetupFormState = {
@@ -54,12 +50,6 @@ function text(formData: FormData, key: string): string {
 }
 
 const checked = (formData: FormData, key: string) => text(formData, key) === "on";
-
-function dateOnly(value: string): Date | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
-  const parsed = new Date(`${value}T00:00:00.000Z`);
-  return Number.isNaN(parsed.getTime()) ? null : parsed;
-}
 
 const fail = (message: string): AssetSetupFormState => ({ status: "error", message });
 const done = (message: string): AssetSetupFormState => {
@@ -196,59 +186,9 @@ export async function updateAssetGroup(
   return done(isActive ? "Group saved." : "Group retired.");
 }
 
-// ── Members (they can receive access, so this is permission management) ──
+// ── People listed for a group before registers were given out (Who manages what) ──
 
-export async function addAssetGroupMember(
-  _previous: AssetSetupFormState,
-  formData: FormData,
-): Promise<AssetSetupFormState> {
-  const actor = await requireSetupActor("manage_permissions");
-  if (!actor.ok) return fail(actor.message);
-  const groupId = text(formData, "groupId");
-  const userId = text(formData, "userId");
-  const memberRole = text(formData, "memberRole") || "OFFICER";
-  const untilRaw = text(formData, "effectiveUntil");
-  const effectiveUntil = untilRaw ? dateOnly(untilRaw) : null;
-  if (!isAssetGroupMemberRole(memberRole)) return fail("Choose a member role.");
-  if (untilRaw && (!effectiveUntil || effectiveUntil <= new Date())) {
-    return fail("The end date must be a future date (YYYY-MM-DD).");
-  }
-  const [group, user, current] = await Promise.all([
-    prisma.assetManagementGroup.findFirst({
-      where: { id: groupId, organizationId: actor.organizationId, isActive: true },
-      select: { id: true, name: true },
-    }),
-    prisma.user.findFirst({
-      where: { id: userId, organizationId: actor.organizationId, isActive: true },
-      select: { id: true },
-    }),
-    prisma.assetGroupMember.count({
-      where: { groupId, userId, ...activeMembershipWhere(new Date()) },
-    }),
-  ]);
-  if (!group) return fail("We couldn't find this group. It may have been deleted — refresh the page.");
-  if (!user) return fail("We couldn't find this person. Their record may have been deleted — refresh the page.");
-  if (current > 0) return fail("That person is already a member. End the membership first to change it.");
-  await prisma.$transaction(async (tx) => {
-    const member = await tx.assetGroupMember.create({
-      data: { groupId, userId, memberRole, effectiveUntil, createdByUserId: actor.userId },
-    });
-    await audit(tx, actor, formData, {
-      action: "ASSET_GROUP_MEMBER_ADDED",
-      entityType: "AssetGroupMember",
-      entityId: member.id,
-      description: `Added a member to ${group.name}.`,
-      newValues: {
-        groupId,
-        userId,
-        memberRole,
-        effectiveUntil: effectiveUntil?.toISOString() ?? null,
-      },
-    });
-  });
-  return done("Member added.");
-}
-
+/** Take someone off the old list. The row stays as history. */
 export async function endAssetGroupMember(
   _previous: AssetSetupFormState,
   formData: FormData,
@@ -278,7 +218,7 @@ export async function endAssetGroupMember(
       newValues: { endedAt: now.toISOString(), reason },
     });
   });
-  return done("Membership ended.");
+  return done("Taken off the list.");
 }
 
 // ── Categories ────────────────────────────────────────────────────────────

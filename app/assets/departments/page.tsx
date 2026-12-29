@@ -39,7 +39,7 @@ const roleLabel = (role: string) => (isDepartmentAssetRole(role) ? DEPARTMENT_AS
  * The department tree as the asset register sees it: who answers for each
  * department's assets, and how many assets each is responsible for. The tree
  * itself is kept in People › Organization. A picked department opens in the
- * side panel; custodians are changed on its full record.
+ * side panel; contacts are changed on its full record.
  */
 export default async function AssetDepartmentsPage({
   searchParams,
@@ -70,7 +70,7 @@ export default async function AssetDepartmentsPage({
         ]}
       />
       <section className="space-y-2">
-        <h3 className="text-sm font-semibold">Who answers for its assets</h3>
+        <h3 className="text-sm font-semibold">Asset contacts</h3>
         {picked.custodians.length > 0 ? (
           <ul className="divide-y divide-border/60 rounded-lg border border-border/70 text-sm">
             {picked.custodians.map((c) => (
@@ -89,7 +89,7 @@ export default async function AssetDepartmentsPage({
       <div className="flex flex-wrap gap-2">
         <Button nativeButton={false} render={<Link href={`/assets/departments/${picked.id}`} />}>
           <ExternalLink />
-          Open to change custodians
+          Open to change contacts
         </Button>
         <Button variant="outline" nativeButton={false} render={<Link href={`/assets?department=${picked.id}`} />}>
           <List />
@@ -108,7 +108,7 @@ export default async function AssetDepartmentsPage({
   ) : (
     <AssetSidePanel label="Department details" testId="department-panel" title="Pick a department">
       <p className="text-sm text-muted-foreground">
-        Pick a department to see who answers for its assets. Where a team has no custodian of its own, the nearest
+        Pick a department to see who to ask about its assets. Where a team has no custodian of its own, the nearest
         department above it answers for them.
       </p>
       <p className="text-sm text-muted-foreground">
@@ -127,7 +127,7 @@ export default async function AssetDepartmentsPage({
         title="Resources"
         description={
           <>
-            <Term code="CUSTODIAN">Custodians</Term> and asset officers by department.
+            <Term code="CUSTODIAN">Custodians</Term> and other asset contacts by department.
           </>
         }
         icon={Building2}

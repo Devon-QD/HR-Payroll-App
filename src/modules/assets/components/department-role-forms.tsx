@@ -52,7 +52,7 @@ export function AddDepartmentRoleForm({
         </select>
       </label>
       <label className={labelClass}>
-        Role
+        Contact as
         <select name="role" required className={selectClass} defaultValue="CUSTODIAN">
           {DEPARTMENT_ASSET_ROLES.map((role) => (
             <option key={role} value={role}>
@@ -71,7 +71,7 @@ export function AddDepartmentRoleForm({
       </label>
       <div>
         <Button type="submit" disabled={pending}>
-          {pending ? "Saving…" : "Add role"}
+          {pending ? "Saving…" : "Add contact"}
         </Button>
       </div>
     </form>
@@ -84,7 +84,7 @@ export function EndDepartmentRoleForm({ roleId }: { roleId: string }) {
   return (
     <form onSubmit={onSubmit} className="flex flex-wrap items-end gap-2">
       <input type="hidden" name="roleId" value={roleId} />
-      <Input name="reason" required minLength={3} placeholder="Reason" aria-label="Reason for ending" className="h-8 w-44" />
+      <Input name="reason" required minLength={3} placeholder="Reason" aria-label="Reason for ending this contact" className="h-8 w-44" />
       <Button type="submit" size="sm" variant="outline" disabled={pending}>
         End
       </Button>

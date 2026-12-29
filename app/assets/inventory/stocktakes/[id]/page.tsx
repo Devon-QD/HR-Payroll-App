@@ -13,7 +13,7 @@ import { ASSETS_SHELL_SIZE } from "@/src/modules/assets/lib/assets-shell";
 import { AddFoundItemForm, CountDecisions, CountSheet } from "@/src/modules/inventory/components/stocktake-forms";
 import { requireStockPage } from "@/src/modules/inventory/data/inventory-access";
 import { listStockLocations } from "@/src/modules/inventory/data/get-inventory";
-import { getStocktake, listCountableItems } from "@/src/modules/inventory/data/get-stocktakes";
+import { countsWithin, getStocktake, listCountableItems } from "@/src/modules/inventory/data/get-stocktakes";
 import { STOCKTAKE_STATUS_LABELS } from "@/src/modules/inventory/lib/stocktakes";
 
 export const metadata: Metadata = { title: "Stocktake" };
@@ -24,10 +24,14 @@ const TONE = { COUNTING: "neutral", SUBMITTED: "neutral", APPROVED: "success", C
 export default async function InventoryStocktakePage({ params }: { params: Promise<{ id: string }> }) {
   const [access, { id }] = await Promise.all([requireStockPage(), params]);
   const canCount = access.can("inventory.stocktake");
-  const canApprove = access.can("inventory.stocktake.approve");
-  if (!canCount && !canApprove) notFound();
-  const s = await getStocktake(access.organizationId, id, canApprove ? null : access.within("inventory.stocktake"));
+  if (!canCount && !access.can("inventory.stocktake.approve")) notFound();
+  const s = await getStocktake(access.organizationId, id, countsWithin(access));
   if (!s) notFound();
+  const mayApprove = access.can("inventory.stocktake.approve") && s.lines.every((l) => access.canFor("inventory.stocktake.approve", l.item.categoryId));
+  // Someone who manages a register counts its stock too, so another person approves and a blind count stays blind.
+  const byRegister = access.within("inventory.stocktake.approve") !== null;
+  const needsSomeoneElse = mayApprove && byRegister && s.countedByUserIds.includes(access.userId);
+  const canApprove = mayApprove && !needsSomeoneElse;
   const counting = s.status === "COUNTING";
   const [items, places] = await Promise.all([
     counting && canCount ? listCountableItems(access.organizationId, access.within("inventory.stocktake")) : Promise.resolve([]),
@@ -121,11 +125,17 @@ export default async function InventoryStocktakePage({ params }: { params: Promi
           />
         ) : null}
 
+        {s.status === "SUBMITTED" && needsSomeoneElse ? (
+          <p className="text-sm text-muted-foreground" data-testid="count-needs-someone-else">
+            You took part in this count, so someone else approves it: another person who manages this register, or an Asset Officer.
+          </p>
+        ) : null}
+
         <CalmCard title={counting ? "Count" : "Lines"}>
           <CountSheet
             stocktakeId={s.id}
             lines={s.lines}
-            blind={s.blind && counting && !canApprove}
+            blind={s.blind && counting && !(canApprove && !byRegister)}
             editable={counting && canCount}
           />
         </CalmCard>

@@ -356,6 +356,9 @@ export async function approveStocktake(actor: Actor, stocktakeId: string, note: 
     async (tx) => {
       const stocktake = await lockStocktake(tx, actor.organizationId, stocktakeId, ["SUBMITTED"]);
       const rows = await tx.inventoryStocktakeLine.findMany({ where: { stocktakeId }, include: { item: { select: { name: true, baseUnitId: true } } } });
+      if (actor.within && (stocktake.submittedByUserId === actor.userId || rows.some((r) => r.countedByUserId === actor.userId))) {
+        throw new InventoryRefusal("You took part in this count, so someone else approves it.");
+      }
       const lines = rows.map(toCountLine);
       const problems = submitProblems(lines);
       if (problems.length) throw new InventoryRefusal(problems.join(" "));

@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
-import { INVENTORY_DENIED, requireInventoryActor, requireStockActor } from "@/src/modules/inventory/data/inventory-access";
+import { INVENTORY_DENIED, requireStockActor } from "@/src/modules/inventory/data/inventory-access";
+import { movementIsWithin } from "@/src/modules/inventory/data/get-movements";
 import { fail, FormError, text, type InventoryFormState } from "@/src/modules/inventory/lib/form-state";
 import { isMovementKind, type MovementKind } from "@/src/modules/inventory/lib/movements";
 import { unionWithin, type Within } from "@/src/modules/inventory/lib/stock-registers";
@@ -106,11 +107,13 @@ async function fillOrderedPrices(formData: FormData, organizationId: string, ord
  * was, linked to the reversal). Refused when the stock has since moved on.
  */
 export async function reverseMovement(_state: InventoryFormState, formData: FormData): Promise<InventoryFormState> {
-  const gate = await requireInventoryActor("inventory.adjust");
+  const gate = await requireStockActor("inventory.adjust");
   if (!gate.ok) return { status: "error", message: gate.message };
   try {
     const transactionId = text(formData, "transactionId", 40);
     if (!transactionId) throw new FormError("Something went wrong. Refresh the page and try again.");
+    // Every line, also the ones they are not shown, must be stock their register looks after.
+    if (!(await movementIsWithin(gate.organizationId, transactionId, gate.within))) return { status: "error", message: INVENTORY_DENIED };
     const reason = text(formData, "reason", 300);
     if (!reason) throw new FormError("Give the reason for reversing it.", "reason");
     const result = await reverseStock({

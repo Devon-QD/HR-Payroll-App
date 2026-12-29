@@ -84,11 +84,11 @@ test("setup: starter set, then a required field on Computer equipment", async ({
   for (const name of ["ICT", "Facilities", "Fleet", "Health & Safety"]) {
     await expect(groups.getByText(name, { exact: true })).toBeVisible();
   }
-  // A group opens in the side panel with its members.
+  // A group opens in the side panel, and says where to choose who manages it.
   await groups.getByRole("link").filter({ has: page.getByText("ICT", { exact: true }) }).click();
   const groupPanel = page.getByTestId("asset-setup-panel");
   await expect(groupPanel.getByRole("heading", { name: "ICT" })).toBeVisible();
-  await expect(groupPanel.getByRole("heading", { name: "Members" })).toBeVisible();
+  await expect(groupPanel.getByRole("link", { name: "Who manages what" })).toBeVisible();
 
   await page.getByRole("link", { name: /^Categories \d+$/ }).click();
   await page

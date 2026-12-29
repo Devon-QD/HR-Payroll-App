@@ -36,7 +36,7 @@ export function GiveAssetAccessForm({
   actions: Array<{ code: string; description: string }>;
 }) {
   const [state, formAction, pending] = useKeepValuesFormAction(createAssetAccessGrant, initialState, { resetOnSuccess: true });
-  const [subjectKind, setSubjectKind] = useState<"user" | "role" | "group">("user");
+  const [subjectKind, setSubjectKind] = useState<"user" | "role">("user");
   const [organisationWide, setOrganisationWide] = useState(false);
   useActionToast(state);
 
@@ -50,17 +50,10 @@ export function GiveAssetAccessForm({
             name="subjectKind"
             className={selectClass}
             value={subjectKind}
-            onChange={(event) =>
-              setSubjectKind(
-                event.target.value === "role" ? "role" : event.target.value === "group" ? "group" : "user",
-              )
-            }
+            onChange={(event) => setSubjectKind(event.target.value === "role" ? "role" : "user")}
           >
             <option value="user">A person</option>
             <option value="role">Everyone in a role</option>
-            {options.groups.length > 0 ? (
-              <option value="group">Members of a group</option>
-            ) : null}
           </select>
         </label>
         {subjectKind === "user" ? (
@@ -73,20 +66,6 @@ export function GiveAssetAccessForm({
               {options.users.map((user) => (
                 <option key={user.id} value={user.id}>
                   {user.label}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : subjectKind === "group" ? (
-          <label className="text-xs text-muted-foreground">
-            Management group
-            <select name="memberGroupId" required className={selectClass} defaultValue="">
-              <option value="" disabled>
-                Choose a group
-              </option>
-              {options.groups.map((group) => (
-                <option key={group.id} value={group.id}>
-                  {group.label}
                 </option>
               ))}
             </select>

@@ -15,7 +15,7 @@ import { StartCountForm } from "@/src/modules/inventory/components/stocktake-for
 import { isWithin } from "@/src/modules/inventory/lib/stock-registers";
 import { requireStockPage } from "@/src/modules/inventory/data/inventory-access";
 import { listCategories, listStockLocations } from "@/src/modules/inventory/data/get-inventory";
-import { listStocktakes } from "@/src/modules/inventory/data/get-stocktakes";
+import { countsWithin, listStocktakes } from "@/src/modules/inventory/data/get-stocktakes";
 import { STOCKTAKE_STATUS_LABELS } from "@/src/modules/inventory/lib/stocktakes";
 
 export const metadata: Metadata = { title: "Stocktakes" };
@@ -27,8 +27,7 @@ export default async function InventoryStocktakesPage() {
   const access = await requireStockPage();
   const canCount = access.can("inventory.stocktake");
   if (!canCount && !access.can("inventory.stocktake.approve")) notFound();
-  // Counting and approving both open every count for people with the role.
-  const within = access.can("inventory.stocktake.approve") ? null : access.within("inventory.stocktake");
+  const within = countsWithin(access);
   const [rows, places, categories] = await Promise.all([
     listStocktakes(access.organizationId, within),
     canCount ? listStockLocations(access.organizationId) : Promise.resolve([]),

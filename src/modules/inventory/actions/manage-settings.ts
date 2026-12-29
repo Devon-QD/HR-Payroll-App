@@ -7,11 +7,12 @@ import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
-import { requireInventoryActor, type InventoryPermission } from "@/src/modules/inventory/data/inventory-access";
+import { INVENTORY_DENIED, requireInventoryActor, requireStockActor, type InventoryPermission } from "@/src/modules/inventory/data/inventory-access";
 import { isIssueStyle } from "@/src/modules/inventory/lib/issue-style";
 import { checked, fail, FormError, quantity, required, text, wholeNumber, type InventoryFormState } from "@/src/modules/inventory/lib/form-state";
 import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import { levelsError } from "@/src/modules/inventory/lib/levels";
+import { isWithin } from "@/src/modules/inventory/lib/stock-registers";
 import { FIELD_TYPES, fieldKey, STARTER_CATEGORIES, STARTER_UNITS, type FieldType } from "@/src/modules/inventory/lib/starters";
 
 type Actor = { userId: string; organizationId: string };
@@ -420,8 +421,8 @@ export async function deleteFieldDefinition(_prev: InventoryFormState, formData:
  * removes the row.
  */
 export async function saveLevels(_prev: InventoryFormState, formData: FormData): Promise<InventoryFormState> {
-  const actor = await gate("inventory.thresholds.manage");
-  if (refused(actor)) return actor;
+  const actor = await requireStockActor("inventory.thresholds.manage");
+  if (!actor.ok) return { status: "error", message: actor.message };
   try {
     const categoryId = text(formData, "categoryId");
     const itemId = text(formData, "itemId");
@@ -430,6 +431,11 @@ export async function saveLevels(_prev: InventoryFormState, formData: FormData):
     if (locationId && !itemId) throw new FormError("Levels at a location are set on the item.");
     if (categoryId && !(await prisma.inventoryCategory.count({ where: { id: categoryId, organizationId: actor.organizationId } }))) return { status: "error", message: "We couldn't find this category. It may have been deleted — refresh the page." };
     if (itemId && !(await prisma.inventoryItem.count({ where: { id: itemId, organizationId: actor.organizationId } }))) return { status: "error", message: "We couldn't find this item. It may have been deleted — refresh the page." };
+    if (actor.within) {
+      // A register manager sets levels on items their register looks after; a category's or the organisation's cover more than that.
+      const item = itemId ? await prisma.inventoryItem.findFirst({ where: { id: itemId, organizationId: actor.organizationId }, select: { categoryId: true } }) : null;
+      if (!item || !isWithin(actor.within, item.categoryId)) return { status: "error", message: INVENTORY_DENIED };
+    }
     if (locationId && !(await prisma.inventoryLocationSetting.count({ where: { locationId, organizationId: actor.organizationId } }))) return { status: "error", message: "That location doesn't hold stock." };
     const values = {
       earlyWarnAt: quantity(formData, "earlyWarnAt"),

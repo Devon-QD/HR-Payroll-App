@@ -7,7 +7,7 @@ import { isoDateInTimeZone } from "@/src/lib/today";
 import { getApplicationChrome } from "@/src/modules/admin/data/get-application-chrome";
 import { InventoryPrintToolbar } from "@/src/modules/inventory/components/print-toolbar";
 import { requireStockPage } from "@/src/modules/inventory/data/inventory-access";
-import { getStocktake } from "@/src/modules/inventory/data/get-stocktakes";
+import { countsWithin, getStocktake } from "@/src/modules/inventory/data/get-stocktakes";
 import { quantityLabel } from "@/src/modules/inventory/lib/levels";
 import { STOCKTAKE_STATUS_LABELS, VARIANCE_REASON_LABELS, isVarianceReason } from "@/src/modules/inventory/lib/stocktakes";
 
@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 export default async function StocktakePrintPage({ params }: { params: Promise<{ id: string }> }) {
   const [access, { id }] = await Promise.all([requireStockPage(), params]);
   if (!access.can("inventory.stocktake") && !access.can("inventory.stocktake.approve")) notFound();
-  const [s, chrome] = await Promise.all([getStocktake(access.organizationId, id, access.can("inventory.stocktake.approve") ? null : access.within("inventory.stocktake")), getApplicationChrome()]);
+  const [s, chrome] = await Promise.all([getStocktake(access.organizationId, id, countsWithin(access)), getApplicationChrome()]);
   if (!s) notFound();
   const counting = s.status === "COUNTING";
   const showExpected = !(s.blind && counting);

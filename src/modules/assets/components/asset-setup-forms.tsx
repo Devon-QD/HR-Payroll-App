@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  addAssetGroupMember,
   addStarterAssetSetup,
   createAssetCategory,
   addStarterClassifications,
@@ -19,7 +18,6 @@ import {
   setCategoryMustHave,
   updateClassification,
   createAssetGroup,
-  endAssetGroupMember,
   updateAssetCategory,
   updateAssetField,
   updateAssetGroup,
@@ -44,10 +42,6 @@ import {
   type FieldEntryLevel,
   type FieldDefinition,
 } from "@/src/modules/assets/lib/asset-fields";
-import {
-  ASSET_GROUP_MEMBER_ROLES,
-  ASSET_GROUP_MEMBER_ROLE_LABELS,
-} from "@/src/modules/assets/lib/asset-groups";
 import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
@@ -139,65 +133,6 @@ export function EditGroupForm({ group }: { group: AssetSetupGroup }) {
         </Button>
         <RemoveRecordButton kind="assetManagementGroup" id={group.id} name={group.name} iconOnly />
       </span>
-    </form>
-  );
-}
-
-export function AddMemberForm({ groupId, users }: { groupId: string; users: Option[] }) {
-  const { formAction, pending } = useSetupAction(addAssetGroupMember);
-  return (
-    <form onSubmit={formAction} className="grid gap-3 @xl:grid-cols-[1fr_10rem_10rem_auto] @xl:items-end">
-      <input type="hidden" name="groupId" value={groupId} />
-      <label className={labelClass}>
-        Person
-        <select name="userId" required className={selectClass} defaultValue="">
-          <option value="" disabled>
-            Choose a person
-          </option>
-          {users.map((user) => (
-            <option key={user.id} value={user.id}>
-              {user.label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className={labelClass}>
-        As
-        <select name="memberRole" className={selectClass} defaultValue="OFFICER">
-          {ASSET_GROUP_MEMBER_ROLES.map((role) => (
-            <option key={role} value={role}>
-              {ASSET_GROUP_MEMBER_ROLE_LABELS[role]}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className={labelClass}>
-        Until (optional)
-        <Input type="date" name="effectiveUntil" className="mt-1" />
-      </label>
-      <Button type="submit" size="sm" disabled={pending}>
-        {pending ? "Adding…" : "Add member"}
-      </Button>
-    </form>
-  );
-}
-
-export function EndMemberForm({ memberId }: { memberId: string }) {
-  const { formAction, pending } = useSetupAction(endAssetGroupMember);
-  return (
-    <form onSubmit={formAction} className="flex items-center gap-2">
-      <input type="hidden" name="memberId" value={memberId} />
-      <Input
-        name="reason"
-        required
-        minLength={3}
-        placeholder="Reason"
-        aria-label="Reason for ending the membership"
-        className="h-8 w-32"
-      />
-      <Button type="submit" size="sm" variant="outline" disabled={pending}>
-        {pending ? "Ending…" : "End"}
-      </Button>
     </form>
   );
 }

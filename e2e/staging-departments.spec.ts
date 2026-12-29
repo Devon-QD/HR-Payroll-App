@@ -112,7 +112,7 @@ test("a custodian on the division covers the unit below it", async ({ page }) =>
   expect(firstEmployee).not.toBe("");
   await employee.selectOption(firstEmployee);
   await form.locator('select[name="role"]').selectOption("CUSTODIAN");
-  await form.getByRole("button", { name: "Add role" }).click();
+  await form.getByRole("button", { name: "Add contact" }).click();
   await expect(byTestId(page, "department-roles")).toContainText("Custodian", { timeout: 15_000 });
 
   await page.goto(`/assets/departments/${unitId}`);

@@ -45,7 +45,7 @@ export default async function InventoryItemPage({ params }: { params: Promise<{ 
   if (!detail) notFound();
   const { item } = detail;
   const canEdit = access.can("inventory.items.manage");
-  const canLevels = access.can("inventory.thresholds.manage");
+  const canLevels = access.canFor("inventory.thresholds.manage", item.categoryId);
   const canCost = access.canFor("inventory.cost.view", item.categoryId);
   const canMerge = canEdit && access.can("inventory.adjust") && item.status !== "ARCHIVED";
   const [history, units, suppliers, mergeCandidates, fits, fitOptions] = await Promise.all([
