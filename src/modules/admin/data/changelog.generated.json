@@ -1,5 +1,40 @@
 [
   {
+    "version": "v0.305.0",
+    "title": "Cleaner asset page",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**The answer first.** The top of an asset's page says who has it, where it is, its condition and its last stock count, with anything that needs doing right under it.",
+                "children": []
+              },
+              {
+                "text": "**Four tabs instead of six.** Overview, History, Purchase and Documents. Who had it and stock counts are now parts of History.",
+                "children": []
+              },
+              {
+                "text": "**Setup details folded away.** Type, usage, ownership and which register it belongs to are under How it is set up. Pairing with other equipment is folded too.",
+                "children": []
+              },
+              {
+                "text": "**Cost in one place.** Purchase, supplier and what it has cost so far are together on Purchase.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-29",
+    "live": false
+  },
+  {
     "version": "v0.304.0",
     "title": "Roles by register",
     "sections": [
