@@ -61,6 +61,8 @@ import { AssetKitPanel } from "@/src/modules/assets/components/asset-kit-panel";
 import type { AssetPlaceHistory } from "@/src/modules/assets/lib/asset-place";
 import { AssetMovementHistory } from "@/src/modules/assets/components/asset-movement-history";
 import { AssetRepair, type AssetRepairProps, type RepairWindow } from "@/src/modules/assets/components/asset-repair";
+import { ResourceHistory } from "@/src/modules/assets/components/resource-history";
+import type { HistoryEvent } from "@/src/modules/assets/lib/resource-history";
 import { EssAssetActionsPanel } from "@/src/modules/assets/components/ess-asset-actions-panel";
 import type { AssetDocumentRow } from "@/src/modules/assets/data/get-asset-documents";
 import type { AssetHistoryEntry, AssetVerificationEntry } from "@/src/modules/assets/data/get-asset-overview";
@@ -163,6 +165,7 @@ export function AssetDetailView({
   responsibleDepartment = null,
   verification = [],
   history = [],
+  timeline = null,
   places = null,
   lastSeen,
   retirement,
@@ -193,6 +196,8 @@ export function AssetDetailView({
   responsibleDepartment?: { id: string; label: string } | null;
   /** This asset's stock-count lines, newest first (staff view only). */
   verification?: AssetVerificationEntry[];
+  /** Everything that happened to it, from every part of the app (staff view only). */
+  timeline?: { events: HistoryEvent[]; more: boolean } | null;
   /** This asset's audit trail, newest first (staff view only). */
   history?: AssetHistoryEntry[];
   /** Where it has been. Left out on My assets. */
@@ -744,13 +749,13 @@ export function AssetDetailView({
                 title="Custody"
                 headingLevel={3}
                 meta={
-                  isSelfService || timelineCount === 0 ? null : (
+                  isSelfService ? null : (
                     <button
                       type="button"
-                      onClick={() => showSection("custody")}
+                      onClick={() => showSection("history")}
                       className="text-xs font-medium text-primary underline-offset-2 hover:underline"
                     >
-                      History ({timelineCount})
+                      History
                     </button>
                   )
                 }
@@ -988,7 +993,10 @@ export function AssetDetailView({
             </div>
 
             <div className={panelClass("history")} data-testid="asset-section-history">
-              <CalmCard title="History">
+              {timeline ? <ResourceHistory events={timeline.events} more={timeline.more} /> : null}
+              <details className="rounded-2xl border bg-card px-4 py-3" data-testid="asset-record-changes">
+                <summary className="cursor-pointer text-sm font-medium">Every change made to the record</summary>
+                <div className="pt-3">
                 {history.length === 0 ? (
                   <p className="text-sm text-muted-foreground">No recorded changes yet.</p>
                 ) : (
@@ -1004,7 +1012,8 @@ export function AssetDetailView({
                     ))}
                   </ol>
                 )}
-              </CalmCard>
+                </div>
+              </details>
             </div>
           </>
         ) : null}

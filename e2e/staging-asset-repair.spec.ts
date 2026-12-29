@@ -52,6 +52,13 @@ test("send for repair, see it overdue on the Overview, and record it back", asyn
   await dialog.getByRole("button", { name: "Save" }).click();
   await expect(page.getByTestId("asset-repair")).toHaveCount(0, { timeout: 20_000 });
   await expect(page.getByTestId("asset-maintenance")).toContainText(`Replaced it, ${fault}`);
+  // The one history tells both, and Repairs shows only those (v0.302.0).
+  await page.goto(`/assets/${id}?section=history`);
+  const history = page.getByTestId("resource-history");
+  await expect(history).toContainText("Sent for repair to E2E Repairs Ltd");
+  await history.getByRole("button", { name: "Repairs and service" }).click();
+  await expect(history.getByTestId("history-event").first()).toHaveAttribute("data-group", "repairs");
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/asset-history.png` });
   await page.goto("/assets/overview");
   await expect(page.getByText(fault)).toHaveCount(0);
 });

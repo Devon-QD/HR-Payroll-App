@@ -20,6 +20,7 @@ import { RecordComments } from "@/src/modules/admin/components/record-comments";
 import { getRecordComments } from "@/src/modules/admin/data/get-record-comments";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { AssetMaintenanceCard } from "@/src/modules/assets/components/asset-maintenance-card";
+import { getResourceHistory } from "@/src/modules/assets/data/get-resource-history";
 import { getAssetRepair } from "@/src/modules/assets/data/get-repairs";
 import { getAssetMaintenance } from "@/src/modules/assets/data/get-maintenance";
 import { listSupplierNames } from "@/src/modules/inventory/services/supplier-link";
@@ -97,7 +98,7 @@ export default async function AssetDetailPage({
   // What it cost is for those allowed to see it: repair costs and receipts too.
   const showsCost = access.canOn("view_cost", asset);
   const documents = showsCost ? allDocuments : allDocuments.filter((row) => row.kind !== "RECEIPT");
-  const [options, pairableChildren, categoryDisplay, departments, verification, history, places, seen, classificationOptions, inventory, keptFor, starters, maintenance, supplierNames, repair] = await Promise.all([
+  const [options, pairableChildren, categoryDisplay, departments, verification, history, places, seen, classificationOptions, inventory, keptFor, starters, maintenance, supplierNames, repair, timeline] = await Promise.all([
     canManage ? getAssetAssignOptions() : Promise.resolve(null),
     canManage ? getPairableChildAssets(id) : Promise.resolve([]),
     getAssetCategoryDisplay(access.organizationId, asset),
@@ -122,6 +123,7 @@ export default async function AssetDetailPage({
     getAssetMaintenance(access.organizationId, asset.id, asset.currencyCode, todayIsoDate(), showsCost),
     canManage ? listSupplierNames(access.organizationId) : Promise.resolve([]),
     getAssetRepair(access.organizationId, asset.id),
+    getStockAccess().then((inv) => getResourceHistory(access.organizationId, { assetId: asset.id }, { assets: access.where("view"), stock: inv?.within("inventory.view"), showsCost })),
   ]);
   // Every machine of this model, where each is and the stock issued to it.
   const sameModel = await listSameModel(access, asset, inventory && inventory.access.within("inventory.view") === null ? { showsCost: inventory.access.within("inventory.cost.view") === null } : null);
@@ -164,6 +166,7 @@ export default async function AssetDetailPage({
         responsibleDepartment={responsibleDepartment}
         verification={verification}
         history={history}
+        timeline={timeline}
         places={places}
         lastSeen={seen.get(asset.id) ?? null}
         retirement={disposal ? <AssetRetirement asset={asset} disposal={disposal} showsMoney={access.canOn("view_cost", asset)} /> : null}

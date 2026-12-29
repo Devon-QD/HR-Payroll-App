@@ -72,7 +72,7 @@ test("Return or move: move to someone else, then return to stock, staying on the
   await expect(panel.getByRole("button", { name: "Assign" })).toBeVisible();
 
   await page.goto(`/assets/${assetId}`);
-  await page.getByRole("button", { name: /^History \(/ }).click();
+  await page.goto(`/assets/${assetId}?section=custody`);
   const timeline = page.getByTestId("asset-timeline");
   await expect(timeline).toContainText(`Taken back · ${said}`);
   await expect(timeline.getByText(/Back · .* by /).first()).toBeVisible();

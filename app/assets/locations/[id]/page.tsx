@@ -18,8 +18,12 @@ import {
   getLocationDetail,
   getLocationMergePreview,
   getLocationOptions,
+  loadLocationCatalogue,
 } from "@/src/modules/assets/data/get-locations";
-import { LOCATION_KIND_LABELS, isLocationKind } from "@/src/modules/assets/lib/location-tree";
+import { LOCATION_KIND_LABELS, isLocationKind, locationSubtree } from "@/src/modules/assets/lib/location-tree";
+import { ResourceHistory } from "@/src/modules/assets/components/resource-history";
+import { getResourceHistory, listSuppliesKept } from "@/src/modules/assets/data/get-resource-history";
+import { getStockAccess } from "@/src/modules/inventory/data/inventory-access";
 import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 
 export const metadata: Metadata = {
@@ -41,6 +45,13 @@ export default async function LocationPage({ params }: { params: Promise<{ id: s
   const { detail, redirectedFrom } = found;
   const { node } = detail;
   const canManage = access.canEverywhere("manage_locations") && node.status !== "ARCHIVED";
+
+  const stock = await getStockAccess();
+  const inside = [...locationSubtree(node.id, (await loadLocationCatalogue(access.organizationId)).nodes)];
+  const [history, supplies] = await Promise.all([
+    getResourceHistory(access.organizationId, { locationIds: inside }, { assets: access.where("view"), stock: stock?.within("inventory.view") }),
+    stock ? listSuppliesKept(access.organizationId, inside, stock.within("inventory.view")) : Promise.resolve([]),
+  ]);
 
   const [options, preview] = canManage
     ? await Promise.all([
@@ -161,8 +172,27 @@ export default async function LocationPage({ params }: { params: Promise<{ id: s
               ))}
             </ul>
           )}
+
+          {supplies.length > 0 ? (
+            <>
+              <h2 className="pt-3 text-sm font-semibold">Supplies kept here and inside</h2>
+              <ul className="text-sm" data-testid="location-supplies">
+                {supplies.map((s) => (
+                  <li key={`${s.id}-${s.place}`}>
+                    <Link href={`/assets/inventory/items/${s.id}`} className="font-medium hover:underline">
+                      {s.name}
+                    </Link>{" "}
+                    {s.quantity}
+                    {s.place !== node.name ? <span className="text-xs text-muted-foreground"> · {s.place}</span> : null}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
         </div>
       </section>
+
+      <ResourceHistory events={history.events} more={history.more} empty="Nothing has come or gone yet." className="mt-8" />
 
       {canManage ? (
         <section className="mt-10 space-y-6">
