@@ -9296,6 +9296,10 @@ model AssetManagementGroup {
   description    String?
   isActive       Boolean   @default(true)
   sortOrder      Int       @default(0)
+  /// How often it is counted, in months. Null = the usual (count-due.ts), 0 = never.
+  countSelfServeMonths Int?
+  countSuppliesMonths  Int?
+  checkEquipmentMonths Int?
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 

@@ -3,6 +3,7 @@
  * record) and kinds of supplies (counted by quantity). Client-safe and pure.
  */
 import { STARTER_CATEGORIES } from "@/src/modules/assets/lib/asset-groups";
+import { COUNT_EVERY, COUNT_KINDS, type CountKind } from "@/src/modules/assets/lib/count-due";
 import type { IssueStyle } from "@/src/modules/inventory/lib/issue-style";
 
 export type KindNode = { id: string; parentId: string | null; managementGroupId: string | null };
@@ -149,6 +150,8 @@ export type RegisterKindsInput = {
   supplies: { add: string[]; remove: string[]; styles: Array<{ id: string; style: IssueStyle }> };
   /** The register each changed kind was in when the panel was opened. */
   seen: Record<string, string | null>;
+  /** How often each is counted, in months; only what was changed. */
+  every: Partial<Record<CountKind, number>>;
 };
 
 const isIds = (value: unknown): value is string[] => Array.isArray(value) && value.length <= 500 && value.every((id) => typeof id === "string" && id.length > 0 && id.length <= 40);
@@ -162,10 +165,11 @@ export function parseRegisterKinds(raw: unknown): RegisterKindsInput | null {
   } catch {
     return null;
   }
-  const { registerId, equipment, supplies, seen } = value ?? {};
+  const { registerId, equipment, supplies, seen, every } = value ?? {};
   if (typeof registerId !== "string" || !registerId || !equipment || !supplies || !seen || typeof seen !== "object") return null;
   if (![equipment.add, equipment.remove, supplies.add, supplies.remove].every(isIds)) return null;
   if (!Array.isArray(supplies.styles) || supplies.styles.some((row) => !row || !isIds([row.id]) || (row.style !== "SELF_SERVE" && row.style !== "RECORDED"))) return null;
   if (Object.values(seen).some((register) => register !== null && typeof register !== "string")) return null;
-  return { registerId, equipment, supplies, seen };
+  if (!every || typeof every !== "object" || Object.entries(every).some(([kind, months]) => !(COUNT_KINDS as readonly string[]).includes(kind) || !(COUNT_EVERY as readonly unknown[]).includes(months))) return null;
+  return { registerId, equipment, supplies, seen, every };
 }

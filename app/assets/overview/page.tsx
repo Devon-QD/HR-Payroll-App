@@ -60,6 +60,7 @@ export default async function ResourceOverviewPage() {
 
   const canIssue = capabilities.can("inventory.issue");
   const canReceive = capabilities.can("inventory.receive");
+  const canCount = capabilities.can("inventory.stocktake") || Boolean(assetAccess?.can("edit"));
   const equipment = assetAccess !== null && entersAnyAsset(assetAccess);
   const [assets, stock, requests, requisitionTypeId, orders] = await Promise.all([
     hasAssets && assetAccess ? getAssetOverview(organizationId, assetAccess) : null,
@@ -100,6 +101,11 @@ export default async function ResourceOverviewPage() {
             {canReceive || (assetAccess && canSubmitAssetDrafts(assetAccess)) ? (
               <Button variant="outline" nativeButton={false} render={<Link href="/assets/add" />}>
                 Add
+              </Button>
+            ) : null}
+            {canCount ? (
+              <Button variant="outline" nativeButton={false} render={<Link href="/assets/count" />}>
+                Count
               </Button>
             ) : null}
           </nav>

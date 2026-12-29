@@ -174,6 +174,7 @@ const PATH_LABELS: Record<string, string> = {
   "/assets/setup/missing": "Missing details",
   "/assets/inventory/settings/kits": "Starter kits",
   "/assets/add": "Add",
+  "/assets/count": "Count",
   "/assets/list": "Add a list of assets",
   "/assets/inventory/items/list": "Add a list of items",
   "/assets/inventory/orders": "On order",

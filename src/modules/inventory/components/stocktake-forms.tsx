@@ -17,7 +17,7 @@ import { afterChecks } from "@/src/lib/use-keep-values-form-action";
 
 // ─── Start ──────────────────────────────────────────────────────────────────
 
-export function StartCountForm({ defaultTitle, places, categories }: { defaultTitle: string; places: { id: string; label: string }[]; categories: { id: string; label: string; depth: number }[] }) {
+export function StartCountForm({ defaultTitle, places, categories, ticked = [] }: { ticked?: string[]; defaultTitle: string; places: { id: string; label: string }[]; categories: { id: string; label: string; depth: number }[] }) {
   const [state, formAction, pending] = useInventoryAction(startCount);
   return (
     <form onSubmit={formAction} className="space-y-4" data-testid="start-count">
@@ -50,12 +50,12 @@ export function StartCountForm({ defaultTitle, places, categories }: { defaultTi
         </div>
       </fieldset>
       {categories.length ? (
-        <details>
+        <details open={ticked.length > 0}>
           <summary className="cursor-pointer text-sm font-medium text-primary">Only some categories</summary>
           <div className="mt-2 grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
             {categories.map((c) => (
               <label key={c.id} className="flex items-center gap-2 text-sm" style={{ paddingLeft: `${c.depth * 1}rem` }}>
-                <input type="checkbox" name="categoryIds" value={c.id} />
+                <input type="checkbox" name="categoryIds" value={c.id} defaultChecked={ticked.includes(c.id)} />
                 {c.label}
               </label>
             ))}

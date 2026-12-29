@@ -64,6 +64,9 @@ export default async function AssetVerificationsPage({
           actions={
             canManage ? (
               <PageActionsEnd>
+                <Button variant="outline" nativeButton={false} render={<Link href="/assets/count" />}>
+                  What is due
+                </Button>
                 <Button
                   nativeButton={false}
                   render={<Link href="/assets/verifications/new" />}
