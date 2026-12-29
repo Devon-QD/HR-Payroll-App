@@ -125,6 +125,7 @@ src/modules/appearance/lib/login-layout.ts
 src/modules/assets/components/asset-register-aside.tsx
 src/modules/assets/components/asset-register-breakdown.tsx
 src/modules/assets/components/asset-workspace-mode-toggle.tsx
+src/modules/assets/data/get-holder-assignment-history.ts
 src/modules/assets/lib/asset-workspace-mode.test.ts
 src/modules/assets/lib/asset-workspace-mode.ts
 src/modules/assets/lib/employee-open-custody-policy.ts

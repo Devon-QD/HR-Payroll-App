@@ -1,5 +1,36 @@
 [
   {
+    "version": "v0.302.0",
+    "title": "One history",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**One history on every asset.** Given, returned, moved, repaired, counted and supplies used are in one list, newest first, with who did it and what was said. Choose Repairs or Supplies to see only those.",
+                "children": []
+              },
+              {
+                "text": "**The same on every person.** What they were given, what came back and the supplies they took are in one list.",
+                "children": []
+              },
+              {
+                "text": "**The same on every place.** See what came in, what left and who moved it, and the supplies kept there.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-29",
+    "live": false
+  },
+  {
     "version": "v0.301.0",
     "title": "Out for repair, and back",
     "sections": [
