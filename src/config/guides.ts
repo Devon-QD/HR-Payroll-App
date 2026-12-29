@@ -432,6 +432,7 @@ const HELP_ANCHORS: readonly (readonly [prefix: string, anchor: string])[] = [
   ["/reports/payroll/nis-detail", "nis"],
   ["/reports/people/leave-register", "bradford-factor"],
   ["/assets/attention", "new-assets"],
+  ["/assets/count", "stocktake"],
   ["/assets/inventory/stocktakes", "stocktake"],
   ["/assets/inventory/requests", "ask-for-stock"],
   ["/assets/inventory", "issue-stock"],

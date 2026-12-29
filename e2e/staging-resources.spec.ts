@@ -36,15 +36,9 @@ test("Resources groups assets and stock in one menu, and its Overview opens the 
   await expect(menu.getByRole("link", { name: /^All items/ })).toBeVisible();
   await expect(menu.getByRole("group", { name: "Registers", exact: true }).getByRole("link").first()).toBeVisible();
   await expect(menu.getByRole("link", { name: /^Needs attention/ })).toBeVisible();
-  for (const gone of ["Asset register", "Stock register", "Find by tag", "Drafts", "Stock requests"]) await expect(menu.getByRole("link", { name: gone, exact: true })).toHaveCount(0);
-  for (const [group, links] of [
-    ["Track", ["Locations", "People and usage", "Activity", "Verification", "Stocktakes"]],
-    ["Work", ["Receive stock", "Issue stock", "Move stock"]],
-    ["Manage", ["Reports", "Stock settings", "Asset setup"]],
-  ] as const) {
-    const g = menu.getByRole("group", { name: group, exact: true });
-    for (const name of links) await expect(g.getByRole("link", { name, exact: true })).toBeVisible();
-  }
+  for (const gone of ["Asset register", "Stock register", "Find by tag", "Drafts", "Stock requests", "Departments", "Stock history", "Verification", "Stocktakes", "Receive stock", "Issue stock", "Move stock", "Stock settings", "Asset setup"]) await expect(menu.getByRole("link", { name: gone, exact: true })).toHaveCount(0);
+  for (const name of ["Locations", "People and usage", "Activity", "Counts"]) await expect(menu.getByRole("group", { name: "Track", exact: true }).getByRole("link", { name, exact: true })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Setup", exact: true })).toBeVisible();
   await expect(menu.getByRole("link", { name: "Overview", exact: true })).toHaveAttribute("aria-current", "page");
 
   // What waits is one list, most urgent first; the Overview shows its first rows.

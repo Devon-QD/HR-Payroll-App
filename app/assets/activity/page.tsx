@@ -14,6 +14,7 @@ import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import { ResourceHistory } from "@/src/modules/assets/components/resource-history";
 import { getActivity } from "@/src/modules/assets/data/get-activity";
 import { ASSETS_SHELL_SIZE } from "@/src/modules/assets/lib/assets-shell";
+import { MovementButtons } from "@/src/modules/inventory/components/movement-buttons";
 import { MovementsView } from "@/src/modules/inventory/components/movements-view";
 import type { MovementFilters } from "@/src/modules/inventory/data/get-movements";
 import { getStockAccess } from "@/src/modules/inventory/data/inventory-access";
@@ -34,7 +35,7 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
   return (
     <PageShell size={ASSETS_SHELL_SIZE}>
       <PhonePageMenu />
-      <PageHeader title="Activity" description={supplies ? "Every delivery, issue, move and return of supplies. Each has its own note to print." : "Everything that happened to equipment and supplies, newest first."} icon={History} />
+      <PageHeader title="Activity" description={supplies ? "Every delivery, issue, move and return of supplies. Each has its own note to print." : "Everything that happened to equipment and supplies, newest first."} icon={History} actions={supplies && stock ? <MovementButtons access={stock} kinds={["issue", "receive", "transfer", "return", "adjust"]} primary={null} /> : undefined} />
       {stock ? (
         <WorkspaceEntityTabs
           ariaLabel="Activity"

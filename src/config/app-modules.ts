@@ -1,8 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  ArrowLeftRight,
   History,
-  PackageMinus,
   Banknote,
   Calculator,
   Clock,
@@ -36,14 +34,11 @@ import {
   MessageSquare,
   Network,
   Package,
-  PackageCheck,
-  PackagePlus,
   Receipt,
   Scale,
   Settings,
   ShieldCheck,
   Sparkles,
-  Tags,
   TriangleAlert,
   UserPlus,
   Users,
@@ -148,7 +143,10 @@ export type ShellServerNav = {
   /** Assets sections the viewer's grants allow, or null when they have none. */
   assets: {
     sections: { key: string; label: string; href: string }[];
-    setup: { key: string; label: string; href: string }[];
+    /** Has something to set up, for equipment or supplies. */
+    setup: boolean;
+    /** Counts stock, checks equipment, or may look at the checks. */
+    counts: boolean;
     canSubmitDrafts: boolean;
     /** False when the viewer sees stock only, not the asset register. */
     hasAssets?: boolean;
@@ -157,7 +155,7 @@ export type ShellServerNav = {
     /** Everything they may see, in a register or not. */
     allItems?: number;
     /** Inventory links the viewer's inventory.* permissions allow, or null without inventory.view. */
-    inventory?: { receive: boolean; issue: boolean; transfer: boolean; stocktake: boolean; settings: boolean; requests: boolean } | null;
+    inventory?: { receive: boolean; issue: boolean; transfer: boolean; requests: boolean } | null;
   } | null;
   me: { hasDirectReports: boolean; hasAppraisals: boolean };
 };
@@ -737,37 +735,18 @@ export const APP_MODULES: readonly AppModuleDefinition[] = [
           total: register.total,
         }),
       );
-      const verification = section("verification");
       const track = pick([
         hasAssets && section("locations") && link("assets-locations", "Locations", "/assets/locations", MapPin),
         (hasAssets || inv) && link("assets-people", "People and usage", "/assets/people", Users, { match: ["/assets/departments", "/assets/holders"] }),
         (hasAssets || inv) && link("assets-activity", "Activity", "/assets/activity", History, { match: ["/assets/inventory/movements"] }),
-        hasAssets && verification && link("assets-verification", "Verification", verification.href, PackageCheck),
-        inv?.stocktake && link("assets-inventory-stocktakes", "Stocktakes", "/assets/inventory/stocktakes", ClipboardCheck),
+        nav.counts && link("assets-counts", "Counts", "/assets/count", ClipboardCheck, { match: ["/assets/inventory/stocktakes", "/assets/verifications"] }),
       ]);
-      const work = pick([
-        inv?.receive && link("assets-inventory-receive", "Receive stock", "/assets/inventory/receive", PackagePlus),
-        inv?.issue && link("assets-inventory-issue", "Issue stock", "/assets/inventory/issue", PackageMinus),
-        inv?.transfer && link("assets-inventory-transfer", "Move stock", "/assets/inventory/transfer", ArrowLeftRight),
-      ]);
-      const setupFirst = nav.setup[0];
-      const manage = pick([
-        link("assets-reports", "Reports", "/reports?category=assets", ChartColumnBig, {
-          anyOf: REPORT_CATEGORY_PERMISSIONS.assets,
-          match: ["/reports/assets"],
-          query: { category: "assets" },
-        }),
-        inv?.settings && link("assets-inventory-settings", "Stock settings", "/assets/inventory/settings", Settings),
-        hasAssets && setupFirst && link("assets-setup", "Asset setup", setupFirst.href, Tags, {
-          match: ["/assets/setup", "/assets/access"],
-        }),
-      ]);
+      const manage = pick([nav.setup && link("assets-setup", "Setup", "/assets/settings", Settings, { match: ["/assets/setup", "/assets/access", "/assets/inventory/settings"] })]);
       return [
         { id: "assets-main", items: main },
         { id: "assets-registers", label: "Registers", items: registers },
         { id: "assets-track", label: "Track", items: track },
-        { id: "assets-work", label: "Work", items: work },
-        { id: "assets-manage", label: "Manage", items: manage },
+        { id: "assets-manage", items: manage },
       ];
     },
   },

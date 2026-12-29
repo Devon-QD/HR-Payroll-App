@@ -92,7 +92,8 @@ describe("application registry", () => {
         assetsEnabled: true,
         assets: {
           sections: [{ key: "register", label: "Register", href: "/assets" }],
-          setup: [],
+          setup: true,
+          counts: true,
           canSubmitDrafts: false,
           hasAssets: true,
           allItems: 7,
@@ -108,6 +109,10 @@ describe("application registry", () => {
     expect(resolveActiveItem(app, "/assets", new URLSearchParams("register=r1&status=ASSIGNED"))?.label).toBe("ICT");
     expect(resolveActiveItem(app, "/assets", new URLSearchParams("part=supplies"))?.label).toBe("All items");
     expect(resolveActiveItem(app, "/assets/abc", new URLSearchParams())?.label).toBe("All items");
+    // Pages that open from Counts and Setup keep their link lit.
+    for (const [path, label] of [["/assets/count", "Counts"], ["/assets/inventory/stocktakes/quick", "Counts"], ["/assets/verifications/v1", "Counts"], ["/assets/access", "Setup"], ["/assets/inventory/settings/levels", "Setup"], ["/assets/holders/e1", "People and usage"], ["/assets/inventory/movements/m1", "Activity"]] as const) {
+      expect(resolveActiveItem(app, path, new URLSearchParams())?.label, path).toBe(label);
+    }
     const off = { ...withAssets, server: { ...withAssets.server, assetsEnabled: false } };
     expect(ids(off)).not.toContain("assets");
   });

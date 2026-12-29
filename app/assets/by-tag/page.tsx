@@ -65,7 +65,7 @@ export default async function AssetByTagLookupPage({
       />
 
       <p className="mb-4 text-xs text-muted-foreground">
-        <Link href={campaignId ? `/assets/verifications/${campaignId}` : "/assets/verifications"} className="underline">
+        <Link href={campaignId ? `/assets/verifications/${campaignId}` : "/assets/count?view=equipment"} className="underline">
           {campaignId ? "Back to the verification" : "All verifications"}
         </Link>
       </p>

@@ -29,7 +29,7 @@ describe("Resources overview", () => {
     expect(rows.map((r) => [r.title, r.count, r.detail, r.href])).toEqual([
       ["Loan is overdue", 1, "Past the day they were due back", "/assets?loan=overdue"],
       ["Warranty has ended", 4, "The oldest ended 1 year ago", "/assets?warranty=expired"],
-      ["Never counted", 8, "No verification has been done yet", "/assets/verifications"],
+      ["Never counted", 8, "No check has been done yet", "/assets/count?view=equipment"],
     ]);
   });
 });

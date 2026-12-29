@@ -4,7 +4,7 @@
  * tab never leads to a page that would refuse them.
  */
 
-export type AssetSectionKey = "overview" | "register" | "locations" | "people" | "activity" | "verification" | "setup";
+export type AssetSectionKey = "overview" | "register" | "locations" | "people" | "activity" | "counts" | "setup";
 export type AssetSetupKey = "groups" | "lists" | "access" | "classify" | "missing" | "names";
 
 export type AssetNavLink<K extends string> = { key: K; label: string; href: string };
@@ -50,12 +50,11 @@ export function assetSections(access: AssetNavAccess): AssetNavLink<AssetSection
     { key: "locations" as const, label: "Locations", href: "/assets/locations" },
     { key: "people" as const, label: "People and usage", href: "/assets/people" },
     { key: "activity" as const, label: "Activity", href: "/assets/activity" },
-    // Same rule as the page: counters, or anyone who sees the whole register.
-    access.canEverywhere("verify") || access.canEverywhere("view")
-      ? { key: "verification" as const, label: "Verification", href: "/assets/verifications" }
+    // Same rule as the page: whoever counts, or sees the whole register.
+    access.can("edit") || access.canEverywhere("verify") || access.canEverywhere("view")
+      ? { key: "counts" as const, label: "Counts", href: "/assets/count" }
       : null,
-    // Setup opens on the first of its pages the viewer may use.
-    setup.length > 0 ? { key: "setup" as const, label: "Setup", href: setup[0].href } : null,
+    setup.length > 0 ? { key: "setup" as const, label: "Setup", href: "/assets/settings" } : null,
   ].filter((link): link is AssetNavLink<AssetSectionKey> => link !== null);
 }
 

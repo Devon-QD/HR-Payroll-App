@@ -28,7 +28,7 @@ export type CountList = { started: StartedCount[]; due: CountListRow[]; later: C
 export function countHref(row: Pick<CountListRow, "kind" | "registerId" | "places">): string {
   const register = encodeURIComponent(row.registerId);
   if (row.kind === "selfServe") return `/assets/inventory/stocktakes/quick?register=${register}`;
-  if (row.kind === "supplies") return `/assets/inventory/stocktakes?register=${register}`;
+  if (row.kind === "supplies") return `/assets/count?view=supplies&register=${register}`;
   return row.places[0] ? `/assets/locations/${row.places[0].id}/check` : `/assets?register=${register}`;
 }
 

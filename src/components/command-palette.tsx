@@ -354,8 +354,8 @@ const ACTION_COMMANDS: PaletteCommand[] = [
   },
   {
     id: "asset-verifications",
-    label: "Asset verification campaigns",
-    href: "/assets/verifications",
+    label: "Counts and equipment checks",
+    href: "/assets/count?view=equipment",
     group: "Actions",
     keywords: "cycle count physical verification campaign variance",
     anyOf: ["assets.view", "assets.manage"],
