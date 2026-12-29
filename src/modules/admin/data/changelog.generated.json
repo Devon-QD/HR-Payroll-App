@@ -1,5 +1,40 @@
 [
   {
+    "version": "v0.289.0",
+    "title": "No longer used, and how long things last",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "For people who look after equipment"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**No longer used.** On an asset's page, More, No longer used (it was Dispose / lost / stolen). Choose why from a short list: too old, damaged, too slow, lost, stolen or other. Then say what happened to it, and the money received if it was sold.",
+                "children": []
+              },
+              {
+                "text": "**The asset says so.** Its page shows since when, why, what happened to it and how long it was used.",
+                "children": []
+              },
+              {
+                "text": "**How long things last.** A new report under Reports, Assets. It shows how long each kind usually lasts, the main reason it is retired, which department changes its equipment fastest, and what is likely to need replacing in the next 6 months.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-29",
+    "live": false
+  },
+  {
     "version": "v0.288.0",
     "title": "Who uses the most",
     "sections": [
