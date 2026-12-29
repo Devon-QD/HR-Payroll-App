@@ -24,7 +24,7 @@ export type DamageReported = {
  */
 export async function notifyDamageReported(input: DamageReported): Promise<number> {
   try {
-    const everyone = await assetAlertRecipients(["assets.manage"])(input.organizationId, input.asset);
+    const everyone = await assetAlertRecipients(["assets.manage"], { repairers: true })(input.organizationId, input.asset);
     const recipients = everyone.filter((person) => person.userId !== input.reporterUserId);
     if (recipients.length === 0) return 0;
     const title = `${input.needsRepair ? "Needs repair" : "Damage reported"}: ${input.asset.assetNumber}`;

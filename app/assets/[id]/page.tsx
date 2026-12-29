@@ -20,6 +20,7 @@ import { getRecordComments } from "@/src/modules/admin/data/get-record-comments"
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { AssetMaintenanceCard } from "@/src/modules/assets/components/asset-maintenance-card";
 import { getResourceHistory } from "@/src/modules/assets/data/get-resource-history";
+import { canMaintain } from "@/src/modules/assets/authz/maintain";
 import { getAssetActions } from "@/src/modules/assets/data/get-asset-actions";
 import { getAssetMaintenance } from "@/src/modules/assets/data/get-maintenance";
 import { listSupplierNames } from "@/src/modules/inventory/services/supplier-link";
@@ -94,6 +95,7 @@ export default async function AssetDetailPage({
 
   // Management controls follow this asset's scope; each action re-checks.
   const canManage = access.canOn("edit", asset);
+  const maintains = canMaintain(access, asset);
   // What it cost is for those allowed to see it: repair costs and receipts too.
   const showsCost = access.canOn("view_cost", asset);
   const documents = showsCost ? allDocuments : allDocuments.filter((row) => row.kind !== "RECEIPT");
@@ -120,7 +122,7 @@ export default async function AssetDetailPage({
     getAssetSetAside(access.organizationId, asset.id),
     access.canOn("assign", asset) && asset.status === "AVAILABLE" ? listStarters(access.organizationId) : Promise.resolve([]),
     getAssetMaintenance(access.organizationId, asset.id, asset.currencyCode, todayIsoDate(), showsCost),
-    canManage ? listSupplierNames(access.organizationId) : Promise.resolve([]),
+    maintains ? listSupplierNames(access.organizationId) : Promise.resolve([]),
     getStockAccess().then((inv) => getResourceHistory(access.organizationId, { assetId: asset.id }, { assets: access.where("view"), stock: inv?.within("inventory.view"), showsCost })),
   ]);
   // Every machine of this model, where each is and the stock issued to it.
@@ -193,7 +195,7 @@ export default async function AssetDetailPage({
             />
           ) : null
         }
-        maintenance={<AssetMaintenanceCard assetId={asset.id} view={maintenance} canEdit={canManage} suppliers={supplierNames} today={todayIsoDate()} />}
+        maintenance={<AssetMaintenanceCard assetId={asset.id} view={maintenance} canEdit={maintains} canDelete={canManage} suppliers={supplierNames} today={todayIsoDate()} />}
         sideCards={
           <>
             {cost ? (

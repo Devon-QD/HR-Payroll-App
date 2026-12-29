@@ -2,13 +2,16 @@ import { NotificationSeverity } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getRegister, type RegisterRow } from "@/src/modules/inventory/data/get-inventory";
 import { stockAlertOf } from "@/src/modules/inventory/lib/stock-alerts";
+import { loadStockManagers } from "@/src/modules/inventory/data/stock-audience";
+import { mergeNotificationRecipients, toNotificationRecipients } from "@/src/modules/notifications/lib/notification-recipient-mappers";
 import { resolveRecipientsByPermissions } from "@/src/modules/notifications/lib/resolve-notification-recipients";
 import { createSystemNotification } from "@/src/modules/notifications/services/create-system-notification";
 
 export type StockLevelAlertResult = { considered: number; notified: number; skipped: number };
 
 /**
- * Tells whoever restocks (inventory.receive, else inventory.items.manage) when
+ * Tells whoever restocks (inventory.receive, else inventory.items.manage) and
+ * whoever manages the item's register when
  * an item reaches its reorder point, critical level or zero. Runs with the
  * scheduled jobs (every 15 minutes).
  *
@@ -32,11 +35,9 @@ export async function notifyStockLevels(): Promise<StockLevelAlertResult> {
 
     let recipients = await resolveRecipientsByPermissions(organizationId, ["inventory.receive"]);
     if (recipients.length === 0) recipients = await resolveRecipientsByPermissions(organizationId, ["inventory.items.manage"]);
-    if (recipients.length === 0) {
-      result.skipped += alerts.length;
-      continue;
-    }
 
+    // Also whoever manages the register the item belongs to.
+    const managers = await loadStockManagers(organizationId);
     const lastIn = await lastIncoming(organizationId, alerts.map((a) => a.row.id));
     for (const { row, alert } of alerts) {
       const since = lastIn.get(row.id) ?? new Date(0);
@@ -44,7 +45,8 @@ export async function notifyStockLevels(): Promise<StockLevelAlertResult> {
         where: { relatedType: "InventoryItem", relatedId: row.id, title: alert!.title, createdAt: { gt: since } },
         select: { id: true },
       });
-      if (sent) {
+      const told = mergeNotificationRecipients(recipients, toNotificationRecipients(managers([row.categoryId])));
+      if (sent || told.length === 0) {
         result.skipped += 1;
         continue;
       }
@@ -56,7 +58,7 @@ export async function notifyStockLevels(): Promise<StockLevelAlertResult> {
         actionUrl: `/assets/inventory/receive?item=${row.id}`,
         relatedType: "InventoryItem",
         relatedId: row.id,
-        recipients,
+        recipients: told,
         email: { subject: alert!.title, textBody: alert!.message, actionLabel: "Receive stock" },
       });
       result.notified += 1;

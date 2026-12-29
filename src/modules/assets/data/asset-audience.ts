@@ -33,12 +33,8 @@ export async function usersInDepartments(organizationId: string, departmentIds: 
   return users.map(({ employee, ...user }) => ({ ...user, departmentId: employee?.departmentId ?? null }));
 }
 
-/**
- * For jobs and notifications (no session): who may do something to a given
- * asset through access given to them, their role, group or department. Role
- * permissions (assets.manage) are not included; callers already ask for those.
- */
-export async function loadAssetAudience(organizationId: string): Promise<(action: AssetAction, asset: AssetScopeFacts) => AudienceUser[]> {
+/** Access given now, each with the people it reaches. */
+export async function loadGrantUsers(organizationId: string) {
   const now = new Date();
   const active = activeGrantWhere(now);
   const [rows, index] = await Promise.all([
@@ -102,6 +98,16 @@ export async function loadAssetAudience(organizationId: string): Promise<(action
     return { grant, users };
   });
 
+  return { grants, index };
+}
+
+/**
+ * For jobs and notifications (no session): who may do something to a given
+ * asset through access given to them, their role, group or department. Role
+ * permissions (assets.manage) are not included; callers already ask for those.
+ */
+export async function loadAssetAudience(organizationId: string): Promise<(action: AssetAction, asset: AssetScopeFacts) => AudienceUser[]> {
+  const { grants, index } = await loadGrantUsers(organizationId);
   return (action, asset) => {
     const found = new Map<string, AudienceUser>();
     for (const { grant, users } of grants) {

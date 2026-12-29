@@ -13,6 +13,7 @@ import { fromMilli, toMilli, type Milli } from "@/src/modules/inventory/lib/quan
 import { planReservation, settledStatus, STOCK_REQUEST_TYPE, stillToHold } from "@/src/modules/inventory/lib/requests";
 import { INVENTORY_REQUEST } from "@/src/modules/inventory/services/request-subject";
 import { InventoryRefusal, postStockInTx, type StockLineInput } from "@/src/modules/inventory/services/stock-engine";
+import { loadStockManagers } from "@/src/modules/inventory/data/stock-audience";
 import { createSystemNotification } from "@/src/modules/notifications/services/create-system-notification";
 import { resolveRecipientsByPermissions } from "@/src/modules/notifications/lib/resolve-notification-recipients";
 
@@ -109,7 +110,7 @@ export async function createRequest(
   if (new Set(lines.map((l) => l.itemId)).size !== lines.length) return refuse("Each item once: change the quantity instead.");
   const [employee, items] = await Promise.all([
     prisma.employee.findFirst({ where: { id: input.employeeId, organizationId: actor.organizationId, deletedAt: null, isArchived: false }, select: { id: true } }),
-    prisma.inventoryItem.findMany({ where: { id: { in: lines.map((l) => l.itemId) }, organizationId: actor.organizationId, status: "ACTIVE" }, select: { id: true } }),
+    prisma.inventoryItem.findMany({ where: { id: { in: lines.map((l) => l.itemId) }, organizationId: actor.organizationId, status: "ACTIVE" }, select: { id: true, categoryId: true } }),
   ]);
   if (!employee) return refuse("Your employee record could not be found. Ask HR to link your login to it.");
   if (items.length !== lines.length) return refuse("One of the items is no longer in stock lists. Refresh and choose again.");
@@ -161,8 +162,8 @@ export async function createRequest(
     const after = await prisma.inventoryRequest.findUnique({ where: { id: created.id }, select: { status: true } });
     if (after?.status === "APPROVED") await reserveForRequest(actor, created.id);
   } else {
-    const officers = await resolveRecipientsByPermissions(actor.organizationId, ["inventory.issue"]);
-    await tell(actor.organizationId, officers.map((o) => o.userId).filter((id) => id !== actor.userId), {
+    const [officers, managers] = await Promise.all([resolveRecipientsByPermissions(actor.organizationId, ["inventory.issue"]), loadStockManagers(actor.organizationId)]);
+    await tell(actor.organizationId, [...officers.map((o) => o.userId), ...managers(items.map((item) => item.categoryId)).map((m) => m.id)].filter((id) => id !== actor.userId), {
       title: `Stock request ${created.number}`,
       message: "Someone asked for stock. Approve it or decline it.",
       requestId: created.id,

@@ -14,10 +14,10 @@ export const assetScopeSelect = {
 
 /**
  * Who an alert about one asset goes to: holders of these role permissions,
- * and whoever may change that asset through its register. Read once per
+ * and whoever may change or repair that asset through its register. Read once per
  * organisation for the whole run.
  */
-export function assetAlertRecipients(permissions: string[]) {
+export function assetAlertRecipients(permissions: string[], { repairers = false }: { repairers?: boolean } = {}) {
   type Loaded = { team: SystemNotificationRecipient[]; audience: Awaited<ReturnType<typeof loadAssetAudience>> };
   const byOrganization = new Map<string, Promise<Loaded>>();
   return async (organizationId: string, asset: AssetScopeFacts): Promise<SystemNotificationRecipient[]> => {
@@ -29,7 +29,7 @@ export function assetAlertRecipients(permissions: string[]) {
       byOrganization.set(organizationId, loading);
     }
     const { team, audience } = await loading;
-    const managers = toNotificationRecipients(audience("edit", asset));
+    const managers = toNotificationRecipients([...audience("edit", asset), ...(repairers ? audience("maintain", asset) : [])]);
     return managers.length > 0 ? mergeNotificationRecipients(team, managers) : team;
   };
 }

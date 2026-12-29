@@ -13,6 +13,7 @@ import { FIELD_LABELS } from "@/src/modules/hr/lib/employee-change-request";
 import { resolveEmployeePositionTitle } from "@/src/modules/hr/lib/employee-position";
 import { probationDecisionsFromDate, probationUndecidedWhere } from "@/src/modules/hr/lib/probation-decision-where";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
+import { getStockAccess } from "@/src/modules/inventory/data/inventory-access";
 import { getStockRequestsWaiting, NO_STOCK_REQUESTS, type StockRequestsWaiting } from "@/src/modules/inventory/data/get-request-counts";
 
 /**
@@ -270,10 +271,12 @@ export const getHomePersonalChanges = requestCache(async (): Promise<HomePersona
 export const getHomeStockRequests = requestCache(async (): Promise<StockRequestsWaiting> => {
   const viewer = await getHomeViewer();
   if (!viewer?.organizationId || !(await isFeatureEnabled("assets"))) return NO_STOCK_REQUESTS;
+  const stock = await getStockAccess();
   return getStockRequestsWaiting({
     userId: viewer.capabilities.userId,
     organizationId: viewer.organizationId,
     permissions: viewer.capabilities.permissions,
-    canIssue: viewer.capabilities.can("inventory.issue"),
+    canIssue: viewer.capabilities.can("inventory.issue") || (stock?.can("inventory.issue") ?? false),
+    within: viewer.capabilities.can("inventory.issue") ? null : (stock?.within("inventory.issue") ?? []),
   }).catch(() => NO_STOCK_REQUESTS);
 });

@@ -2,6 +2,7 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 import { todayIsoDate } from "@/src/lib/today";
+import { canMaintain } from "@/src/modules/assets/authz/maintain";
 import type { AssetAccess } from "@/src/modules/assets/authz/asset-access";
 import { getAssetAssignOptions, type AssetFormOptions } from "@/src/modules/assets/data/get-assets";
 import { getAssetRepair, type RepairView } from "@/src/modules/assets/data/get-repairs";
@@ -40,8 +41,8 @@ export async function getAssetActions(access: AssetAccess, id: string): Promise<
   });
   if (!asset) return null;
   const edits = access.canOn("edit", asset);
-  const can = { give: access.canOn("assign", asset), move: edits, repair: edits };
-  const [repair, suppliers, options] = await Promise.all([getAssetRepair(organizationId, id), edits ? listSupplierNames(organizationId) : Promise.resolve([]), can.give || edits ? getAssetAssignOptions() : Promise.resolve(null)]);
+  const can = { give: access.canOn("assign", asset), move: edits, repair: canMaintain(access, asset) };
+  const [repair, suppliers, options] = await Promise.all([getAssetRepair(organizationId, id), can.repair ? listSupplierNames(organizationId) : Promise.resolve([]), can.give || edits ? getAssetAssignOptions() : Promise.resolve(null)]);
   return {
     assetId: asset.id,
     assetNumber: asset.assetNumber,

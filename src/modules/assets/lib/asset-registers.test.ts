@@ -15,7 +15,7 @@ import {
 } from "@/src/modules/assets/lib/asset-registers";
 import { STARTER_CATEGORIES, STARTER_GROUPS } from "@/src/modules/assets/lib/asset-groups";
 
-describe("the two levels", () => {
+describe("the three levels", () => {
   it("View only sees no cost and changes nothing", () => {
     expect(REGISTER_LEVEL_ACTIONS.VIEW).toEqual(["view", "export"]);
     expect(REGISTER_LEVEL_ACTIONS.VIEW).not.toContain("view_cost");
@@ -25,6 +25,13 @@ describe("the two levels", () => {
     for (const action of ["register", "edit", "assign", "approve_disposal", "view_cost"]) expect(REGISTER_LEVEL_ACTIONS.MANAGE).toContain(action);
     for (const action of ["manage_permissions", "configure_categories"]) expect(REGISTER_LEVEL_ACTIONS.MANAGE).not.toContain(action);
     expect(REGISTER_LEVEL_ACTIONS.MANAGE.every(isAssetAction)).toBe(true);
+  });
+
+  it("lets repairs only see and repair, and nothing about cost or custody", () => {
+    expect(REGISTER_LEVEL_ACTIONS.REPAIR).toEqual(["view", "export", "maintain"]);
+    expect(registerLevelOf(["maintain", "view", "export"])).toBe("REPAIR");
+    expect(alreadyCovered("VIEW", "REPAIR")).toBe(false);
+    expect(alreadyCovered("MANAGE", "REPAIR")).toBe(true);
   });
 
   it("recognises a level only when the actions match exactly", () => {
