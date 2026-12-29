@@ -15,8 +15,8 @@ describe("parseMovementLines", () => {
     expect(r).toEqual({
       ok: true,
       lines: [
-        { itemId: "a", unitId: "u", quantity: 3500, unitCost: null, batchNumber: null, expiresOn: null, batchId: null },
-        { itemId: "b", unitId: "u", quantity: 1000, unitCost: null, batchNumber: null, expiresOn: null, batchId: null },
+        { itemId: "a", unitId: "u", quantity: 3500, unitCost: null, batchNumber: null, expiresOn: null, batchId: null, reason: null },
+        { itemId: "b", unitId: "u", quantity: 1000, unitCost: null, batchNumber: null, expiresOn: null, batchId: null, reason: null },
       ],
     });
   });
