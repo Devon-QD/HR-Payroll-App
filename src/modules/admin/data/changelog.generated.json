@@ -1,5 +1,44 @@
 [
   {
+    "version": "v0.301.0",
+    "title": "Out for repair, and back",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Send for repair.** Say what is wrong, who is repairing it and when it is due back. If the person who has it reported the damage, their words are filled in for you.",
+                "children": []
+              },
+              {
+                "text": "**Back from repair.** Say if it was fixed and what it cost. It goes back to whoever has it, or onto the shelf ready to give out. The cost goes on the asset's maintenance record, once.",
+                "children": []
+              },
+              {
+                "text": "**See what is away.** The asset's page says who has it and since when. Resources → Overview lists everything out for repair and says what is overdue.",
+                "children": []
+              },
+              {
+                "text": "**A reminder** goes to whoever looks after the asset when it is not back on the day it was due.",
+                "children": []
+              },
+              {
+                "text": "**Add shows the right count straight away.** Picking the same supplies again right after adding some could still show the old number on the shelf. The stock itself was always right.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-29",
+    "live": false
+  },
+  {
     "version": "v0.300.0",
     "title": "Nothing is lost when something changes hands",
     "sections": [
