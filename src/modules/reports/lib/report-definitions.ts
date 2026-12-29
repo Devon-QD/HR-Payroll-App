@@ -10,6 +10,7 @@ import {
   HeartPulse,
   Landmark,
   ListChecks,
+  Hourglass,
   LineChart,
   Package,
   PackageOpen,
@@ -347,6 +348,16 @@ export const REPORT_DEFINITIONS: ReportDefinition[] = [
     href: "/reports/assets/spending",
     category: "assets",
     icon: Wallet,
+    permissions: ASSETS_VIEW_CAPABILITIES,
+  },
+  {
+    id: "asset-lifetimes",
+    title: "How long things last",
+    description:
+      "How long each kind of asset is used before it is retired, why, which department changes them fastest, and which are likely to need replacing next.",
+    href: "/reports/assets/lifetimes",
+    category: "assets",
+    icon: Hourglass,
     permissions: ASSETS_VIEW_CAPABILITIES,
   },
   {

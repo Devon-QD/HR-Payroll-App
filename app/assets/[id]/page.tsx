@@ -36,6 +36,8 @@ import { loadDepartmentNodes } from "@/src/modules/assets/data/get-departments";
 import { departmentPathLabel } from "@/src/modules/assets/lib/department-tree";
 import { loadLastSeen } from "@/src/modules/assets/data/get-last-seen";
 import { UsesCard } from "@/src/modules/inventory/components/uses-card";
+import { AssetRetirement } from "@/src/modules/assets/components/asset-retirement";
+import { loadDisposals } from "@/src/modules/assets/data/get-disposals";
 
 export const dynamic = "force-dynamic";
 
@@ -118,6 +120,7 @@ export default async function AssetDetailPage({
   // Every machine of this model, where each is and the stock issued to it.
   const sameModel = await listSameModel(access, asset, inventory && inventory.access.within("inventory.view") === null ? { showsCost: inventory.access.within("inventory.cost.view") === null } : null);
   const canAddAssets = entersAnyAsset(access) || access.canOn("register", asset);
+  const disposal = (await loadDisposals(access.organizationId, [asset])).get(asset.id);
   const responsibleDepartment = asset.responsibleDepartmentId
     ? {
         id: asset.responsibleDepartmentId,
@@ -142,6 +145,7 @@ export default async function AssetDetailPage({
         history={history}
         places={places}
         lastSeen={seen.get(asset.id) ?? null}
+        retirement={disposal ? <AssetRetirement asset={asset} disposal={disposal} showsMoney={access.canOn("view_cost", asset)} /> : null}
         canMarkSeen={(canManage || access.canOn("verify", asset)) && !["RETIRED", "LOST", "STOLEN"].includes(asset.status)}
         hasClassifications={classificationOptions.some((option) => option.isActive)}
         comments={

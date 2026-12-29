@@ -338,7 +338,7 @@ export function BarList({
   empty: string;
   testId?: string;
 }) {
-  const format = (v: number) => `${FORMATTERS[valueFormat](v)}${unit}`;
+  const format = (v: number) => `${FORMATTERS[valueFormat](v)}${v === 1 && unit === " units" ? " unit" : unit}`;
   const max = Math.max(1, ...rows.map((r) => r.value));
   const { ref: viewRef, waitProps } = useGrowInView<HTMLElement>();
   return (

@@ -198,6 +198,7 @@ export const ModelName = {
   AssetMaintenanceSchedule: 'AssetMaintenanceSchedule',
   AssetHandout: 'AssetHandout',
   AssetSighting: 'AssetSighting',
+  AssetDisposal: 'AssetDisposal',
   AssetPlaceChange: 'AssetPlaceChange',
   AssetAssignment: 'AssetAssignment',
   AssetEssReport: 'AssetEssReport',
@@ -3738,6 +3739,27 @@ export const AssetSightingScalarFieldEnum = {
 } as const
 
 export type AssetSightingScalarFieldEnum = (typeof AssetSightingScalarFieldEnum)[keyof typeof AssetSightingScalarFieldEnum]
+
+
+export const AssetDisposalScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  assetId: 'assetId',
+  status: 'status',
+  disposedOn: 'disposedOn',
+  reason: 'reason',
+  outcome: 'outcome',
+  proceeds: 'proceeds',
+  currencyCode: 'currencyCode',
+  note: 'note',
+  departmentId: 'departmentId',
+  createdAt: 'createdAt',
+  createdByUserId: 'createdByUserId',
+  reversedAt: 'reversedAt',
+  reversedByUserId: 'reversedByUserId'
+} as const
+
+export type AssetDisposalScalarFieldEnum = (typeof AssetDisposalScalarFieldEnum)[keyof typeof AssetDisposalScalarFieldEnum]
 
 
 export const AssetPlaceChangeScalarFieldEnum = {

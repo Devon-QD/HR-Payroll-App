@@ -306,6 +306,7 @@ export type DepartmentWhereInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordListRelationFilter
   inventoryItems?: Prisma.InventoryItemListRelationFilter
   inventoryIssuedTo?: Prisma.InventoryTransactionListRelationFilter
+  assetDisposals?: Prisma.AssetDisposalListRelationFilter
 }
 
 export type DepartmentOrderByWithRelationInput = {
@@ -341,6 +342,7 @@ export type DepartmentOrderByWithRelationInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordOrderByRelationAggregateInput
   inventoryItems?: Prisma.InventoryItemOrderByRelationAggregateInput
   inventoryIssuedTo?: Prisma.InventoryTransactionOrderByRelationAggregateInput
+  assetDisposals?: Prisma.AssetDisposalOrderByRelationAggregateInput
 }
 
 export type DepartmentWhereUniqueInput = Prisma.AtLeast<{
@@ -381,6 +383,7 @@ export type DepartmentWhereUniqueInput = Prisma.AtLeast<{
   responsibleRegistryRecords?: Prisma.RegistryRecordListRelationFilter
   inventoryItems?: Prisma.InventoryItemListRelationFilter
   inventoryIssuedTo?: Prisma.InventoryTransactionListRelationFilter
+  assetDisposals?: Prisma.AssetDisposalListRelationFilter
 }, "id" | "organizationId_name" | "organizationId_code">
 
 export type DepartmentOrderByWithAggregationInput = {
@@ -455,6 +458,7 @@ export type DepartmentCreateInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUncheckedCreateInput = {
@@ -487,6 +491,7 @@ export type DepartmentUncheckedCreateInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUpdateInput = {
@@ -519,6 +524,7 @@ export type DepartmentUpdateInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryItems?: Prisma.InventoryItemUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateInput = {
@@ -551,6 +557,7 @@ export type DepartmentUncheckedUpdateInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentCreateManyInput = {
@@ -952,6 +959,22 @@ export type DepartmentUpdateOneWithoutResponsibleForAssetsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.DepartmentUpdateToOneWithWhereWithoutResponsibleForAssetsInput, Prisma.DepartmentUpdateWithoutResponsibleForAssetsInput>, Prisma.DepartmentUncheckedUpdateWithoutResponsibleForAssetsInput>
 }
 
+export type DepartmentCreateNestedOneWithoutAssetDisposalsInput = {
+  create?: Prisma.XOR<Prisma.DepartmentCreateWithoutAssetDisposalsInput, Prisma.DepartmentUncheckedCreateWithoutAssetDisposalsInput>
+  connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutAssetDisposalsInput
+  connect?: Prisma.DepartmentWhereUniqueInput
+}
+
+export type DepartmentUpdateOneWithoutAssetDisposalsNestedInput = {
+  create?: Prisma.XOR<Prisma.DepartmentCreateWithoutAssetDisposalsInput, Prisma.DepartmentUncheckedCreateWithoutAssetDisposalsInput>
+  connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutAssetDisposalsInput
+  upsert?: Prisma.DepartmentUpsertWithoutAssetDisposalsInput
+  disconnect?: Prisma.DepartmentWhereInput | boolean
+  delete?: Prisma.DepartmentWhereInput | boolean
+  connect?: Prisma.DepartmentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DepartmentUpdateToOneWithWhereWithoutAssetDisposalsInput, Prisma.DepartmentUpdateWithoutAssetDisposalsInput>, Prisma.DepartmentUncheckedUpdateWithoutAssetDisposalsInput>
+}
+
 export type DepartmentCreateNestedOneWithoutAssetAccessGrantsInput = {
   create?: Prisma.XOR<Prisma.DepartmentCreateWithoutAssetAccessGrantsInput, Prisma.DepartmentUncheckedCreateWithoutAssetAccessGrantsInput>
   connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutAssetAccessGrantsInput
@@ -1077,6 +1100,7 @@ export type DepartmentCreateWithoutOrganizationInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutOrganizationInput = {
@@ -1108,6 +1132,7 @@ export type DepartmentUncheckedCreateWithoutOrganizationInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutOrganizationInput = {
@@ -1185,6 +1210,7 @@ export type DepartmentCreateWithoutChildrenInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutChildrenInput = {
@@ -1216,6 +1242,7 @@ export type DepartmentUncheckedCreateWithoutChildrenInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutChildrenInput = {
@@ -1252,6 +1279,7 @@ export type DepartmentCreateWithoutParentInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutParentInput = {
@@ -1283,6 +1311,7 @@ export type DepartmentUncheckedCreateWithoutParentInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutParentInput = {
@@ -1335,6 +1364,7 @@ export type DepartmentUpdateWithoutChildrenInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryItems?: Prisma.InventoryItemUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutChildrenInput = {
@@ -1366,6 +1396,7 @@ export type DepartmentUncheckedUpdateWithoutChildrenInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUpsertWithWhereUniqueWithoutParentInput = {
@@ -1413,6 +1444,7 @@ export type DepartmentCreateWithoutNamesInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutNamesInput = {
@@ -1444,6 +1476,7 @@ export type DepartmentUncheckedCreateWithoutNamesInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutNamesInput = {
@@ -1491,6 +1524,7 @@ export type DepartmentUpdateWithoutNamesInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryItems?: Prisma.InventoryItemUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutNamesInput = {
@@ -1522,6 +1556,7 @@ export type DepartmentUncheckedUpdateWithoutNamesInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentCreateWithoutAssetRolesInput = {
@@ -1553,6 +1588,7 @@ export type DepartmentCreateWithoutAssetRolesInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutAssetRolesInput = {
@@ -1584,6 +1620,7 @@ export type DepartmentUncheckedCreateWithoutAssetRolesInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutAssetRolesInput = {
@@ -1631,6 +1668,7 @@ export type DepartmentUpdateWithoutAssetRolesInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryItems?: Prisma.InventoryItemUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutAssetRolesInput = {
@@ -1662,6 +1700,7 @@ export type DepartmentUncheckedUpdateWithoutAssetRolesInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentCreateWithoutPositionsInput = {
@@ -1693,6 +1732,7 @@ export type DepartmentCreateWithoutPositionsInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutPositionsInput = {
@@ -1724,6 +1764,7 @@ export type DepartmentUncheckedCreateWithoutPositionsInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutPositionsInput = {
@@ -1760,6 +1801,7 @@ export type DepartmentCreateWithoutSubDepartmentPositionsInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutSubDepartmentPositionsInput = {
@@ -1791,6 +1833,7 @@ export type DepartmentUncheckedCreateWithoutSubDepartmentPositionsInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutSubDepartmentPositionsInput = {
@@ -1827,6 +1870,7 @@ export type DepartmentCreateWithoutManagerPositionInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutManagerPositionInput = {
@@ -1858,6 +1902,7 @@ export type DepartmentUncheckedCreateWithoutManagerPositionInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutManagerPositionInput = {
@@ -1910,6 +1955,7 @@ export type DepartmentUpdateWithoutPositionsInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryItems?: Prisma.InventoryItemUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutPositionsInput = {
@@ -1941,6 +1987,7 @@ export type DepartmentUncheckedUpdateWithoutPositionsInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUpsertWithoutSubDepartmentPositionsInput = {
@@ -1983,6 +2030,7 @@ export type DepartmentUpdateWithoutSubDepartmentPositionsInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryItems?: Prisma.InventoryItemUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutSubDepartmentPositionsInput = {
@@ -2014,6 +2062,7 @@ export type DepartmentUncheckedUpdateWithoutSubDepartmentPositionsInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUpsertWithWhereUniqueWithoutManagerPositionInput = {
@@ -2061,6 +2110,7 @@ export type DepartmentCreateWithoutEmployeesInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutEmployeesInput = {
@@ -2092,6 +2142,7 @@ export type DepartmentUncheckedCreateWithoutEmployeesInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutEmployeesInput = {
@@ -2139,6 +2190,7 @@ export type DepartmentUpdateWithoutEmployeesInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryItems?: Prisma.InventoryItemUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutEmployeesInput = {
@@ -2170,6 +2222,7 @@ export type DepartmentUncheckedUpdateWithoutEmployeesInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentCreateWithoutEmployeeAssignmentsInput = {
@@ -2201,6 +2254,7 @@ export type DepartmentCreateWithoutEmployeeAssignmentsInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutEmployeeAssignmentsInput = {
@@ -2232,6 +2286,7 @@ export type DepartmentUncheckedCreateWithoutEmployeeAssignmentsInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutEmployeeAssignmentsInput = {
@@ -2279,6 +2334,7 @@ export type DepartmentUpdateWithoutEmployeeAssignmentsInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryItems?: Prisma.InventoryItemUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutEmployeeAssignmentsInput = {
@@ -2310,6 +2366,7 @@ export type DepartmentUncheckedUpdateWithoutEmployeeAssignmentsInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentCreateWithoutEmploymentContractsInput = {
@@ -2341,6 +2398,7 @@ export type DepartmentCreateWithoutEmploymentContractsInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutEmploymentContractsInput = {
@@ -2372,6 +2430,7 @@ export type DepartmentUncheckedCreateWithoutEmploymentContractsInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutEmploymentContractsInput = {
@@ -2419,6 +2478,7 @@ export type DepartmentUpdateWithoutEmploymentContractsInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryItems?: Prisma.InventoryItemUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutEmploymentContractsInput = {
@@ -2450,6 +2510,7 @@ export type DepartmentUncheckedUpdateWithoutEmploymentContractsInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentCreateWithoutResponsibleForAssetsInput = {
@@ -2481,6 +2542,7 @@ export type DepartmentCreateWithoutResponsibleForAssetsInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutResponsibleForAssetsInput = {
@@ -2512,6 +2574,7 @@ export type DepartmentUncheckedCreateWithoutResponsibleForAssetsInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutResponsibleForAssetsInput = {
@@ -2559,6 +2622,7 @@ export type DepartmentUpdateWithoutResponsibleForAssetsInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryItems?: Prisma.InventoryItemUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutResponsibleForAssetsInput = {
@@ -2579,6 +2643,151 @@ export type DepartmentUncheckedUpdateWithoutResponsibleForAssetsInput = {
   children?: Prisma.DepartmentUncheckedUpdateManyWithoutParentNestedInput
   names?: Prisma.DepartmentNameUncheckedUpdateManyWithoutDepartmentNestedInput
   assetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutSubjectDepartmentNestedInput
+  positions?: Prisma.PositionUncheckedUpdateManyWithoutDepartmentNestedInput
+  subDepartmentPositions?: Prisma.PositionUncheckedUpdateManyWithoutSubDepartmentNestedInput
+  employees?: Prisma.EmployeeUncheckedUpdateManyWithoutDepartmentNestedInput
+  employeeAssignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutDepartmentNestedInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutDepartmentNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutDepartmentNestedInput
+  registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutDepartmentNestedInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
+  inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
+  inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedUpdateManyWithoutDepartmentNestedInput
+}
+
+export type DepartmentCreateWithoutAssetDisposalsInput = {
+  id?: string
+  name: string
+  code?: string | null
+  description?: string | null
+  isActive?: boolean
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
+  minimumOnDuty?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
+  parent?: Prisma.DepartmentCreateNestedOneWithoutChildrenInput
+  children?: Prisma.DepartmentCreateNestedManyWithoutParentInput
+  managerPosition?: Prisma.PositionCreateNestedOneWithoutManagedDepartmentsInput
+  names?: Prisma.DepartmentNameCreateNestedManyWithoutDepartmentInput
+  assetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutDepartmentInput
+  responsibleForAssets?: Prisma.AssetCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutSubjectDepartmentInput
+  positions?: Prisma.PositionCreateNestedManyWithoutDepartmentInput
+  subDepartmentPositions?: Prisma.PositionCreateNestedManyWithoutSubDepartmentInput
+  employees?: Prisma.EmployeeCreateNestedManyWithoutDepartmentInput
+  employeeAssignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutDepartmentInput
+  employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutDepartmentInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutDepartmentInput
+  registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutDepartmentInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput
+  inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutResponsibleDepartmentInput
+  inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientDepartmentInput
+}
+
+export type DepartmentUncheckedCreateWithoutAssetDisposalsInput = {
+  id?: string
+  organizationId: string
+  name: string
+  code?: string | null
+  description?: string | null
+  isActive?: boolean
+  parentId?: string | null
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
+  managerPositionId?: string | null
+  minimumOnDuty?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  children?: Prisma.DepartmentUncheckedCreateNestedManyWithoutParentInput
+  names?: Prisma.DepartmentNameUncheckedCreateNestedManyWithoutDepartmentInput
+  assetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutDepartmentInput
+  responsibleForAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutSubjectDepartmentInput
+  positions?: Prisma.PositionUncheckedCreateNestedManyWithoutDepartmentInput
+  subDepartmentPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutSubDepartmentInput
+  employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutDepartmentInput
+  employeeAssignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutDepartmentInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutDepartmentInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutDepartmentInput
+  registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutDepartmentInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
+  inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
+  inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientDepartmentInput
+}
+
+export type DepartmentCreateOrConnectWithoutAssetDisposalsInput = {
+  where: Prisma.DepartmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.DepartmentCreateWithoutAssetDisposalsInput, Prisma.DepartmentUncheckedCreateWithoutAssetDisposalsInput>
+}
+
+export type DepartmentUpsertWithoutAssetDisposalsInput = {
+  update: Prisma.XOR<Prisma.DepartmentUpdateWithoutAssetDisposalsInput, Prisma.DepartmentUncheckedUpdateWithoutAssetDisposalsInput>
+  create: Prisma.XOR<Prisma.DepartmentCreateWithoutAssetDisposalsInput, Prisma.DepartmentUncheckedCreateWithoutAssetDisposalsInput>
+  where?: Prisma.DepartmentWhereInput
+}
+
+export type DepartmentUpdateToOneWithWhereWithoutAssetDisposalsInput = {
+  where?: Prisma.DepartmentWhereInput
+  data: Prisma.XOR<Prisma.DepartmentUpdateWithoutAssetDisposalsInput, Prisma.DepartmentUncheckedUpdateWithoutAssetDisposalsInput>
+}
+
+export type DepartmentUpdateWithoutAssetDisposalsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
+  parent?: Prisma.DepartmentUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.DepartmentUpdateManyWithoutParentNestedInput
+  managerPosition?: Prisma.PositionUpdateOneWithoutManagedDepartmentsNestedInput
+  names?: Prisma.DepartmentNameUpdateManyWithoutDepartmentNestedInput
+  assetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutDepartmentNestedInput
+  responsibleForAssets?: Prisma.AssetUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutSubjectDepartmentNestedInput
+  positions?: Prisma.PositionUpdateManyWithoutDepartmentNestedInput
+  subDepartmentPositions?: Prisma.PositionUpdateManyWithoutSubDepartmentNestedInput
+  employees?: Prisma.EmployeeUpdateManyWithoutDepartmentNestedInput
+  employeeAssignments?: Prisma.EmployeeAssignmentUpdateManyWithoutDepartmentNestedInput
+  employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutDepartmentNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutDepartmentNestedInput
+  registryRecords?: Prisma.RegistryRecordUpdateManyWithoutDepartmentNestedInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput
+  inventoryItems?: Prisma.InventoryItemUpdateManyWithoutResponsibleDepartmentNestedInput
+  inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientDepartmentNestedInput
+}
+
+export type DepartmentUncheckedUpdateWithoutAssetDisposalsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.DepartmentUncheckedUpdateManyWithoutParentNestedInput
+  names?: Prisma.DepartmentNameUncheckedUpdateManyWithoutDepartmentNestedInput
+  assetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutDepartmentNestedInput
+  responsibleForAssets?: Prisma.AssetUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutSubjectDepartmentNestedInput
   positions?: Prisma.PositionUncheckedUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUncheckedUpdateManyWithoutSubDepartmentNestedInput
@@ -2621,6 +2830,7 @@ export type DepartmentCreateWithoutAssetAccessGrantsInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutAssetAccessGrantsInput = {
@@ -2652,6 +2862,7 @@ export type DepartmentUncheckedCreateWithoutAssetAccessGrantsInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutAssetAccessGrantsInput = {
@@ -2699,6 +2910,7 @@ export type DepartmentUpdateWithoutAssetAccessGrantsInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryItems?: Prisma.InventoryItemUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutAssetAccessGrantsInput = {
@@ -2730,6 +2942,7 @@ export type DepartmentUncheckedUpdateWithoutAssetAccessGrantsInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentCreateWithoutEmploymentRecordsInput = {
@@ -2761,6 +2974,7 @@ export type DepartmentCreateWithoutEmploymentRecordsInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutEmploymentRecordsInput = {
@@ -2792,6 +3006,7 @@ export type DepartmentUncheckedCreateWithoutEmploymentRecordsInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutEmploymentRecordsInput = {
@@ -2839,6 +3054,7 @@ export type DepartmentUpdateWithoutEmploymentRecordsInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryItems?: Prisma.InventoryItemUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutEmploymentRecordsInput = {
@@ -2870,6 +3086,7 @@ export type DepartmentUncheckedUpdateWithoutEmploymentRecordsInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentCreateWithoutRegistryRecordsInput = {
@@ -2901,6 +3118,7 @@ export type DepartmentCreateWithoutRegistryRecordsInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutRegistryRecordsInput = {
@@ -2932,6 +3150,7 @@ export type DepartmentUncheckedCreateWithoutRegistryRecordsInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutRegistryRecordsInput = {
@@ -2968,6 +3187,7 @@ export type DepartmentCreateWithoutResponsibleRegistryRecordsInput = {
   registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutDepartmentInput
   inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutResponsibleRegistryRecordsInput = {
@@ -2999,6 +3219,7 @@ export type DepartmentUncheckedCreateWithoutResponsibleRegistryRecordsInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutDepartmentInput
   inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutResponsibleRegistryRecordsInput = {
@@ -3046,6 +3267,7 @@ export type DepartmentUpdateWithoutRegistryRecordsInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryItems?: Prisma.InventoryItemUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutRegistryRecordsInput = {
@@ -3077,6 +3299,7 @@ export type DepartmentUncheckedUpdateWithoutRegistryRecordsInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUpsertWithoutResponsibleRegistryRecordsInput = {
@@ -3119,6 +3342,7 @@ export type DepartmentUpdateWithoutResponsibleRegistryRecordsInput = {
   registryRecords?: Prisma.RegistryRecordUpdateManyWithoutDepartmentNestedInput
   inventoryItems?: Prisma.InventoryItemUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutResponsibleRegistryRecordsInput = {
@@ -3150,6 +3374,7 @@ export type DepartmentUncheckedUpdateWithoutResponsibleRegistryRecordsInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutDepartmentNestedInput
   inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentCreateWithoutInventoryItemsInput = {
@@ -3181,6 +3406,7 @@ export type DepartmentCreateWithoutInventoryItemsInput = {
   registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutDepartmentInput
   responsibleRegistryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutInventoryItemsInput = {
@@ -3212,6 +3438,7 @@ export type DepartmentUncheckedCreateWithoutInventoryItemsInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutDepartmentInput
   responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutRecipientDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutInventoryItemsInput = {
@@ -3259,6 +3486,7 @@ export type DepartmentUpdateWithoutInventoryItemsInput = {
   registryRecords?: Prisma.RegistryRecordUpdateManyWithoutDepartmentNestedInput
   responsibleRegistryRecords?: Prisma.RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutInventoryItemsInput = {
@@ -3290,6 +3518,7 @@ export type DepartmentUncheckedUpdateWithoutInventoryItemsInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutDepartmentNestedInput
   responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentCreateWithoutInventoryIssuedToInput = {
@@ -3321,6 +3550,7 @@ export type DepartmentCreateWithoutInventoryIssuedToInput = {
   registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutDepartmentInput
   responsibleRegistryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutResponsibleDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutInventoryIssuedToInput = {
@@ -3352,6 +3582,7 @@ export type DepartmentUncheckedCreateWithoutInventoryIssuedToInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutDepartmentInput
   responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutInventoryIssuedToInput = {
@@ -3399,6 +3630,7 @@ export type DepartmentUpdateWithoutInventoryIssuedToInput = {
   registryRecords?: Prisma.RegistryRecordUpdateManyWithoutDepartmentNestedInput
   responsibleRegistryRecords?: Prisma.RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryItems?: Prisma.InventoryItemUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutInventoryIssuedToInput = {
@@ -3430,6 +3662,7 @@ export type DepartmentUncheckedUpdateWithoutInventoryIssuedToInput = {
   registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutDepartmentNestedInput
   responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentCreateManyOrganizationInput = {
@@ -3477,6 +3710,7 @@ export type DepartmentUpdateWithoutOrganizationInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryItems?: Prisma.InventoryItemUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutOrganizationInput = {
@@ -3508,6 +3742,7 @@ export type DepartmentUncheckedUpdateWithoutOrganizationInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateManyWithoutOrganizationInput = {
@@ -3571,6 +3806,7 @@ export type DepartmentUpdateWithoutParentInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryItems?: Prisma.InventoryItemUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutParentInput = {
@@ -3602,6 +3838,7 @@ export type DepartmentUncheckedUpdateWithoutParentInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateManyWithoutParentInput = {
@@ -3665,6 +3902,7 @@ export type DepartmentUpdateWithoutManagerPositionInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryItems?: Prisma.InventoryItemUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutManagerPositionInput = {
@@ -3696,6 +3934,7 @@ export type DepartmentUncheckedUpdateWithoutManagerPositionInput = {
   responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   inventoryIssuedTo?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutRecipientDepartmentNestedInput
+  assetDisposals?: Prisma.AssetDisposalUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateManyWithoutManagerPositionInput = {
@@ -3735,6 +3974,7 @@ export type DepartmentCountOutputType = {
   responsibleRegistryRecords: number
   inventoryItems: number
   inventoryIssuedTo: number
+  assetDisposals: number
 }
 
 export type DepartmentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3753,6 +3993,7 @@ export type DepartmentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extens
   responsibleRegistryRecords?: boolean | DepartmentCountOutputTypeCountResponsibleRegistryRecordsArgs
   inventoryItems?: boolean | DepartmentCountOutputTypeCountInventoryItemsArgs
   inventoryIssuedTo?: boolean | DepartmentCountOutputTypeCountInventoryIssuedToArgs
+  assetDisposals?: boolean | DepartmentCountOutputTypeCountAssetDisposalsArgs
 }
 
 /**
@@ -3870,6 +4111,13 @@ export type DepartmentCountOutputTypeCountInventoryIssuedToArgs<ExtArgs extends 
   where?: Prisma.InventoryTransactionWhereInput
 }
 
+/**
+ * DepartmentCountOutputType without action
+ */
+export type DepartmentCountOutputTypeCountAssetDisposalsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AssetDisposalWhereInput
+}
+
 
 export type DepartmentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -3904,6 +4152,7 @@ export type DepartmentSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   responsibleRegistryRecords?: boolean | Prisma.Department$responsibleRegistryRecordsArgs<ExtArgs>
   inventoryItems?: boolean | Prisma.Department$inventoryItemsArgs<ExtArgs>
   inventoryIssuedTo?: boolean | Prisma.Department$inventoryIssuedToArgs<ExtArgs>
+  assetDisposals?: boolean | Prisma.Department$assetDisposalsArgs<ExtArgs>
   _count?: boolean | Prisma.DepartmentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["department"]>
 
@@ -3984,6 +4233,7 @@ export type DepartmentInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   responsibleRegistryRecords?: boolean | Prisma.Department$responsibleRegistryRecordsArgs<ExtArgs>
   inventoryItems?: boolean | Prisma.Department$inventoryItemsArgs<ExtArgs>
   inventoryIssuedTo?: boolean | Prisma.Department$inventoryIssuedToArgs<ExtArgs>
+  assetDisposals?: boolean | Prisma.Department$assetDisposalsArgs<ExtArgs>
   _count?: boolean | Prisma.DepartmentCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type DepartmentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4018,6 +4268,7 @@ export type $DepartmentPayload<ExtArgs extends runtime.Types.Extensions.Internal
     responsibleRegistryRecords: Prisma.$RegistryRecordPayload<ExtArgs>[]
     inventoryItems: Prisma.$InventoryItemPayload<ExtArgs>[]
     inventoryIssuedTo: Prisma.$InventoryTransactionPayload<ExtArgs>[]
+    assetDisposals: Prisma.$AssetDisposalPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -4458,6 +4709,7 @@ export interface Prisma__DepartmentClient<T, Null = never, ExtArgs extends runti
   responsibleRegistryRecords<T extends Prisma.Department$responsibleRegistryRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$responsibleRegistryRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RegistryRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   inventoryItems<T extends Prisma.Department$inventoryItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$inventoryItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   inventoryIssuedTo<T extends Prisma.Department$inventoryIssuedToArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$inventoryIssuedToArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assetDisposals<T extends Prisma.Department$assetDisposalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$assetDisposalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetDisposalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5297,6 +5549,30 @@ export type Department$inventoryIssuedToArgs<ExtArgs extends runtime.Types.Exten
   take?: number
   skip?: number
   distinct?: Prisma.InventoryTransactionScalarFieldEnum | Prisma.InventoryTransactionScalarFieldEnum[]
+}
+
+/**
+ * Department.assetDisposals
+ */
+export type Department$assetDisposalsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AssetDisposal
+   */
+  select?: Prisma.AssetDisposalSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AssetDisposal
+   */
+  omit?: Prisma.AssetDisposalOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AssetDisposalInclude<ExtArgs> | null
+  where?: Prisma.AssetDisposalWhereInput
+  orderBy?: Prisma.AssetDisposalOrderByWithRelationInput | Prisma.AssetDisposalOrderByWithRelationInput[]
+  cursor?: Prisma.AssetDisposalWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AssetDisposalScalarFieldEnum | Prisma.AssetDisposalScalarFieldEnum[]
 }
 
 /**

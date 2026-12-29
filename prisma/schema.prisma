@@ -1631,6 +1631,8 @@ model Department {
 
   inventoryItems    InventoryItem[]        @relation("InventoryItemDepartment")
   inventoryIssuedTo InventoryTransaction[] @relation("InventoryRecipientDepartment")
+  assetDisposals AssetDisposal[]
+
   @@unique([organizationId, name])
   @@unique([organizationId, code])
   @@index([parentId])
@@ -6968,6 +6970,7 @@ model Asset {
   assignments      AssetAssignment[]
   placeChanges     AssetPlaceChange[]
   sightings        AssetSighting[]
+  disposals        AssetDisposal[]
   documents        AssetDocument[]
   essReports       AssetEssReport[]
   verificationLines AssetVerificationLine[]
@@ -7102,6 +7105,38 @@ model AssetSighting {
   @@index([assetId, seenAt])
   @@index([locationId])
   @@map("asset_sightings")
+  @@schema("assets")
+}
+
+/// Why an asset is no longer used, what happened to it and any money received.
+/// One standing record per asset (partial unique index); putting it back in use
+/// ends the record. Retirements before this table are read from the log.
+model AssetDisposal {
+  id               String      @id @default(cuid())
+  organizationId   String
+  assetId          String
+  status           AssetStatus
+  disposedOn       DateTime    @db.Date
+  /// TOO_OLD, DAMAGED, TOO_SLOW, LOST, STOLEN or OTHER. Null = not said.
+  reason           String?
+  /// THROWN_AWAY, SOLD, GIVEN_AWAY, PARTS, STORED or SUPPLIER.
+  outcome          String?
+  proceeds         Decimal?    @db.Decimal(14, 2)
+  currencyCode     String?
+  note             String?
+  /// The holder's department at the time, else the one responsible for it.
+  departmentId     String?
+  createdAt        DateTime    @default(now())
+  createdByUserId  String?
+  reversedAt       DateTime?
+  reversedByUserId String?
+
+  asset      Asset       @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  department Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, disposedOn])
+  @@index([assetId])
+  @@map("asset_disposals")
   @@schema("assets")
 }
 

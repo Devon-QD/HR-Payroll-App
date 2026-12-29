@@ -254,6 +254,15 @@ const ACTION_COMMANDS: PaletteCommand[] = [
     icon: Wallet,
   },
   {
+    id: "asset-lifetimes",
+    label: "How long things last report",
+    href: "/reports/assets/lifetimes",
+    group: "Actions",
+    keywords: "retired disposed replace age lifetime lost stolen likely next",
+    anyOf: ["assets.view", "assets.manage"],
+    icon: Package,
+  },
+  {
     id: "stock-consumption",
     label: "Stock consumption report",
     href: "/reports/assets/consumption",

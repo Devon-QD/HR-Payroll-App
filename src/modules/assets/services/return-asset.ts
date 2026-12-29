@@ -10,6 +10,7 @@ import type { parseAssetCondition } from "@/src/modules/assets/lib/asset-enums";
 import { listChildAssets } from "@/src/modules/assets/lib/asset-kit";
 import { noteAssetMove } from "@/src/modules/assets/lib/asset-place";
 import { ASSET_NOT_FOUND, inTx, KIT_OUT_OF_SCOPE_MESSAGE, kitChildrenInScope, scopedAssetWhere } from "@/src/modules/assets/services/assign-asset";
+import { recordDisposal } from "@/src/modules/assets/services/asset-disposal";
 
 const toDateOnlyIso = (value: Date) => value.toISOString().slice(0, 10);
 
@@ -150,6 +151,11 @@ export async function executeAssetReturn(
           condition: child.condition,
         })),
       ];
+
+      if (nextStatus === "RETIRED") {
+        // Retired on its way back: no reason was asked for, so none is made up.
+        await recordDisposal(tx, { organizationId, assetIds: targets.map((target) => target.id), status: "RETIRED", on: returnedAt, userId: actorUserId, details: { note: notes } });
+      }
 
       for (const target of targets) {
         const open = await tx.assetAssignment.findFirst({

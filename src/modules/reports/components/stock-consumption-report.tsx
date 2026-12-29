@@ -107,7 +107,7 @@ function ConsumptionDetailView({ d }: { d: ConsumptionDetail }) {
                   </Link>
                 </ReportTableCell>
                 <ReportTableCell className="tabular-nums">
-                  {qty(i.units)} {i.unit}
+                  {qty(i.units)} {i.units === 1 && i.unit === "units" ? "unit" : i.unit}
                 </ReportTableCell>
                 <ReportTableCell className="tabular-nums">{i.issues}</ReportTableCell>
                 <ReportTableCell>{paceText(i.everyDays, i.issues)}</ReportTableCell>

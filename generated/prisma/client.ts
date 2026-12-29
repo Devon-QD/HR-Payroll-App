@@ -858,6 +858,13 @@ export type AssetHandout = Prisma.AssetHandoutModel
  */
 export type AssetSighting = Prisma.AssetSightingModel
 /**
+ * Model AssetDisposal
+ * Why an asset is no longer used, what happened to it and any money received.
+ * One standing record per asset (partial unique index); putting it back in use
+ * ends the record. Retirements before this table are read from the log.
+ */
+export type AssetDisposal = Prisma.AssetDisposalModel
+/**
  * Model AssetPlaceChange
  * One change of an asset's place. Written by a database trigger on
  * assets.locationId, never by the app; the current place stays on Asset.
