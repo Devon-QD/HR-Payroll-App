@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { consumptionGroup, parseConsumptionBy, type ConsumptionLine } from "@/src/modules/reports/lib/stock-consumption";
+import { consumptionGroup, opensAs, parseConsumptionBy, parseConsumptionOnly, parseConsumptionSort, type ConsumptionLine } from "@/src/modules/reports/lib/stock-consumption";
 
 const copier = {
   id: "a1",
@@ -51,5 +51,19 @@ describe("parseConsumptionBy", () => {
     expect(parseConsumptionBy("brand")).toBe("brand");
     expect(parseConsumptionBy("nonsense")).toBe("item");
     expect(parseConsumptionBy(null)).toBe("item");
+  });
+});
+
+describe("opening one row", () => {
+  it("reads what is opened, keeping a key that has a colon of its own", () => {
+    expect(parseConsumptionOnly("recipient:e:e1")).toEqual({ by: "recipient", key: "e:e1" });
+    expect(parseConsumptionOnly("asset:a1")).toEqual({ by: "asset", key: "a1" });
+    for (const bad of [null, "", "asset", "asset:", ":a1", "nothing:a1"]) expect(parseConsumptionOnly(bad)).toBeNull();
+  });
+  it("shows who used an item, and what anything else used", () => {
+    expect(opensAs("item")).toBe("recipient");
+    expect(opensAs("department")).toBe("item");
+    expect(parseConsumptionSort("often")).toBe("often");
+    expect(parseConsumptionSort("x")).toBeNull();
   });
 });

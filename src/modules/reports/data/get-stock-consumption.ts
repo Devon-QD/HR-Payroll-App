@@ -3,13 +3,13 @@ import "server-only";
 import { redirect } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
-import { todayIsoDate } from "@/src/lib/today";
+import { isoDateInTimeZone, todayIsoDate } from "@/src/lib/today";
 import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import { getInventoryAccess } from "@/src/modules/inventory/data/inventory-access";
 import { colourOf, isColourField } from "@/src/modules/inventory/lib/issue-chain";
 import { spendingRange, type SpendingPeriod } from "@/src/modules/reports/lib/resource-spending";
-import { consumptionGroup, type ConsumptionBy } from "@/src/modules/reports/lib/stock-consumption";
-import { consumptionDetail, type ConsumptionDetail } from "@/src/modules/reports/lib/stock-consumption-detail";
+import { consumptionGroup, type ConsumptionBy, type ConsumptionOnly, type ConsumptionSort } from "@/src/modules/reports/lib/stock-consumption";
+import { consumptionDetail, everyDaysOf, type ConsumptionDetail } from "@/src/modules/reports/lib/stock-consumption-detail";
 
 const num = (v: { toString(): string } | null | undefined) => (v === null || v === undefined ? 0 : Number(v.toString()));
 const cents = (n: number) => Math.round(n * 100) / 100;
@@ -27,9 +27,9 @@ function assetDetail(showWhere: boolean, a: {
   return ["Asset", [a.manufacturer, a.modelName].filter(Boolean).join(" ") || null, where].filter(Boolean).join(" · ");
 }
 
-export { parseConsumptionBy, type ConsumptionBy } from "@/src/modules/reports/lib/stock-consumption";
+export { parseConsumptionBy, parseConsumptionOnly, parseConsumptionSort, type ConsumptionBy } from "@/src/modules/reports/lib/stock-consumption";
 
-export type ConsumptionRow = { key: string; label: string; detail: string | null; quantity: number | null; unit: string | null; issues: number; value: number | null };
+export type ConsumptionRow = { key: string; label: string; detail: string | null; quantity: number | null; unit: string | null; issues: number; everyDays: number | null; value: number | null };
 
 export type StockConsumptionReport = {
   period: SpendingPeriod;
@@ -39,13 +39,62 @@ export type StockConsumptionReport = {
   /** The consumable kind shown (an inventory category), or null for all. */
   category: { id: string; name: string } | null;
   categories: { id: string; name: string }[];
+  sort: ConsumptionSort;
+  /** One person, machine, department or item opened up, with its own page when the viewer may open it. */
+  only: (ConsumptionOnly & { label: string; href: string | null }) | null;
+  /** Equipment given out in the same period; null when the viewer does not see every asset. */
+  equipment: EquipmentRow[] | null;
   detail: ConsumptionDetail;
   rows: ConsumptionRow[];
   totals: { issues: number; value: number | null };
 };
 
+export type EquipmentRow = { key: string; label: string; given: number; replaced: number; everyDays: number | null };
+
+/** Equipment given to people in the period, by their department. "Replaced" had one of the same kind before and gave it back. */
+async function equipmentByDepartment(organizationId: string, range: { from: string | null; to: string | null }, rateDays: number): Promise<EquipmentRow[]> {
+  const given = await prisma.assetAssignment.findMany({
+    where: {
+      organizationId,
+      employeeId: { not: null },
+      asset: { parentAssetId: null },
+      // A ticket undone at the counter was not given out.
+      OR: [{ handoutId: null }, { handout: { is: { undoneAt: null } } }],
+      ...(range.from && range.to ? { assignedAt: { gte: new Date(`${range.from}T00:00:00.000Z`), lte: new Date(`${range.to}T23:59:59.999Z`) } } : {}),
+    },
+    select: {
+      assetId: true,
+      employeeId: true,
+      assignedAt: true,
+      asset: { select: { assetType: true, responsibleDepartment: { select: { id: true, name: true } } } },
+      employee: { select: { department: { select: { id: true, name: true } } } },
+    },
+  });
+  const people = [...new Set(given.map((g) => g.employeeId!))];
+  const before = people.length
+    ? await prisma.assetAssignment.findMany({
+        where: { organizationId, employeeId: { in: people }, returnedAt: { not: null }, OR: [{ handoutId: null }, { handout: { is: { undoneAt: null } } }] },
+        select: { assetId: true, employeeId: true, assignedAt: true, asset: { select: { assetType: true } } },
+      })
+    : [];
+  const rows = new Map<string, EquipmentRow>();
+  for (const g of given) {
+    const d = g.employee?.department ?? g.asset.responsibleDepartment ?? { id: "-", name: "No department" };
+    const row = rows.get(d.id) ?? { key: d.id, label: d.name, given: 0, replaced: 0, everyDays: null };
+    row.given += 1;
+    if (before.some((b) => b.employeeId === g.employeeId && b.assetId !== g.assetId && b.asset.assetType === g.asset.assetType && b.assignedAt <= g.assignedAt)) row.replaced += 1;
+    rows.set(d.id, row);
+  }
+  return [...rows.values()].map((row) => ({ ...row, everyDays: everyDaysOf(rateDays, row.given) })).sort((a, b) => b.given - a.given || a.label.localeCompare(b.label));
+}
+
 /** Stock given out in a period (issues that stand), by item or by who or what received it. */
-export async function getStockConsumptionReport(period: SpendingPeriod, by: ConsumptionBy, categoryId?: string | null): Promise<StockConsumptionReport> {
+export async function getStockConsumptionReport(
+  period: SpendingPeriod,
+  by: ConsumptionBy,
+  categoryId?: string | null,
+  { sort: asked = null, only = null }: { sort?: ConsumptionSort | null; only?: ConsumptionOnly | null } = {},
+): Promise<StockConsumptionReport> {
   const access = await getInventoryAccess();
   if (!access) redirect("/reports");
   const today = todayIsoDate();
@@ -68,7 +117,9 @@ export async function getStockConsumptionReport(period: SpendingPeriod, by: Cons
   const showsCost = access.can("inventory.cost.view");
   // Who holds a machine is asset information: only for people who may see every asset.
   const showWhere = Boolean((await getAssetAccess())?.canEverywhere("view"));
-  const [lines, fieldDefs] = await Promise.all([
+  // Without costs, "most costly" would give away the order of what is hidden.
+  const sort: ConsumptionSort = showsCost ? (asked ?? "cost") : "often";
+  const [found, fieldDefs] = await Promise.all([
     prisma.inventoryTransactionLine.findMany({
     where: {
       ...(category ? { item: { categoryId: { in: [...inKind] } } } : {}),
@@ -78,7 +129,7 @@ export async function getStockConsumptionReport(period: SpendingPeriod, by: Cons
         status: "POSTED",
         reversesId: null,
         reversedBy: { is: null },
-        ...(range.from && range.to ? { occurredAt: { gte: new Date(`${range.from}T00:00:00.000Z`), lte: new Date(`${range.to}T23:59:59.999Z`) } } : {}),
+        ...(range.from && range.to ? { occurredAt: { gte: new Date(`${range.from}T00:00:00-04:00`), lte: new Date(`${range.to}T23:59:59.999-04:00`) } } : {}),
       },
     },
     select: {
@@ -116,10 +167,13 @@ export async function getStockConsumptionReport(period: SpendingPeriod, by: Cons
   ]);
   const colourKeys = [...new Set(fieldDefs.filter(isColourField).map((f) => f.key))];
 
-  const groups = new Map<string, ConsumptionRow & { tx: Set<string>; units: Set<string> }>();
+  const groupOf = (as: ConsumptionBy, l: (typeof found)[number]) =>
+    consumptionGroup(as, { ...l.transaction, item: l.item, colour: colourOf(l.item.attributes, colourKeys) }, (a) => assetDetail(showWhere, a));
+  const lines = only ? found.filter((l) => groupOf(only.by, l)[0] === only.key) : found;
+
+  const groups = new Map<string, Omit<ConsumptionRow, "everyDays"> & { tx: Set<string>; units: Set<string> }>();
   for (const l of lines) {
-    const t = l.transaction;
-    const [key, label, detail] = consumptionGroup(by, { ...t, item: l.item, colour: colourOf(l.item.attributes, colourKeys) }, (a) => assetDetail(showWhere, a));
+    const [key, label, detail] = groupOf(by, l);
     const g = groups.get(key) ?? { key, label, detail, quantity: 0, unit: null, issues: 0, value: 0, tx: new Set<string>(), units: new Set<string>() };
     g.quantity = (g.quantity ?? 0) + num(l.quantity);
     g.value = (g.value ?? 0) + num(l.quantity) * num(l.unitCost);
@@ -127,14 +181,6 @@ export async function getStockConsumptionReport(period: SpendingPeriod, by: Cons
     g.units.add(l.item.baseUnit.plural ?? l.item.baseUnit.name);
     groups.set(key, g);
   }
-  const rows: ConsumptionRow[] = [...groups.values()].map(({ tx, units, ...g }) => ({
-    ...g,
-    // Quantities only add up within one item (one unit).
-    quantity: by === "item" ? Math.round((g.quantity ?? 0) * 1000) / 1000 : null,
-    unit: by === "item" ? ([...units][0] ?? null) : null,
-    issues: tx.size,
-    value: showsCost ? cents(g.value ?? 0) : null,
-  }));
   const itemIds = [...new Set(lines.map((l) => l.item.id))];
   const balances = itemIds.length
     ? await prisma.inventoryBalance.groupBy({ by: ["itemId"], where: { organizationId: access.organizationId, itemId: { in: itemIds } }, _sum: { onHand: true } })
@@ -146,7 +192,7 @@ export async function getStockConsumptionReport(period: SpendingPeriod, by: Cons
       const a = t.recipientAsset;
       const d = t.recipientDepartment ?? t.recipientEmployee?.department ?? a?.responsibleDepartment ?? null;
       return {
-        date: t.occurredAt.toISOString().slice(0, 10),
+        date: isoDateInTimeZone(t.occurredAt),
         transactionId: l.transactionId,
         quantity: num(l.quantity),
         item: { id: l.item.id, name: l.item.name, unit: (l.item.baseUnit.plural ?? l.item.baseUnit.name).toLowerCase() },
@@ -160,7 +206,17 @@ export async function getStockConsumptionReport(period: SpendingPeriod, by: Cons
     today,
     onHand,
   );
-  rows.sort((a, b) => (b.value ?? 0) - (a.value ?? 0) || b.issues - a.issues || a.label.localeCompare(b.label));
+  const rows: ConsumptionRow[] = [...groups.values()].map(({ tx, units, ...g }) => ({
+    ...g,
+    // Quantities only add up within one item (one unit).
+    quantity: by === "item" ? Math.round((g.quantity ?? 0) * 1000) / 1000 : null,
+    unit: by === "item" ? ([...units][0] ?? null) : null,
+    issues: tx.size,
+    everyDays: everyDaysOf(detail.rateDays, tx.size),
+    value: showsCost ? cents(g.value ?? 0) : null,
+  }));
+  const cost = (r: ConsumptionRow) => r.value ?? 0;
+  rows.sort((a, b) => (sort === "cost" ? cost(b) - cost(a) || b.issues - a.issues : b.issues - a.issues || cost(b) - cost(a)) || a.label.localeCompare(b.label));
   return {
     period,
     range,
@@ -168,8 +224,21 @@ export async function getStockConsumptionReport(period: SpendingPeriod, by: Cons
     showsCost,
     category: category ? { id: category.id, name: category.name } : null,
     categories: categories.map((c) => ({ id: c.id, name: c.name })),
+    sort,
+    only: only ? { ...only, label: lines[0] ? groupOf(only.by, lines[0])[1] : "your choice", href: ownPage(only, showWhere) } : null,
+    equipment: showWhere && !only && !category ? await equipmentByDepartment(access.organizationId, range, detail.rateDays) : null,
     detail,
     rows,
     totals: { issues: new Set(lines.map((l) => l.transactionId)).size, value: showsCost ? cents(rows.reduce((n, r) => n + (r.value ?? 0), 0)) : null },
   };
+}
+
+/** The person's, machine's or item's own page. */
+function ownPage(only: ConsumptionOnly, seesAssets: boolean): string | null {
+  if (only.by === "item") return `/assets/inventory/items/${only.key}`;
+  if (!seesAssets) return null;
+  if (only.by === "asset") return only.key === "-" ? null : `/assets/${only.key}`;
+  if (only.by !== "recipient") return null;
+  if (only.key.startsWith("a:")) return `/assets/${only.key.slice(2)}`;
+  return only.key.startsWith("e:") ? `/assets/holders/${only.key.slice(2)}` : null;
 }

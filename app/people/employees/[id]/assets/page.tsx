@@ -16,6 +16,7 @@ import { EmployeeSectionChrome } from "@/src/modules/hr/components/employee-sect
 import { getEmployeeEntityChrome } from "@/src/modules/hr/data/get-employee-entity-chrome";
 import { redirectBoardMemberRecord } from "@/src/modules/hr/data/redirect-board-member-record";
 import { requireEmployeeInSessionOrganization } from "@/src/modules/payroll/data/require-payroll-access";
+import { UsesCard } from "@/src/modules/inventory/components/uses-card";
 
 export const metadata: Metadata = {
   title: "Employee assets",
@@ -106,6 +107,7 @@ export default async function EmployeeAssetsPage({
           />
         </div>
       ) : null}
+      <UsesCard of={{ employeeId: id }} className="mt-6 max-w-2xl" />
     </EmployeeSectionChrome>
   );
 }

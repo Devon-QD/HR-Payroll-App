@@ -18,6 +18,7 @@ import { ASSETS_SHELL_SIZE } from "@/src/modules/assets/lib/assets-shell";
 import { PAYROLL_VIEW_CAPABILITIES } from "@/src/modules/auth/lib/capability-check";
 import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { boardMemberRecordHref, isBoardMember } from "@/src/modules/hr/lib/staff-only";
+import { UsesCard } from "@/src/modules/inventory/components/uses-card";
 
 export const metadata: Metadata = {
   title: "Assets · Holder",
@@ -102,6 +103,7 @@ export default async function AssetHolderPage({
         redirectTo={`/assets/holders/${id}`}
         loaded={loaded}
       />
+      <UsesCard of={{ employeeId: id }} className="mt-6 max-w-2xl" />
     </PageShell>
   );
 }

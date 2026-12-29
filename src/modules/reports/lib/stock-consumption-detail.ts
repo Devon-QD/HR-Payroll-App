@@ -49,6 +49,8 @@ export type ConsumptionDetail = {
   perMonth: number;
   everyDays: number | null;
   days: number;
+  /** Days "how often" is worked out over (a month at least). */
+  rateDays: number;
   byColour: ShareRow[];
   byDepartment: ShareRow[];
   byPerson: ShareRow[];
@@ -63,6 +65,11 @@ const MIN_RATE_DAYS = 30;
 const round1 = (n: number) => Math.round(n * 10) / 10;
 const round3 = (n: number) => Math.round(n * 1000) / 1000;
 const daysBetween = (from: string, to: string) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY) + 1;
+
+/** One issue about every this many days (null with fewer than two). */
+export function everyDaysOf(rateDays: number, issues: number): number | null {
+  return issues > 1 ? Math.max(1, Math.round(rateDays / issues)) : null;
+}
 
 function monthsFrom(from: string, to: string): MonthKey[] {
   const keys: MonthKey[] = [];
@@ -147,7 +154,7 @@ export function consumptionDetail(
         units: round3(r.units),
         issues: r.tx.size,
         perMonth,
-        everyDays: r.tx.size > 1 ? Math.max(1, Math.round(rateDays / r.tx.size)) : null,
+        everyDays: everyDaysOf(rateDays, r.tx.size),
         lastIssued: r.last,
         onHand: held === undefined ? null : round3(held),
         monthsLeft: held === undefined || r.units <= 0 ? null : round1(held / (r.units / spanMonths)),
@@ -163,8 +170,9 @@ export function consumptionDetail(
     unit: unitNames.size === 1 ? unitWord([...unitNames][0]!) : null,
     issues,
     perMonth: round1(units / spanMonths),
-    everyDays: issues > 1 ? Math.max(1, Math.round(rateDays / issues)) : null,
+    everyDays: everyDaysOf(rateDays, issues),
     days,
+    rateDays,
     byColour: shares(lines, (l) => (l.colour ? { key: l.colour.toLowerCase(), label: l.colour } : null), "No colour recorded"),
     byDepartment: shares(lines, (l) => l.department, "No department"),
     byPerson: shares(lines.filter((l) => l.person), (l) => l.person, "Not to a person"),
