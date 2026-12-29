@@ -1,5 +1,44 @@
 [
   {
+    "version": "v0.286.0",
+    "title": "Where things are",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "For people who look after assets"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Show the register your way.** On the Asset register choose List, Place, Person or Department. Each group shows how many there are, and your filters and registers still apply.",
+                "children": []
+              },
+              {
+                "text": "**I have seen it.** An asset's page says when it was last seen and why: verified, given out, taken back or moved. If you have it in front of you, press I have seen it.",
+                "children": []
+              },
+              {
+                "text": "**Not seen for 6 months.** When something in use has not been seen for six months, the register shows how many and lists them.",
+                "children": []
+              },
+              {
+                "text": "**Check a place.** Open a place in Locations and choose Check this place. Tick or scan what is there. Something recorded elsewhere can be moved there as you save.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-29",
+    "live": false
+  },
+  {
     "version": "v0.285.0",
     "title": "Quick count",
     "sections": [
