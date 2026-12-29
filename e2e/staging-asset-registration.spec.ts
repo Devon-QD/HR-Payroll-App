@@ -99,9 +99,10 @@ test("an older asset with a year-only purchase date and unknown cost reads as re
   await row.getByRole("button", { name: "Approve and create" }).click();
   await approver.waitForURL(/\/assets\/c[a-z0-9]+/, { timeout: 30_000 });
   const main = approver.locator("main");
+  await main.getByTestId("asset-more-details").filter({ visible: true }).first().locator("summary").click();
   await expect(main.getByText("From an older register · 2019 paper inventory").first()).toBeVisible();
-  // Purchase date and cost are on the Financials tab (phase D).
-  await main.getByTestId("asset-detail-tabs").filter({ visible: true }).first().getByRole("button", { name: /^Financials/ }).click();
+  // Purchase date and cost are on the Purchase tab.
+  await main.getByTestId("asset-detail-tabs").filter({ visible: true }).first().getByRole("button", { name: /^Purchase/ }).click();
   const financials = main.getByTestId("asset-section-financials").filter({ visible: true }).first();
   // A year-only date is never shown as 1 January, and an unknown cost is never 0.
   await expect(financials.getByText("2019", { exact: true }).first()).toBeVisible();

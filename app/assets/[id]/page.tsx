@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 
 import { canDeleteAssets } from "@/src/modules/assets/authz/can-delete-assets";
 import { AssetDetailView } from "@/src/modules/assets/components/asset-detail-view";
-import { resolveAssetDetailSection } from "@/src/modules/assets/lib/asset-detail-sections";
+import { resolveAssetDetailTarget } from "@/src/modules/assets/lib/asset-detail-sections";
 import { getAssetDocuments } from "@/src/modules/assets/data/get-asset-documents";
 import { getAssetCategoryDisplay } from "@/src/modules/assets/data/get-asset-categories";
 import { loadAssetHistory, loadAssetPlaceHistory, loadAssetVerificationEntries } from "@/src/modules/assets/data/get-asset-overview";
@@ -74,7 +74,7 @@ export default async function AssetDetailPage({
   const access = await requireAssetAccess("view");
   const { capabilities } = access;
   const [{ id }, query] = await Promise.all([params, searchParams]);
-  const initialSection = resolveAssetDetailSection(query.section ?? query.tab);
+  const initialSection = resolveAssetDetailTarget(query.section ?? query.tab);
 
   const organizationId = await getSessionOrganizationId();
   const [asset, allDocuments, comments] = await Promise.all([
@@ -196,19 +196,21 @@ export default async function AssetDetailPage({
           ) : null
         }
         maintenance={<AssetMaintenanceCard assetId={asset.id} view={maintenance} canEdit={maintains} canDelete={canManage} suppliers={supplierNames} today={todayIsoDate()} />}
+        costCard={
+          cost ? (
+            <AssetCostCard
+              cost={cost}
+              currency={asset.currencyCode}
+              purchaseText={purchaseText}
+              proceeds={disposal?.proceeds ?? null}
+              canFill={access.canOn("edit_financial", asset) && canManage}
+              assetId={asset.id}
+              suppliesNote={spend && spend.issues > 0 ? `Supplies: ${spend.issues} issue${spend.issues === 1 ? "" : "s"}${spend.since ? ` since ${movementDay(spend.since)}` : ""}${spend.uncosted ? `; ${spend.uncosted} without a recorded cost, left out` : ""}.` : null}
+            />
+          ) : null
+        }
         sideCards={
           <>
-            {cost ? (
-              <AssetCostCard
-                cost={cost}
-                currency={asset.currencyCode}
-                purchaseText={purchaseText}
-                proceeds={disposal?.proceeds ?? null}
-                canFill={access.canOn("edit_financial", asset) && canManage}
-                assetId={asset.id}
-                suppliesNote={spend && spend.issues > 0 ? `Supplies: ${spend.issues} issue${spend.issues === 1 ? "" : "s"}${spend.since ? ` since ${movementDay(spend.since)}` : ""}${spend.uncosted ? `; ${spend.uncosted} without a recorded cost, left out` : ""}.` : null}
-              />
-            ) : null}
             <AssetSetAsideCard
               assetId={asset.id}
               keptFor={keptFor}

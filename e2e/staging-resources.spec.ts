@@ -205,7 +205,7 @@ test("same model: the asset page lists its twins and adds another with the model
   test.skip((await first.count()) === 0, "no asset on this copy");
   const assetId = new URL((await first.getAttribute("href"))!, "https://x").searchParams.get("asset");
   await page.goto(`/assets/${assetId}`);
-  await expect(page.getByRole("heading", { name: "Custody" })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("asset-summary")).toBeVisible({ timeout: 30_000 });
   const card = page.getByTestId("same-model");
   test.skip((await card.count()) === 0, "this asset has no model recorded");
   await expect(card).toBeVisible();
@@ -229,7 +229,7 @@ test("several of one model: Bulk receive opens filled in, keeps one spelling, an
   test.skip((await first.count()) === 0, "no asset on this copy");
   const assetId = new URL((await first.getAttribute("href"))!, "https://x").searchParams.get("asset");
   await page.goto(`/assets/${assetId}`);
-  await expect(page.getByRole("heading", { name: "Custody" })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("asset-summary")).toBeVisible({ timeout: 30_000 });
   const card = page.getByTestId("same-model");
   test.skip((await card.count()) === 0, "this asset has no model recorded");
 

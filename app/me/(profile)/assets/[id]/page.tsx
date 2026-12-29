@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
 import { AssetDetailView } from "@/src/modules/assets/components/asset-detail-view";
-import { resolveAssetDetailSection } from "@/src/modules/assets/lib/asset-detail-sections";
+import { resolveAssetDetailTarget } from "@/src/modules/assets/lib/asset-detail-sections";
 import { getMyAssignedAssetById } from "@/src/modules/assets/data/get-assets";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
 
@@ -51,7 +51,7 @@ export default async function MyAssetDetailPage({
 
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const asset = await getMyAssignedAssetById(id, capabilities.employeeId);
-  const initialSection = resolveAssetDetailSection(query.section ?? query.tab);
+  const initialSection = resolveAssetDetailTarget(query.section ?? query.tab);
 
   if (!asset) {
     notFound();

@@ -2,16 +2,15 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { Check, ChevronRight, Copy, Hash, type LucideIcon } from "lucide-react";
+import { Check, Copy, Hash } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { CalmCard } from "@/src/components/record/detail";
 
 /**
- * Building blocks of the asset page (refresh after phase D): a summary strip
- * of four tiles, compact cards for identifiers, custody and warranty, and a
- * details grid that lists only what is recorded and names the rest in one
+ * Building blocks of the asset page (refresh after phase D): compact cards
+ * for identifiers and warranty, and a details grid that lists only what is recorded and names the rest in one
  * line. Theme tokens only (no raw palette or dark: classes).
  */
 
@@ -42,61 +41,6 @@ export function CopyValueButton({ value, label }: { value: string; label: string
 }
 
 export type StatTone = "neutral" | "good" | "warn" | "bad";
-
-const TONE_DOT: Record<StatTone, string> = {
-  neutral: "bg-muted-foreground/50",
-  good: "bg-success",
-  warn: "bg-warning",
-  bad: "bg-destructive",
-};
-
-/** One tile of the summary strip. Clicking it opens the tab that holds the detail. */
-export function StatTile({
-  icon: Icon,
-  label,
-  value,
-  detail,
-  tone = "neutral",
-  onOpen,
-  testId,
-}: {
-  icon: LucideIcon;
-  label: string;
-  value: ReactNode;
-  detail?: ReactNode;
-  tone?: StatTone;
-  onOpen?: () => void;
-  testId?: string;
-}) {
-  const body = (
-    <>
-      <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-        <Icon className="size-3.5" aria-hidden />
-        {label}
-      </span>
-      <span className="mt-1.5 flex min-w-0 items-center gap-2 text-[0.9375rem] font-semibold text-foreground">
-        <span className={cn("size-2 shrink-0 rounded-full", TONE_DOT[tone])} aria-hidden />
-        <span className="truncate">{value}</span>
-      </span>
-      {detail ? <span className="mt-0.5 block truncate text-xs text-muted-foreground">{detail}</span> : null}
-    </>
-  );
-  const className =
-    "group relative block min-w-0 rounded-xl border border-border bg-card px-4 py-3 text-left transition-colors";
-  return onOpen ? (
-    <button type="button" onClick={onOpen} className={cn(className, "hover:border-primary/40 hover:bg-muted/40")} data-testid={testId}>
-      {body}
-      <ChevronRight
-        className="absolute top-3 right-3 size-3.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
-        aria-hidden
-      />
-    </button>
-  ) : (
-    <div className={className} data-testid={testId}>
-      {body}
-    </div>
-  );
-}
 
 /** A label above a value; used inside the details grid. */
 export type DetailEntry = { label: string; value: ReactNode | null | undefined };

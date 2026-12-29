@@ -3,7 +3,7 @@ import { expect, test } from "playwright/test";
 /** After a scan on STAGING: move it, give it out and take it back, all without leaving the page. */
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
 const PASSWORD = process.env.E2E_PASSWORD ?? "";
-const SHOTS = process.env.E2E_SHOTS ?? "";
+const SHOTS = process.env.E2E_BASELINE_DIR ?? "";
 
 test.skip(!/:3443\b/.test(process.env.PLAYWRIGHT_BASE_URL ?? "") || !ADMIN || !PASSWORD, "staging only");
 test.use({ ignoreHTTPSErrors: true, viewport: { width: 390, height: 844 } });

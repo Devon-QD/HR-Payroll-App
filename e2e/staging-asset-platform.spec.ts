@@ -165,6 +165,7 @@ test("category-aware registration: draft, approval, details on the asset page", 
   await approver.waitForURL(/\/assets\/c[a-z0-9]+/, { timeout: 30_000 });
   // Category values are the Technical specifications card on the overview (phase D).
   await expect(approver.getByTestId("asset-specifications").filter({ visible: true }).first()).toBeVisible();
+  await approver.getByTestId("asset-more-details").filter({ visible: true }).first().locator("summary").click();
   await expect(approver.getByText("Managed by").first()).toBeVisible();
   await expect(approver.getByText(FIELD.label).first()).toBeVisible();
   if (SHOTS) await approver.screenshot({ path: `${SHOTS}/asset-category-details.png`, fullPage: true });

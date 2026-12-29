@@ -5,20 +5,14 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  Activity,
-  AlertTriangle,
   Barcode,
-  ChevronRight,
   Cpu,
   Laptop,
   Link2,
-  MapPin,
   Printer,
   Receipt,
   RotateCcw,
-  ShieldCheck,
   StickyNote,
-  UserRound,
   type LucideIcon,
 } from "lucide-react";
 
@@ -32,17 +26,15 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { RecordBand, RecordBandChip } from "@/src/components/record/record-band";
-import { CalmCard, DetailItem, DetailList, QuickFactPerson } from "@/src/components/record/detail";
+import { CalmCard, DetailItem, DetailList } from "@/src/components/record/detail";
 import {
   DetailsGrid,
   IdentifiersCard,
   SideRow,
-  StatTile,
   WarrantyMeter,
   type StatTone,
 } from "@/src/modules/assets/components/asset-overview-panels";
 import { RecordShell } from "@/src/components/record/record-shell";
-import { personInitialsFromDisplayName } from "@/src/lib/person-initials";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { OverflowMenu } from "@/src/components/overflow-menu";
 import { assetStatusBadgeVariant } from "@/src/config/ui-colors";
@@ -77,11 +69,14 @@ import {
   ASSET_DETAIL_SECTIONS,
   ASSET_DETAIL_SECTION_LABELS,
   SELF_SERVICE_SECTIONS,
-  resolveAssetDetailSection,
-  visibleAssetDetailSection,
+  assetDetailPlace,
+  resolveAssetDetailTarget,
+  type AssetDetailFold,
   type AssetDetailSection,
+  type AssetDetailTarget,
 } from "@/src/modules/assets/lib/asset-detail-sections";
-import { assetAttentionItems, type AttentionTone } from "@/src/modules/assets/lib/asset-overview";
+import { AssetFold, AssetNowCard, type NowFact } from "@/src/modules/assets/components/asset-now-card";
+import { assetAttentionItems } from "@/src/modules/assets/lib/asset-overview";
 import {
   OPERATIONAL_LABELS,
   VERIFICATION_LABELS,
@@ -109,12 +104,6 @@ const OBSERVATION_LABELS: Record<string, string> = {
   MISSING: "Not found",
   DAMAGED: "Seen, damaged",
   UNEXPECTED: "Found, not expected",
-};
-
-const ATTENTION_DOT: Record<AttentionTone, string> = {
-  danger: "bg-destructive",
-  warning: "bg-warning",
-  info: "bg-muted-foreground/50",
 };
 
 function custodyDays(outDate: string, nowMs: number): number | null {
@@ -172,6 +161,7 @@ export function AssetDetailView({
   stock = null,
   maintenance = null,
   sideCards = null,
+  costCard = null,
   canDelete: canDeleteProp = false,
   canReinstate: canReinstateProp = false,
 }: {
@@ -185,7 +175,7 @@ export function AssetDetailView({
   isSelfService?: boolean;
   detailBasePath?: string;
   /** From `?section=` or legacy `?tab=` (see asset-detail-sections). */
-  initialSection?: AssetDetailSection;
+  initialSection?: AssetDetailTarget;
   /** Configured category, its group and its field values (when it has one). */
   categoryDisplay?: AssetCategoryDisplay | null;
   /** Accountable department, as a full path (slice 1d). */
@@ -215,6 +205,8 @@ export function AssetDetailView({
   maintenance?: React.ReactNode;
   /** Further working cards at the foot of the right column (set aside, same model). */
   sideCards?: React.ReactNode;
+  /** What it has cost, on the Purchase tab. */
+  costCard?: React.ReactNode;
   /** Asset administrators can delete the record permanently. */
   canDelete?: boolean;
   /** May bring a retired, lost or stolen asset back (same permission as disposing it). */
@@ -226,32 +218,40 @@ export function AssetDetailView({
   const canDelete = canDeleteProp && deletionAllowed;
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [moveOpen, setMoveOpen] = useState(false);
-  const [section, setSection] = useState<AssetDetailSection>(
-    visibleAssetDetailSection(initialSection, isSelfService),
-  );
+  const first = assetDetailPlace(initialSection, isSelfService);
+  const [section, setSection] = useState<AssetDetailSection>(first.section);
+  // The folded parts now open; a link to one opens it.
+  const [folds, setFolds] = useState<Partial<Record<AssetDetailFold, boolean>>>(first.fold ? { [first.fold]: true } : {});
 
   useEffect(() => {
     function syncFromUrl() {
       const params = new URLSearchParams(window.location.search);
-      const next = resolveAssetDetailSection(params.get("section") ?? params.get("tab"));
-      setSection(visibleAssetDetailSection(next, isSelfService));
+      const place = assetDetailPlace(resolveAssetDetailTarget(params.get("section") ?? params.get("tab")), isSelfService);
+      setSection(place.section);
+      if (place.fold) setFolds((now) => ({ ...now, [place.fold!]: true }));
     }
     window.addEventListener("popstate", syncFromUrl);
     return () => window.removeEventListener("popstate", syncFromUrl);
   }, [isSelfService]);
 
-  function showSection(next: AssetDetailSection) {
-    const resolved = visibleAssetDetailSection(next, isSelfService);
-    setSection(resolved);
+  function showSection(next: AssetDetailTarget) {
+    const place = assetDetailPlace(next, isSelfService);
+    setSection(place.section);
+    if (place.fold) setFolds((now) => ({ ...now, [place.fold!]: true }));
     const url = new URL(window.location.href);
     url.searchParams.delete("tab");
-    if (resolved === "overview") {
+    const shown = place.fold ?? place.section;
+    if (shown === "overview") {
       url.searchParams.delete("section");
     } else {
-      url.searchParams.set("section", resolved);
+      url.searchParams.set("section", shown);
     }
     window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    if (place.fold) {
+      requestAnimationFrame(() => document.querySelector(`[data-testid="asset-section-${place.fold}"]`)?.scrollIntoView({ block: "nearest" }));
+    }
   }
+  const foldProps = (id: AssetDetailFold) => ({ open: Boolean(folds[id]), onOpenChange: (open: boolean) => setFolds((now) => ({ ...now, [id]: open })), testId: `asset-section-${id}` });
   const [actionWindow, setActionWindow] = useAssetWindow(actions?.stamp);
   const [disposeOpen, setDisposeOpen] = useState(false);
   const [reinstateOpen, setReinstateOpen] = useState(false);
@@ -374,15 +374,6 @@ export function AssetDetailView({
     : ["POOR", "DAMAGED", "BEYOND_REPAIR", "BROKEN"].includes(asset.condition)
       ? "bad"
       : "neutral";
-  const verificationTone: StatTone =
-    verificationState?.status === "VERIFIED"
-      ? "good"
-      : verificationState?.status === "DISCREPANCY"
-        ? "bad"
-        : verificationState?.status === "VERIFICATION_OVERDUE"
-          ? "warn"
-          : "neutral";
-
   const overflowItems = [
     ...otherActions.map(({ key, label }) => ({ key, label, onSelect: () => setActionWindow(key) })),
     ...(!isSelfService
@@ -430,15 +421,7 @@ export function AssetDetailView({
   // acknowledged in the app and the Asset Officer follows up returns.
   const heldByBoard = isBoardHolder(asset.assignedEmployee);
 
-  const timelineCount = asset.assignments.length + (places?.moves.length ?? 0);
-  const sectionCount = (id: AssetDetailSection): number =>
-    id === "custody"
-      ? timelineCount
-      : id === "documents"
-        ? documentCount
-        : id === "verification"
-          ? verification.length
-          : 0;
+  const sectionCount = (id: AssetDetailSection): number => (id === "documents" ? documentCount : 0);
 
   // Header (phase D): name, "number · category", operational status, actions.
   const band = (
@@ -518,121 +501,78 @@ export function AssetDetailView({
 
   const panelClass = (id: AssetDetailSection) => cn("min-w-0 space-y-4", section !== id && "hidden");
 
-  const custodyPanel = (
-    <>
-      <AssetMovementHistory
-        assetId={asset.id}
-        assignments={asset.assignments}
-        canManage={canManage}
-        registeredAt={asset.createdAt}
-        places={places}
-      />
-      <AssetKitPanel
-        assetId={asset.id}
-        parentAsset={asset.parentAsset}
-        childAssets={asset.childAssets}
-        pairableChildren={pairableChildren}
-        canManage={canManage}
-        detailBasePath={detailBasePath}
-      />
-    </>
-  );
+  const facts: NowFact[] = [
+    {
+      key: "custodian",
+      label: "Who has it",
+      value: asset.assignedEmployee ? (
+        isSelfService ? (
+          (assigneeLabel ?? "")
+        ) : (
+          <Link href={assetHolderAssetsHref(asset.assignedEmployee)} className="underline-offset-2 hover:underline">
+            {assigneeLabel}
+          </Link>
+        )
+      ) : openAssignment ? (
+        (assigneeLabel ?? "Given out")
+      ) : (
+        "Nobody"
+      ),
+      detail: (
+        <>
+          {custodyNote ? <span className="block">{custodyNote}</span> : asset.location && !openAssignment ? <span className="block">In stock</span> : null}
+          {loanDue ? (
+            <span className={cn("block", loanOverdue && "font-medium text-destructive")}>
+              {`Loan due ${formatDisplayDate(loanDue.slice(0, 10))}${loanOverdue ? " · overdue" : ""}`}
+            </span>
+          ) : null}
+          {heldByBoard ? <span className="block">Board member: no app login, so the Asset Officer follows up returns.</span> : null}
+        </>
+      ),
+      more: isSelfService ? undefined : "custody",
+    },
+    {
+      key: "location",
+      label: "Where it is",
+      value: asset.location ? asset.location.name : "Not recorded",
+      detail: !isSelfService && responsibleDepartment ? `Looked after by ${responsibleDepartment.label}` : asset.location?.code,
+    },
+    {
+      key: "condition",
+      label: "Condition",
+      value: labelAssetEnum(asset.condition),
+      detail: asset.classification?.usage ? `Usage · ${asset.classification.usage}` : null,
+      bad: conditionTone === "bad",
+    },
+    verificationState
+      ? {
+          key: "verification",
+          label: "Last stock count",
+          value: VERIFICATION_LABELS[verificationState.status],
+          detail: verificationState.lastVerifiedAt ? formatDisplayDate(verificationState.lastVerifiedAt.toISOString().slice(0, 10)) : "Never counted",
+          bad: verificationState.status === "DISCREPANCY",
+          more: "verification",
+        }
+      : { key: "warranty", label: "Warranty", value: warrantyText },
+  ];
 
   return (
     <PageShell size="lg">
       <RecordShell band={band}>
         {/* Overview: summary strip, then details on the left and the working cards on the right. */}
         <div className={panelClass("overview")} data-testid="asset-section-overview">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="asset-summary">
-            <StatTile
-              icon={UserRound}
-              label="Custodian"
-              value={assigneeLabel ?? (asset.location ? "In stock" : "Unassigned")}
-              detail={custodyNote ?? (loanDue ? null : "Not issued")}
-              tone={loanOverdue ? "bad" : openAssignment ? "good" : "neutral"}
-              onOpen={isSelfService ? undefined : () => showSection("custody")}
-              testId="asset-stat-custodian"
-            />
-            <StatTile
-              icon={MapPin}
-              label="Location"
-              value={asset.location ? asset.location.name : "Not set"}
-              detail={!isSelfService && responsibleDepartment ? responsibleDepartment.label : asset.location?.code}
-              tone={asset.location ? "neutral" : "warn"}
-              testId="asset-stat-location"
-            />
-            <StatTile
-              icon={Activity}
-              label="Condition"
-              value={labelAssetEnum(asset.condition)}
-              detail={asset.classification?.usage ? `Usage · ${asset.classification.usage}` : null}
-              tone={conditionTone}
-              testId="asset-stat-condition"
-            />
-            {verificationState ? (
-              <StatTile
-                icon={ShieldCheck}
-                label="Verification"
-                value={VERIFICATION_LABELS[verificationState.status]}
-                detail={
-                  verificationState.lastVerifiedAt
-                    ? `Last seen ${formatDisplayDate(verificationState.lastVerifiedAt.toISOString().slice(0, 10))}`
-                    : "Never counted"
-                }
-                tone={verificationTone}
-                onOpen={() => showSection("verification")}
-                testId="asset-stat-verification"
-              />
-            ) : (
-              <StatTile icon={ShieldCheck} label="Warranty" value={warrantyText} tone={warranty?.kind === "expiring" ? "warn" : "neutral"} />
-            )}
-          </div>
-
-          {attention.length > 0 ? (
-            <section
-              className="rounded-xl border border-border bg-card px-4 py-3"
-              aria-labelledby="asset-attention-title"
-              data-testid="asset-attention"
-            >
-              <div className="mb-1 flex items-center justify-between gap-2">
-                <h2 id="asset-attention-title" className="flex items-center gap-2 text-sm font-semibold">
-                  <AlertTriangle className="size-4 text-warning-ink" aria-hidden />
-                  Attention required
-                  <span className="rounded-full bg-muted px-1.5 text-xs font-medium text-muted-foreground">{attention.length}</span>
-                </h2>
-                {canManage && recordGaps.length > 0 ? (
-                  <Link href={`/assets/${asset.id}/edit`} className="text-xs font-medium text-primary underline-offset-2 hover:underline">
-                    Update record
-                  </Link>
-                ) : null}
-              </div>
-              <ul className="divide-y divide-border/60 text-sm">
-                {attention.map((item) => (
-                  <li key={item.key} className="flex items-center justify-between gap-3 py-1.5">
-                    <span className="flex min-w-0 items-center gap-2.5">
-                      <span className={cn("size-2 shrink-0 rounded-full", ATTENTION_DOT[item.tone])} aria-hidden />
-                      <span className="truncate">{item.label}</span>
-                    </span>
-                    {item.section ? (
-                      <button
-                        type="button"
-                        className="inline-flex shrink-0 items-center gap-0.5 text-xs font-medium text-muted-foreground hover:text-foreground"
-                        onClick={() => showSection(item.section!)}
-                      >
-                        {ASSET_DETAIL_SECTION_LABELS[item.section]}
-                        <ChevronRight className="size-3" aria-hidden />
-                      </button>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
+          <AssetNowCard
+            facts={facts}
+            attention={attention}
+            editHref={canManage && recordGaps.length > 0 ? `/assets/${asset.id}/edit` : null}
+            onOpen={isSelfService ? null : showSection}
+            footer={lastSeen === undefined ? null : <LastSeenLine assetId={asset.id} lastSeen={lastSeen} canMark={canMarkSeen} />}
+          />
 
           {retirement}
           {actions ? <AssetActionWindows data={actions} window={actionWindow} onWindow={setActionWindow} repairLine /> : null}
-          {/* Layout B: stock first on the left beside Custody; the rest of the working cards follow on the right. */}
-          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+          {/* Layout B: stock first on the left beside the identifiers; the rest of the working cards follow on the right. */}
+          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_auto_auto_auto_auto_1fr]">
             {stock ? <div className="min-w-0 lg:col-start-1 lg:row-start-1">{stock}</div> : null}
             <div className="min-w-0 space-y-4 lg:col-start-1">
               {isSelfService ? (
@@ -665,29 +605,39 @@ export function AssetDetailView({
                     entries={[
                       { label: "Manufacturer", value: asset.manufacturer },
                       { label: "Model", value: asset.modelName },
-                      { label: "Type", value: labelAssetEnum(asset.assetType) },
                       { label: "Category", value: categoryName },
                       { label: "Device name", value: asset.computerName },
-                      ...(hasClassifications || asset.classification?.usage || asset.classification?.ownership || asset.classification?.mobility
-                        ? [
-                            { label: "Usage", value: asset.classification?.usage },
-                            { label: "Ownership", value: asset.classification?.ownership },
-                            { label: "Mobility", value: asset.classification?.mobility },
-                          ]
-                        : []),
-                      ...(categoryDisplay?.groupName && !isSelfService ? [{ label: "Managed by", value: categoryDisplay.groupName }] : []),
-                      ...(!isSelfService && (asset.isHistoricalRecord || asset.informationSource)
-                        ? [
-                            {
-                              label: "Record",
-                              value: [asset.isHistoricalRecord ? "From an older register" : null, asset.informationSource]
-                                .filter(Boolean)
-                                .join(" · "),
-                            },
-                          ]
-                        : []),
                     ]}
                   />
+                  <details className="mt-4 border-t border-border/70 pt-3" data-testid="asset-more-details">
+                    <summary className="cursor-pointer text-sm font-medium">How it is set up</summary>
+                    <div className="pt-3">
+                      <DetailsGrid
+                        editHref={canManage ? `/assets/${asset.id}/edit` : null}
+                        entries={[
+                        { label: "Type", value: labelAssetEnum(asset.assetType) },
+                        ...(hasClassifications || asset.classification?.usage || asset.classification?.ownership || asset.classification?.mobility
+                          ? [
+                              { label: "Usage", value: asset.classification?.usage },
+                              { label: "Ownership", value: asset.classification?.ownership },
+                              { label: "Mobility", value: asset.classification?.mobility },
+                            ]
+                          : []),
+                        ...(categoryDisplay?.groupName && !isSelfService ? [{ label: "Managed by", value: categoryDisplay.groupName }] : []),
+                        ...(!isSelfService && (asset.isHistoricalRecord || asset.informationSource)
+                          ? [
+                              {
+                                label: "Record",
+                                value: [asset.isHistoricalRecord ? "From an older register" : null, asset.informationSource]
+                                  .filter(Boolean)
+                                  .join(" · "),
+                              },
+                            ]
+                          : []),
+                        ]}
+                      />
+                    </div>
+                  </details>
                 </CalmCard>
               </div>
 
@@ -717,88 +667,9 @@ export function AssetDetailView({
             </div>
 
             {/* Second in the DOM, so on phones custody and identifiers come before the notes. */}
-            <aside className="min-w-0 space-y-4 lg:col-start-2 lg:row-start-1 lg:row-span-4" aria-label="Asset summary">
-              <CalmCard
-                icon={UserRound}
-                title="Custody"
-                headingLevel={3}
-                meta={
-                  isSelfService ? null : (
-                    <button
-                      type="button"
-                      onClick={() => showSection("history")}
-                      className="text-xs font-medium text-primary underline-offset-2 hover:underline"
-                    >
-                      History
-                    </button>
-                  )
-                }
-              >
-                {asset.assignedEmployee ? (
-                  <QuickFactPerson
-                    name={assigneeLabel ?? ""}
-                    subtitle={
-                      heldByBoard
-                        ? `#${asset.assignedEmployee.employeeNumber} · Board member`
-                        : `#${asset.assignedEmployee.employeeNumber}`
-                    }
-                    initials={personInitialsFromDisplayName(assigneeLabel)}
-                    href={isSelfService ? null : assetHolderAssetsHref(asset.assignedEmployee)}
-                  />
-                ) : (
-                  <p className="text-sm font-medium">{assigneeLabel ?? "Unassigned"}</p>
-                )}
-                {custodyNote ? <p className="mt-1 text-xs text-muted-foreground">{custodyNote}</p> : null}
-                {loanDue ? (
-                  <SideRow
-                    label="Loan due"
-                    value={
-                      <span className={loanOverdue ? "text-destructive" : undefined}>
-                        {formatDisplayDate(loanDue.slice(0, 10))}
-                        {loanOverdue ? " · overdue" : ""}
-                      </span>
-                    }
-                  />
-                ) : null}
-                {heldByBoard ? (
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    Board member: no app login, so no receipt acknowledgement. The Asset Officer follows up returns.
-                  </p>
-                ) : null}
-                {lastSeen === undefined ? null : <LastSeenLine assetId={asset.id} lastSeen={lastSeen} canMark={canMarkSeen} />}
-              </CalmCard>
-
-              <CalmCard
-                icon={Receipt}
-                title={isSelfService ? "Warranty" : "Purchase and warranty"}
-                headingLevel={3}
-                meta={
-                  isSelfService ? null : (
-                    <button
-                      type="button"
-                      onClick={() => showSection("financials")}
-                      className="text-xs font-medium text-primary underline-offset-2 hover:underline"
-                    >
-                      Financials
-                    </button>
-                  )
-                }
-              >
-                {!isSelfService ? (
-                  <>
-                    <SideRow
-                      label="Purchased"
-                      value={
-                        asset.purchaseDate || asset.purchaseDatePrecision
-                          ? formatHistoricalDate(asset.purchaseDate, asset.purchaseDatePrecision)
-                          : <span className="font-normal text-muted-foreground">Not recorded</span>
-                      }
-                    />
-                    <SideRow label="Cost" value={costValue ?? <span className="font-normal text-muted-foreground">Not recorded</span>} />
-                    {asset.supplierName ? <SideRow label="Supplier" value={asset.supplierName} /> : null}
-                  </>
-                ) : null}
-                <SideRow label="Warranty" value={warrantyText} />
+            <aside className="min-w-0 space-y-4 lg:col-start-2 lg:row-start-1 lg:row-span-6" aria-label="Asset summary">
+              <CalmCard icon={Receipt} title="Warranty" headingLevel={3}>
+                <SideRow label="Cover" value={warrantyText} />
                 {warrantyLabel.kind !== "missing" ? (
                   <div className="mt-1.5">
                     <WarrantyMeter
@@ -838,7 +709,7 @@ export function AssetDetailView({
                     isSelfService ? null : (
                       <button
                         type="button"
-                        onClick={() => showSection("custody")}
+                        onClick={() => showSection("kit")}
                         className="text-xs font-medium text-primary underline-offset-2 hover:underline"
                       >
                         Manage
@@ -870,6 +741,20 @@ export function AssetDetailView({
               {sideCards}
             </aside>
 
+            {!isSelfService && (canManage || kitCount > 0) ? (
+              <div className="min-w-0 lg:col-start-1">
+                <AssetFold title="Pair with other equipment" count={kitCount} {...foldProps("kit")}>
+                  <AssetKitPanel
+                    assetId={asset.id}
+                    parentAsset={asset.parentAsset}
+                    childAssets={asset.childAssets}
+                    pairableChildren={pairableChildren}
+                    canManage={canManage}
+                    detailBasePath={detailBasePath}
+                  />
+                </AssetFold>
+              </div>
+            ) : null}
             {references ? <div className="min-w-0 lg:col-start-1">{references}</div> : null}
             {comments ? <div className="min-w-0 lg:col-start-1">{comments}</div> : null}
           </div>
@@ -877,10 +762,6 @@ export function AssetDetailView({
 
         {!isSelfService ? (
           <>
-            <div className={panelClass("custody")} data-testid="asset-section-custody">
-              {custodyPanel}
-            </div>
-
             <div className={panelClass("financials")} data-testid="asset-section-financials">
               <PropertyGroup title="Purchase" icon={Barcode}>
                 <DetailItem
@@ -903,27 +784,23 @@ export function AssetDetailView({
                 <DetailItem label="Supplier" value={asset.supplierName} />
                 <DetailItem label="Supplier ref" value={asset.supplierRef} />
                 <DetailItem label="Warranty" value={warrantyText} />
-                <DetailItem label="Ownership" value={asset.classification?.ownership ?? null} />
               </PropertyGroup>
+              {costCard}
               <p className="text-xs text-muted-foreground">
                 Depreciation and book value come with the accounting policy (not yet set).
               </p>
             </div>
 
-            <div className={panelClass("verification")} data-testid="asset-section-verification">
-              <CalmCard
-                title="Verification"
-                meta={
-                  verificationState ? (
-                    <span className="text-xs text-muted-foreground">
-                      {VERIFICATION_LABELS[verificationState.status]}
-                      {verificationState.lastVerifiedAt
-                        ? ` · last seen ${formatDisplayDate(verificationState.lastVerifiedAt.toISOString().slice(0, 10))}`
-                        : ""}
-                    </span>
-                  ) : null
-                }
-              >
+            <div className={panelClass("documents")} data-testid="asset-section-documents">
+              <AssetDocumentsPanel assetId={asset.id} documents={documents} canManage={canManage} />
+            </div>
+
+            <div className={panelClass("history")} data-testid="asset-section-history">
+              {timeline ? <ResourceHistory events={timeline.events} more={timeline.more} /> : null}
+              <AssetFold title="Who had it and where it was kept" count={asset.assignments.length + (places?.moves.length ?? 0)} {...foldProps("custody")}>
+                <AssetMovementHistory assetId={asset.id} assignments={asset.assignments} canManage={canManage} registeredAt={asset.createdAt} places={places} />
+              </AssetFold>
+              <AssetFold title="Stock counts" count={verification.length} {...foldProps("verification")}>
                 {verification.length === 0 ? (
                   <p className="text-sm text-muted-foreground">This asset has not been in a stock count yet.</p>
                 ) : (
@@ -953,18 +830,8 @@ export function AssetDetailView({
                     ))}
                   </ul>
                 )}
-              </CalmCard>
-            </div>
-
-            <div className={panelClass("documents")} data-testid="asset-section-documents">
-              <AssetDocumentsPanel assetId={asset.id} documents={documents} canManage={canManage} />
-            </div>
-
-            <div className={panelClass("history")} data-testid="asset-section-history">
-              {timeline ? <ResourceHistory events={timeline.events} more={timeline.more} /> : null}
-              <details className="rounded-2xl border bg-card px-4 py-3" data-testid="asset-record-changes">
-                <summary className="cursor-pointer text-sm font-medium">Every change made to the record</summary>
-                <div className="pt-3">
+              </AssetFold>
+              <AssetFold title="Every change made to the record" testId="asset-record-changes">
                 {history.length === 0 ? (
                   <p className="text-sm text-muted-foreground">No recorded changes yet.</p>
                 ) : (
@@ -980,8 +847,7 @@ export function AssetDetailView({
                     ))}
                   </ol>
                 )}
-                </div>
-              </details>
+              </AssetFold>
             </div>
           </>
         ) : null}
