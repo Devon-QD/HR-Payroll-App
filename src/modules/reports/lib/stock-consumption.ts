@@ -13,6 +13,31 @@ export function parseConsumptionBy(v: string | null | undefined): ConsumptionBy 
   return (CONSUMPTION_BYS as readonly string[]).includes(v ?? "") ? (v as ConsumptionBy) : "item";
 }
 
+/** Most costly first, or most often first. */
+export const CONSUMPTION_SORTS = ["cost", "often"] as const;
+export type ConsumptionSort = (typeof CONSUMPTION_SORTS)[number];
+export const CONSUMPTION_SORT_LABELS: Record<ConsumptionSort, string> = { cost: "Most costly", often: "Most often" };
+
+export function parseConsumptionSort(v: string | null | undefined): ConsumptionSort | null {
+  return (CONSUMPTION_SORTS as readonly string[]).includes(v ?? "") ? (v as ConsumptionSort) : null;
+}
+
+/** One row opened up: only what went to this person, machine or department, or only this item ("asset:<id>"). */
+export type ConsumptionOnly = { by: ConsumptionBy; key: string };
+
+export function parseConsumptionOnly(v: string | null | undefined): ConsumptionOnly | null {
+  const at = (v ?? "").indexOf(":");
+  if (at < 1) return null;
+  const by = v!.slice(0, at);
+  const key = v!.slice(at + 1, 200);
+  return (CONSUMPTION_BYS as readonly string[]).includes(by) && key ? { by: by as ConsumptionBy, key } : null;
+}
+
+/** What a row opens: an item shows who used it, anything else shows the items it used. */
+export function opensAs(by: ConsumptionBy): ConsumptionBy {
+  return by === "item" ? "recipient" : "item";
+}
+
 /** Button text, column header and the "Grouped by" line for each view. */
 export const CONSUMPTION_BY_LABELS: Record<ConsumptionBy, { button: string; header: string; grouped: string; detail: string }> = {
   item: { button: "By item", header: "Item", grouped: "Item", detail: "SKU" },

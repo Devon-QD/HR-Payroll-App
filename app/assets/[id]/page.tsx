@@ -35,6 +35,7 @@ import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-o
 import { loadDepartmentNodes } from "@/src/modules/assets/data/get-departments";
 import { departmentPathLabel } from "@/src/modules/assets/lib/department-tree";
 import { loadLastSeen } from "@/src/modules/assets/data/get-last-seen";
+import { UsesCard } from "@/src/modules/inventory/components/uses-card";
 
 export const dynamic = "force-dynamic";
 
@@ -181,6 +182,7 @@ export default async function AssetDetailPage({
               available={asset.status === "AVAILABLE" && !asset.parentAssetId}
               canAssign={access.canOn("assign", asset)}
             />
+            <UsesCard of={{ assetId: asset.id }} />
             <SameModelCard assetId={asset.id} view={sameModel} canAdd={canAddAssets} canManageFits={Boolean(inventory?.access.can("inventory.items.manage"))} canDeploy={access.can("assign")} currency={asset.currencyCode} />
           </>
         }

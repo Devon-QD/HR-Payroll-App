@@ -9,7 +9,7 @@ import { spendingMoney } from "@/src/modules/reports/components/resource-spendin
 import { reportPrintHref } from "@/src/modules/reports/lib/report-print";
 import { SPENDING_PERIOD_LABELS, SPENDING_PERIODS } from "@/src/modules/reports/lib/resource-spending";
 import { spendingRangeLabel } from "@/src/modules/reports/lib/resource-spending-export";
-import { CONSUMPTION_BY_LABELS, CONSUMPTION_BYS } from "@/src/modules/reports/lib/stock-consumption";
+import { CONSUMPTION_BY_LABELS, CONSUMPTION_BYS, CONSUMPTION_SORT_LABELS, CONSUMPTION_SORTS, opensAs, type ConsumptionBy } from "@/src/modules/reports/lib/stock-consumption";
 import { BarList, MonthColumns, type VizColor } from "@/src/modules/reports/components/insights-charts";
 import { inkColour, lastsText, paceText, type ConsumptionDetail, type ShareRow } from "@/src/modules/reports/lib/stock-consumption-detail";
 
@@ -129,11 +129,17 @@ const PERIOD_LABEL = (p: (typeof SPENDING_PERIODS)[number]) => (p === "all" ? "A
 export function StockConsumptionReportView({ data }: { data: StockConsumptionReport }) {
   const byItem = data.by === "item";
   const cat = data.category?.id ?? "";
-  const href = (period: string, by: string, kind: string = cat) => `/reports/assets/consumption?period=${period}&by=${by}${kind ? `&cat=${kind}` : ""}`;
-  const q = { period: data.period, by: data.by, ...(cat ? { cat } : {}) };
+  const onlyParam = data.only ? `${data.only.by}:${data.only.key}` : "";
+  const hrefWith = (over: Partial<Record<"period" | "by" | "cat" | "sort" | "only", string>>) => {
+    const all = { period: data.period, by: data.by, cat, sort: data.showsCost ? data.sort : "", only: onlyParam, ...over };
+    return `/reports/assets/consumption?${new URLSearchParams(Object.entries(all).filter(([, value]) => value)).toString()}`;
+  };
+  const href = (period: string, by: string, kind: string = cat) => hrefWith({ period, by, cat: kind });
+  const open = (by: ConsumptionBy, key: string) => hrefWith({ by: opensAs(by), only: `${by}:${key}` });
+  const q = { period: data.period, by: data.by, ...(cat ? { cat } : {}), ...(data.showsCost ? { sort: data.sort } : {}), ...(onlyParam ? { only: onlyParam } : {}) };
   const unit = data.detail.unit ?? "units";
   const labels = CONSUMPTION_BY_LABELS[data.by];
-  const headers = [labels.header, ...(byItem ? ["Quantity"] : []), "Issues", ...(data.showsCost ? ["Value"] : [])];
+  const headers = [labels.header, ...(byItem ? ["Quantity"] : []), "Issues", "How often", ...(data.showsCost ? ["Value"] : [])];
   return (
     <ReportLayout
       title="Stock consumption"
@@ -145,6 +151,21 @@ export function StockConsumptionReportView({ data }: { data: StockConsumptionRep
             Showing <span className="font-medium text-foreground">{data.category ? data.category.name : "all stock"}</span> for{" "}
             <span className="font-medium text-foreground">{spendingRangeLabel(data, "All time")}</span>, table by {labels.grouped.toLowerCase()}.
           </p>
+          {data.only ? (
+            <div className="flex flex-wrap items-center gap-2 rounded-lg border border-primary/40 bg-primary/5 px-3 py-2 text-sm" data-testid="consumption-only">
+              <span>
+                Only <span className="font-semibold">{data.only.label}</span>
+              </span>
+              {data.only.href ? (
+                <Link href={data.only.href} className="text-primary underline-offset-2 hover:underline">
+                  Open its page
+                </Link>
+              ) : null}
+              <Link href={hrefWith({ only: "", by: data.only.by })} className="text-primary underline-offset-2 hover:underline">
+                Show everything
+              </Link>
+            </div>
+          ) : null}
           <div className="flex flex-wrap gap-2">
             {SPENDING_PERIODS.map((p) => (
               <Button key={p} nativeButton={false} size="sm" variant={data.period === p ? "default" : "outline"} render={<Link href={href(p, data.by)} />}>
@@ -184,7 +205,20 @@ export function StockConsumptionReportView({ data }: { data: StockConsumptionRep
         ]}
       />
       {data.rows.length > 0 ? <ConsumptionDetailView d={data.detail} /> : null}
-      {data.rows.length > 0 ? <h2 className="mb-3 text-sm font-semibold text-heading">Breakdown by {labels.grouped.toLowerCase()}</h2> : null}
+      {data.rows.length > 0 ? (
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold text-heading">Breakdown by {labels.grouped.toLowerCase()}</h2>
+          {data.showsCost ? (
+            <div className="flex gap-2" role="group" aria-label="Show first">
+              {CONSUMPTION_SORTS.map((s) => (
+                <Button key={s} nativeButton={false} size="sm" variant={data.sort === s ? "secondary" : "ghost"} aria-pressed={data.sort === s} render={<Link href={hrefWith({ sort: s })} scroll={false} />}>
+                  {CONSUMPTION_SORT_LABELS[s]}
+                </Button>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
       {data.rows.length === 0 ? (
         <ReportEmptyState message="No stock was given out in this period." hint="Try a longer period." />
       ) : (
@@ -192,12 +226,13 @@ export function StockConsumptionReportView({ data }: { data: StockConsumptionRep
           {data.rows.map((r) => (
             <ReportTableRow key={r.key}>
               <ReportTableCell>
-                {byItem ? (
-                  <Link href={`/assets/inventory/items/${r.key}`} className="font-medium hover:underline">
+                {/* Opens the row: who used the item, or what this one used. */}
+                {r.key === "-" ? (
+                  <span className="font-medium">{r.label}</span>
+                ) : (
+                  <Link href={open(data.by, r.key)} className="font-medium hover:underline">
                     {r.label}
                   </Link>
-                ) : (
-                  <span className="font-medium">{r.label}</span>
                 )}
                 {r.detail ? <div className="mt-0.5 text-xs text-muted-foreground">{r.detail}</div> : null}
               </ReportTableCell>
@@ -207,11 +242,28 @@ export function StockConsumptionReportView({ data }: { data: StockConsumptionRep
                 </ReportTableCell>
               ) : null}
               <ReportTableCell className="tabular-nums">{r.issues}</ReportTableCell>
+              <ReportTableCell>{paceText(r.everyDays, r.issues)}</ReportTableCell>
               {data.showsCost ? <ReportTableCell className="tabular-nums">{spendingMoney(r.value, "TTD")}</ReportTableCell> : null}
             </ReportTableRow>
           ))}
         </ReportTable>
       )}
+      {data.equipment?.length ? (
+        <section className="mt-8" data-testid="consumption-equipment">
+          <h2 className="mb-1 text-sm font-semibold text-heading">Equipment given out by department</h2>
+          <p className="mb-3 text-xs text-muted-foreground">Equipment given to people in the same period. Replaced means the person had one of the same kind before and gave it back.</p>
+          <ReportTable headers={["Department", "Given out", "Replaced one they had", "How often"]}>
+            {data.equipment.map((r) => (
+              <ReportTableRow key={r.key}>
+                <ReportTableCell className="font-medium">{r.label}</ReportTableCell>
+                <ReportTableCell className="tabular-nums">{r.given}</ReportTableCell>
+                <ReportTableCell className="tabular-nums">{r.replaced}</ReportTableCell>
+                <ReportTableCell>{paceText(r.everyDays, r.given)}</ReportTableCell>
+              </ReportTableRow>
+            ))}
+          </ReportTable>
+        </section>
+      ) : null}
     </ReportLayout>
   );
 }

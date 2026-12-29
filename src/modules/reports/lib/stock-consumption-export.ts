@@ -16,6 +16,7 @@ export function buildStockConsumptionExportTable(data: StockConsumptionReport): 
       { label: "Period", value: spendingRangeLabel(data, "All time") },
       { label: "Kind of stock", value: data.category?.name ?? "All stock" },
       { label: "Grouped by", value: labels.grouped },
+      ...(data.only ? [{ label: "Only", value: data.only.label }] : []),
       { label: "Issues", value: String(data.totals.issues) },
       ...(data.showsCost ? [] : [{ label: "Value", value: "Not shown: needs View stock costs" }]),
     ],
@@ -24,9 +25,10 @@ export function buildStockConsumptionExportTable(data: StockConsumptionReport): 
       ...(labels.detail ? [{ header: labels.detail, key: "detail", width: 24 }] : []),
       ...(byItem ? [{ header: "Quantity", key: "quantity", kind: "number" as const, width: 12 }, { header: "Unit", key: "unit", width: 10 }] : []),
       { header: "Issues", key: "issues", kind: "integer" as const, width: 10 },
+      { header: "How often", key: "pace", width: 16 },
       ...(data.showsCost ? [{ header: "Value", key: "value", kind: "currency" as const, width: 14 }] : []),
     ],
-    rows: data.rows.map((r) => ({ label: r.label, detail: r.detail ?? "", quantity: r.quantity ?? undefined, unit: r.unit ?? "", issues: r.issues, value: r.value ?? undefined })),
+    rows: data.rows.map((r) => ({ label: r.label, detail: r.detail ?? "", quantity: r.quantity ?? undefined, unit: r.unit ?? "", issues: r.issues, pace: paceText(r.everyDays, r.issues), value: r.value ?? undefined })),
     totalsRow: data.rows.length === 0 ? undefined : { label: "Total", value: data.totals.value ?? undefined },
   };
 }
@@ -38,6 +40,7 @@ export function buildStockConsumptionExportTables(data: StockConsumptionReport):
   const meta = [
     { label: "Period", value: spendingRangeLabel(data, "All time") },
     { label: "Kind of stock", value: data.category?.name ?? "All stock" },
+    ...(data.only ? [{ label: "Only", value: data.only.label }] : []),
   ];
   const share = (title: string, sheetName: string, header: string, rows: ShareRow[], empty: string, accents = false): ReportExportTable => ({
     title,
@@ -100,5 +103,23 @@ export function buildStockConsumptionExportTables(data: StockConsumptionReport):
         monthsLeft: i.monthsLeft ?? undefined,
       })),
     },
+    ...(data.equipment
+      ? [
+          {
+            title: "Equipment given out by department",
+            sheetName: "Equipment",
+            emptyMessage: "No equipment was given to people in this period.",
+            metadata: [{ label: "Period", value: spendingRangeLabel(data, "All time") }],
+            columns: [
+              { header: "Department", key: "label", width: 30 },
+              { header: "Given out", key: "given", kind: "integer" as const, width: 12 },
+              { header: "Replaced one they had", key: "replaced", kind: "integer" as const, width: 22 },
+              { header: "How often", key: "pace", width: 16 },
+            ],
+            rows: data.equipment.map((r) => ({ label: r.label, given: r.given, replaced: r.replaced, pace: paceText(r.everyDays, r.given) })),
+            sumColumns: ["given", "replaced"],
+          },
+        ]
+      : []),
   ];
 }
