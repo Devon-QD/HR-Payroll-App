@@ -65,7 +65,7 @@ test("phone: one drop-down of pages, and the lists start on the first screen", a
   await signIn(page);
   for (const [path, label, name] of [
     ["/payroll", "Readiness", "readiness"],
-    ["/assets/inventory", "Stock", "stock"],
+    ["/assets/inventory", "All items", "stock"],
     ["/people", "Employees", "people"],
   ] as const) {
     await page.goto(path);
@@ -84,8 +84,8 @@ test("phone: one drop-down of pages, and the lists start on the first screen", a
   await page.waitForURL((url) => url.pathname === "/contracts", { timeout: 30_000 });
 
   await page.goto("/assets/inventory");
-  await shown(page, "phone-filters").click();
-  await expect(page.getByLabel("Category").filter({ visible: true })).toBeVisible();
+  await page.getByRole("button", { name: /^Filters/ }).filter({ visible: true }).first().click();
+  await expect(page.getByText("Supplies left", { exact: true }).filter({ visible: true }).first()).toBeVisible();
   for (const [path, name] of [["/people/leave", "leave"], ["/people/leave/calendar", "whos-out"]] as const) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true }).first()).toBeVisible();

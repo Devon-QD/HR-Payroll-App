@@ -365,7 +365,7 @@ export function ItemForm({
         <Button type="submit" disabled={pending}>
           {pending ? "Saving…" : editing ? "Save changes" : "Add item"}
         </Button>
-        <Button variant="ghost" nativeButton={false} render={<Link href={item ? `/assets/inventory/items/${item.id}` : "/assets/inventory"} />}>
+        <Button variant="ghost" nativeButton={false} render={<Link href={item ? `/assets/inventory/items/${item.id}` : "/assets?part=supplies"} />}>
           Cancel
         </Button>
       </div>

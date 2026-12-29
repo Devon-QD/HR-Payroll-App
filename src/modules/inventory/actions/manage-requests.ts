@@ -38,7 +38,7 @@ async function handlerFor(formData: FormData) {
 }
 
 function refresh(id?: string) {
-  revalidatePath("/assets/inventory", "layout");
+  revalidatePath("/assets", "layout");
   if (id) revalidatePath(page(id));
 }
 

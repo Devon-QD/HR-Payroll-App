@@ -18,6 +18,8 @@ export type AssetRegisters = {
   where: Prisma.AssetWhereInput | null;
   /** The viewer sees the whole organisation's assets. */
   seesAll: boolean;
+  /** Every asset they may see, whichever register holds it. */
+  total: number;
 };
 
 /** Filter for one register (or for the assets in none). */
@@ -61,5 +63,5 @@ export async function getAssetRegisters(access: AssetAccess, picked: string | un
   // A retired group's assets stay under Everything, so one tab must not hide them.
   const hidden = [...total].some(([groupId, count]) => groupId !== NO_REGISTER && !active.has(groupId) && count > 0);
   const current = tabs.find((tab) => tab.id === picked) ?? (!seesAll && !hidden && tabs.length === 1 ? tabs[0] : null);
-  return { tabs, current, where: current ? registerWhere(access, current.id) : null, seesAll };
+  return { tabs, current, where: current ? registerWhere(access, current.id) : null, seesAll, total: [...total.values()].reduce((sum, count) => sum + count, 0) };
 }

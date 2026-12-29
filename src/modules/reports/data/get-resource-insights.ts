@@ -204,7 +204,7 @@ async function stockFacts(organizationId: string, showCost: boolean, w: Window):
     issueDates.set(t.id, t.occurredAt.toISOString());
     // By value when costs show; otherwise by how many times each was given out (per line).
     const value = showCost ? num(line.quantity) * num(line.unitCost) : 1;
-    add(topItems, line.item.name, value, `/assets/inventory?item=${line.item.id}`);
+    add(topItems, line.item.name, value, `/assets?item=${line.item.id}`);
     const kind = t.recipientAssetId ? "ASSET" : (t.recipientType ?? "OTHER");
     add(byRecipient, RECIPIENT_LABEL[kind] ?? "Other", value);
     const dept = t.recipientDepartment?.name ?? t.recipientEmployee?.department?.name ?? t.recipientAsset?.responsibleDepartment?.name ?? "No department";

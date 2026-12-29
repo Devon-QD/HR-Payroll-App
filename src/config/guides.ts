@@ -344,7 +344,7 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
         id: "issue-stock",
         title: "Issue stock",
         steps: [
-          "Open Resources → Stock register → Quick issue and receive, and stay on Issue out.",
+          "Open Resources → All items → Give out, and stay on Issue out.",
           "Type the machine, person or department it is going to. Picking a machine fills in its department.",
           "Type or scan the item and set how many. It tells you if a toner is not recorded as fitting the machine, or if there is not enough in stock.",
           "Check where it is issued from, then choose Issue. The stock count goes down straight away.",

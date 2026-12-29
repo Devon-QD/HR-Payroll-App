@@ -331,7 +331,7 @@ export async function getNeedsYouActions(
       title: alert.title,
       shortTitle: `Reorder ${alert.name}`,
       reason: alert.message,
-      href: dashboard.canReceiveStock ? `/assets/inventory/receive?item=${alert.itemId}` : `/assets/inventory?item=${alert.itemId}`,
+      href: dashboard.canReceiveStock ? `/assets/inventory/receive?item=${alert.itemId}` : `/assets?item=${alert.itemId}`,
       urgency: alert.level === "reorder" ? "medium" : "high",
       category: "assets",
       actionLabel: dashboard.canReceiveStock ? "Receive" : "Open",
@@ -344,7 +344,7 @@ export async function getNeedsYouActions(
       title: `${more} more stock item${more === 1 ? "" : "s"} to reorder`,
       shortTitle: `Reorder ${count(more, "more stock item", "more stock items")}`,
       reason: "At or below their reorder points",
-      href: "/assets/inventory?status=attention",
+      href: "/assets?part=supplies&stock=attention",
       urgency: "medium",
       category: "assets",
       actionLabel: "Open",
@@ -660,7 +660,7 @@ export async function getNeedsYouActions(
           assetCount > 0 && stockCount > 0
             ? "/assets/overview"
             : stockAlerts.length > 0
-              ? "/assets/inventory?status=attention"
+              ? "/assets?part=supplies&stock=attention"
               : requestsWaiting > 0
                 ? "/assets/inventory/requests"
               : overdueLoanCount > 0

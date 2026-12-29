@@ -28,8 +28,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("each way of showing the register adds up to the same total", async ({ page }) => {
-  await page.goto("/assets");
-  const all = page.getByTestId("asset-count-filters").getByRole("link", { name: /^All \d+/ });
+  await page.goto("/assets?part=equipment");
+  const all = page.getByTestId("asset-count-filters").getByRole("link", { name: /^Equipment \d+/ });
   const total = Number((await all.getAttribute("aria-label"))!.replace(/\D/g, ""));
   expect(total).toBeGreaterThan(0);
   for (const by of ["Place", "Person", "Department"]) {

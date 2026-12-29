@@ -16,7 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { assetStatusBadgeVariant } from "@/src/config/ui-colors";
 import { AssetTypeIcon } from "@/src/modules/assets/lib/asset-type-icon";
-import { ListSearchFilters } from "@/src/components/list-search-filters";
+import { ListSearchFilters, type ListFilterField } from "@/src/components/list-search-filters";
 import { HubEmptyState } from "@/src/components/layout/hub-ui";
 import {
   DataTable,
@@ -58,6 +58,9 @@ import {
   useRegisterColumns,
   type OptionalRegisterColumn,
 } from "@/src/modules/assets/components/asset-register-columns";
+import { SUPPLY_LEVEL_LABELS, SUPPLY_LEVELS, type ItemPart, type SupplyLevel, type SupplyListItem } from "@/src/modules/assets/lib/all-items";
+import { ItemThumb, LevelBar, StockStatusBadge } from "@/src/modules/inventory/components/inventory-ui";
+import { quantityLabel } from "@/src/modules/inventory/lib/levels";
 import { NOT_SEEN_MONTHS } from "@/src/modules/assets/lib/asset-seen";
 
 const BULK_FORM_ID = "asset-register-bulk";
@@ -456,6 +459,78 @@ function registerColumns({
   return columns;
 }
 
+/** A supply in the same list as equipment. */
+export type SupplyRow = { id: string; supply: SupplyListItem };
+type ListRow = AssetRegisterRow | SupplyRow;
+const isSupply = (row: ListRow): row is SupplyRow => "supply" in row;
+
+/** What a supply says in each of the list's columns; empty where the column is about equipment. */
+function supplyCell(columnId: string, item: SupplyListItem, last: RegisterLastColumn): ReactNode {
+  const place = item.places.length === 0 ? null : item.places.length === 1 ? item.places[0].name : `${item.places.length} places`;
+  const none = <span className="text-muted-foreground">—</span>;
+  switch (columnId) {
+    case "asset":
+      return (
+        <div className="flex items-center gap-3">
+          <ItemThumb itemId={item.id} photoFileId={item.photoFileId} name={item.name} size="sm" />
+          <div className="min-w-0 max-w-[15rem] xl:max-w-[17rem]">
+            <span className="block truncate font-medium" title={item.name}>{item.name}</span>
+            <p className="mt-0.5 truncate text-xs text-muted-foreground">
+              <span className="font-mono">{item.sku}</span>
+              {` · ${item.categoryPath}`}
+            </p>
+          </div>
+        </div>
+      );
+    case "custodian":
+      return (
+        <span className="block min-w-0 max-w-[13rem] xl:max-w-[15rem]">
+          <span className="font-medium tabular-nums">{item.available > 0 ? `${quantityLabel(item.available, item.unit)} left` : "None left"}</span>
+          <LevelBar available={item.available} levels={item.levels} status={item.stock} className="mt-1 max-w-32" />
+          {place || item.selfServe ? (
+            <span className="mt-1 block truncate text-xs text-muted-foreground" title={item.places.map((at) => at.name).join(", ")}>
+              {[place, item.selfServe ? "Staff take it" : null].filter(Boolean).join(" · ")}
+            </span>
+          ) : null}
+        </span>
+      );
+    case "category":
+      return item.categoryPath;
+    case "location":
+      return place ?? none;
+    case "status":
+      return <StockStatusBadge status={item.stock} />;
+    case "last":
+      return (
+        <span className="block min-w-0">
+          {last === "register" ? (
+            <span className="flex min-w-0 items-center gap-1.5">
+              <RegisterIcon code={item.register?.code} className="size-3.5 shrink-0 text-muted-foreground" />
+              <span className={cn("min-w-0 truncate", item.register ? undefined : "text-muted-foreground")}>{item.register?.name ?? "Not in a register"}</span>
+            </span>
+          ) : null}
+          <span className="block text-xs text-muted-foreground">
+            {item.coming ?? (item.levels?.reorderAt != null ? `Reorder at ${item.levels.reorderAt.toLocaleString("en-TT")}` : "No reorder point")}
+          </span>
+        </span>
+      );
+    default:
+      return none;
+  }
+}
+
+/** The equipment columns, also able to show a supply. */
+function listColumns(columns: DataTableColumn<AssetRegisterRow>[], part: ItemPart, last: RegisterLastColumn): DataTableColumn<ListRow>[] {
+  const header: Record<string, string> =
+    part === "supplies" ? { asset: "Item", custodian: "How many", last: last === "register" ? "Register" : "Reorder" } : part === "all" ? { asset: "Item", custodian: "Who has it, or how many" } : {};
+  return columns.map((column) => ({
+    ...column,
+    sortKey: undefined,
+    header: header[column.id] ?? column.header,
+    cell: (row: ListRow) => (isSupply(row) ? supplyCell(column.id, row.supply, last) : column.cell(row)),
+  }));
+}
+
 export function AssetRegisterDirectory({
   data,
   filters,
@@ -472,8 +547,14 @@ export function AssetRegisterDirectory({
   lastColumn = "warranty",
   showTypeFilter = true,
   grouped = null,
+  mixed = null,
+  showBy = null,
 }: {
   data: AssetRegisterData;
+  /** All items: which of equipment and supplies the list holds, the page's rows in order, and their total. */
+  mixed?: { part: ItemPart; rows: ListRow[]; total: number; page: number; totalPages: number } | null;
+  /** List, or grouped by place, person or department. */
+  showBy?: ReactNode;
   filters: {
     query?: string;
     status?: string;
@@ -492,6 +573,11 @@ export function AssetRegisterDirectory({
     /** Shown by place, person or department. */
     show?: string;
     page?: string;
+    /** "equipment" or "supplies" only. */
+    part?: string;
+    /** Supplies: how much is left, and which kind. */
+    stock?: string;
+    stockCategory?: string;
   };
   /** What the last column shows (each register has its own). */
   lastColumn?: RegisterLastColumn;
@@ -504,6 +590,8 @@ export function AssetRegisterDirectory({
     categories: Array<{ value: string; label: string }> | null;
     locations: Array<{ value: string; label: string }>;
     departments: Array<{ value: string; label: string }>;
+    registers?: Array<{ value: string; label: string }>;
+    supplyCategories?: Array<{ value: string; label: string }>;
   };
   basePath?: string;
   /** Detail deep-link prefix (`/assets` or ESS `/me/assets`). */
@@ -545,8 +633,15 @@ export function AssetRegisterDirectory({
     register: filters.register ?? "",
     seen: filters.seen ?? "",
     show: filters.show ?? "",
+    ...(mixed ? { part: filters.part ?? "", stock: filters.stock ?? "", stockCategory: filters.stockCategory ?? "" } : {}),
   };
-  const clearHref = filters.register ? `${basePath}?register=${encodeURIComponent(filters.register)}` : basePath;
+  const part = mixed?.part ?? "equipment";
+  const rows: ListRow[] = mixed?.rows ?? data.rows;
+  const total = mixed?.total ?? data.totalCount;
+  const kept = new URLSearchParams();
+  if (filters.register) kept.set("register", filters.register);
+  if (filters.part) kept.set("part", filters.part);
+  const clearHref = kept.size ? `${basePath}?${kept}` : basePath;
   const optionLabel = (list: Array<{ value: string; label: string }> | null | undefined, value: string) =>
     list?.find((option) => option.value === value)?.label ?? value;
 
@@ -605,6 +700,12 @@ export function AssetRegisterDirectory({
           label: "Attention required",
         }
       : null,
+    filters.stock
+      ? { key: "stock", value: filters.stock, label: `Supplies: ${SUPPLY_LEVEL_LABELS[filters.stock as SupplyLevel].toLowerCase()}` }
+      : null,
+    filters.stockCategory
+      ? { key: "stockCategory", value: filters.stockCategory, label: `Kind: ${optionLabel(filterOptions?.supplyCategories, filters.stockCategory)}` }
+      : null,
     filters.seen === "old" ? { key: "seen", value: "old", label: `Not seen for ${NOT_SEEN_MONTHS} months` } : null,
   ].filter(Boolean) as Array<{ key: string; value?: string; label: string }>;
 
@@ -613,24 +714,7 @@ export function AssetRegisterDirectory({
     params: { ...filterValues, page: filters.page },
   };
 
-  return (
-    <div className="flex flex-col gap-4">
-      {showFilters ? (
-        <ListSearchFilters
-          basePath={basePath}
-          clearHref={clearHref}
-          searchPlaceholder="Asset #, serial, device name, brand, assignee…"
-          searchValue={filters.query ?? ""}
-          values={filterValues}
-          chips={chips}
-          openControls
-          trailing={
-            <>
-              <RegisterColumnsMenu />
-              <DensityToggle />
-            </>
-          }
-          fields={[
+  const equipmentFields: ListFilterField[] = [
             {
               type: "checkbox",
               name: "status",
@@ -689,37 +773,76 @@ export function AssetRegisterDirectory({
               multi: false,
               options: [{ value: "overdue", label: "Overdue returns" }],
             },
+  ];
+
+  return (
+    <div className="flex flex-col gap-4">
+      {showFilters ? (
+        <ListSearchFilters
+          basePath={basePath}
+          clearHref={clearHref}
+          searchPlaceholder={mixed ? "Search a name, person or place, or scan a tag" : "Asset #, serial, device name, brand, assignee…"}
+          searchValue={filters.query ?? ""}
+          values={filterValues}
+          chips={chips}
+          openControls
+          trailing={
+            <>
+              {showBy}
+              <RegisterColumnsMenu />
+              <DensityToggle />
+            </>
+          }
+          fields={[
+            ...(filterOptions?.registers?.length ? [{ type: "checkbox" as const, name: "register", label: "Register", multi: false, options: filterOptions.registers }] : []),
+            ...(part !== "equipment"
+              ? [
+                  {
+                    type: "checkbox" as const,
+                    name: "stock",
+                    label: "Supplies left",
+                    multi: false,
+                    options: SUPPLY_LEVELS.map((value) => ({ value: value as string, label: SUPPLY_LEVEL_LABELS[value] })),
+                  },
+                ]
+              : []),
+            ...(part === "supplies"
+              ? [
+                  ...(filterOptions?.supplyCategories?.length ? [{ type: "checkbox" as const, name: "stockCategory", label: "Kind", multi: false, options: filterOptions.supplyCategories }] : []),
+                  ...(filterOptions ? [{ type: "checkbox" as const, name: "location", label: "Location", multi: false, options: filterOptions.locations }] : []),
+                ]
+              : equipmentFields),
           ]}
         />
       ) : null}
 
-      {grouped && data.totalCount > 0 ? grouped : (
+      {grouped && total > 0 ? grouped : (
       <section className="space-y-3">
-        {data.rows.length > 0 ? (
+        {rows.length > 0 ? (
           showFilters ? (
             // The toolbar above holds Columns and density; the count stays for screen readers.
-            <h2 className="sr-only">Asset register ({data.totalCount})</h2>
+            <h2 className="sr-only">{mixed ? "Items" : "Asset register"} ({total})</h2>
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-sm font-semibold">Asset register ({data.totalCount})</h2>
+              <h2 className="text-sm font-semibold">{mixed ? "Items" : "Asset register"} ({total})</h2>
               <DensityToggle />
             </div>
           )
         ) : null}
 
         <DataTable
-          caption="Asset register"
-          rows={data.rows}
+          caption={mixed ? "Items" : "Asset register"}
+          rows={rows}
           getRowId={(row) => row.id}
           rowHref={(row) =>
             previewQuery === undefined
               ? `${detailBasePath}/${row.id}`
-              : `${basePath}?${previewQuery ? `${previewQuery}&` : ""}asset=${encodeURIComponent(row.id)}`
+              : `${basePath}?${previewQuery ? `${previewQuery}&` : ""}${isSupply(row) ? "item" : "asset"}=${encodeURIComponent(row.id)}`
           }
           rowClassName={(row) =>
             row.id === selectedId ? SELECTED_ROW_CLASS : undefined
           }
-          rowLabel={(row) => `Open ${productLabel(row)} (${row.assetNumber})`}
+          rowLabel={(row) => (isSupply(row) ? `Open ${row.supply.name} (${row.supply.sku})` : `Open ${productLabel(row)} (${row.assetNumber})`)}
           url={listUrl}
           minWidthClassName={selectedId ? "md:min-w-0" : optional.size > 0 ? "md:min-w-[860px]" : "md:min-w-[620px]"}
           // Embedded in a record page (no filters): scroll inside the card
@@ -727,11 +850,12 @@ export function AssetRegisterDirectory({
           // Docked preview: the list scrolls sideways inside its own column instead.
           stickyHeader={showFilters && !selectedId}
           empty={empty ?? <HubEmptyState message="No assets match these filters." />}
-          columns={registerColumns({ optional, linkAssignees, showEssReceiptBadges, showCounts: showFilters, narrow: Boolean(selectedId), lastColumn })}
+          columns={listColumns(registerColumns({ optional, linkAssignees, showEssReceiptBadges, showCounts: showFilters && part !== "supplies", narrow: Boolean(selectedId), lastColumn }), part, lastColumn)}
           // While one asset is open beside the list, the tick boxes give way so all four columns fit.
           selection={
-            bulk && !selectedId
+            bulk && !selectedId && part !== "supplies"
               ? {
+                  exceptIds: rows.filter(isSupply).map((row) => row.id),
                   name: "id",
                   formId: BULK_FORM_ID,
                   actions: (
@@ -759,14 +883,14 @@ export function AssetRegisterDirectory({
         {/* The picked rows' checkboxes belong to this form (GET: ?id=…&id=…). */}
         {bulk ? <form id={BULK_FORM_ID} method="get" action="/assets/labels/print" hidden /> : null}
 
-        {data.rows.length > 0 ? (
+        {rows.length > 0 ? (
           <Pagination
             url={listUrl}
-            page={data.page}
-            totalPages={data.totalPages}
-            total={data.totalCount}
+            page={mixed?.page ?? data.page}
+            totalPages={mixed?.totalPages ?? data.totalPages}
+            total={total}
             pageSize={data.pageSize}
-            itemLabel="asset"
+            itemLabel={mixed ? "item" : "asset"}
           />
         ) : null}
       </section>

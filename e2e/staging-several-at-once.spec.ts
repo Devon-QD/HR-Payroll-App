@@ -118,7 +118,7 @@ test("a pasted list of stock items is added with what is on the shelf", async ({
   await page.getByLabel("In stock now, line 1", { exact: true }).fill("12");
   await page.getByRole("button", { name: "Check the list" }).click();
   await page.getByRole("button", { name: "Add 1 item" }).click();
-  await page.waitForURL(/\/assets\/inventory(\?|$)/, { timeout: 30_000 });
+  await page.waitForURL(/\/assets\?part=supplies/, { timeout: 30_000 });
   await page.goto(`/assets/inventory?q=${encodeURIComponent(`List pens ${RUN}`)}`);
   await expect(page.getByRole("row").filter({ hasText: `List pens ${RUN}` })).toContainText("40", { timeout: 30_000 });
   await page.context().close();

@@ -94,12 +94,20 @@ describe("application registry", () => {
           sections: [{ key: "register", label: "Register", href: "/assets" }],
           setup: [],
           canSubmitDrafts: false,
-          canFindByTag: true,
+          hasAssets: true,
+          allItems: 7,
+          registers: [{ id: "r1", code: "ICT", name: "ICT", total: 5 }],
         },
         me: { hasDirectReports: false, hasAppraisals: false },
       },
     });
     expect(ids(withAssets)).toContain("assets");
+    // One list for everything, and each register is that list narrowed: the more exact link is the current one.
+    const app = resolveAppModules(withAssets).find((m) => m.id === "assets")!;
+    expect(app.groups.flatMap((g) => g.items).map((i) => i.label)).toEqual(expect.arrayContaining(["All items", "ICT"]));
+    expect(resolveActiveItem(app, "/assets", new URLSearchParams("register=r1&status=ASSIGNED"))?.label).toBe("ICT");
+    expect(resolveActiveItem(app, "/assets", new URLSearchParams("part=supplies"))?.label).toBe("All items");
+    expect(resolveActiveItem(app, "/assets/abc", new URLSearchParams())?.label).toBe("All items");
     const off = { ...withAssets, server: { ...withAssets.server, assetsEnabled: false } };
     expect(ids(off)).not.toContain("assets");
   });

@@ -81,7 +81,7 @@ export default async function ResourceInsightsPage({ searchParams }: { searchPar
     "maintenance-due": a ? "/assets/overview" : undefined,
     "stock-issued-value": s ? consumptionHref : undefined,
     "stock-issues": s ? consumptionHref : undefined,
-    "stock-restock": s ? "/assets/inventory?status=attention" : undefined,
+    "stock-restock": s ? "/assets?part=supplies&stock=attention" : undefined,
     "stock-requests": s ? "/assets/inventory/requests" : undefined,
   };
   const value = stockCost ? "money" : "number";

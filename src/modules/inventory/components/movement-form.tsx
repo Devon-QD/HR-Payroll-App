@@ -832,7 +832,7 @@ export function MovementForm({
           <Plus data-icon="inline-start" />
           {pending ? "Saving…" : `${VERB[kind]} ${lines.length === 1 ? "1 item" : `${lines.length} items`}`}
         </Button>
-        <Button variant="ghost" nativeButton={false} render={<Link href="/assets/inventory" />}>
+        <Button variant="ghost" nativeButton={false} render={<Link href="/assets?part=supplies" />}>
           Cancel
         </Button>
         {shortLines.length ? <p className="text-sm text-destructive">Not enough stock on {shortLines.length === 1 ? "one line" : `${shortLines.length} lines`}.</p> : null}

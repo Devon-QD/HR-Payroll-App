@@ -27,10 +27,11 @@ test("set up inventory, add an item with opening stock, find it, edit and archiv
   await signIn(page);
   const name = `E2E toner ${Date.now().toString(36)}`;
 
-  // Resources lists the stock register.
+  // Supplies are part of All items; the old address opens them.
   await page.goto("/assets");
-  await page.getByRole("link", { name: "Stock register", exact: true }).first().click();
-  await expect(page).toHaveURL(/\/assets\/inventory$/);
+  await page.locator("#ec-context-dock").getByRole("link", { name: /^All items/ }).click();
+  await page.goto("/assets/inventory");
+  await expect(page).toHaveURL(/\/assets\?part=supplies$/);
 
   // Categories and units: one click adds the usual ones.
   await page.goto("/assets/inventory/settings");
@@ -72,7 +73,7 @@ test("set up inventory, add an item with opening stock, find it, edit and archiv
 
   // The register finds it; selecting the row opens the inspection panel beside the list.
   await page.goto(`/assets/inventory?q=${encodeURIComponent(name)}`);
-  await page.getByRole("link", { name: `Show ${name}` }).first().click();
+  await page.getByRole("link", { name: new RegExp(`^Open ${name} `) }).first().click();
   const panel = page.getByTestId("inventory-inspection");
   await expect(panel).toBeVisible();
   await expect(panel.getByText("each available")).toBeVisible();
@@ -96,7 +97,7 @@ test("set up inventory, add an item with opening stock, find it, edit and archiv
   await page.getByRole("dialog").getByRole("button", { name: "Archive", exact: true }).click();
   await expect(page.getByRole("button", { name: "Restore" })).toBeVisible({ timeout: 20_000 });
   await page.goto(`/assets/inventory?archived=1&q=${encodeURIComponent(name)}`);
-  await expect(page.getByRole("link", { name: `Show ${name}` }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: new RegExp(`^Open ${name} `) }).first()).toBeVisible();
 });
 
 test("receive, issue, refuse an over-issue, take back, move, print and download", async ({ page }) => {

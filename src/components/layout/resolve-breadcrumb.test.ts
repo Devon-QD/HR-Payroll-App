@@ -90,7 +90,7 @@ describe("administration route breadcrumbs", () => {
 
 describe("module-owned settings breadcrumbs", () => {
   it("keeps module roots for routes that are not Settings catalog destinations", () => {
-    expect(labels("/assets/by-tag")).toEqual(["Resources", "Find asset"]);
+    expect(labels("/assets/by-tag")).toEqual(["Resources", "Scan for a verification"]);
     expect(labels("/assets/verifications")).toEqual([
       "Resources",
       "Verification",

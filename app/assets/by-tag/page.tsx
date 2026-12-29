@@ -6,8 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
-import { getAssetActions, type AssetActionsData } from "@/src/modules/assets/data/get-asset-actions";
-import { assetActions } from "@/src/modules/assets/lib/asset-actions";
 import { AssetScanResultPanel } from "@/src/modules/assets/components/asset-scan-result-panel";
 import { findAssetByLookupQuery } from "@/src/modules/assets/data/find-asset-by-lookup";
 import {
@@ -18,7 +16,7 @@ import { requireAssetAccess } from "@/src/modules/assets/authz/get-asset-access"
 import { normalizeAssetLookupQuery } from "@/src/modules/assets/lib/asset-lookup";
 
 export const metadata: Metadata = {
-  title: "Asset lookup",
+  title: "Scan for a verification",
 };
 
 export const dynamic = "force-dynamic";
@@ -49,63 +47,35 @@ export default async function AssetByTagLookupPage({
   // Campaigns are organisation-wide verify only; each action re-checks the asset.
   const canVerify = access.canEverywhere("verify");
 
-  let matchId: string | null = null;
-  let actions: AssetActionsData | null = null;
-  if (query) {
-    const match = await findAssetByLookupQuery(query);
-    if (match) {
-      matchId = match.id;
-      actions = verifying ? null : await getAssetActions(access, match.id);
-      // Nothing to do here for someone who may only look: straight to its page.
-      if (!verifying && !(actions && assetActions(actions).length)) {
-        redirect(`/assets/${match.id}`);
-      }
-    }
-  }
+  // Everyday scans, and the labels already printed, open the item in All items with what can be done to it.
+  if (!verifying) redirect(query ? `/assets?query=${encodeURIComponent(query)}` : "/assets");
+
+  const matchId = query ? ((await findAssetByLookupQuery(query))?.id ?? null) : null;
 
   const [scanCard, openCampaigns] = await Promise.all([
     matchId ? getAssetScanCard(matchId) : Promise.resolve(null),
-    canVerify && verifying ? listOpenVerificationCampaigns() : Promise.resolve([]),
+    canVerify ? listOpenVerificationCampaigns() : Promise.resolve([]),
   ]);
 
   return (
     <PageShell size="md">
       <PageHeader
-        title="Find asset"
-        description={
-          mode === "verify"
-            ? "Scan a tag to record a verification observation (register unchanged until reconcile)."
-            : "Scan a label, or type its tag or number, then give it out, take it back, move it or send it for repair."
-        }
+        title="Scan for a verification"
+        description="Scan a tag to record what you saw. The register does not change until the verification is reconciled."
       />
 
-      {mode !== "lookup" || campaignId ? (
-        <p className="mb-4 text-xs text-muted-foreground">
-          Mode: {mode}
-          {campaignId ? ` · campaign ${campaignId.slice(0, 8)}…` : ""}
-          {" · "}
-          <Link href="/assets/by-tag" className="underline">
-            clear mode
-          </Link>
-          {canVerify ? (
-            <>
-              {" · "}
-              <Link href="/assets/verifications" className="underline">
-                campaigns
-              </Link>
-            </>
-          ) : null}
-        </p>
-      ) : null}
+      <p className="mb-4 text-xs text-muted-foreground">
+        <Link href={campaignId ? `/assets/verifications/${campaignId}` : "/assets/verifications"} className="underline">
+          {campaignId ? "Back to the verification" : "All verifications"}
+        </Link>
+      </p>
 
       <form
         action="/assets/by-tag"
         method="get"
         className="flex flex-col gap-3 sm:flex-row sm:items-end"
       >
-        {mode !== "lookup" ? (
-          <input type="hidden" name="mode" value={mode} />
-        ) : null}
+        <input type="hidden" name="mode" value="verify" />
         {campaignId ? (
           <input type="hidden" name="campaign" value={campaignId} />
         ) : null}
@@ -129,11 +99,9 @@ export default async function AssetByTagLookupPage({
       {scanCard ? (
         <AssetScanResultPanel
           asset={scanCard}
-          actions={actions}
-          canVerify={canVerify && verifying}
+          canVerify={canVerify}
           campaignId={campaignId}
           openCampaigns={openCampaigns}
-          returnTo={`/assets/by-tag?q=${encodeURIComponent(query)}`}
         />
       ) : null}
 

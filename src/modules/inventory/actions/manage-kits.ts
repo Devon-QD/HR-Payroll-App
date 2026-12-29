@@ -59,7 +59,7 @@ export async function saveStarterKit(_prev: InventoryFormState, formData: FormDa
         ...audit,
       });
     });
-    revalidatePath("/assets/inventory", "layout");
+    revalidatePath("/assets", "layout");
     return { status: "success", message: id ? "Kit saved." : `Added ${name}.` };
   } catch (error) {
     return fail(error, "The kit could not be saved.");
@@ -90,7 +90,7 @@ export async function deleteStarterKit(_prev: InventoryFormState, formData: Form
         ...audit,
       });
     });
-    revalidatePath("/assets/inventory", "layout");
+    revalidatePath("/assets", "layout");
     return { status: "success", message: `Deleted ${kit.name}.` };
   } catch (error) {
     return fail(error, "The kit could not be deleted.");

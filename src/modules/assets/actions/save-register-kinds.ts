@@ -23,7 +23,7 @@ class Refused extends Error {}
 
 function refresh() {
   for (const path of ["/assets/access", "/assets/setup", "/assets", "/assets/count"]) revalidatePath(path);
-  revalidatePath("/assets/inventory", "layout");
+  revalidatePath("/assets", "layout");
 }
 
 async function actor() {

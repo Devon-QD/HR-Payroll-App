@@ -34,7 +34,7 @@ export default async function ItemListPage() {
           saveLabel="Add {n}"
           check={checkItems}
           save={saveItems}
-          doneHref="/assets/inventory"
+          doneHref="/assets?part=supplies"
           testId="item-list"
         />
       </div>

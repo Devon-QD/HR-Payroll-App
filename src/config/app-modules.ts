@@ -37,11 +37,9 @@ import {
   Network,
   Package,
   PackageCheck,
-  PackageOpen,
   PackagePlus,
   Receipt,
   Scale,
-  ScanLine,
   Settings,
   ShieldCheck,
   Sparkles,
@@ -65,6 +63,7 @@ import {
   type MeProfileTabId,
 } from "@/src/modules/hr/lib/me-profile-tabs";
 import type { NavBadge } from "@/src/config/navigation.config";
+import { registerIcon } from "@/src/modules/assets/lib/register-icon";
 
 /**
  * EdgeConnect application registry — the one place the shell learns which
@@ -109,6 +108,8 @@ export type ShellNavItem = {
   query?: Readonly<Record<string, string>>;
   /** Live count from /api/nav-counts. */
   badge?: NavBadge;
+  /** How many the link holds, shown quietly beside it (read with the page, not live). */
+  total?: number;
   /** Organisation feature that must be on. */
   feature?: "messages" | "registry";
   /** Registry capability that must be on (Settings → Registry). */
@@ -147,11 +148,12 @@ export type ShellServerNav = {
     sections: { key: string; label: string; href: string }[];
     setup: { key: string; label: string; href: string }[];
     canSubmitDrafts: boolean;
-    /** Several at once: the assets team only, not a register's managers. */
-    canBulkReceive?: boolean;
-    canFindByTag: boolean;
     /** False when the viewer sees stock only, not the asset register. */
     hasAssets?: boolean;
+    /** The registers the viewer may open, each with its equipment and supplies counted together. */
+    registers?: { id: string; code: string | null; name: string; total: number }[];
+    /** Everything they may see, in a register or not. */
+    allItems?: number;
     /** Inventory links the viewer's inventory.* permissions allow, or null without inventory.view. */
     inventory?: { receive: boolean; issue: boolean; transfer: boolean; stocktake: boolean; settings: boolean; requests: boolean } | null;
   } | null;
@@ -697,7 +699,7 @@ export const APP_MODULES: readonly AppModuleDefinition[] = [
     name: "Resources",
     label: "Resources",
     description:
-      "Assets and stock: the asset register, custody, inventory, locations and verification.",
+      "Equipment and supplies: who has them, how many are left, where they are and what was done.",
     icon: Package,
     owns: { prefixes: ["/assets"] },
     placement: "main",
@@ -720,33 +722,34 @@ export const APP_MODULES: readonly AppModuleDefinition[] = [
       const pick = (items: (ShellNavItem | null | undefined | false)[]) =>
         items.filter((item): item is ShellNavItem => Boolean(item));
 
-      // Two engines, one menu: assets are tracked one by one, stock by quantity.
-      const overview = pick([
+      // One list for equipment and supplies; each register is that list, narrowed.
+      const main = pick([
         link("assets-overview", "Overview", "/assets/overview", LayoutDashboard),
+        link("assets-items", "All items", "/assets", Boxes, { total: nav.allItems }),
       ]);
+      const registers = (nav.registers ?? []).map((register) =>
+        link(`assets-register-${register.id}`, register.name, `/assets?register=${encodeURIComponent(register.id)}`, registerIcon(register.code), {
+          query: { register: register.id },
+          total: register.total,
+        }),
+      );
       const verification = section("verification");
-      const assets = pick([
-        hasAssets && link("assets-register", "Asset register", "/assets", Boxes),
-        hasAssets && verification && link("assets-verification", "Verification", verification.href, PackageCheck),
-        hasAssets && nav.canBulkReceive && link("assets-receive", "Bulk receive", "/assets/receive", PackagePlus),
-        hasAssets && nav.canSubmitDrafts && link("assets-drafts", "Drafts", "/assets/drafts", FilePlus2),
-      ]);
-      const inventory = pick([
-        inv && link("assets-inventory", "Stock register", "/assets/inventory", PackageOpen),
-        inv?.receive && link("assets-inventory-receive", "Receive stock", "/assets/inventory/receive", PackagePlus),
-        inv?.issue && link("assets-inventory-issue", "Issue stock", "/assets/inventory/issue", PackageMinus),
-        inv?.requests && link("assets-inventory-requests", "Stock requests", "/assets/inventory/requests", ClipboardList),
-        inv?.stocktake && link("assets-inventory-stocktakes", "Stocktakes", "/assets/inventory/stocktakes", ClipboardCheck),
-      ]);
-      const operations = pick([
-        hasAssets && nav.canFindByTag && link("assets-by-tag", "Find by tag", "/assets/by-tag", ScanLine),
-        inv?.transfer && link("assets-inventory-transfer", "Move stock", "/assets/inventory/transfer", ArrowLeftRight),
-        inv && link("assets-inventory-movements", "Stock history", "/assets/inventory/movements", History),
-      ]);
-      const setupFirst = nav.setup[0];
-      const management = pick([
+      const track = pick([
         hasAssets && section("locations") && link("assets-locations", "Locations", "/assets/locations", MapPin),
         hasAssets && section("departments") && link("assets-departments", "Departments", "/assets/departments", Building2),
+        inv && link("assets-inventory-movements", "Stock history", "/assets/inventory/movements", History),
+        hasAssets && verification && link("assets-verification", "Verification", verification.href, PackageCheck),
+        inv?.stocktake && link("assets-inventory-stocktakes", "Stocktakes", "/assets/inventory/stocktakes", ClipboardCheck),
+      ]);
+      const work = pick([
+        inv?.receive && link("assets-inventory-receive", "Receive stock", "/assets/inventory/receive", PackagePlus),
+        inv?.issue && link("assets-inventory-issue", "Issue stock", "/assets/inventory/issue", PackageMinus),
+        inv?.transfer && link("assets-inventory-transfer", "Move stock", "/assets/inventory/transfer", ArrowLeftRight),
+        inv?.requests && link("assets-inventory-requests", "Stock requests", "/assets/inventory/requests", ClipboardList),
+        hasAssets && nav.canSubmitDrafts && link("assets-drafts", "Drafts", "/assets/drafts", FilePlus2),
+      ]);
+      const setupFirst = nav.setup[0];
+      const manage = pick([
         link("assets-reports", "Reports", "/reports?category=assets", ChartColumnBig, {
           anyOf: REPORT_CATEGORY_PERMISSIONS.assets,
           match: ["/reports/assets"],
@@ -758,11 +761,11 @@ export const APP_MODULES: readonly AppModuleDefinition[] = [
         }),
       ]);
       return [
-        { id: "assets-main", items: overview },
-        { id: "assets-assets", label: "Assets", items: assets },
-        { id: "assets-stock", label: "Inventory", items: inventory },
-        { id: "assets-work", label: "Operations", items: operations },
-        { id: "assets-setup", label: "Management", items: management },
+        { id: "assets-main", items: main },
+        { id: "assets-registers", label: "Registers", items: registers },
+        { id: "assets-track", label: "Track", items: track },
+        { id: "assets-work", label: "Work", items: work },
+        { id: "assets-manage", label: "Manage", items: manage },
       ];
     },
   },

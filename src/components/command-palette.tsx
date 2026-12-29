@@ -336,8 +336,8 @@ const ACTION_COMMANDS: PaletteCommand[] = [
   },
   {
     id: "find-asset-by-tag",
-    label: "Scan or find an asset",
-    href: "/assets/by-tag",
+    label: "Scan or find an item",
+    href: "/assets",
     group: "Actions",
     keywords: "scan lookup qr barcode tag number give out take back return assign transfer move repair custody",
     anyOf: ["assets.view", "assets.manage"],

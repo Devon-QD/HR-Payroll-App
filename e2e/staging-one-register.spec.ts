@@ -33,18 +33,22 @@ test("a register shows its equipment and supplies together", async ({ page }) =>
 
   await card.getByRole("button", { name: "Open ICT" }).click();
   await page.waitForURL(/\/assets\?register=/);
-  const parts = page.getByTestId("register-parts");
+  const parts = page.getByTestId("asset-count-filters").filter({ visible: true });
   await expect(parts.getByRole("link", { name: /^Everything/ })).toHaveAttribute("aria-current", "page", { timeout: 15_000 });
-  const supplies = page.getByTestId("register-supplies");
-  await expect(supplies).toBeVisible();
+  // Both kinds are rows of one table, by name.
+  const supplies = page.getByRole("table", { name: "Items" }).locator('a[href*="item="][aria-label]');
+  const equipment = page.getByRole("table", { name: "Items" }).locator('a[href*="asset="][aria-label]');
+  await expect(supplies.first()).toBeVisible();
+  await expect(equipment.first()).toBeVisible();
   await shots(page, "both");
 
   await parts.getByRole("link", { name: /^Supplies/ }).click();
   await expect(parts.getByRole("link", { name: /^Supplies/ })).toHaveAttribute("aria-current", "page", { timeout: 15_000 });
-  await expect(page.getByRole("columnheader", { name: /^Asset/ })).toHaveCount(0);
+  await expect(equipment).toHaveCount(0);
   await shots(page, "supplies");
-  await supplies.getByRole("link").first().click();
-  await page.waitForURL(/\/assets\/inventory\?item=/);
+  await supplies.first().click();
+  await page.waitForURL(/[?&]item=/);
+  await expect(page.getByTestId("inventory-inspection").filter({ visible: true }).first()).toBeVisible();
 
   await page.goBack();
   await parts.getByRole("link", { name: /^Equipment/ }).click();

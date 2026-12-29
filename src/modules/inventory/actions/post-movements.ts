@@ -67,7 +67,7 @@ export async function postMovement(_state: InventoryFormState, formData: FormDat
       revalidatePath(`/registry/approvals/${orderId}`);
     }
 
-    revalidatePath("/assets/inventory", "layout");
+    revalidatePath("/assets", "layout");
     return {
       status: "success",
       message: result.replayed ? `Already recorded as ${result.number}.` : DONE[kind](result.number),
@@ -123,7 +123,7 @@ export async function reverseMovement(_state: InventoryFormState, formData: Form
       reason,
       audit: await getAuditRequestMetadata(formData),
     });
-    revalidatePath("/assets/inventory", "layout");
+    revalidatePath("/assets", "layout");
     return { status: "success", message: `Reversed by ${result.number}.`, redirectTo: `/assets/inventory/movements/${result.transactionId}` };
   } catch (error) {
     return fail(error, "The movement could not be reversed. Try again.");

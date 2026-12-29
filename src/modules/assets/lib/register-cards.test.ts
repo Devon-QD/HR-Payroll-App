@@ -9,7 +9,7 @@ const due = (kind: CountRow["kind"], dueOn: string): CountRow => ({ kind, every:
 describe("registerNote", () => {
   it("puts what runs out before a count, worst first", () => {
     expect(registerNote("r", [item("Ink", "ok"), item("Cyan", "reorder"), item("Black", "out")], [due("selfServe", "2026-12-01")])).toMatchObject({ title: "Black and 1 more", detail: "None left", href: "/assets?register=r&part=supplies" });
-    expect(registerNote("r", [item("Cyan", "reorder")], [])).toMatchObject({ title: "Cyan", detail: "1 toner left", href: "/assets/inventory?item=Cyan" });
+    expect(registerNote("r", [item("Cyan", "reorder")], [])).toMatchObject({ title: "Cyan", detail: "1 toner left", href: "/assets?item=Cyan" });
   });
   it("leaves out what is on its way, then says what is late to be counted", () => {
     expect(registerNote("r", [item("Cyan", "reorder", { onTheWay: true })], [due("equipment", "2026-12-20"), due("selfServe", "2026-12-01")])).toMatchObject({ title: "Quick count is due", href: "/assets/inventory/stocktakes/quick?register=r" });
