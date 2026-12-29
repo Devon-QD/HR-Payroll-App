@@ -37,7 +37,7 @@ describe.skipIf(!url)("the counter (database)", () => {
       prisma.asset.create({ data: { organizationId, assetNumber: `C${n}-${code}`, assetType: "LAPTOP", category: "COMPUTER_EQUIPMENT", locationId: store.id, ...data } as never });
     // Everything in this organisation: what the counter does with access is the asset rules' own test.
     const assets = { can: () => true, canOn: () => true, canMove: () => true, canEverywhere: () => true, where: () => ({}) } as never;
-    const by = { organizationId, userId: user.id, audit: {}, assets };
+    const by = { organizationId, userId: user.id, audit: { ipAddress: null, userAgent: null, clientHostName: null }, assets };
     const issue = (quantity: number) => (tx: Parameters<typeof engine.postStockInTx>[0]) =>
       engine.postStockInTx(tx, {
         organizationId, actorUserId: user.id, type: "ISSUE", recipient: { type: "EMPLOYEE", employeeId: employee.id },
