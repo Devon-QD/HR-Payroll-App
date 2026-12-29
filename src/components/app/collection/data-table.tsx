@@ -61,6 +61,8 @@ export type DataTableColumn<T> = {
    * `title`). `figure` columns (amounts) sit side by side, three to a row.
    */
   card?: CardSlot;
+  /** On a phone card's second line: more than a word or two, so it gets a line of its own and no dot before it. */
+  cardOwnLine?: boolean;
   /** Monospace + tabular figures (codes, numbers). */
   mono?: boolean;
   nowrap?: boolean;
@@ -285,9 +287,9 @@ function CardView<T>({
                     {subtitleColumns.map((column, index) => (
                       <span
                         key={column.id}
-                        className={cn(column.interactive && "relative z-[2]")}
+                        className={cn(column.interactive && "relative z-[2]", column.cardOwnLine && "w-full")}
                       >
-                        {index > 0 ? "· " : null}
+                        {index > 0 && !column.cardOwnLine ? "· " : null}
                         {column.cell(row)}
                       </span>
                     ))}

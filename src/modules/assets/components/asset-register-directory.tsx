@@ -453,6 +453,7 @@ function registerColumns({
       // Self-service lists have no count date to show.
       header: showCounts ? `${LAST_COLUMN_HEADER[lastColumn]} / count` : LAST_COLUMN_HEADER[lastColumn],
       card: "subtitle",
+      cardOwnLine: true,
       cell: (row) => <LastColumnCell row={row} shows={lastColumn} showCount={showCounts} />,
     },
   );
@@ -485,7 +486,7 @@ function supplyCell(columnId: string, item: SupplyListItem, last: RegisterLastCo
     case "custodian":
       return (
         <span className="block min-w-0 max-w-[13rem] xl:max-w-[15rem]">
-          <span className="font-medium tabular-nums">{item.available > 0 ? `${quantityLabel(item.available, item.unit)} left` : "None left"}</span>
+          <span className="font-medium tabular-nums">{item.available > 0 ? `${quantityLabel(item.available, item.unit?.name.toLowerCase() === "each" ? null : item.unit)} left` : "None left"}</span>
           <LevelBar available={item.available} levels={item.levels} status={item.stock} className="mt-1 max-w-32" />
           {place || item.selfServe ? (
             <span className="mt-1 block truncate text-xs text-muted-foreground" title={item.places.map((at) => at.name).join(", ")}>
