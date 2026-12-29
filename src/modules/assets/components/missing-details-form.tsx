@@ -93,9 +93,8 @@ export function MissingDetailsForm({ rows, only, suppliers, departments }: { row
                       <Box row={row} detail={key} departments={departments} />
                     </td>
                   ) : (
-                    <td key={key} data-label={DETAIL_LABELS[key]} className="px-3 py-3 text-xs text-muted-foreground max-sm:hidden">
-                      —
-                    </td>
+                    // Nothing to fill in: a dash in the table, no line on a phone card.
+                    <td key={key} className="px-3 py-3 text-xs text-muted-foreground before:content-['—']" />
                   ),
                 )}
               </tr>

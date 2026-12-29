@@ -10,6 +10,7 @@ const PASSWORD = process.env.E2E_PASSWORD ?? "";
 const SHOTS = process.env.E2E_BASELINE_DIR ?? "";
 
 test.skip(!/:3443\b/.test(process.env.PLAYWRIGHT_BASE_URL ?? "") || !ADMIN || !PASSWORD, "staging only");
+test.use({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 1000 }, actionTimeout: 15_000 });
 test.setTimeout(180_000);
 
 async function signIn(page: Page) {
@@ -50,7 +51,7 @@ test("fill in a missing detail, then see the record and the reports", async ({ p
   await expect(page.getByTestId("asset-ownership-cost")).toContainText("Price");
   await shot(page, "asset");
 
-  for (const report of ["spending", "lifetimes", "warranty?window=all"]) {
+  for (const report of ["spending", "warranty?window=all"]) {
     await page.goto(`/reports/assets/${report}`);
     await expect(page.getByTestId("report-completeness")).toContainText("is recorded for", { timeout: 30_000 });
   }

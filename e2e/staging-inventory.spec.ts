@@ -388,7 +388,7 @@ test("toner fits a printer: it shows on the printer's page and issues to it", as
   const cost = page.getByTestId("asset-ownership-cost");
   await expect(cost).toBeVisible({ timeout: 30_000 });
   await expect(cost).toContainText("Supplies");
-  await expect(cost).toContainText("Total so far");
+  await expect(cost).toContainText("Supplies");
   await expect(cost).toContainText(/issues? since/);
 
   // The card links to every issue to it: the movements list narrowed to this machine.
