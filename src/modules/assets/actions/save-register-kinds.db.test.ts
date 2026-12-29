@@ -53,7 +53,7 @@ describe.skipIf(!process.env.HR_TEST_DATABASE_URL)("what belongs to a register (
 
   it("fills only the gaps that were chosen, once", async () => {
     const before = await read();
-    expect(before.suggestions.map((one) => [one.registerName, one.names])).toEqual([["Stationary", ["Paper", "Stationery"]], ["ICT", ["COPIERS"]], ["Furniture", ["SHREDDERS"]]]);
+    expect(before.suggestions.map((one) => [one.registerName, one.names])).toEqual([["Stationary", ["Paper", "Stationery"]], ["Furniture", ["SHREDDERS"]], ["ICT", ["COPIERS"]]]);
     const keys = before.suggestions.filter((one) => one.registerName !== "Furniture").map((one) => one.key);
     expect((await actions.applyRegisterSuggestions(keys)).ok).toBe(true);
     await actions.applyRegisterSuggestions(keys);
@@ -67,6 +67,14 @@ describe.skipIf(!process.env.HR_TEST_DATABASE_URL)("what belongs to a register (
     expect(after.supplies.find((one) => one.name === "Pens and markers")).toMatchObject({ registerId: t.stationery.id, style: "SELF_SERVE" });
     expect(await prisma.inventoryCategory.findUniqueOrThrow({ where: { id: t.toner.id } })).toMatchObject({ managementGroupId: t.ict.id, issueStyle: null });
     expect(await prisma.auditEvent.count({ where: { organizationId: t.organizationId, action: "ASSET_REGISTER_KINDS_CHANGED" } })).toBe(2);
+  });
+
+  it("counts only the stock in use", async () => {
+    const unit = await prisma.inventoryUnit.create({ data: { organizationId: t.organizationId, code: "EA", name: "Each" } });
+    for (const status of ["ACTIVE", "ARCHIVED"] as const) {
+      await prisma.inventoryItem.create({ data: { organizationId: t.organizationId, sku: status, name: status, categoryId: t.toner.id, baseUnitId: unit.id, status } });
+    }
+    expect((await read()).supplies.find((one) => one.id === t.toner.id)?.count).toBe(1);
   });
 
   it("moves a kind, sets how supplies are given out, and refuses a stale screen", async () => {

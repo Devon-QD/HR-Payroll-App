@@ -177,14 +177,14 @@ test("toner goes under ICT, and someone given ICT reaches the toner only", async
 
   // The rest of the stock job, on their own stock: when to reorder, moving and correcting.
   await emp.goto(tonerUrl);
-  await expect(emp.getByRole("link", { name: "Move", exact: true }).filter({ visible: true }).first()).toBeVisible({ timeout: 15_000 });
-  await expect(emp.getByRole("link", { name: "Edit", exact: true }).filter({ visible: true })).toHaveCount(0);
+  await expect(emp.getByRole("button", { name: "Move", exact: true }).filter({ visible: true }).first()).toBeVisible({ timeout: 15_000 });
+  await expect(emp.getByRole("button", { name: "Edit", exact: true }).filter({ visible: true })).toHaveCount(0);
   await emp.getByText("Set this item's levels").click();
   await emp.locator('input[name="reorderAt"]').filter({ visible: true }).first().fill("2");
   await shot(emp, "manager-item");
   await emp.getByRole("button", { name: /^Save/ }).filter({ visible: true }).first().click();
   await expect(emp.getByText("Stock levels saved.").first()).toBeVisible({ timeout: 15_000 });
-  await emp.getByRole("link", { name: "Correct", exact: true }).filter({ visible: true }).first().click();
+  await emp.getByRole("button", { name: "Correct", exact: true }).filter({ visible: true }).first().click();
   await expect(emp.getByRole("heading", { level: 1 }).first()).toBeVisible({ timeout: 15_000 });
   await expect(emp.getByText("Page not found")).toHaveCount(0);
   await emp.goto("/assets/inventory/transfer");
@@ -211,7 +211,7 @@ test("View only sees the toner without changes; taken off sees nothing", async (
   await signIn(emp, EMPLOYEE);
   await emp.goto(tonerUrl);
   await expect(emp.getByText(`E2E register toner ${STAMP}`).filter({ visible: true }).first()).toBeVisible({ timeout: 15_000 });
-  await expect(emp.getByRole("link", { name: /^(Issue|Receive)( stock)?$/ }).filter({ visible: true })).toHaveCount(0);
+  await expect(emp.getByRole("button", { name: /^(Issue|Receive)( stock)?$/ }).filter({ visible: true })).toHaveCount(0);
   await expect(emp.getByText(/average cost|cost each/i).filter({ visible: true })).toHaveCount(0);
   expect(await emp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   await shot(emp, "view-only-phone");

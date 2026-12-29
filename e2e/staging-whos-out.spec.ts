@@ -133,7 +133,7 @@ test("turning animations off stops the pulse", async ({ browser }) => {
   await signIn(page);
   const choose = async (choice: "off" | "default") => {
     await page.getByRole("button", { name: /^Account menu for/ }).filter({ visible: true }).first().click();
-    const saved = page.waitForResponse((response) => response.request().method() === "POST" && response.ok());
+    const saved = page.waitForResponse((response) => response.request().method() === "POST" && Boolean(response.request().postData()?.includes(`"motion":"${choice}"`)) && response.ok()); // this save, not another request
     await page.getByTestId(`motion-${choice}`).click();
     await saved;
     await page.keyboard.press("Escape");
