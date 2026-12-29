@@ -227,6 +227,15 @@ const ACTION_COMMANDS: PaletteCommand[] = [
     icon: Wallet,
   },
   {
+    id: "add-anything",
+    label: "Add equipment or supplies",
+    href: "/assets/add",
+    group: "Actions",
+    keywords: "what came in receive delivery stock asset new",
+    anyOf: ["assets.manage", "assets.scoped_register", "inventory.receive"],
+    icon: Plus,
+  },
+  {
     id: "new-asset",
     label: "New asset",
     href: "/assets/new",

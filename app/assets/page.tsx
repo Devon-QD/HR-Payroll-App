@@ -214,6 +214,7 @@ export default async function AssetsPage({
   const addItems = entersAnyAsset(access)
     ? [{ key: "bulk-receive", label: "Bulk receive (several at once)", href: "/assets/receive" }]
     : [];
+  if (canAdd) addItems.unshift({ key: "new", label: "New asset, with every detail", href: registerParam && registerParam !== NO_REGISTER ? `/assets/new?register=${encodeURIComponent(registerParam)}` : "/assets/new" });
   if (canAdd) addItems.push({ key: "list", label: "Add a list, or paste from Excel", href: "/assets/list" });
   if (access.can("assign")) addItems.push({ key: "counter", label: "Give out or take back", href: "/assets/inventory/quick" });
   if (access.can("assign")) addItems.push({ key: "deploy", label: "Deploy from store (several at once)", href: "/assets/deploy" });
@@ -252,7 +253,7 @@ export default async function AssetsPage({
     !params.department &&
     !notSeenOnly &&
     !attentionRequiredOnly;
-  const newHref = registerParam && registerParam !== NO_REGISTER ? `/assets/new?register=${encodeURIComponent(registerParam)}` : "/assets/new";
+  const newHref = registerParam && registerParam !== NO_REGISTER ? `/assets/add?register=${encodeURIComponent(registerParam)}` : "/assets/add";
   // An open register offers its own categories only.
   const filterOptions =
     register && tree.options.categories
@@ -319,7 +320,7 @@ export default async function AssetsPage({
                 <span className="inline-flex items-center">
                   <Button nativeButton={false} render={<Link href={newHref} />}>
                     <Plus />
-                    New asset
+                    Add
                   </Button>
                   <OverflowMenu
                     label="More ways to add assets"
@@ -383,12 +384,12 @@ export default async function AssetsPage({
             empty={
               summary.totalCount === 0 && !params.query ? (
                 <HubEmptyState
-                  message={canAdd ? "No assets yet. Add the first with New asset." : "No assets have been added yet."}
+                  message={canAdd ? "No assets yet. Press Add to enter the first." : "No assets have been added yet."}
                   action={
                     canAdd ? (
                       <Button nativeButton={false} render={<Link href={newHref} />}>
                         <Plus />
-                        New asset
+                        Add
                       </Button>
                     ) : undefined
                   }

@@ -70,7 +70,8 @@ export default async function InventoryStockPage({ searchParams }: { searchParam
   // The two everyday actions keep their buttons on a phone; the rest go in a menu.
   const phoneMenu = [
     ...(canQuick ? [{ key: "quick", label: "Quick issue and receive", href: "/assets/inventory/quick" }] : []),
-    ...(canAdd ? [{ key: "add", label: "Add item", href: "/assets/inventory/items/new" }, { key: "list", label: "Add a list, or paste from Excel", href: "/assets/inventory/items/list" }] : []),
+    ...(access.can("inventory.receive") ? [{ key: "receive", label: "Receive a delivery", href: "/assets/inventory/receive" }] : []),
+    ...(canAdd ? [{ key: "add", label: "New item, with every detail", href: "/assets/inventory/items/new" }, { key: "list", label: "Add a list, or paste from Excel", href: "/assets/inventory/items/list" }] : []),
   ];
 
   return (
@@ -86,16 +87,16 @@ export default async function InventoryStockPage({ searchParams }: { searchParam
               Quick <kbd className="ml-1 rounded border px-1 font-mono text-[0.6875rem] text-muted-foreground">Q</kbd>
             </Button>
           ) : null}
-          <MovementButtons access={access} kinds={["issue", "receive"]} />
-          {canAdd ? (
-            <Button variant="outline" className="max-md:hidden" nativeButton={false} render={<Link href="/assets/inventory/items/new" />}>
+          <MovementButtons access={access} kinds={["issue"]} />
+          {canAdd || access.can("inventory.receive") ? (
+            <Button variant="outline" nativeButton={false} render={<Link href="/assets/add" />}>
               <PackagePlus data-icon="inline-start" />
-              Add item
+              Add
             </Button>
           ) : null}
-          {canAdd ? (
+          {canAdd || access.can("inventory.receive") ? (
             <span className="max-md:hidden">
-              <OverflowMenu label="More ways to add items" items={phoneMenu.filter((entry) => entry.key === "list")} />
+              <OverflowMenu label="More ways to add items" items={phoneMenu.filter((entry) => entry.key !== "quick")} />
             </span>
           ) : null}
           <span className="md:hidden">
