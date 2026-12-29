@@ -111,7 +111,7 @@
       }
     ],
     "deployedOn": "2026-12-29",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.290.0",
@@ -154,7 +154,7 @@
       }
     ],
     "deployedOn": "2026-12-29",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.289.0",
@@ -189,7 +189,7 @@
       }
     ],
     "deployedOn": "2026-12-29",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.288.0",
@@ -228,7 +228,7 @@
       }
     ],
     "deployedOn": "2026-12-29",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.287.0",
@@ -279,7 +279,7 @@
       }
     ],
     "deployedOn": "2026-12-29",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.286.0",
@@ -318,7 +318,7 @@
       }
     ],
     "deployedOn": "2026-12-29",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.285.0",
@@ -367,7 +367,7 @@
       }
     ],
     "deployedOn": "2026-12-29",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.284.0",
@@ -398,7 +398,7 @@
       }
     ],
     "deployedOn": "2026-12-29",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.283.0",
