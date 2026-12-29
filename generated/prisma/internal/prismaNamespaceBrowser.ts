@@ -316,6 +316,7 @@ export const ModelName = {
   InventoryItemUnit: 'InventoryItemUnit',
   InventoryItemDocument: 'InventoryItemDocument',
   InventorySupplier: 'InventorySupplier',
+  InventoryStarterKit: 'InventoryStarterKit',
   InventoryItemSupplier: 'InventoryItemSupplier',
   InventoryCompatibility: 'InventoryCompatibility',
   InventoryLocationSetting: 'InventoryLocationSetting',
@@ -6005,6 +6006,19 @@ export const InventorySupplierScalarFieldEnum = {
 } as const
 
 export type InventorySupplierScalarFieldEnum = (typeof InventorySupplierScalarFieldEnum)[keyof typeof InventorySupplierScalarFieldEnum]
+
+
+export const InventoryStarterKitScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  name: 'name',
+  lines: 'lines',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InventoryStarterKitScalarFieldEnum = (typeof InventoryStarterKitScalarFieldEnum)[keyof typeof InventoryStarterKitScalarFieldEnum]
 
 
 export const InventoryItemSupplierScalarFieldEnum = {

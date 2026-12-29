@@ -110,7 +110,7 @@ describe("why so soon", () => {
 });
 
 describe("equipment at the counter", () => {
-  const laptop: CounterAsset = { id: "a", assetNumber: "AST-000007", tag: "T7", serial: "5CD9", label: "Dell Latitude", categoryName: "Laptops", place: "Store", holderId: null, holder: null, keptForId: null, keptFor: null };
+  const laptop: CounterAsset = { id: "a", assetNumber: "AST-000007", tag: "T7", serial: "5CD9", label: "Dell Latitude", categoryId: "laptops", categoryName: "Laptops", place: "Store", holderId: null, holder: null, keptForId: null, keptFor: null };
   it("is found by tag, asset number or serial number, and by words", () => {
     expect(counterAssetByCode([laptop], " 5cd9 ")?.id).toBe("a");
     expect(counterAssetByCode([laptop], "t7")?.id).toBe("a");

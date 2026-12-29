@@ -45,6 +45,8 @@ export type AssetFigures = {
   neverCounted: number;
   /** Assets without a detail their kind must have; absent for people who can't fill them in. */
   missingDetails?: number;
+  /** Registers whose every manager is leaving; only for people who can choose another. */
+  losingManagers?: number;
 };
 
 type LookRow = { id: string; count: number; tone: "blocked" | "check" | "note"; title: string; detail: string; action: string; href: string };
@@ -58,6 +60,7 @@ export function assetsToLookAt(f: AssetFigures, today: string): { rows: LookRow[
   else clear.push({ id: "loans", label: "No overdue loans", href: "/assets" });
   if (f.leaving) rows.push({ id: "leavers", count: f.leaving, tone: "check", title: "Held by people who are leaving", detail: "To return before their last day", action: see, href: "/people/lifecycle" });
   else clear.push({ id: "leavers", label: "Nothing held by leavers", href: "/people/lifecycle" });
+  if (f.losingManagers) rows.push({ id: "managers", count: f.losingManagers, tone: "check", title: f.losingManagers === 1 ? "Register is losing its manager" : "Registers are losing their managers", detail: "Everyone who manages it is leaving", action: "Choose", href: "/assets/access" });
   if (f.warrantyEnded) rows.push({ id: "warranty", count: f.warrantyEnded, tone: "check", title: "Warranty has ended", detail: f.oldestWarrantyEnd ? `The oldest ended ${longAgo(f.oldestWarrantyEnd, today)} ago` : "", action: see, href: "/assets?warranty=expired" });
   if (f.warrantyEnding) rows.push({ id: "ending", count: f.warrantyEnding, tone: "note", title: "Warranty ends within 90 days", detail: "Time to renew or plan a repair", action: see, href: "/assets?warranty=90" });
   if (!f.warrantyEnded && !f.warrantyEnding) clear.push({ id: "warranty", label: "Warranties are current", href: "/assets" });

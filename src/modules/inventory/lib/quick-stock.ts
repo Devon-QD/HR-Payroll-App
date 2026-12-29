@@ -153,6 +153,7 @@ export type CounterAsset = {
   tag: string | null;
   serial: string | null;
   label: string;
+  categoryId: string | null;
   categoryName: string | null;
   place: string | null;
   holderId: string | null;

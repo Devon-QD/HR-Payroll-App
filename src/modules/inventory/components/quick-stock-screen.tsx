@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ClipboardList, Laptop, Minus, Plus, Printer, Search, Trash2, UserRound, Users, X } from "lucide-react";
+import { ClipboardList, Laptop, Minus, PackageOpen, Plus, Printer, Search, Trash2, UserRound, Users, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,7 @@ import { selectClass } from "@/src/modules/inventory/components/settings-forms";
 import type { MovementAssetOption, MovementItemOption } from "@/src/modules/inventory/data/get-movements";
 import type { TodaysTicket } from "@/src/modules/inventory/data/get-handouts";
 import type { QuickStockOptions, WaitingRequest } from "@/src/modules/inventory/data/get-quick-stock";
+import { stillToChoose } from "@/src/modules/inventory/lib/starter-kit";
 import { quantityLabel, stockStatus, STATUS_ORDER } from "@/src/modules/inventory/lib/levels";
 import {
   counterAssetByCode,
@@ -118,6 +119,8 @@ export function QuickStockScreen({
   const [dueBack, setDueBack] = useState("");
   const [whyBack, setWhyBack] = useState(WHY_BACK[0]);
   const [requestId, setRequestId] = useState<string | null>(null);
+  /** Kinds of equipment a starter kit asks for, to choose from the shelf. */
+  const [kitAsks, setKitAsks] = useState<QuickStockOptions["kits"][number]["equipment"]>([]);
   const nextKey = useRef(1);
   const defaultPlace = options.locations.find((l) => l.isDefault)?.id ?? options.locations[0]?.id ?? "";
   const [from, setFrom] = useState(defaultPlace);
@@ -215,6 +218,27 @@ export function QuickStockScreen({
   }
   const dropAsset = (id: string) => setPiecesBy((all) => ({ ...all, [mode]: all[mode].filter((piece) => piece.id !== id) }));
 
+  function addKit(kit: QuickStockOptions["kits"][number]) {
+    const here = kit.items.filter((i) => itemsById.has(i.itemId));
+    const missed = kit.items.filter((i) => !itemsById.has(i.itemId));
+    setLines((current) => {
+      const next = [...current];
+      for (const { itemId, quantity } of here) {
+        const at = next.findIndex((l) => l.itemId === itemId);
+        if (at >= 0) next[at] = { ...next[at]!, quantity: String(n(next[at]!.quantity) + quantity) };
+        else next.push({ key: nextKey.current++, itemId, quantity: String(quantity), unitCost: "", batchNumber: "", expiresOn: "", reason: "" });
+      }
+      return next;
+    });
+    // Two kits that both ask for a laptop ask for two.
+    setKitAsks((asks) => {
+      const next = asks.map((ask) => ({ ...ask, quantity: ask.quantity + (kit.equipment.find((e) => e.categoryId === ask.categoryId)?.quantity ?? 0) }));
+      return [...next, ...kit.equipment.filter((e) => !asks.some((ask) => ask.categoryId === e.categoryId))];
+    });
+    if (missed.length) toast.info(`Left out, not in the stock you look after: ${missed.map((i) => i.name).join(", ")}.`);
+    clearSearch();
+  }
+
   function chooseRequest(r: WaitingRequest) {
     setRequestId(r.id);
     setPersonId(r.employeeId);
@@ -279,9 +303,17 @@ export function QuickStockScreen({
     setDepartmentId(null);
     setMachineId(null);
     setRequestId(null);
+    setKitAsks([]);
     setError(null);
     clearSearch();
   }
+
+  const asks = issuing ? stillToChoose(kitAsks, pieces.map((piece) => ({ categoryId: assetsById.get(piece.id)?.categoryId ?? null }))) : [];
+  /** On the shelf of that kind, what is kept for this person first. */
+  const shelfFor = (categoryIds: string[]) =>
+    equipment
+      .filter((a) => a.categoryId !== null && categoryIds.includes(a.categoryId) && !pieces.some((piece) => piece.id === a.id) && (!a.keptForId || a.keptForId === personId))
+      .sort((a, b) => Number(b.keptForId !== null) - Number(a.keptForId !== null));
 
   const lineItemIds = lines.map((l) => l.itemId);
   const check = machineCheck(lineItemIds, byItem, machine);
@@ -392,6 +424,7 @@ export function QuickStockScreen({
       setPiecesBy((all) => ({ ...all, [mode]: [] }));
       setDueBack("");
       setRequestId(null);
+      setKitAsks([]);
       setMachineId(null);
       setPersonId(null);
       setDepartmentId(null);
@@ -667,6 +700,22 @@ export function QuickStockScreen({
               {issuing ? "Type a model number such as 230A, an AST number, a person or a department." : returning ? "Scan what came back, or type who is bringing it." : "Scan or type what has arrived."}
             </p>
           )}
+          {issuing && !query.trim() && options.kits.length ? (
+            <section className="mt-4" data-testid="quick-kits">
+              <h3 className="mb-2 text-xs font-bold tracking-wide text-muted-foreground uppercase">Starter kits</h3>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {options.kits.map((kit) => (
+                  <button key={kit.id} type="button" onClick={() => addKit(kit)} className="flex min-w-0 items-center gap-3 rounded-xl border bg-card p-3 text-left transition-colors hover:border-primary">
+                    <PackageOpen aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-semibold">{kit.name}</span>
+                      <span className="block truncate text-xs text-muted-foreground">{[...kit.equipment, ...kit.items].map((l) => `${l.quantity} × ${l.name}`).join(", ")}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          ) : null}
           {issuing && !query.trim() && options.waiting.length ? (
             <section className="mt-4" data-testid="quick-waiting">
               <h3 className="mb-2 text-xs font-bold tracking-wide text-muted-foreground uppercase">Approved staff requests</h3>
@@ -793,6 +842,34 @@ export function QuickStockScreen({
               ) : null}
             </ul>
           ) : null}
+          {asks.map((ask) => {
+            const shelf = shelfFor(ask.categoryIds);
+            return (
+              <div key={ask.categoryId} className="grid gap-1.5 rounded-lg bg-primary/5 px-3 py-2" data-testid="quick-kit-ask">
+                <div className="flex items-center justify-between gap-2">
+                  <label htmlFor={`kit-ask-${ask.categoryId}`} className="text-sm font-semibold">
+                    {`Choose from ${ask.name}`}
+                    {ask.left > 1 ? ` (${ask.left} to go)` : ""}
+                  </label>
+                  <button type="button" onClick={() => setKitAsks((all) => all.filter((a) => a.categoryId !== ask.categoryId))} className="min-h-8 text-xs text-primary hover:underline" aria-label={`Leave out ${ask.name}`}>
+                    Leave out
+                  </button>
+                </div>
+                {shelf.length ? (
+                  <select id={`kit-ask-${ask.categoryId}`} value="" onChange={(e) => e.target.value && addAsset(assetsById.get(e.target.value)!)} className={cn(selectClass, "h-9 text-sm")}>
+                    <option value="">{`${shelf.length} on the shelf…`}</option>
+                    {shelf.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {[a.label, a.assetNumber, a.keptForId ? "kept for them" : null].filter(Boolean).join(" · ")}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <p className="text-xs text-warning-ink">None on the shelf that you may give out.</p>
+                )}
+              </div>
+            );
+          })}
           {request ? (
             <div className="rounded-lg border px-3 py-2 text-sm" data-testid="quick-request">
               <span className="flex items-center justify-between gap-2 font-semibold">
