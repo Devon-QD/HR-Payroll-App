@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { REGISTER_LEVEL_ACTIONS, simpleRegisterGrant, type RegisterGrantFacts } from "@/src/modules/assets/lib/asset-registers";
-import { coverDatesError, everyManagerLeaving, registerCover } from "@/src/modules/assets/lib/register-cover";
+import { accessDay, coverDatesError, everyManagerLeaving, registerCover } from "@/src/modules/assets/lib/register-cover";
 
 const grant = (over: Partial<RegisterGrantFacts> = {}): RegisterGrantFacts => ({
   actions: REGISTER_LEVEL_ACTIONS.MANAGE,
@@ -41,4 +41,9 @@ describe("everyone who manages a register is leaving", () => {
     expect(everyManagerLeaving([{ name: "A", lastDay: "2027-01-31" }, { name: "B", lastDay: null }])).toBeNull();
     expect(everyManagerLeaving([{ name: "A", lastDay: "2027-02-28" }, { name: "B", lastDay: "2027-01-31" }])).toEqual({ names: ["A", "B"], lastDay: "2027-02-28" });
   });
+});
+
+it("shows the last day that was chosen, whichever form it came from", () => {
+  expect(accessDay("2027-01-09T03:59:59.999Z")).toBe("2027-01-08");
+  expect(accessDay("2027-01-08T00:00:00.000Z")).toBe("2027-01-08");
 });
