@@ -1,5 +1,36 @@
 [
   {
+    "version": "v0.284.0",
+    "title": "Keep every move",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "For people who look after assets"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**See where an asset has been.** Open an asset and choose Custody. Along with who had it, you now see every change of place: from where, to where, when and who made the change.",
+                "children": []
+              },
+              {
+                "text": "**Nothing extra to fill in.** Change an asset's place the way you always have and the move is kept for you.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-29",
+    "live": false
+  },
+  {
     "version": "v0.283.0",
     "title": "Move assets between registers, and stock by register",
     "sections": [
