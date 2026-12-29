@@ -196,6 +196,7 @@ export const ModelName = {
   Asset: 'Asset',
   AssetMaintenance: 'AssetMaintenance',
   AssetMaintenanceSchedule: 'AssetMaintenanceSchedule',
+  AssetHandout: 'AssetHandout',
   AssetSighting: 'AssetSighting',
   AssetPlaceChange: 'AssetPlaceChange',
   AssetAssignment: 'AssetAssignment',
@@ -3713,6 +3714,20 @@ export const AssetMaintenanceScheduleScalarFieldEnum = {
 export type AssetMaintenanceScheduleScalarFieldEnum = (typeof AssetMaintenanceScheduleScalarFieldEnum)[keyof typeof AssetMaintenanceScheduleScalarFieldEnum]
 
 
+export const AssetHandoutScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  formKey: 'formKey',
+  createdAt: 'createdAt',
+  createdByUserId: 'createdByUserId',
+  before: 'before',
+  undoneAt: 'undoneAt',
+  undoneByUserId: 'undoneByUserId'
+} as const
+
+export type AssetHandoutScalarFieldEnum = (typeof AssetHandoutScalarFieldEnum)[keyof typeof AssetHandoutScalarFieldEnum]
+
+
 export const AssetSightingScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
@@ -3759,6 +3774,7 @@ export const AssetAssignmentScalarFieldEnum = {
   receiptAcknowledgedByUserId: 'receiptAcknowledgedByUserId',
   originalAssignedOn: 'originalAssignedOn',
   originalAssignedPrecision: 'originalAssignedPrecision',
+  handoutId: 'handoutId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -6053,6 +6069,7 @@ export const InventoryTransactionScalarFieldEnum = {
   idempotencyKey: 'idempotencyKey',
   reversesId: 'reversesId',
   requestId: 'requestId',
+  handoutId: 'handoutId',
   needsAcknowledgement: 'needsAcknowledgement',
   acknowledgedAt: 'acknowledgedAt',
   acknowledgedByUserId: 'acknowledgedByUserId',

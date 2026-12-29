@@ -7065,6 +7065,28 @@ model AssetMaintenanceSchedule {
   @@schema("assets")
 }
 
+/// One ticket at the counter: the equipment and supplies given out together, so one Undo reverses both.
+model AssetHandout {
+  id              String    @id @default(cuid())
+  organizationId  String
+  /// One per form load: sending the same ticket twice gives it out once.
+  formKey         String
+  createdAt       DateTime  @default(now())
+  createdByUserId String
+  /// How each asset stood before (status, who it was kept for), to put back on Undo.
+  before          Json
+  undoneAt        DateTime?
+  undoneByUserId  String?
+
+  assignments  AssetAssignment[]
+  transactions InventoryTransaction[]
+
+  @@unique([organizationId, formKey])
+  @@index([organizationId, createdByUserId, createdAt])
+  @@map("asset_handouts")
+  @@schema("assets")
+}
+
 /// Someone saw the asset ("I have seen it", or a check of a place).
 model AssetSighting {
   id             String   @id @default(cuid())
@@ -7134,6 +7156,8 @@ model AssetAssignment {
   originalAssignedOn        DateTime? @db.Date
   /// EXACT, MONTH, YEAR, ESTIMATED, UNKNOWN. Null = not a historical entry.
   originalAssignedPrecision String?
+  /// The counter ticket it went out on.
+  handoutId        String?
   createdAt        DateTime            @default(now())
   updatedAt        DateTime            @updatedAt
 
@@ -7143,6 +7167,7 @@ model AssetAssignment {
   location     Location?    @relation(fields: [locationId], references: [id], onDelete: Restrict)
   assignedBy   User?        @relation("AssetAssignmentAssignedBy", fields: [assignedByUserId], references: [id], onDelete: SetNull)
   receiptAcknowledgedBy User? @relation("AssetAssignmentReceiptAcknowledger", fields: [receiptAcknowledgedByUserId], references: [id], onDelete: SetNull)
+  handout      AssetHandout? @relation(fields: [handoutId], references: [id], onDelete: SetNull)
   essReports   AssetEssReport[]
 
   @@index([organizationId, assetId, returnedAt])
@@ -7153,6 +7178,7 @@ model AssetAssignment {
   @@index([receiptAcknowledgedByUserId])
   @@index([organizationId, expectedReturnAt, returnedAt])
   @@index([organizationId, receiptAcknowledgedAt, returnedAt])
+  @@index([handoutId])
   @@map("asset_assignments")
   @@schema("assets")
 }
@@ -11102,6 +11128,8 @@ model InventoryTransaction {
   reversesId            String?   @unique
   /// The stock request this movement serves (its reservation, issue or release).
   requestId             String?
+  /// The counter ticket it went out on.
+  handoutId             String?
   needsAcknowledgement  Boolean   @default(false)
   acknowledgedAt        DateTime?
   acknowledgedByUserId  String?
@@ -11120,6 +11148,7 @@ model InventoryTransaction {
 
   stocktake           InventoryStocktake?
   request             InventoryRequest?              @relation(fields: [requestId], references: [id], onDelete: Restrict)
+  handout             AssetHandout?                  @relation(fields: [handoutId], references: [id], onDelete: SetNull)
   @@unique([organizationId, number])
   @@unique([organizationId, idempotencyKey])
   @@index([organizationId, occurredAt])
@@ -11131,6 +11160,7 @@ model InventoryTransaction {
   @@index([requestId])
   @@index([recipientLocationId])
   @@index([supplierId])
+  @@index([handoutId])
   @@map("transactions")
   @@schema("inventory")
 }

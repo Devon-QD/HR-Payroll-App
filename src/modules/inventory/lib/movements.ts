@@ -90,6 +90,8 @@ export type MovementLineDraft = {
   expiresOn?: string | null;
   /** Issue, transfer, return: an existing batch. */
   batchId?: string | null;
+  /** Issue: why it is needed so soon. */
+  reason?: string | null;
 };
 
 export type MovementLine = {
@@ -101,6 +103,7 @@ export type MovementLine = {
   batchNumber: string | null;
   expiresOn: string | null;
   batchId: string | null;
+  reason: string | null;
 };
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -145,13 +148,15 @@ export function parseMovementLines(raw: unknown, kind: MovementKind): { ok: true
     if (expiresOn && !batchNumber) return { ok: false, message: "Give the batch or lot number with its expiry date." };
     const batchId = kind !== "receive" && typeof d.batchId === "string" && d.batchId.trim() ? d.batchId.trim() : null;
 
-    const key = [itemId, unitId, batchNumber ?? "", batchId ?? "", unitCost ?? ""].join("|");
+    const reason = kind === "issue" && typeof d.reason === "string" && d.reason.trim() ? d.reason.trim().slice(0, 200) : null;
+
+    const key = [itemId, unitId, batchNumber ?? "", batchId ?? "", unitCost ?? "", reason ?? ""].join("|");
     const existing = merged.get(key);
     if (existing) {
       existing.quantity += milli;
       if (expiresOn && !existing.expiresOn) existing.expiresOn = expiresOn;
     } else {
-      merged.set(key, { itemId, unitId, quantity: milli, unitCost, batchNumber, expiresOn, batchId });
+      merged.set(key, { itemId, unitId, quantity: milli, unitCost, batchNumber, expiresOn, batchId, reason });
     }
   }
   return { ok: true, lines: [...merged.values()] };

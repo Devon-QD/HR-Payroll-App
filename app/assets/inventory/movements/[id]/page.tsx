@@ -26,7 +26,7 @@ const DOC_KIND: Record<string, string> = { DELIVERY_NOTE: "Delivery note", INVOI
 
 export default async function InventoryMovementPage({ params }: { params: Promise<{ id: string }> }) {
   const [access, { id }] = await Promise.all([requireStockPage(), params]);
-  const m = await getMovement(access.organizationId, id, access.within("inventory.view"));
+  const m = await getMovement(access.organizationId, id, access.within("inventory.view"), access.assets?.where("view"));
   if (!m) notFound();
   const showCost = m.lines.every((l) => access.canFor("inventory.cost.view", l.item.categoryId));
   const Icon = ICON[m.type] ?? FileText;
@@ -85,6 +85,7 @@ export default async function InventoryMovementPage({ params }: { params: Promis
                         {l.item.name}
                       </Link>
                       <span className="block text-xs text-muted-foreground">{l.item.sku}</span>
+                      {l.reason ? <span className="block text-xs text-muted-foreground">{l.reason}</span> : null}
                     </td>
                     <td data-label="Quantity" className="py-2 pr-3 text-right tabular-nums whitespace-nowrap">
                       {quantityLabel(l.quantity, l.item.baseUnit)}
@@ -130,6 +131,16 @@ export default async function InventoryMovementPage({ params }: { params: Promis
               {m.target ? <DetailItem label={m.type === "RETURN" ? "From" : "For"} value={m.target} /> : null}
               {m.parts.equipmentType ? <DetailItem label="Equipment type" value={[m.parts.equipmentType, m.parts.brand].filter(Boolean).join(" · ")} /> : null}
               {m.parts.department ? <DetailItem label="Department" value={m.parts.department} /> : null}
+              {m.together.length ? (
+                <DetailItem
+                  label="Given out with"
+                  value={m.together.map((asset) => (
+                    <Link key={asset.id} href={`/assets/${asset.id}`} className="block text-primary hover:underline">
+                      {[asset.assetNumber, asset.label].filter(Boolean).join(" · ")}
+                    </Link>
+                  ))}
+                />
+              ) : null}
               {m.reference ? <DetailItem label="Delivery note or invoice" value={m.reference} /> : null}
               {m.reason ? <DetailItem label={m.type === "RETURN" ? "Why it came back" : "Reason"} value={m.reason} /> : null}
               {m.notes ? <DetailItem label="Notes" value={m.notes} /> : null}
