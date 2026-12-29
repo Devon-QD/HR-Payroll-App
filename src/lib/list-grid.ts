@@ -19,6 +19,22 @@ export type ListRow = Record<string, string>;
 export type ListCheck = { ok: true; problems: Record<number, string[]>; ready: number } | { ok: false; message: string };
 export type ListSaved = { ok: true; message: string; /** Lines not saved, by their place in what was sent. */ problems: Record<number, string[]> } | { ok: false; message: string };
 
+/**
+ * Which box a problem is about: the one it names first ("Date bought: …"),
+ * the one holding the value it quotes, or the one whose heading it mentions.
+ * Null when it is about the line as a whole.
+ */
+export function problemColumn(problem: string, cells: ListRow, columns: readonly ListColumn[]): string | null {
+  const named = columns.find((c) => problem.startsWith(`${c.label}:`));
+  if (named) return named.key;
+  const quoted = /"([^"]+)"/.exec(problem)?.[1];
+  const holds = quoted ? columns.find((c) => cells[c.key]?.trim() === quoted) : undefined;
+  if (holds) return holds.key;
+  const text = ` ${problem.toLowerCase().replace(/[^a-z0-9]+/g, " ")} `;
+  const mentioned = columns.filter((c) => text.includes(` ${c.label.toLowerCase()} `)).sort((a, b) => b.label.length - a.label.length);
+  return mentioned[0]?.key ?? null;
+}
+
 export const MAX_LIST = 100;
 const MAX_CELL = 300;
 

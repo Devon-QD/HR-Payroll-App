@@ -7,8 +7,11 @@ import { activeGrantWhere } from "@/src/modules/assets/authz/get-asset-access";
 import { usersInDepartments } from "@/src/modules/assets/data/asset-audience";
 import { getAssetRegisters, NO_REGISTER } from "@/src/modules/assets/data/get-asset-registers";
 import { getDepartmentOptions, loadDepartmentNodes } from "@/src/modules/assets/data/get-departments";
+import { getLeavingManagers } from "@/src/modules/assets/data/get-leaving-managers";
 import { registerLevelOf, type RegisterLevel, simpleRegisterGrant } from "@/src/modules/assets/lib/asset-registers";
+import { registerCover } from "@/src/modules/assets/lib/register-cover";
 import { departmentPathLabel } from "@/src/modules/assets/lib/department-tree";
+import { isoDateInTimeZone } from "@/src/lib/today";
 import { findUsersWithPermission } from "@/src/modules/hr/data/find-users-with-permission";
 import { staffOnlyUserWhere } from "@/src/modules/hr/lib/staff-only";
 
@@ -29,6 +32,10 @@ export type RegisterAccessCard = {
   assets: number;
   categories: number;
   lines: RegisterAccessLine[];
+  /** People who manage it for a while, now or soon (days as YYYY-MM-DD, both included). */
+  cover: { grantId: string; name: string; from: string; until: string; started: boolean }[];
+  /** Everyone who manages it is leaving. */
+  leaving: { names: string[]; lastDay: string } | null;
   /** Access to this register that only the full list shows (a role, some places, an end date). */
   otherCount: number;
 };
@@ -43,6 +50,7 @@ export type RegisterAccessView = {
   fullAccess: Array<{ id: string; name: string; may: string }>;
   /** Assets in no register. */
   loose: number;
+  today: string;
 };
 
 const people = (count: number) => (count === 0 ? "Nobody with a sign-in yet" : `${count} ${count === 1 ? "person" : "people"}`);
@@ -58,7 +66,8 @@ function everywhereLabel(actions: string[]): string {
 /** Everything the Who manages what page shows (the page checks manage_permissions). */
 export async function getRegisterAccess(access: AssetAccess): Promise<RegisterAccessView> {
   const { organizationId, groups: index } = access;
-  const [registers, groups, grants, nodes, departmentOptions, users, managers, viewers] = await Promise.all([
+  const now = new Date();
+  const [registers, groups, grants, nodes, departmentOptions, users, managers, viewers, coming, leaving] = await Promise.all([
     getAssetRegisters(access, undefined),
     prisma.assetManagementGroup.findMany({
       where: { organizationId, isActive: true },
@@ -66,7 +75,7 @@ export async function getRegisterAccess(access: AssetAccess): Promise<RegisterAc
       select: { id: true, code: true, name: true },
     }),
     prisma.assetAccessGrant.findMany({
-      where: { organizationId, ...activeGrantWhere(new Date()) },
+      where: { organizationId, ...activeGrantWhere(now) },
       orderBy: { createdAt: "asc" },
       select: {
         id: true,
@@ -92,6 +101,9 @@ export async function getRegisterAccess(access: AssetAccess): Promise<RegisterAc
     }),
     findUsersWithPermission(organizationId, "assets.manage"),
     findUsersWithPermission(organizationId, "assets.view"),
+    // Cover, also when it has not started yet.
+    prisma.assetAccessGrant.findMany({ where: { organizationId, revokedAt: null, userId: { not: null }, effectiveUntil: { gt: now } }, orderBy: { effectiveFrom: "asc" } }),
+    getLeavingManagers(access),
   ]);
   const signedIn = await usersInDepartments(organizationId, nodes.map((node) => node.id));
   const headcount = (departmentId: string) => {
@@ -102,6 +114,14 @@ export async function getRegisterAccess(access: AssetAccess): Promise<RegisterAc
   const personById = new Map(personOptions.map((person) => [person.id, person]));
 
   const lines = new Map<string, RegisterAccessLine[]>();
+  const cover = new Map<string, RegisterAccessCard["cover"]>();
+  for (const grant of coming) {
+    const covers = registerCover({ ...grant, subjectKind: "user" });
+    const person = personById.get(grant.userId ?? "");
+    if (!covers || !person) continue;
+    const line = { grantId: grant.id, name: person.name, from: isoDateInTimeZone(grant.effectiveFrom), until: isoDateInTimeZone(grant.effectiveUntil!), started: grant.effectiveFrom <= now };
+    cover.set(covers.groupId, [...(cover.get(covers.groupId) ?? []), line]);
+  }
   const others = new Map<string, number>();
   const everywhere = new Map<string, string>();
   for (const grant of grants) {
@@ -121,6 +141,8 @@ export async function getRegisterAccess(access: AssetAccess): Promise<RegisterAc
     } else if (simple && person) {
       const line: RegisterAccessLine = { grantId: grant.id, kind: "user", ...person, level: simple.level };
       lines.set(simple.groupId, [...(lines.get(simple.groupId) ?? []), line]);
+    } else if (person && registerCover({ ...grant, subjectKind: kind })) {
+      // Listed as cover.
     } else if (grant.organisationWide && person) {
       if (grant.actions.includes("view")) everywhere.set(person.id, everywhereLabel([...grant.actions]));
     } else {
@@ -143,11 +165,14 @@ export async function getRegisterAccess(access: AssetAccess): Promise<RegisterAc
       assets: count.get(group.id) ?? 0,
       categories: [...index.definitionGroups.values()].filter((groupId) => groupId === group.id).length,
       lines: (lines.get(group.id) ?? []).sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name)),
+      cover: cover.get(group.id) ?? [],
+      leaving: leaving.get(group.id) ?? null,
       otherCount: others.get(group.id) ?? 0,
     })),
     departments: departmentOptions.map((option) => ({ id: option.id, name: option.label, detail: people(headcount(option.id)) })),
     people: personOptions,
     fullAccess: [...full.values()].sort((a, b) => a.name.localeCompare(b.name)),
     loose: count.get(NO_REGISTER) ?? 0,
+    today: isoDateInTimeZone(now),
   };
 }

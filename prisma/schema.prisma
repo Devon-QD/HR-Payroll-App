@@ -11048,6 +11048,23 @@ model InventorySupplier {
   @@schema("inventory")
 }
 
+/// What a new person usually gets. Read by the counter, which puts it on the
+/// ticket; giving it out is an ordinary issue.
+model InventoryStarterKit {
+  id              String   @id @default(cuid())
+  organizationId  String
+  name            String
+  /// [{ kind: "item" | "asset", id, quantity }]: a stock item, or an asset category to choose from.
+  lines           Json
+  createdByUserId String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([organizationId, name])
+  @@map("starter_kits")
+  @@schema("inventory")
+}
+
 model InventoryItemSupplier {
   id              String    @id @default(cuid())
   itemId          String

@@ -662,6 +662,7 @@ export const ModelName = {
   InventoryItemUnit: 'InventoryItemUnit',
   InventoryItemDocument: 'InventoryItemDocument',
   InventorySupplier: 'InventorySupplier',
+  InventoryStarterKit: 'InventoryStarterKit',
   InventoryItemSupplier: 'InventoryItemSupplier',
   InventoryCompatibility: 'InventoryCompatibility',
   InventoryLocationSetting: 'InventoryLocationSetting',
@@ -718,7 +719,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "organizationHoliday" | "user" | "userHomeLayout" | "kindNote" | "userReportMark" | "userSession" | "userMfaFactor" | "userMfaRecoveryCode" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "backupRun" | "operationHold" | "numberingSequence" | "moduleStatus" | "department" | "departmentName" | "departmentAssetRole" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveOverride" | "leavePlanDraft" | "leaveRequest" | "leaveChangeRequest" | "dutySignOff" | "absenceNotice" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "leaveDocumentKind" | "leaveDocumentRule" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "contractSalaryStep" | "employeeJobChange" | "probationPlan" | "probationReview" | "employmentProbationDecision" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "allowanceCategoryTaxRevision" | "employmentContractAllowance" | "storedFile" | "employeeProfilePhoto" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateVersion" | "lifecycleDocument" | "employeeLifecycleTemplateTask" | "employeeRegistration" | "employeePreviousPeriod" | "employeeRecognisedService" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "exitAssetItem" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeeTd1Revision" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "payrollSuspension" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "finalPay" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payEngineJob" | "timeSheet" | "timeEntry" | "payRun" | "payslip" | "payrollLineItem" | "employeePayrollStanding" | "backPayDecision" | "nisBenefitOffset" | "td4EmployeeYear" | "td4Certificate" | "td4EmployerFiling" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "phoneAlertKey" | "phoneAlertDevice" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetMaintenance" | "assetMaintenanceSchedule" | "assetHandout" | "assetSighting" | "assetDisposal" | "assetPlaceChange" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine" | "workflowDefinition" | "workflowDefinitionStep" | "workflowInstance" | "workflowTask" | "workflowEvent" | "workflowDelegation" | "workflowApproverOverride" | "workflowBackupApprover" | "expenseCategory" | "expenseClaim" | "announcement" | "announcementVersion" | "announcementAttachment" | "announcementRecipient" | "announcementAcknowledgement" | "announcementReminder" | "employeeWorkLocation" | "inboxItemState" | "userNotificationPreference" | "helpDeskTicket" | "helpDeskMessage" | "helpDeskTicketRead" | "messageConversation" | "messageConversationKey" | "messageParticipant" | "userArchive" | "userDeletedItem" | "directMessage" | "employeeEmergencyContact" | "employeeChangeRequest" | "recordDraft" | "recordComment" | "assetAccessGrant" | "assetCountSnapshot" | "systemHealthCheck" | "policy" | "policyVersion" | "policySignature" | "policyQuizAttempt" | "policyQuestion" | "policyCampaign" | "policyRequest" | "employmentContractSignature" | "employeeCase" | "employeeCaseEntry" | "approvalPolicyVersion" | "appraisalTemplate" | "appraisalReview" | "appraisalRevision" | "appraisalAppeal" | "appraisalFollowUp" | "appraisalTemplateSection" | "appraisalTemplateQuestion" | "appraisalRound" | "positionJobDescriptionFile" | "assetManagementGroup" | "assetGroupMember" | "assetCategoryDefinition" | "assetFieldDefinition" | "assetClassification" | "locationName" | "locationAlias" | "locationRedirect" | "employmentModel" | "employmentFieldDefinition" | "employmentRecord" | "employmentFieldValue" | "employmentConfigVersion" | "employmentRegisterUserView" | "numberingSchemeVersion" | "numberingCounter" | "numberIssuance" | "registryReferenceType" | "registryDestination" | "registryCategory" | "registryRecord" | "registryImportBatch" | "registryExpenditure" | "registryDocumentTemplate" | "registryApiKey" | "registrySavedView" | "registryCorrespondence" | "registryMeeting" | "registryDecision" | "registryRequisition" | "registryRequisitionLine" | "registryApprovalStep" | "registryAction" | "registryLink" | "registryRecordActivity" | "registryRecordAttachment" | "jobClassification" | "relationshipType" | "governanceRule" | "signingAuthority" | "authorityGroup" | "authorityGroupMember" | "authorityCoverageRequirement" | "workflowTemplate" | "workflowDecision" | "reportingLineHistory" | "orgChangeSet" | "orgChangeItem" | "governanceOutbox" | "inventoryCategory" | "inventoryFieldDefinition" | "inventoryUnit" | "inventoryItem" | "inventoryItemUnit" | "inventoryItemDocument" | "inventorySupplier" | "inventoryItemSupplier" | "inventoryCompatibility" | "inventoryLocationSetting" | "inventoryBatch" | "inventoryBalance" | "inventoryTransaction" | "inventoryTransactionLine" | "inventoryTransactionDocument" | "inventoryReorderPolicy" | "inventorySequence" | "inventoryStocktake" | "inventoryOrderReceipt" | "inventoryStocktakeLine" | "inventoryRequest" | "inventoryRequestLine" | "inventoryReservation" | "sickPayClass" | "collectiveAgreement" | "sickPolicy" | "sickPolicyVersion" | "sickPolicyScope" | "sickPolicyStage" | "sickCase" | "sickCaseEvent" | "sickCasePeriod" | "sickCaseDecision" | "sickCaseDocument" | "sickPayCharge" | "sickNisClaim" | "leaveEventVersion" | "leaveEventKind" | "leaveRequestEvent" | "employmentProfile" | "employmentProfileVersion" | "employmentProfileLeave" | "employmentProfileAmount" | "employeeProfileAssignment" | "policySource" | "policySourceLink" | "policyVersionCheck" | "leaveInjuryReport"
+    modelProps: "organization" | "organizationHoliday" | "user" | "userHomeLayout" | "kindNote" | "userReportMark" | "userSession" | "userMfaFactor" | "userMfaRecoveryCode" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "backupRun" | "operationHold" | "numberingSequence" | "moduleStatus" | "department" | "departmentName" | "departmentAssetRole" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveOverride" | "leavePlanDraft" | "leaveRequest" | "leaveChangeRequest" | "dutySignOff" | "absenceNotice" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "leaveDocumentKind" | "leaveDocumentRule" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "contractSalaryStep" | "employeeJobChange" | "probationPlan" | "probationReview" | "employmentProbationDecision" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "allowanceCategoryTaxRevision" | "employmentContractAllowance" | "storedFile" | "employeeProfilePhoto" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateVersion" | "lifecycleDocument" | "employeeLifecycleTemplateTask" | "employeeRegistration" | "employeePreviousPeriod" | "employeeRecognisedService" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "exitAssetItem" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeeTd1Revision" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "payrollSuspension" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "finalPay" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payEngineJob" | "timeSheet" | "timeEntry" | "payRun" | "payslip" | "payrollLineItem" | "employeePayrollStanding" | "backPayDecision" | "nisBenefitOffset" | "td4EmployeeYear" | "td4Certificate" | "td4EmployerFiling" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "phoneAlertKey" | "phoneAlertDevice" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetMaintenance" | "assetMaintenanceSchedule" | "assetHandout" | "assetSighting" | "assetDisposal" | "assetPlaceChange" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine" | "workflowDefinition" | "workflowDefinitionStep" | "workflowInstance" | "workflowTask" | "workflowEvent" | "workflowDelegation" | "workflowApproverOverride" | "workflowBackupApprover" | "expenseCategory" | "expenseClaim" | "announcement" | "announcementVersion" | "announcementAttachment" | "announcementRecipient" | "announcementAcknowledgement" | "announcementReminder" | "employeeWorkLocation" | "inboxItemState" | "userNotificationPreference" | "helpDeskTicket" | "helpDeskMessage" | "helpDeskTicketRead" | "messageConversation" | "messageConversationKey" | "messageParticipant" | "userArchive" | "userDeletedItem" | "directMessage" | "employeeEmergencyContact" | "employeeChangeRequest" | "recordDraft" | "recordComment" | "assetAccessGrant" | "assetCountSnapshot" | "systemHealthCheck" | "policy" | "policyVersion" | "policySignature" | "policyQuizAttempt" | "policyQuestion" | "policyCampaign" | "policyRequest" | "employmentContractSignature" | "employeeCase" | "employeeCaseEntry" | "approvalPolicyVersion" | "appraisalTemplate" | "appraisalReview" | "appraisalRevision" | "appraisalAppeal" | "appraisalFollowUp" | "appraisalTemplateSection" | "appraisalTemplateQuestion" | "appraisalRound" | "positionJobDescriptionFile" | "assetManagementGroup" | "assetGroupMember" | "assetCategoryDefinition" | "assetFieldDefinition" | "assetClassification" | "locationName" | "locationAlias" | "locationRedirect" | "employmentModel" | "employmentFieldDefinition" | "employmentRecord" | "employmentFieldValue" | "employmentConfigVersion" | "employmentRegisterUserView" | "numberingSchemeVersion" | "numberingCounter" | "numberIssuance" | "registryReferenceType" | "registryDestination" | "registryCategory" | "registryRecord" | "registryImportBatch" | "registryExpenditure" | "registryDocumentTemplate" | "registryApiKey" | "registrySavedView" | "registryCorrespondence" | "registryMeeting" | "registryDecision" | "registryRequisition" | "registryRequisitionLine" | "registryApprovalStep" | "registryAction" | "registryLink" | "registryRecordActivity" | "registryRecordAttachment" | "jobClassification" | "relationshipType" | "governanceRule" | "signingAuthority" | "authorityGroup" | "authorityGroupMember" | "authorityCoverageRequirement" | "workflowTemplate" | "workflowDecision" | "reportingLineHistory" | "orgChangeSet" | "orgChangeItem" | "governanceOutbox" | "inventoryCategory" | "inventoryFieldDefinition" | "inventoryUnit" | "inventoryItem" | "inventoryItemUnit" | "inventoryItemDocument" | "inventorySupplier" | "inventoryStarterKit" | "inventoryItemSupplier" | "inventoryCompatibility" | "inventoryLocationSetting" | "inventoryBatch" | "inventoryBalance" | "inventoryTransaction" | "inventoryTransactionLine" | "inventoryTransactionDocument" | "inventoryReorderPolicy" | "inventorySequence" | "inventoryStocktake" | "inventoryOrderReceipt" | "inventoryStocktakeLine" | "inventoryRequest" | "inventoryRequestLine" | "inventoryReservation" | "sickPayClass" | "collectiveAgreement" | "sickPolicy" | "sickPolicyVersion" | "sickPolicyScope" | "sickPolicyStage" | "sickCase" | "sickCaseEvent" | "sickCasePeriod" | "sickCaseDecision" | "sickCaseDocument" | "sickPayCharge" | "sickNisClaim" | "leaveEventVersion" | "leaveEventKind" | "leaveRequestEvent" | "employmentProfile" | "employmentProfileVersion" | "employmentProfileLeave" | "employmentProfileAmount" | "employeeProfileAssignment" | "policySource" | "policySourceLink" | "policyVersionCheck" | "leaveInjuryReport"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -20332,6 +20333,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    InventoryStarterKit: {
+      payload: Prisma.$InventoryStarterKitPayload<ExtArgs>
+      fields: Prisma.InventoryStarterKitFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InventoryStarterKitFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryStarterKitPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InventoryStarterKitFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryStarterKitPayload>
+        }
+        findFirst: {
+          args: Prisma.InventoryStarterKitFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryStarterKitPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InventoryStarterKitFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryStarterKitPayload>
+        }
+        findMany: {
+          args: Prisma.InventoryStarterKitFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryStarterKitPayload>[]
+        }
+        create: {
+          args: Prisma.InventoryStarterKitCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryStarterKitPayload>
+        }
+        createMany: {
+          args: Prisma.InventoryStarterKitCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InventoryStarterKitCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryStarterKitPayload>[]
+        }
+        delete: {
+          args: Prisma.InventoryStarterKitDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryStarterKitPayload>
+        }
+        update: {
+          args: Prisma.InventoryStarterKitUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryStarterKitPayload>
+        }
+        deleteMany: {
+          args: Prisma.InventoryStarterKitDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InventoryStarterKitUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InventoryStarterKitUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryStarterKitPayload>[]
+        }
+        upsert: {
+          args: Prisma.InventoryStarterKitUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InventoryStarterKitPayload>
+        }
+        aggregate: {
+          args: Prisma.InventoryStarterKitAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInventoryStarterKit>
+        }
+        groupBy: {
+          args: Prisma.InventoryStarterKitGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventoryStarterKitGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InventoryStarterKitCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InventoryStarterKitCountAggregateOutputType> | number
+        }
+      }
+    }
     InventoryItemSupplier: {
       payload: Prisma.$InventoryItemSupplierPayload<ExtArgs>
       fields: Prisma.InventoryItemSupplierFieldRefs
@@ -29037,6 +29112,19 @@ export const InventorySupplierScalarFieldEnum = {
 export type InventorySupplierScalarFieldEnum = (typeof InventorySupplierScalarFieldEnum)[keyof typeof InventorySupplierScalarFieldEnum]
 
 
+export const InventoryStarterKitScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  name: 'name',
+  lines: 'lines',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InventoryStarterKitScalarFieldEnum = (typeof InventoryStarterKitScalarFieldEnum)[keyof typeof InventoryStarterKitScalarFieldEnum]
+
+
 export const InventoryItemSupplierScalarFieldEnum = {
   id: 'id',
   itemId: 'itemId',
@@ -32888,6 +32976,7 @@ export type GlobalOmitConfig = {
   inventoryItemUnit?: Prisma.InventoryItemUnitOmit
   inventoryItemDocument?: Prisma.InventoryItemDocumentOmit
   inventorySupplier?: Prisma.InventorySupplierOmit
+  inventoryStarterKit?: Prisma.InventoryStarterKitOmit
   inventoryItemSupplier?: Prisma.InventoryItemSupplierOmit
   inventoryCompatibility?: Prisma.InventoryCompatibilityOmit
   inventoryLocationSetting?: Prisma.InventoryLocationSettingOmit

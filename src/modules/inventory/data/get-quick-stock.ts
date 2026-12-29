@@ -2,6 +2,7 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@/generated/prisma/client";
+import { getStarterKits, type StarterKit } from "@/src/modules/inventory/data/get-starter-kits";
 import type { Within } from "@/src/modules/inventory/lib/stock-registers";
 import { getMovementOptions, type MovementOptions } from "@/src/modules/inventory/data/get-movements";
 import { listSuppliers } from "@/src/modules/inventory/data/get-inventory";
@@ -20,6 +21,8 @@ export type QuickStockOptions = MovementOptions & {
   usual: UsualUse[];
   /** Approved staff requests with something still to give out. */
   waiting: WaitingRequest[];
+  /** What a new person usually gets, to put on the ticket in one tap. */
+  kits: StarterKit[];
 };
 
 export type WaitingRequest = { id: string; number: string; employeeId: string; employee: string; lines: { name: string; quantity: number; unit: { name: string; plural: string | null } }[] };
@@ -37,7 +40,7 @@ export async function getQuickStockOptions(
   limit: { within: Within; visibleAssets: Prisma.AssetWhereInput; assignable?: Prisma.AssetWhereInput | null; requests?: boolean } = { within: null, visibleAssets: {} },
 ): Promise<QuickStockOptions> {
   const inScope = limit.within ? { categoryId: { in: [...limit.within] } } : {};
-  const [options, suppliers, popular, bought, equipment, usual, waiting] = await Promise.all([
+  const [options, suppliers, popular, bought, equipment, usual, waiting, kits] = await Promise.all([
     getMovementOptions(organizationId, "issue", limit),
     listSuppliers(organizationId),
     prisma.inventoryTransactionLine.groupBy({
@@ -56,6 +59,7 @@ export async function getQuickStockOptions(
     limit.assignable ? loadEquipment(organizationId, limit.assignable) : Promise.resolve([]),
     loadUsual(organizationId, now),
     limit.requests ? loadWaiting(organizationId) : Promise.resolve([]),
+    getStarterKits(organizationId),
   ]);
   const shown = new Set(options.items.map((item) => item.id));
   const lastBought: QuickStockOptions["lastBought"] = {};
@@ -75,6 +79,7 @@ export async function getQuickStockOptions(
     equipment,
     usual: usual.filter((row) => shown.has(row.itemId)),
     waiting,
+    kits,
   };
 }
 
@@ -96,6 +101,7 @@ async function loadEquipment(organizationId: string, assignable: Prisma.AssetWhe
       modelName: true,
       description: true,
       status: true,
+      categoryDefinitionId: true,
       categoryDefinition: { select: { name: true } },
       location: { select: { name: true } },
       assignedEmployee: person,
@@ -108,6 +114,7 @@ async function loadEquipment(organizationId: string, assignable: Prisma.AssetWhe
     tag: a.assetTag,
     serial: a.serialNumber,
     label: [a.manufacturer, a.modelName].filter(Boolean).join(" ") || a.description || a.assetNumber,
+    categoryId: a.categoryDefinitionId,
     categoryName: a.categoryDefinition?.name ?? null,
     place: a.location?.name ?? null,
     holderId: a.status === "ASSIGNED" ? (a.assignedEmployee?.id ?? null) : null,

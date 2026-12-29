@@ -6,7 +6,7 @@ import { WorkspaceEntityTabs } from "@/src/components/layout/workspace-entity-ta
 import { InventoryFrame } from "@/src/modules/inventory/components/inventory-frame";
 import { requireInventoryPage, type InventoryAccess, type InventoryPermission } from "@/src/modules/inventory/data/inventory-access";
 
-export type SettingsKey = "categories" | "units" | "suppliers" | "locations" | "levels" | "fields";
+export type SettingsKey = "categories" | "units" | "suppliers" | "locations" | "levels" | "kits" | "fields";
 
 const LINKS: { key: SettingsKey; label: string; href: string; permission: InventoryPermission }[] = [
   { key: "categories", label: "Categories", href: "/assets/inventory/settings", permission: "inventory.items.manage" },
@@ -14,6 +14,7 @@ const LINKS: { key: SettingsKey; label: string; href: string; permission: Invent
   { key: "suppliers", label: "Suppliers", href: "/assets/inventory/settings/suppliers", permission: "inventory.items.manage" },
   { key: "locations", label: "Stock locations", href: "/assets/inventory/settings/stock-locations", permission: "inventory.settings" },
   { key: "levels", label: "Stock levels", href: "/assets/inventory/settings/levels", permission: "inventory.thresholds.manage" },
+  { key: "kits", label: "Starter kits", href: "/assets/inventory/settings/kits", permission: "inventory.items.manage" },
   { key: "fields", label: "Custom fields", href: "/assets/inventory/settings/fields", permission: "inventory.settings" },
 ];
 

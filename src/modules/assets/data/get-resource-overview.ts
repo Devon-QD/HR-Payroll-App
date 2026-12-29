@@ -2,6 +2,7 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 import type { AssetAccess } from "@/src/modules/assets/authz/asset-access";
+import { getLeavingManagers } from "@/src/modules/assets/data/get-leaving-managers";
 import { getFillable } from "@/src/modules/assets/data/get-missing-details";
 import { listMaintenanceDue } from "@/src/modules/assets/data/get-maintenance";
 import { todayIsoDate } from "@/src/lib/today";
@@ -37,7 +38,11 @@ export async function getAssetOverview(organizationId: string, access: AssetAcce
       select: { employeeId: true },
     }),
   ]);
-  const [due, fillable] = await Promise.all([listMaintenanceDue(organizationId, scope, todayIsoDate()), access.can("edit") ? getFillable(access) : null]);
+  const [due, fillable, unmanaged] = await Promise.all([
+    listMaintenanceDue(organizationId, scope, todayIsoDate()),
+    access.can("edit") ? getFillable(access) : null,
+    access.canEverywhere("manage_permissions") ? getLeavingManagers(access) : null,
+  ]);
   const maintenance: AttentionRow[] = due.map((m) => ({
     key: `maintenance-${m.scheduleId}`,
     title: m.title,
@@ -69,6 +74,7 @@ export async function getAssetOverview(organizationId: string, access: AssetAcce
       oldestWarrantyEnd: oldestEnded?.warrantyEndsOn?.toISOString().slice(0, 10) ?? null,
       overdueLoans,
       neverCounted,
+      ...(unmanaged?.size ? { losingManagers: unmanaged.size } : {}),
       ...(fillable ? { missingDetails: fillable.rows.length } : {}),
       leaving: held.reduce((sum, h) => sum + (h.assignedEmployeeId ? h._count._all : 0), 0),
     },

@@ -1,15 +1,18 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { AlertTriangle, Building2, Info, X } from "lucide-react";
+import { AlertTriangle, Building2, CalendarClock, Info, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import "@/components/ui/nx-icon-badge.css";
 import { cn } from "@/lib/utils";
 import Link from "@/src/components/app/link";
+import { formatDisplayDate } from "@/src/lib/format";
 import { personInitials } from "@/src/lib/person-initials";
+import { addRegisterCover, endRegisterCover } from "@/src/modules/assets/actions/register-cover";
 import { saveRegisterAccess } from "@/src/modules/assets/actions/save-register-access";
 import type { RegisterAccessCard, RegisterAccessLine, RegisterAccessView, RegisterSubjectOption } from "@/src/modules/assets/data/get-register-access";
 import { REGISTER_LEVEL_HELP, REGISTER_LEVEL_LABELS, type RegisterLevel } from "@/src/modules/assets/lib/asset-registers";
@@ -32,6 +35,67 @@ function SubjectMark({ line }: { line: Line }) {
     >
       {line.kind === "department" ? <Building2 className="size-3.5" /> : personInitials(first, rest.at(-1) ?? "")}
     </span>
+  );
+}
+
+function coverText(line: RegisterAccessCard["cover"][number]) {
+  return line.started ? `${line.name} covers until ${formatDisplayDate(line.until)}` : `${line.name} covers from ${formatDisplayDate(line.from)} to ${formatDisplayDate(line.until)}`;
+}
+
+/** Saved on its own, apart from the lists above it. */
+function CoverSection({ register, people, today, onDone }: { register: RegisterAccessCard; people: RegisterSubjectOption[]; today: string; onDone: () => void }) {
+  const [person, setPerson] = useState("");
+  const [from, setFrom] = useState(today);
+  const [until, setUntil] = useState("");
+  const [pending, startTransition] = useTransition();
+  const run = (send: () => Promise<{ ok: boolean; message: string }>) =>
+    startTransition(async () => {
+      const result = await send();
+      if (!result.ok) {
+        toast.error(result.message);
+        return;
+      }
+      toast.success(result.message);
+      onDone();
+    });
+  return (
+    <section data-testid="register-cover-form">
+      <h3 className="text-sm font-semibold text-heading">Cover while someone is away</h3>
+      {register.cover.length ? (
+        <ul className="mt-1 divide-y divide-border">
+          {register.cover.map((line) => (
+            <li key={line.grantId} className="flex items-center gap-3 py-2 text-sm">
+              <span className="min-w-0 flex-1 break-words">{coverText(line)}</span>
+              <Button type="button" size="sm" variant="outline" disabled={pending} aria-label={`End cover by ${line.name}`} onClick={() => run(() => endRegisterCover({ grantId: line.grantId }))}>
+                End now
+              </Button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <select aria-label="Who covers" className={selectClass} value={person} onChange={(event) => setPerson(event.target.value)}>
+        <option value="">Choose who covers…</option>
+        {people.map((option) => (
+          <option key={option.id} value={option.id}>{`${option.name} · ${option.detail}`}</option>
+        ))}
+      </select>
+      {person ? (
+        <div className="mt-2 flex flex-wrap items-end gap-2">
+          <label className="min-w-32 flex-1 text-xs text-muted-foreground">
+            First day
+            <Input type="date" min={today} value={from} onChange={(event) => setFrom(event.target.value)} className="mt-1" />
+          </label>
+          <label className="min-w-32 flex-1 text-xs text-muted-foreground">
+            Last day
+            <Input type="date" min={from || today} value={until} onChange={(event) => setUntil(event.target.value)} className="mt-1" />
+          </label>
+          <Button type="button" variant="outline" disabled={pending || !from || !until} onClick={() => run(() => addRegisterCover({ registerId: register.id, userId: person, from, until }))}>
+            {pending ? "Adding…" : "Add cover"}
+          </Button>
+        </div>
+      ) : null}
+      <p className="mt-1.5 text-xs text-muted-foreground">They can manage this register until the last day. Then it ends by itself.</p>
+    </section>
   );
 }
 
@@ -81,6 +145,23 @@ function RegisterCard({ register, onChange }: { register: RegisterAccessCard; on
           ))}
         </ul>
       )}
+      {register.leaving ? (
+        <p className="flex items-start gap-2 border-t border-border px-4 py-3 text-sm text-warning-ink" data-testid="register-leaving">
+          <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />
+          <span>
+            {register.leaving.names.length === 1
+              ? `Only ${register.leaving.names[0]} manages this, and their last day is ${formatDisplayDate(register.leaving.lastDay)}.`
+              : `Everyone who manages this is leaving. The last one goes on ${formatDisplayDate(register.leaving.lastDay)}.`}{" "}
+            Choose someone else before then.
+          </span>
+        </p>
+      ) : null}
+      {register.cover.map((line) => (
+        <p key={line.grantId} className="flex items-start gap-2 border-t border-border px-4 py-2.5 text-sm" data-testid="register-cover">
+          <CalendarClock aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+          <span className="min-w-0 break-words">{coverText(line)}</span>
+        </p>
+      ))}
       {register.otherCount > 0 ? (
         <p className="border-t border-border px-4 py-2 text-xs text-muted-foreground">
           {register.otherCount} more in the full list below, for a role or for part of this register.
@@ -217,6 +298,7 @@ function AccessPanel({ register, view, onClose }: { register: RegisterAccessCard
           addLabel="Add a person"
           help="For someone outside those departments."
         />
+        <CoverSection register={register} people={view.people} today={view.today} onDone={onClose} />
         <dl className="space-y-2 rounded-lg bg-muted/50 p-3 text-xs">
           {LEVELS.map((level) => (
             <div key={level}>

@@ -1537,6 +1537,12 @@ export type InventoryItemDocument = Prisma.InventoryItemDocumentModel
  */
 export type InventorySupplier = Prisma.InventorySupplierModel
 /**
+ * Model InventoryStarterKit
+ * What a new person usually gets. Read by the counter, which puts it on the
+ * ticket; giving it out is an ordinary issue.
+ */
+export type InventoryStarterKit = Prisma.InventoryStarterKitModel
+/**
  * Model InventoryItemSupplier
  * 
  */
