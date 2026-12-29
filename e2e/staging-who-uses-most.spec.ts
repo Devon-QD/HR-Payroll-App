@@ -60,7 +60,8 @@ test("a row in the stock use report opens, and the person's page lists what they
   await page.goto("/reports/assets/consumption?period=12-months&by=item&sort=often");
   await expect(page.getByRole("button", { name: "Most often" }).or(page.getByRole("link", { name: "Most often" })).first()).toHaveAttribute("aria-pressed", "true");
   await shot(page, "report");
-  await page.getByRole("link", { name, exact: true }).first().click();
+  // The item is named twice: in the pace table it opens its page, in the breakdown who used it.
+  await page.locator('a[href*="only=item%3A"]').filter({ hasText: name }).first().click();
   const only = page.getByTestId("consumption-only");
   await expect(only).toContainText(`Only ${name}`, { timeout: 20_000 });
   const mine = page.getByRole("row").filter({ hasText: person }).filter({ has: page.getByRole("link", { name: person }) }).first();
