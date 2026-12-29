@@ -1,5 +1,71 @@
 [
   {
+    "version": "v0.299.0",
+    "title": "One view for each register",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**A card for each register on the Overview.** It says how much equipment and how many kinds of supplies are in it, who manages it, and the one thing to do next: something running out, or a count that is due.",
+                "children": []
+              },
+              {
+                "text": "**Equipment and supplies together.** Open a register to see both, or choose Equipment or Supplies. ICT shows its laptops and its toner. A register with only supplies opens on them.",
+                "children": []
+              },
+              {
+                "text": "**The register buttons count both.**",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-29",
+    "live": false
+  },
+  {
+    "version": "v0.298.0",
+    "title": "One list of what to count",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**One Count list.** Resources → Overview → Count shows what is due for every register you look after: what staff take, other supplies, and equipment.",
+                "children": []
+              },
+              {
+                "text": "**Each line opens the right count.** Pens and paper open the quick count. Toner opens a full count with its kinds already ticked. Equipment opens a room to tick or scan, with how many are left to see in each room.",
+                "children": []
+              },
+              {
+                "text": "**Counts already started** are at the top, with the ones waiting for approval.",
+                "children": []
+              },
+              {
+                "text": "**How often** is chosen for each register on Who manages what: every month up to every year, or never.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-29",
+    "live": false
+  },
+  {
     "version": "v0.297.0",
     "title": "One place to add what came in",
     "sections": [
@@ -32,7 +98,7 @@
       }
     ],
     "deployedOn": "2026-12-29",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.296.0",
@@ -67,7 +133,7 @@
       }
     ],
     "deployedOn": "2026-12-29",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.295.0",
