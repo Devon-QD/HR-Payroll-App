@@ -69,7 +69,7 @@ test("a pasted list of assets is fixed, approved together, then changed together
   await expect(page.getByTestId("draft-batch").filter({ hasText: MAKE })).toContainText("Waiting for someone else to approve.");
 
   const second = await signIn(browser, APPROVER);
-  await second.goto("/assets/drafts");
+  await second.goto("/assets/attention?view=entries");
   const batch = second.getByTestId("draft-batch").filter({ hasText: MAKE });
   await expect(batch).toContainText("2 assets from a list", { timeout: 30_000 });
   await shot(second, "review");
