@@ -168,7 +168,8 @@ describe.skipIf(!url)("Records & Governance R4d (database)", () => {
     const row = await m.prisma.registryApiKey.findUniqueOrThrow({ where: { id } });
     expect(row.scopes).toEqual(["READ", "GENERATE"]);
     expect(row.secretHash).toMatch(/^[a-f0-9]{64}$/);
-    expect(row.secretHash).not.toContain(token.split("_")[2]!);
+    // The secret itself may hold underscores.
+    expect(row.secretHash).not.toContain(token.slice("rgk_".length + 13));
 
     // Wrong or malformed keys.
     expect(await m.api.authenticateApiKey(null, "READ")).toEqual({ ok: false, status: 401, error: "invalid_key" });
