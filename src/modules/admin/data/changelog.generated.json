@@ -1,5 +1,79 @@
 [
   {
+    "version": "v0.296.0",
+    "title": "One Registers page",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**One page to set up a register.** Assets → Setup → Who manages what now shows, for each register, what belongs to it, how each kind is tracked and who manages it. Press Change to set all of it in one panel.",
+                "children": []
+              },
+              {
+                "text": "**Equipment and supplies together.** Equipment has a record each. Supplies are counted by quantity, and you choose \"Staff just take it\" or \"Record who gets it\" for each kind.",
+                "children": []
+              },
+              {
+                "text": "**Suggestions for the gaps.** Kinds that are in no register, and paper and stationery when they are not set up, are offered at the top. Untick any you don't want, then press Use these.",
+                "children": []
+              },
+              {
+                "text": "**Less used settings** are in one list at the bottom of the page.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-29",
+    "live": false
+  },
+  {
+    "version": "v0.295.0",
+    "title": "One place to choose who manages what",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**One place to give access.** Assets → Setup → Who manages what is now the only place to give a register to someone. The Members list in Asset setup is gone, with a link in its place.",
+                "children": []
+              },
+              {
+                "text": "**People listed before are shown there.** Anyone who was a member of a register is under \"Listed before\", with \"no access\". Press Give access or Take off. Nobody gets anything until you choose.",
+                "children": []
+              },
+              {
+                "text": "**Manage covers the whole stock job.** Whoever manages a register can now also move and correct its stock, set when to reorder, and approve counts.",
+                "children": []
+              },
+              {
+                "text": "**Asset contacts.** The asset roles on a department are now called contacts, because they only say who to ask. They give no access.",
+                "children": []
+              },
+              {
+                "text": "**Two warnings.** A register with no kinds of asset or stock says that giving it opens nothing. Adding someone whose role already covers everything says you don't need to.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-29",
+    "live": false
+  },
+  {
     "version": "v0.294.0",
     "title": "Cover and starter kits",
     "sections": [
@@ -46,7 +120,7 @@
       }
     ],
     "deployedOn": "2026-12-29",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.293.0",
@@ -85,7 +159,7 @@
       }
     ],
     "deployedOn": "2026-12-29",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.292.0",
