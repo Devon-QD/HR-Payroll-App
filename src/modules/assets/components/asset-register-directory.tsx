@@ -60,7 +60,7 @@ import {
 } from "@/src/modules/assets/components/asset-register-columns";
 import { SUPPLY_LEVEL_LABELS, SUPPLY_LEVELS, type ItemPart, type SupplyLevel, type SupplyListItem } from "@/src/modules/assets/lib/all-items";
 import { ItemThumb, LevelBar, StockStatusBadge } from "@/src/modules/inventory/components/inventory-ui";
-import { quantityLabel } from "@/src/modules/inventory/lib/levels";
+import { leftLabel } from "@/src/modules/inventory/lib/levels";
 import { NOT_SEEN_MONTHS } from "@/src/modules/assets/lib/asset-seen";
 
 const BULK_FORM_ID = "asset-register-bulk";
@@ -486,7 +486,7 @@ function supplyCell(columnId: string, item: SupplyListItem, last: RegisterLastCo
     case "custodian":
       return (
         <span className="block min-w-0 max-w-[13rem] xl:max-w-[15rem]">
-          <span className="font-medium tabular-nums">{item.available > 0 ? `${quantityLabel(item.available, item.unit?.name.toLowerCase() === "each" ? null : item.unit)} left` : "None left"}</span>
+          <span className="font-medium tabular-nums">{leftLabel(item.available, item.unit)}</span>
           <LevelBar available={item.available} levels={item.levels} status={item.stock} className="mt-1 max-w-32" />
           {place || item.selfServe ? (
             <span className="mt-1 block truncate text-xs text-muted-foreground" title={item.places.map((at) => at.name).join(", ")}>
