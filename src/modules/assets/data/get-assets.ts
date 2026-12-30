@@ -1,6 +1,9 @@
 import { cache } from "react";
 
 import { prisma } from "@/lib/prisma";
+import { loadNextServices } from "@/src/modules/assets/data/get-odometer";
+import type { DueState } from "@/src/modules/assets/lib/maintenance";
+import { todayIsoDate } from "@/src/lib/today";
 import type {
   AssetCategory,
   AssetCondition,
@@ -123,8 +126,8 @@ export type AssetRegisterRow = {
   categoryDefinitionId?: string | null;
   /** The register it is in, filled when registers are shown together. */
   register?: { code: string | null; name: string } | null;
-  /** Earliest service, inspection or check due (ISO date), filled for register pages only. */
-  nextServiceOn?: string | null;
+  /** The soonest service, inspection or check, by date or distance, filled for register pages only. */
+  nextService?: (DueState & { on: string }) | null;
   /** Last stock count that observed it (ISO), filled for register pages only. */
   lastVerifiedAt?: string | null;
   /** The holder's profile photo URL, when they have one (register pages). */
@@ -534,7 +537,7 @@ async function withRegisterExtras(rows: AssetRegisterRow[]): Promise<AssetRegist
         .filter((id): id is string => Boolean(id)),
     ),
   ];
-  const [counted, photos, services] = await Promise.all([
+  const [counted, photos, nextService] = await Promise.all([
     prisma.assetVerificationLine.groupBy({
       by: ["assetId"],
       where: {
@@ -545,20 +548,15 @@ async function withRegisterExtras(rows: AssetRegisterRow[]): Promise<AssetRegist
       _max: { observedAt: true },
     }),
     getProfilePhotoSrcMap(holderIds),
-    prisma.assetMaintenanceSchedule.groupBy({
-      by: ["assetId"],
-      where: { assetId: { in: rows.map((row) => row.id) }, isActive: true },
-      _min: { nextDueOn: true },
-    }),
+    loadNextServices(rows.map((row) => row.id), todayIsoDate()),
   ]);
-  const nextService = new Map(services.map((row) => [row.assetId, toDateOnlyIso(row._min.nextDueOn)]));
   const latest = new Map(counted.map((line) => [line.assetId, line._max.observedAt?.toISOString() ?? null]));
   return rows.map((row) => {
     const holderId = row.openAssignment ? row.openAssignment.employee?.id : row.assignedEmployee?.id;
     return {
       ...row,
       lastVerifiedAt: latest.get(row.id) ?? null,
-      nextServiceOn: nextService.get(row.id) ?? null,
+      nextService: nextService.get(row.id) ?? null,
       holderPhotoSrc: holderId ? (photos.get(holderId) ?? null) : null,
     };
   });

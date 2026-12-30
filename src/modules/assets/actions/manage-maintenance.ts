@@ -10,6 +10,7 @@ import { maintainWhere } from "@/src/modules/assets/authz/maintain";
 import { requireAssetActor } from "@/src/modules/assets/authz/get-asset-access";
 import { getDefaultOrganizationId } from "@/src/modules/assets/data/get-assets";
 import { isMaintenanceKind } from "@/src/modules/assets/lib/maintenance";
+import { MOST_KM, parseKm } from "@/src/modules/assets/lib/odometer";
 import { isRepairResult } from "@/src/modules/assets/lib/repairs";
 import { parseAssetCondition } from "@/src/modules/assets/lib/asset-enums";
 import * as svc from "@/src/modules/assets/services/maintenance";
@@ -47,6 +48,12 @@ const money = (fd: FormData, name: string) => {
   const n = Number(v);
   if (!Number.isFinite(n) || n < 0) throw new Bad("Enter a cost of zero or more.", name);
   return Math.round(n * 100) / 100;
+};
+
+const odometer = (fd: FormData, name: string, label: string) => {
+  const km = parseKm(fd.get(name));
+  if (km === null) throw new Bad(`Enter ${label} as a whole number of km, up to ${MOST_KM.toLocaleString("en-US")}.`, name);
+  return km;
 };
 
 /** Whoever may edit the asset, or was given its repairs (scoped). Removing records needs edit. A cost is taken only from someone who may see it. */
@@ -95,7 +102,11 @@ function visitInput(fd: FormData, seesCost: boolean) {
 function scheduleInput(fd: FormData) {
   const every = Number(fd.get("everyMonths"));
   if (!Number.isInteger(every) || every < 1 || every > 120) throw new Bad("Choose how often, 1 to 120 months.", "everyMonths");
-  return { title: required(fd, "title", "a name", 160), everyMonths: every, nextDueOn: date(fd, "nextDueOn", "when it is next due"), isActive: fd.has("isActive") ? fd.getAll("isActive").includes("on") : undefined };
+  // Only a vehicle's form asks for a distance; without the fields it stays as it is.
+  const everyKm = fd.has("everyKm") ? (text(fd, "everyKm", 20) ? odometer(fd, "everyKm", "how often") : null) : undefined;
+  if (everyKm === 0) throw new Bad("Enter a distance above zero, or leave it empty.", "everyKm");
+  const distance = typeof everyKm === "number" ? { everyKm, nextDueKm: odometer(fd, "nextDueKm", "the reading it is next due at") } : everyKm;
+  return { distance, title: required(fd, "title", "a name", 160), everyMonths: every, nextDueOn: date(fd, "nextDueOn", "when it is next due"), isActive: fd.has("isActive") ? fd.getAll("isActive").includes("on") : undefined };
 }
 
 async function assetOfVisit(id: string) {
@@ -110,7 +121,7 @@ export async function recordMaintenance(_s: MaintenanceFormState, fd: FormData):
   const actor = await actorFor(fd, assetId);
   if (!actor) return DENIED;
   try {
-    return done(await svc.recordVisit(actor, assetId, { ...visitInput(fd, actor.seesCost), scheduleId: text(fd, "scheduleId", 40) }), assetId);
+    return done(await svc.recordVisit(actor, assetId, { ...visitInput(fd, actor.seesCost), scheduleId: text(fd, "scheduleId", 40), km: text(fd, "km", 20) ? odometer(fd, "km", "the odometer") : null }), assetId);
   } catch (e) {
     return failed(e, "It could not be recorded. Try again.");
   }
@@ -224,4 +235,57 @@ export async function assetBackFromRepair(_s: MaintenanceFormState, fd: FormData
       condition: parseAssetCondition(text(fd, "condition", 20) ?? "") ?? null,
     });
   });
+}
+
+/** A vehicle's service: what the odometer read, what it cost, and after how far or how long the next is due. */
+export async function recordVehicleService(_s: MaintenanceFormState, fd: FormData): Promise<MaintenanceFormState> {
+  const assetId = String(fd.get("assetId") ?? "");
+  const actor = await actorFor(fd, assetId);
+  if (!actor) return DENIED;
+  try {
+    const everyKm = odometer(fd, "everyKm", "the distance to the next service");
+    const everyMonths = Number(fd.get("everyMonths"));
+    if (everyKm === 0) throw new Bad("Choose the distance to the next service.", "everyKm");
+    if (!Number.isInteger(everyMonths) || everyMonths < 1 || everyMonths > 120) throw new Bad("Choose the longest time to the next service.", "everyMonths");
+    return done(
+      await svc.recordVisit(actor, assetId, {
+        kind: "SERVICE",
+        title: text(fd, "title", 160) ?? "Service",
+        performedOn: notLater(date(fd, "performedOn", "the day it was done"), "performedOn"),
+        cost: actor.seesCost ? money(fd, "cost") : undefined,
+        supplierName: text(fd, "supplierName", 160),
+        reference: null,
+        notes: null,
+        scheduleId: null,
+        km: odometer(fd, "km", "the odometer"),
+        next: { everyKm, everyMonths },
+      }),
+      assetId,
+    );
+  } catch (e) {
+    return failed(e, "The service could not be recorded. Try again.");
+  }
+}
+
+export async function recordOdometer(_s: MaintenanceFormState, fd: FormData): Promise<MaintenanceFormState> {
+  const assetId = String(fd.get("assetId") ?? "");
+  const actor = await actorFor(fd, assetId);
+  if (!actor) return DENIED;
+  try {
+    return done(await svc.recordReading(actor, assetId, odometer(fd, "km", "the reading"), todayIsoDate()), assetId);
+  } catch (e) {
+    return failed(e, "The reading could not be saved. Try again.");
+  }
+}
+
+export async function correctOdometer(_s: MaintenanceFormState, fd: FormData): Promise<MaintenanceFormState> {
+  const id = String(fd.get("id") ?? "");
+  const assetId = (await prisma.assetOdometerReading.findUnique({ where: { id }, select: { assetId: true } }))?.assetId ?? null;
+  const actor = await actorFor(fd, assetId);
+  if (!actor || !assetId) return DENIED;
+  try {
+    return done(await svc.correctReading(actor, id, odometer(fd, "km", "the reading")), assetId);
+  } catch (e) {
+    return failed(e, "The reading could not be corrected. Try again.");
+  }
 }

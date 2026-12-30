@@ -9,6 +9,7 @@ import { DISPOSAL_OUTCOME_LABELS, DISPOSAL_REASON_LABELS } from "@/src/modules/a
 import { assetDisplayName } from "@/src/modules/assets/lib/employee-assigned-asset";
 import { employeeDisplayName } from "@/src/modules/assets/lib/employee-label";
 import { MAINTENANCE_KIND_LABELS, type MaintenanceKind } from "@/src/modules/assets/lib/maintenance";
+import { kmText } from "@/src/modules/assets/lib/odometer";
 import { REPAIR_RESULT_LABELS, type RepairResult } from "@/src/modules/assets/lib/repairs";
 import { backAt, isDateOnly, newestFirst, outAt, type HistoryEvent } from "@/src/modules/assets/lib/resource-history";
 import { isTransactionType, TRANSACTION_LABELS } from "@/src/modules/inventory/lib/ledger-rules";
@@ -61,7 +62,7 @@ export async function getResourceHistory(organizationId: string, of: HistoryOf, 
   const none = Promise.resolve([] as never[]);
   const stockItems = limit.stock === undefined ? null : limit.stock ? { categoryId: { in: [...limit.stock] } } : {};
 
-  const [assignments, changes, sightings, counts, repairs, visits, damage, disposals, movements, added] = await Promise.all([
+  const [assignments, changes, sightings, counts, repairs, visits, damage, disposals, movements, added, readings] = await Promise.all([
     prisma.assetAssignment.findMany({
       where: { organizationId, asset, ...(where ? { locationId: { in: where } } : who ? { employeeId: who } : mine), ...during("assignedAt", "returnedAt", "receiptAcknowledgedAt") },
       orderBy: { assignedAt: "desc" },
@@ -79,7 +80,7 @@ export async function getResourceHistory(organizationId: string, of: HistoryOf, 
     all ? prisma.assetSighting.findMany({ where: { organizationId, ...mine, asset, ...during("seenAt") }, orderBy: { seenAt: "desc" }, take: TAKE, include: { asset: assetFields, location: place } }) : none,
     all ? prisma.assetVerificationLine.findMany({ where: { organizationId, ...mine, asset, observedAt: { not: null }, ...during("observedAt") }, orderBy: { observedAt: "desc" }, take: TAKE, include: { asset: assetFields, campaign: { select: { id: true, name: true } } } }) : none,
     all ? prisma.assetRepair.findMany({ where: { organizationId, ...mine, asset, ...during("sentOn", "backOn") }, orderBy: { sentOn: "desc" }, take: TAKE, include: { asset: assetFields, supplier: { select: { name: true } }, maintenance: { select: { id: true, title: true, cost: true, currencyCode: true } } } }) : none,
-    all ? prisma.assetMaintenance.findMany({ where: { organizationId, ...mine, asset, repair: { is: null }, ...during("performedOn") }, orderBy: { performedOn: "desc" }, take: TAKE, include: { asset: assetFields, supplier: { select: { name: true } } } }) : none,
+    all ? prisma.assetMaintenance.findMany({ where: { organizationId, ...mine, asset, repair: { is: null }, ...during("performedOn") }, orderBy: { performedOn: "desc" }, take: TAKE, include: { asset: assetFields, supplier: { select: { name: true } }, reading: { select: { km: true } } } }) : none,
     where ? none : prisma.assetEssReport.findMany({ where: { organizationId, asset, reportType: "DAMAGE", ...(who ? { employeeId: who } : mine), ...during("createdAt") }, orderBy: { createdAt: "desc" }, take: TAKE, include: { asset: assetFields, employee: person } }),
     all ? prisma.assetDisposal.findMany({ where: { organizationId, ...mine, asset, ...during("disposedOn", "reversedAt") }, orderBy: { disposedOn: "desc" }, take: TAKE, include: { asset: assetFields } }) : none,
     stockItems
@@ -105,12 +106,14 @@ export async function getResourceHistory(organizationId: string, of: HistoryOf, 
         })
       : none,
     all ? prisma.asset.findMany({ where: { AND: [{ organizationId, ...(one ? { id: one } : {}), ...during("createdAt") }, limit.assets] }, orderBy: { createdAt: "desc" }, take: TAKE, select: { createdAt: true, ...assetFields.select } }) : none,
+    // One taken at a service is told with the service.
+    all ? prisma.assetOdometerReading.findMany({ where: { organizationId, ...mine, asset, maintenanceId: null, ...during("readOn") }, orderBy: { readOn: "desc" }, take: TAKE, include: { asset: assetFields } }) : none,
   ]);
 
   const ids = new Set<string>();
   for (const id of [
     ...changes.map((c) => c.changedByUserId), ...sightings.map((s) => s.seenByUserId), ...counts.map((c) => c.observedByUserId), ...repairs.flatMap((r) => [r.sentByUserId, r.backByUserId]),
-    ...visits.map((v) => v.recordedByUserId), ...disposals.flatMap((d) => [d.createdByUserId, d.reversedByUserId]), ...movements.map((m) => m.postedByUserId ?? m.createdByUserId),
+    ...visits.map((v) => v.recordedByUserId), ...readings.map((r) => r.recordedByUserId), ...disposals.flatMap((d) => [d.createdByUserId, d.reversedByUserId]), ...movements.map((m) => m.postedByUserId ?? m.createdByUserId),
   ]) if (id) ids.add(id);
   const users = ids.size ? await prisma.user.findMany({ where: { id: { in: [...ids] }, organizationId }, select: { id: true, firstName: true, lastName: true } }) : [];
   const names = new Map(users.map((u) => [u.id, `${u.firstName} ${u.lastName}`.trim()]));
@@ -182,8 +185,9 @@ export async function getResourceHistory(organizationId: string, of: HistoryOf, 
   }
   for (const row of visits) add({
     id: `work-${row.id}`, group: "repairs", on: day(row.performedOn), sort: outAt(row.performedOn, row.createdAt), by: by(row.recordedByUserId), asset: about(row.asset), href: link(row.asset),
-    title: `${MAINTENANCE_KIND_LABELS[row.kind as MaintenanceKind] ?? "Work"}: ${row.title}`, detail: said(row.supplier?.name, row.reference, money(row.cost, row.currencyCode), row.notes),
+    title: `${MAINTENANCE_KIND_LABELS[row.kind as MaintenanceKind] ?? "Work"}: ${row.title}`, detail: said(row.reading && kmText(row.reading.km), row.supplier?.name, row.reference, money(row.cost, row.currencyCode), row.notes),
   });
+  for (const row of readings) add({ id: `km-${row.id}`, group: "repairs", on: day(row.readOn), sort: outAt(row.readOn, row.createdAt), by: by(row.recordedByUserId), asset: about(row.asset), href: link(row.asset), title: `Odometer at ${kmText(row.km)}`, detail: null });
   for (const row of damage) add({
     id: `damage-${row.id}`, group: "repairs", on: day(row.createdAt), sort: row.createdAt.getTime(), by: one ? employeeDisplayName(row.employee) : null, asset: about(row.asset), href: link(row.asset),
     title: "Damage reported", detail: said(row.notes, row.conditionReported && `Condition: ${labelAssetEnum(row.conditionReported).toLowerCase()}`),
@@ -217,7 +221,7 @@ export async function getResourceHistory(organizationId: string, of: HistoryOf, 
   }
   for (const row of added) add({ id: `added-${row.id}`, group: "other", on: isoDateInTimeZone(row.createdAt), sort: row.createdAt.getTime(), by: null, asset: about(row), href: link(row), title: "Added to the register", detail: null });
 
-  const more = [assignments, changes, sightings, counts, repairs, visits, damage, movements, ...(range ? [added, disposals] : [])].some((rows) => rows.length === TAKE);
+  const more = [assignments, changes, sightings, counts, repairs, visits, readings, damage, movements, ...(range ? [added, disposals] : [])].some((rows) => rows.length === TAKE);
   return { events: newestFirst(range ? events.filter((event) => event.on >= range.from && event.on <= range.to) : events), more };
 }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { MapPin, PackageCheck, UserPlus, Wrench, type LucideIcon } from "lucide-react";
+import { Gauge, MapPin, PackageCheck, Settings2, UserPlus, Wrench, type LucideIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -9,11 +9,12 @@ import { formatDisplayDate } from "@/src/lib/format";
 import { moveAssetTo } from "@/src/modules/assets/actions/move-asset";
 import { AssetAssignForm, AssetReturnForm } from "@/src/modules/assets/components/asset-assign-return-forms";
 import { AssetRepair, AssetWindowForm } from "@/src/modules/assets/components/asset-repair";
+import { VehicleWindows } from "@/src/modules/assets/components/vehicle-windows";
 import type { AssetActionsData } from "@/src/modules/assets/data/get-asset-actions";
 import { assetActions, type AssetActionKey } from "@/src/modules/assets/lib/asset-actions";
 import { awayText, repairDue } from "@/src/modules/assets/lib/repairs";
 
-export const ASSET_ACTION_ICONS: Record<AssetActionKey, LucideIcon> = { give: UserPlus, back: PackageCheck, move: MapPin, "repair-send": Wrench, "repair-back": Wrench };
+export const ASSET_ACTION_ICONS: Record<AssetActionKey, LucideIcon> = { give: UserPlus, back: PackageCheck, move: MapPin, "repair-send": Wrench, "repair-back": Wrench, service: Settings2, odometer: Gauge };
 export type AssetWindow = AssetActionKey | "repair-change" | null;
 
 /** Which window is open. It closes by itself once the asset has changed. */
@@ -63,6 +64,7 @@ export function AssetActionWindows({ data, window, onWindow, returnTo = null, re
           </DialogContent>
         ) : null}
       </Dialog>
+      <VehicleWindows data={data} window={window === "service" || window === "odometer" ? window : null} onClose={close} />
       <AssetRepair
         assetId={data.assetId}
         assetNumber={data.assetNumber}

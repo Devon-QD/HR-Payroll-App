@@ -854,6 +854,12 @@ export type AssetRepair = Prisma.AssetRepairModel
  */
 export type AssetMaintenanceSchedule = Prisma.AssetMaintenanceScheduleModel
 /**
+ * Model AssetOdometerReading
+ * What a vehicle's odometer read (v0.311.0). The latest is where it stands now;
+ * one taken at a service belongs to that service.
+ */
+export type AssetOdometerReading = Prisma.AssetOdometerReadingModel
+/**
  * Model AssetHandout
  * One ticket at the counter: the equipment and supplies given out together, so one Undo reverses both.
  */

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarClock, Plus, Wrench } from "lucide-react";
+import { CalendarClock, Gauge, Plus, Wrench } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -14,6 +14,7 @@ import { CalmCard } from "@/src/components/record/detail";
 import { formatDisplayDate } from "@/src/lib/format";
 import {
   addMaintenanceSchedule,
+  correctOdometer,
   deleteMaintenance,
   deleteMaintenanceSchedule,
   recordMaintenance,
@@ -22,6 +23,7 @@ import {
   type MaintenanceFormState,
 } from "@/src/modules/assets/actions/manage-maintenance";
 import type { MaintenanceView } from "@/src/modules/assets/data/get-maintenance";
+import { kmText, scheduleText } from "@/src/modules/assets/lib/odometer";
 import { everyLabel, MAINTENANCE_KIND_LABELS, MAINTENANCE_KINDS } from "@/src/modules/assets/lib/maintenance";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
@@ -56,7 +58,7 @@ function money(n: number, currency: string) {
 type Visit = MaintenanceView["visits"][number];
 type Schedule = MaintenanceView["schedules"][number];
 
-function VisitForm({ assetId, visit, schedules, suppliers, today, showsCost, onClose }: { assetId: string; visit?: Visit; schedules: Schedule[]; suppliers: string[]; today: string; showsCost: boolean; onClose: () => void }) {
+function VisitForm({ assetId, visit, schedules, suppliers, today, showsCost, driven, onClose }: { assetId: string; driven: boolean; visit?: Visit; schedules: Schedule[]; suppliers: string[]; today: string; showsCost: boolean; onClose: () => void }) {
   const [state, formAction, pending] = useToastAction(visit ? updateMaintenance : recordMaintenance, onClose);
   const key = visit?.id ?? "new";
   return (
@@ -132,6 +134,15 @@ function VisitForm({ assetId, visit, schedules, suppliers, today, showsCost, onC
           </div>
         ) : null}
       </div>
+      {!visit && driven ? (
+        <div>
+          <label htmlFor="mt-km" className={labelClass}>
+            Odometer, in km (optional)
+          </label>
+          <Input id="mt-km" name="km" inputMode="numeric" autoComplete="off" />
+          <FieldError state={state} name="km" />
+        </div>
+      ) : null}
       <div>
         <label htmlFor={`mt-notes-${key}`} className={labelClass}>
           Notes (optional)
@@ -155,7 +166,7 @@ function VisitForm({ assetId, visit, schedules, suppliers, today, showsCost, onC
   );
 }
 
-function ScheduleForm({ assetId, schedule, today, onClose }: { assetId: string; schedule?: Schedule; today: string; onClose: () => void }) {
+function ScheduleForm({ assetId, schedule, today, driven, onClose }: { assetId: string; driven: boolean; schedule?: Schedule; today: string; onClose: () => void }) {
   const [state, formAction, pending] = useToastAction(schedule ? updateMaintenanceSchedule : addMaintenanceSchedule, onClose);
   const key = schedule?.id ?? "new";
   return (
@@ -189,6 +200,24 @@ function ScheduleForm({ assetId, schedule, today, onClose }: { assetId: string; 
           <FieldError state={state} name="nextDueOn" />
         </div>
       </div>
+      {driven || schedule?.everyKm ? (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div>
+            <label htmlFor={`ms-km-${key}`} className={labelClass}>
+              Or every, in km (optional)
+            </label>
+            <Input id={`ms-km-${key}`} name="everyKm" inputMode="numeric" autoComplete="off" defaultValue={schedule?.everyKm ?? ""} placeholder="e.g. 5,000" />
+            <FieldError state={state} name="everyKm" />
+          </div>
+          <div>
+            <label htmlFor={`ms-nextkm-${key}`} className={labelClass}>
+              Next due at, in km
+            </label>
+            <Input id={`ms-nextkm-${key}`} name="nextDueKm" inputMode="numeric" autoComplete="off" defaultValue={schedule?.nextDueKm ?? ""} />
+            <FieldError state={state} name="nextDueKm" />
+          </div>
+        </div>
+      ) : null}
       {schedule ? (
         <label className="flex items-center gap-2 text-sm">
           <input type="hidden" name="isActive" value="off" />
@@ -255,10 +284,59 @@ function RowMenu({
   );
 }
 
+/** Where the odometer stands, and the readings before it. A mistyped one is corrected here. */
+function Readings({ readings, canEdit, open, onOpen }: { readings: MaintenanceView["readings"]; canEdit: boolean; open: string | null; onOpen: (open: string | null) => void }) {
+  const [state, formAction, pending] = useToastAction(correctOdometer, () => onOpen(null));
+  return (
+    <details className="rounded-lg border border-border px-3 py-2" data-testid="odometer-readings" open={open?.startsWith("k:") || undefined}>
+      <summary className="cursor-pointer">
+        <Gauge className="mr-1.5 inline size-3.5 text-muted-foreground" aria-hidden />
+        <span className="font-medium">{kmText(readings[0]!.km)}</span>
+        <span className="text-muted-foreground"> on {formatDisplayDate(readings[0]!.on)}</span>
+      </summary>
+      <ul className="mt-2 divide-y divide-border">
+        {readings.map((r) =>
+          open === `k:${r.id}` ? (
+            <li key={r.id} className="py-2">
+              <form onSubmit={formAction} className="flex flex-wrap items-end gap-2">
+                <input type="hidden" name="id" value={r.id} />
+                <div className="min-w-32 flex-1">
+                  <label htmlFor={`km-${r.id}`} className={labelClass}>
+                    Reading on {formatDisplayDate(r.on)}, in km
+                  </label>
+                  <Input id={`km-${r.id}`} name="km" inputMode="numeric" autoComplete="off" defaultValue={r.km} required />
+                </div>
+                <Button type="submit" size="sm" disabled={pending}>
+                  {pending ? "Saving…" : "Save"}
+                </Button>
+                <Button type="button" size="sm" variant="ghost" onClick={() => onOpen(null)}>
+                  Cancel
+                </Button>
+              </form>
+              {state.status === "error" ? <p className="mt-1 text-xs text-destructive">{state.message}</p> : null}
+            </li>
+          ) : (
+            <li key={r.id} className="flex items-center justify-between gap-2 py-1.5">
+              <span>
+                {kmText(r.km)} <span className="text-xs text-muted-foreground">{formatDisplayDate(r.on)}</span>
+              </span>
+              {canEdit ? (
+                <Button type="button" size="sm" variant="ghost" aria-label={`Correct ${kmText(r.km)}`} onClick={() => onOpen(`k:${r.id}`)}>
+                  Correct
+                </Button>
+              ) : null}
+            </li>
+          ),
+        )}
+      </ul>
+    </details>
+  );
+}
+
 /** On an asset's page: its schedules, work done and what it cost. */
-export function AssetMaintenanceCard({ assetId, view, canEdit, canDelete, suppliers, today }: { assetId: string; view: MaintenanceView; canEdit: boolean; /** Removing a record needs edit access, not only repairs. */ canDelete: boolean; suppliers: string[]; today: string }) {
+export function AssetMaintenanceCard({ assetId, view, canEdit, canDelete, suppliers, today, driven }: { assetId: string; /** Kept by its odometer. */ driven: boolean; view: MaintenanceView; canEdit: boolean; /** Removing a record needs edit access, not only repairs. */ canDelete: boolean; suppliers: string[]; today: string }) {
   const [open, setOpen] = useState<string | null>(null);
-  if (!canEdit && view.schedules.length === 0 && view.visits.length === 0) return null;
+  if (!canEdit && view.schedules.length === 0 && view.visits.length === 0 && view.readings.length === 0) return null;
   const close = () => setOpen(null);
   const showsCost = view.total !== null;
 
@@ -270,7 +348,7 @@ export function AssetMaintenanceCard({ assetId, view, canEdit, canDelete, suppli
             {view.schedules.map((s) =>
               open === `s:${s.id}` ? (
                 <li key={s.id}>
-                  <ScheduleForm assetId={assetId} schedule={s} today={today} onClose={close} />
+                  <ScheduleForm driven={driven} assetId={assetId} schedule={s} today={today} onClose={close} />
                 </li>
               ) : (
                 <li key={s.id} className="flex items-start justify-between gap-2" data-testid="maintenance-schedule">
@@ -280,7 +358,7 @@ export function AssetMaintenanceCard({ assetId, view, canEdit, canDelete, suppli
                       {s.title}
                     </span>
                     <span className="block text-xs text-muted-foreground">
-                      {everyLabel(s.everyMonths)} · next {formatDisplayDate(s.nextDueOn)}
+                      {scheduleText(s.everyMonths, s.everyKm)} · next {s.nextDueKm !== null ? `at ${kmText(s.nextDueKm)} or ` : ""}{formatDisplayDate(s.nextDueOn)}
                     </span>
                   </span>
                   <span className="flex shrink-0 items-center gap-1">
@@ -295,11 +373,13 @@ export function AssetMaintenanceCard({ assetId, view, canEdit, canDelete, suppli
           </ul>
         ) : null}
 
+        {view.readings.length > 0 ? <Readings readings={view.readings} canEdit={canEdit} open={open} onOpen={setOpen} /> : null}
+
         {canEdit ? (
           open === "record" ? (
-            <VisitForm showsCost={showsCost} assetId={assetId} schedules={view.schedules} suppliers={suppliers} today={today} onClose={close} />
+            <VisitForm driven={driven} showsCost={showsCost} assetId={assetId} schedules={view.schedules} suppliers={suppliers} today={today} onClose={close} />
           ) : open === "schedule" ? (
-            <ScheduleForm assetId={assetId} today={today} onClose={close} />
+            <ScheduleForm driven={driven} assetId={assetId} today={today} onClose={close} />
           ) : (
             <div className="flex flex-wrap gap-2">
               <Button type="button" size="sm" variant="outline" onClick={() => setOpen("record")}>
@@ -320,14 +400,14 @@ export function AssetMaintenanceCard({ assetId, view, canEdit, canDelete, suppli
               {view.visits.slice(0, 8).map((v) =>
                 open === `v:${v.id}` ? (
                   <li key={v.id} className="py-2">
-                    <VisitForm showsCost={showsCost} assetId={assetId} visit={v} schedules={view.schedules} suppliers={suppliers} today={today} onClose={close} />
+                    <VisitForm driven={driven} showsCost={showsCost} assetId={assetId} visit={v} schedules={view.schedules} suppliers={suppliers} today={today} onClose={close} />
                   </li>
                 ) : (
                   <li key={v.id} className="flex items-start justify-between gap-2 py-2" data-testid="maintenance-visit">
                     <span className="min-w-0">
                       <span className="block font-medium">{v.title}</span>
                       <span className="block text-xs text-muted-foreground">
-                        {[MAINTENANCE_KIND_LABELS[v.kind], formatDisplayDate(v.performedOn), v.supplierName, v.reference, v.scheduleTitle ? `for ${v.scheduleTitle}` : null, v.recordedBy ? `recorded by ${v.recordedBy}` : null]
+                        {[MAINTENANCE_KIND_LABELS[v.kind], formatDisplayDate(v.performedOn), v.km !== null ? kmText(v.km) : null, v.supplierName, v.reference, v.scheduleTitle ? `for ${v.scheduleTitle}` : null, v.recordedBy ? `recorded by ${v.recordedBy}` : null]
                           .filter(Boolean)
                           .join(" · ")}
                       </span>

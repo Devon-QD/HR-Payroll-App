@@ -1,7 +1,8 @@
 import { NotificationSeverity } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { todayIsoDate } from "@/src/lib/today";
-import { dueState } from "@/src/modules/assets/lib/maintenance";
+import { loadOdometers } from "@/src/modules/assets/services/odometers";
+import { DUE_SOON_KM, serviceDue } from "@/src/modules/assets/lib/odometer";
 import { assetAlertRecipients, assetScopeSelect } from "@/src/modules/assets/services/asset-alert-recipients";
 import { createSystemNotification } from "@/src/modules/notifications/services/create-system-notification";
 
@@ -12,16 +13,21 @@ export type MaintenanceReminderResult = { considered: number; notified: number; 
 
 /**
  * Bell and email to the assets team and whoever manages the register when a maintenance schedule is due within
- * a week, and again once it is overdue. Once per schedule and stage until the
+ * a week or 500 km, and again once it is overdue. Once per schedule and stage until the
  * schedule changes (a visit recorded against it, or an edit, moves it on).
  */
 export async function notifyMaintenanceDue(today = todayIsoDate()): Promise<MaintenanceReminderResult> {
   const until = new Date(`${today}T00:00:00.000Z`);
   until.setUTCDate(until.getUTCDate() + MAINTENANCE_REMINDER_DAYS);
-  const schedules = await prisma.assetMaintenanceSchedule.findMany({
-    where: { isActive: true, nextDueOn: { lte: until }, asset: { archivedAt: null, status: { notIn: ["RETIRED", "LOST", "STOLEN"] } } },
-    select: { id: true, organizationId: true, title: true, nextDueOn: true, updatedAt: true, asset: { select: { id: true, assetNumber: true, ...assetScopeSelect } } },
+  const found = await prisma.assetMaintenanceSchedule.findMany({
+    where: { isActive: true, OR: [{ nextDueOn: { lte: until } }, { nextDueKm: { not: null } }], asset: { archivedAt: null, status: { notIn: ["RETIRED", "LOST", "STOLEN"] } } },
+    select: { id: true, organizationId: true, title: true, nextDueOn: true, nextDueKm: true, updatedAt: true, asset: { select: { id: true, assetNumber: true, ...assetScopeSelect } } },
     take: 1000,
+  });
+  const km = await loadOdometers(found.filter((s) => s.nextDueKm !== null).map((s) => s.asset.id));
+  const schedules = found.filter((s) => {
+    const at = km.get(s.asset.id)?.km;
+    return s.nextDueOn <= until || (s.nextDueKm !== null && at !== undefined && s.nextDueKm - at <= DUE_SOON_KM);
   });
   const result: MaintenanceReminderResult = { considered: schedules.length, notified: 0, skipped: 0 };
   const recipientsFor = assetAlertRecipients(["assets.manage"]);
@@ -32,7 +38,7 @@ export async function notifyMaintenanceDue(today = todayIsoDate()): Promise<Main
       result.skipped += 1;
       continue;
     }
-    const due = dueState(s.nextDueOn.toISOString().slice(0, 10), today);
+    const due = serviceDue(s.nextDueOn.toISOString().slice(0, 10), today, s.nextDueKm, km.get(s.asset.id)?.km ?? null);
     const overdue = due.state === "overdue";
     const title = `${overdue ? "Maintenance overdue" : "Maintenance due"}: ${s.title} (${s.asset.assetNumber})`;
     const sent = await prisma.notification.findFirst({

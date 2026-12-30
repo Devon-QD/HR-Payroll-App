@@ -28,10 +28,14 @@ export type AggregateAssetMaintenanceSchedule = {
 
 export type AssetMaintenanceScheduleAvgAggregateOutputType = {
   everyMonths: number | null
+  everyKm: number | null
+  nextDueKm: number | null
 }
 
 export type AssetMaintenanceScheduleSumAggregateOutputType = {
   everyMonths: number | null
+  everyKm: number | null
+  nextDueKm: number | null
 }
 
 export type AssetMaintenanceScheduleMinAggregateOutputType = {
@@ -41,6 +45,8 @@ export type AssetMaintenanceScheduleMinAggregateOutputType = {
   title: string | null
   everyMonths: number | null
   nextDueOn: Date | null
+  everyKm: number | null
+  nextDueKm: number | null
   isActive: boolean | null
   createdByUserId: string | null
   createdAt: Date | null
@@ -54,6 +60,8 @@ export type AssetMaintenanceScheduleMaxAggregateOutputType = {
   title: string | null
   everyMonths: number | null
   nextDueOn: Date | null
+  everyKm: number | null
+  nextDueKm: number | null
   isActive: boolean | null
   createdByUserId: string | null
   createdAt: Date | null
@@ -67,6 +75,8 @@ export type AssetMaintenanceScheduleCountAggregateOutputType = {
   title: number
   everyMonths: number
   nextDueOn: number
+  everyKm: number
+  nextDueKm: number
   isActive: number
   createdByUserId: number
   createdAt: number
@@ -77,10 +87,14 @@ export type AssetMaintenanceScheduleCountAggregateOutputType = {
 
 export type AssetMaintenanceScheduleAvgAggregateInputType = {
   everyMonths?: true
+  everyKm?: true
+  nextDueKm?: true
 }
 
 export type AssetMaintenanceScheduleSumAggregateInputType = {
   everyMonths?: true
+  everyKm?: true
+  nextDueKm?: true
 }
 
 export type AssetMaintenanceScheduleMinAggregateInputType = {
@@ -90,6 +104,8 @@ export type AssetMaintenanceScheduleMinAggregateInputType = {
   title?: true
   everyMonths?: true
   nextDueOn?: true
+  everyKm?: true
+  nextDueKm?: true
   isActive?: true
   createdByUserId?: true
   createdAt?: true
@@ -103,6 +119,8 @@ export type AssetMaintenanceScheduleMaxAggregateInputType = {
   title?: true
   everyMonths?: true
   nextDueOn?: true
+  everyKm?: true
+  nextDueKm?: true
   isActive?: true
   createdByUserId?: true
   createdAt?: true
@@ -116,6 +134,8 @@ export type AssetMaintenanceScheduleCountAggregateInputType = {
   title?: true
   everyMonths?: true
   nextDueOn?: true
+  everyKm?: true
+  nextDueKm?: true
   isActive?: true
   createdByUserId?: true
   createdAt?: true
@@ -216,6 +236,8 @@ export type AssetMaintenanceScheduleGroupByOutputType = {
   title: string
   everyMonths: number
   nextDueOn: Date
+  everyKm: number | null
+  nextDueKm: number | null
   isActive: boolean
   createdByUserId: string | null
   createdAt: Date
@@ -252,6 +274,8 @@ export type AssetMaintenanceScheduleWhereInput = {
   title?: Prisma.StringFilter<"AssetMaintenanceSchedule"> | string
   everyMonths?: Prisma.IntFilter<"AssetMaintenanceSchedule"> | number
   nextDueOn?: Prisma.DateTimeFilter<"AssetMaintenanceSchedule"> | Date | string
+  everyKm?: Prisma.IntNullableFilter<"AssetMaintenanceSchedule"> | number | null
+  nextDueKm?: Prisma.IntNullableFilter<"AssetMaintenanceSchedule"> | number | null
   isActive?: Prisma.BoolFilter<"AssetMaintenanceSchedule"> | boolean
   createdByUserId?: Prisma.StringNullableFilter<"AssetMaintenanceSchedule"> | string | null
   createdAt?: Prisma.DateTimeFilter<"AssetMaintenanceSchedule"> | Date | string
@@ -267,6 +291,8 @@ export type AssetMaintenanceScheduleOrderByWithRelationInput = {
   title?: Prisma.SortOrder
   everyMonths?: Prisma.SortOrder
   nextDueOn?: Prisma.SortOrder
+  everyKm?: Prisma.SortOrderInput | Prisma.SortOrder
+  nextDueKm?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -285,6 +311,8 @@ export type AssetMaintenanceScheduleWhereUniqueInput = Prisma.AtLeast<{
   title?: Prisma.StringFilter<"AssetMaintenanceSchedule"> | string
   everyMonths?: Prisma.IntFilter<"AssetMaintenanceSchedule"> | number
   nextDueOn?: Prisma.DateTimeFilter<"AssetMaintenanceSchedule"> | Date | string
+  everyKm?: Prisma.IntNullableFilter<"AssetMaintenanceSchedule"> | number | null
+  nextDueKm?: Prisma.IntNullableFilter<"AssetMaintenanceSchedule"> | number | null
   isActive?: Prisma.BoolFilter<"AssetMaintenanceSchedule"> | boolean
   createdByUserId?: Prisma.StringNullableFilter<"AssetMaintenanceSchedule"> | string | null
   createdAt?: Prisma.DateTimeFilter<"AssetMaintenanceSchedule"> | Date | string
@@ -300,6 +328,8 @@ export type AssetMaintenanceScheduleOrderByWithAggregationInput = {
   title?: Prisma.SortOrder
   everyMonths?: Prisma.SortOrder
   nextDueOn?: Prisma.SortOrder
+  everyKm?: Prisma.SortOrderInput | Prisma.SortOrder
+  nextDueKm?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -321,6 +351,8 @@ export type AssetMaintenanceScheduleScalarWhereWithAggregatesInput = {
   title?: Prisma.StringWithAggregatesFilter<"AssetMaintenanceSchedule"> | string
   everyMonths?: Prisma.IntWithAggregatesFilter<"AssetMaintenanceSchedule"> | number
   nextDueOn?: Prisma.DateTimeWithAggregatesFilter<"AssetMaintenanceSchedule"> | Date | string
+  everyKm?: Prisma.IntNullableWithAggregatesFilter<"AssetMaintenanceSchedule"> | number | null
+  nextDueKm?: Prisma.IntNullableWithAggregatesFilter<"AssetMaintenanceSchedule"> | number | null
   isActive?: Prisma.BoolWithAggregatesFilter<"AssetMaintenanceSchedule"> | boolean
   createdByUserId?: Prisma.StringNullableWithAggregatesFilter<"AssetMaintenanceSchedule"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AssetMaintenanceSchedule"> | Date | string
@@ -333,6 +365,8 @@ export type AssetMaintenanceScheduleCreateInput = {
   title: string
   everyMonths: number
   nextDueOn: Date | string
+  everyKm?: number | null
+  nextDueKm?: number | null
   isActive?: boolean
   createdByUserId?: string | null
   createdAt?: Date | string
@@ -348,6 +382,8 @@ export type AssetMaintenanceScheduleUncheckedCreateInput = {
   title: string
   everyMonths: number
   nextDueOn: Date | string
+  everyKm?: number | null
+  nextDueKm?: number | null
   isActive?: boolean
   createdByUserId?: string | null
   createdAt?: Date | string
@@ -361,6 +397,8 @@ export type AssetMaintenanceScheduleUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   everyMonths?: Prisma.IntFieldUpdateOperationsInput | number
   nextDueOn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  everyKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextDueKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -376,6 +414,8 @@ export type AssetMaintenanceScheduleUncheckedUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   everyMonths?: Prisma.IntFieldUpdateOperationsInput | number
   nextDueOn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  everyKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextDueKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -390,6 +430,8 @@ export type AssetMaintenanceScheduleCreateManyInput = {
   title: string
   everyMonths: number
   nextDueOn: Date | string
+  everyKm?: number | null
+  nextDueKm?: number | null
   isActive?: boolean
   createdByUserId?: string | null
   createdAt?: Date | string
@@ -402,6 +444,8 @@ export type AssetMaintenanceScheduleUpdateManyMutationInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   everyMonths?: Prisma.IntFieldUpdateOperationsInput | number
   nextDueOn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  everyKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextDueKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -415,6 +459,8 @@ export type AssetMaintenanceScheduleUncheckedUpdateManyInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   everyMonths?: Prisma.IntFieldUpdateOperationsInput | number
   nextDueOn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  everyKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextDueKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -443,6 +489,8 @@ export type AssetMaintenanceScheduleCountOrderByAggregateInput = {
   title?: Prisma.SortOrder
   everyMonths?: Prisma.SortOrder
   nextDueOn?: Prisma.SortOrder
+  everyKm?: Prisma.SortOrder
+  nextDueKm?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -451,6 +499,8 @@ export type AssetMaintenanceScheduleCountOrderByAggregateInput = {
 
 export type AssetMaintenanceScheduleAvgOrderByAggregateInput = {
   everyMonths?: Prisma.SortOrder
+  everyKm?: Prisma.SortOrder
+  nextDueKm?: Prisma.SortOrder
 }
 
 export type AssetMaintenanceScheduleMaxOrderByAggregateInput = {
@@ -460,6 +510,8 @@ export type AssetMaintenanceScheduleMaxOrderByAggregateInput = {
   title?: Prisma.SortOrder
   everyMonths?: Prisma.SortOrder
   nextDueOn?: Prisma.SortOrder
+  everyKm?: Prisma.SortOrder
+  nextDueKm?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -473,6 +525,8 @@ export type AssetMaintenanceScheduleMinOrderByAggregateInput = {
   title?: Prisma.SortOrder
   everyMonths?: Prisma.SortOrder
   nextDueOn?: Prisma.SortOrder
+  everyKm?: Prisma.SortOrder
+  nextDueKm?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -481,6 +535,8 @@ export type AssetMaintenanceScheduleMinOrderByAggregateInput = {
 
 export type AssetMaintenanceScheduleSumOrderByAggregateInput = {
   everyMonths?: Prisma.SortOrder
+  everyKm?: Prisma.SortOrder
+  nextDueKm?: Prisma.SortOrder
 }
 
 export type AssetMaintenanceScheduleCreateNestedManyWithoutAssetInput = {
@@ -547,6 +603,8 @@ export type AssetMaintenanceScheduleCreateWithoutAssetInput = {
   title: string
   everyMonths: number
   nextDueOn: Date | string
+  everyKm?: number | null
+  nextDueKm?: number | null
   isActive?: boolean
   createdByUserId?: string | null
   createdAt?: Date | string
@@ -560,6 +618,8 @@ export type AssetMaintenanceScheduleUncheckedCreateWithoutAssetInput = {
   title: string
   everyMonths: number
   nextDueOn: Date | string
+  everyKm?: number | null
+  nextDueKm?: number | null
   isActive?: boolean
   createdByUserId?: string | null
   createdAt?: Date | string
@@ -603,6 +663,8 @@ export type AssetMaintenanceScheduleScalarWhereInput = {
   title?: Prisma.StringFilter<"AssetMaintenanceSchedule"> | string
   everyMonths?: Prisma.IntFilter<"AssetMaintenanceSchedule"> | number
   nextDueOn?: Prisma.DateTimeFilter<"AssetMaintenanceSchedule"> | Date | string
+  everyKm?: Prisma.IntNullableFilter<"AssetMaintenanceSchedule"> | number | null
+  nextDueKm?: Prisma.IntNullableFilter<"AssetMaintenanceSchedule"> | number | null
   isActive?: Prisma.BoolFilter<"AssetMaintenanceSchedule"> | boolean
   createdByUserId?: Prisma.StringNullableFilter<"AssetMaintenanceSchedule"> | string | null
   createdAt?: Prisma.DateTimeFilter<"AssetMaintenanceSchedule"> | Date | string
@@ -615,6 +677,8 @@ export type AssetMaintenanceScheduleCreateWithoutVisitsInput = {
   title: string
   everyMonths: number
   nextDueOn: Date | string
+  everyKm?: number | null
+  nextDueKm?: number | null
   isActive?: boolean
   createdByUserId?: string | null
   createdAt?: Date | string
@@ -629,6 +693,8 @@ export type AssetMaintenanceScheduleUncheckedCreateWithoutVisitsInput = {
   title: string
   everyMonths: number
   nextDueOn: Date | string
+  everyKm?: number | null
+  nextDueKm?: number | null
   isActive?: boolean
   createdByUserId?: string | null
   createdAt?: Date | string
@@ -657,6 +723,8 @@ export type AssetMaintenanceScheduleUpdateWithoutVisitsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   everyMonths?: Prisma.IntFieldUpdateOperationsInput | number
   nextDueOn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  everyKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextDueKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -671,6 +739,8 @@ export type AssetMaintenanceScheduleUncheckedUpdateWithoutVisitsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   everyMonths?: Prisma.IntFieldUpdateOperationsInput | number
   nextDueOn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  everyKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextDueKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -683,6 +753,8 @@ export type AssetMaintenanceScheduleCreateManyAssetInput = {
   title: string
   everyMonths: number
   nextDueOn: Date | string
+  everyKm?: number | null
+  nextDueKm?: number | null
   isActive?: boolean
   createdByUserId?: string | null
   createdAt?: Date | string
@@ -695,6 +767,8 @@ export type AssetMaintenanceScheduleUpdateWithoutAssetInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   everyMonths?: Prisma.IntFieldUpdateOperationsInput | number
   nextDueOn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  everyKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextDueKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -708,6 +782,8 @@ export type AssetMaintenanceScheduleUncheckedUpdateWithoutAssetInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   everyMonths?: Prisma.IntFieldUpdateOperationsInput | number
   nextDueOn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  everyKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextDueKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -721,6 +797,8 @@ export type AssetMaintenanceScheduleUncheckedUpdateManyWithoutAssetInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   everyMonths?: Prisma.IntFieldUpdateOperationsInput | number
   nextDueOn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  everyKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextDueKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -765,6 +843,8 @@ export type AssetMaintenanceScheduleSelect<ExtArgs extends runtime.Types.Extensi
   title?: boolean
   everyMonths?: boolean
   nextDueOn?: boolean
+  everyKm?: boolean
+  nextDueKm?: boolean
   isActive?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
@@ -781,6 +861,8 @@ export type AssetMaintenanceScheduleSelectCreateManyAndReturn<ExtArgs extends ru
   title?: boolean
   everyMonths?: boolean
   nextDueOn?: boolean
+  everyKm?: boolean
+  nextDueKm?: boolean
   isActive?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
@@ -795,6 +877,8 @@ export type AssetMaintenanceScheduleSelectUpdateManyAndReturn<ExtArgs extends ru
   title?: boolean
   everyMonths?: boolean
   nextDueOn?: boolean
+  everyKm?: boolean
+  nextDueKm?: boolean
   isActive?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
@@ -809,13 +893,15 @@ export type AssetMaintenanceScheduleSelectScalar = {
   title?: boolean
   everyMonths?: boolean
   nextDueOn?: boolean
+  everyKm?: boolean
+  nextDueKm?: boolean
   isActive?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type AssetMaintenanceScheduleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "assetId" | "title" | "everyMonths" | "nextDueOn" | "isActive" | "createdByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["assetMaintenanceSchedule"]>
+export type AssetMaintenanceScheduleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "assetId" | "title" | "everyMonths" | "nextDueOn" | "everyKm" | "nextDueKm" | "isActive" | "createdByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["assetMaintenanceSchedule"]>
 export type AssetMaintenanceScheduleInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   asset?: boolean | Prisma.AssetDefaultArgs<ExtArgs>
   visits?: boolean | Prisma.AssetMaintenanceSchedule$visitsArgs<ExtArgs>
@@ -841,6 +927,11 @@ export type $AssetMaintenanceSchedulePayload<ExtArgs extends runtime.Types.Exten
     title: string
     everyMonths: number
     nextDueOn: Date
+    /**
+     * Vehicles: also due by distance, whichever comes first (v0.311.0). Both or neither.
+     */
+    everyKm: number | null
+    nextDueKm: number | null
     isActive: boolean
     createdByUserId: string | null
     createdAt: Date
@@ -1276,6 +1367,8 @@ export interface AssetMaintenanceScheduleFieldRefs {
   readonly title: Prisma.FieldRef<"AssetMaintenanceSchedule", 'String'>
   readonly everyMonths: Prisma.FieldRef<"AssetMaintenanceSchedule", 'Int'>
   readonly nextDueOn: Prisma.FieldRef<"AssetMaintenanceSchedule", 'DateTime'>
+  readonly everyKm: Prisma.FieldRef<"AssetMaintenanceSchedule", 'Int'>
+  readonly nextDueKm: Prisma.FieldRef<"AssetMaintenanceSchedule", 'Int'>
   readonly isActive: Prisma.FieldRef<"AssetMaintenanceSchedule", 'Boolean'>
   readonly createdByUserId: Prisma.FieldRef<"AssetMaintenanceSchedule", 'String'>
   readonly createdAt: Prisma.FieldRef<"AssetMaintenanceSchedule", 'DateTime'>
