@@ -256,7 +256,7 @@ test.describe("as HR / administrator", () => {
     await approver.goto("/assets/attention?view=entries");
     const draft = approver.getByTestId("draft-row").filter({ hasText: model, visible: true }).first();
     await draft.getByRole("button", { name: "Approve and create" }).click();
-    await approver.waitForURL((url) => /^\/assets\/[^/]+$/.test(url.pathname) && !/\/(new|drafts)$/.test(url.pathname), {
+    await approver.waitForURL((url) => /^\/assets\/[^/]+$/.test(url.pathname) && !/\/(new|drafts|attention)$/.test(url.pathname), {
       timeout: SETTLE_MS,
     });
     const assetPath = new URL(approver.url()).pathname;

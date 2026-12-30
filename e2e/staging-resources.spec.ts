@@ -52,7 +52,7 @@ test("Resources groups assets and stock in one menu, and its Overview opens the 
   await expect(page.getByTestId("overview-attention")).toBeVisible();
   await page.goto("/assets/attention");
   await expect(page.getByRole("heading", { level: 1, name: "Needs attention" })).toBeVisible({ timeout: 30_000 });
-  const tones = await page.getByTestId("attention-list").locator("li").evaluateAll((rows) => rows.map((row) => ["now", "soon", "later"].indexOf(row.getAttribute("data-tone") ?? "")));
+  const tones = await page.getByTestId("attention-list").locator("li[data-tone]").evaluateAll((rows) => rows.map((row) => ["now", "soon", "later"].indexOf(row.getAttribute("data-tone") ?? "")));
   expect(tones).toEqual([...tones].sort((a, b) => a - b));
   // The menu's count is the same list, without what can wait.
   const waiting = tones.filter((tone) => tone < 2).length;
