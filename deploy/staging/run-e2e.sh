@@ -355,7 +355,7 @@ esac
 # Home's decisions one after another: one stock request to decide, asked for by
 # the test employee (fixed id, ours only, made again each run). The spec
 # declines it, so no stock moves.
-case "${E2E_SPECS:-staging-home-clear-day}" in *staging-home-clear-day*)
+case "${E2E_SPECS:-staging-home-clear-day}" in *staging-home-clear-day*|*staging-approval-lists*)
   staging_sql "
     delete from inventory.requests where id = 'e2e-home-stock';
     with item as (
