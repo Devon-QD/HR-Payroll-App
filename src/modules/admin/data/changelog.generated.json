@@ -1,5 +1,40 @@
 [
   {
+    "version": "v0.308.0",
+    "title": "One side panel",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Equipment and supplies open the same panel.** It says who has it or how much is left, where it is, what can be done, and what happened to it. Everything else is under More details.",
+                "children": []
+              },
+              {
+                "text": "**Give out, add, count and move a supply from the panel.** Each opens a small window and leaves you on the list. The supply's own page has the same buttons.",
+                "children": []
+              },
+              {
+                "text": "**Count one item.** Type how many are there. If it differs, say why; for things staff just take, fewer is recorded as used.",
+                "children": []
+              },
+              {
+                "text": "**Equipment history in the panel is the full history**: repairs and moves show as well as who had it.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-30",
+    "live": false
+  },
+  {
     "version": "v0.307.0",
     "title": "Needs attention",
     "sections": [
