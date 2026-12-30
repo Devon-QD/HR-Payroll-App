@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 import { pageTransitionKey } from "@/src/components/layout/page-transition-key";
+import { useAppIsOpen } from "@/src/components/layout/quick-page-loading";
 
 /** True once the key has changed: a full page load does not fade, a page change does. */
 function useMoved(key: string): boolean {
@@ -30,6 +31,7 @@ function useMoved(key: string): boolean {
 export function PageTransition({ children }: { children: ReactNode }) {
   const key = pageTransitionKey(usePathname() ?? "/");
   const moved = useMoved(key);
+  useAppIsOpen();
 
   return (
     <div key={key} data-slot="page-transition" className={cn("flex min-h-0 min-w-0 flex-1 flex-col", moved && "nx-page-enter")}>
