@@ -9,17 +9,23 @@ import Link from "@/src/components/app/link";
 import { EmptyState } from "@/src/components/app/states/states";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
+import { PhonePageMenu } from "@/src/components/layout/phone-page-menu";
+import { WorkspaceEntityTabs } from "@/src/components/layout/workspace-entity-tabs";
 import { formatDisplayDate } from "@/src/lib/format";
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
+import type { AssetAccess } from "@/src/modules/assets/authz/asset-access";
 import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
+import { EquipmentChecksView } from "@/src/modules/assets/components/equipment-checks-view";
+import { StockCountsView } from "@/src/modules/inventory/components/stock-counts-view";
 import { countHref, getCountList, type CountListRow } from "@/src/modules/assets/data/get-count-list";
 import { NO_REGISTER } from "@/src/modules/assets/data/get-asset-registers";
+import { ASSETS_SHELL_SIZE } from "@/src/modules/assets/lib/assets-shell";
 import { everyText } from "@/src/modules/assets/lib/count-due";
 import { RegisterIcon } from "@/src/modules/assets/lib/register-icon";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
-import { getStockAccess } from "@/src/modules/inventory/data/inventory-access";
+import { getStockAccess, type InventoryAccess } from "@/src/modules/inventory/data/inventory-access";
 
-export const metadata: Metadata = { title: "Count" };
+export const metadata: Metadata = { title: "Counts" };
 export const dynamic = "force-dynamic";
 
 const things = (count: number) => `${count} ${count === 1 ? "thing" : "things"}`;
@@ -89,65 +95,100 @@ function Card({ title, testId, children }: { title: string; testId: string; chil
   );
 }
 
-/** One list of what to count. Each line opens the count that fits it: quick, full, or room by room. */
-export default async function CountPage() {
+const DESCRIPTION = {
+  due: "What is due, in one list. Each line opens the right kind of count.",
+  supplies: "Count what is on the shelves. Differences are explained and approved, then the stock is set to the count.",
+  equipment: "Formal checks of the equipment. The register changes only when a check is settled.",
+} as const;
+type View = keyof typeof DESCRIPTION;
+const TAB: Record<View, string> = { due: "What is due", supplies: "Stock counts", equipment: "Equipment checks" };
+
+/** What is due to be counted, and every stock count and equipment check so far. */
+export default async function CountsPage({ searchParams }: { searchParams: Promise<{ view?: string; register?: string; sort?: string; order?: string }> }) {
   const capabilities = await getUserCapabilities();
   if (!capabilities) redirect("/login");
-  const [enabled, assets, stock] = await Promise.all([isFeatureEnabled("assets"), getAssetAccess(), getStockAccess()]);
+  const [enabled, assets, stock, params] = await Promise.all([isFeatureEnabled("assets"), getAssetAccess(), getStockAccess(), searchParams]);
   const organizationId = stock?.organizationId ?? assets?.organizationId;
   if (!enabled || !organizationId) notFound();
-  if (!stock?.can("inventory.stocktake") && !stock?.can("inventory.stocktake.approve") && !assets?.can("edit") && !assets?.can("verify")) notFound();
-  const list = await getCountList(organizationId, stock, assets);
+  const counts = stock?.can("inventory.stocktake") ?? false;
+  const shelves = counts || (stock?.can("inventory.stocktake.approve") ?? false);
+  const checks = Boolean(assets?.can("edit") || assets?.can("verify"));
+  // Same rule as before: counters, or anyone who sees the whole register.
+  const campaigns = Boolean(assets?.canEverywhere("verify") || assets?.canEverywhere("view"));
+  const views: View[] = [...(shelves || checks ? (["due"] as const) : []), ...(shelves ? (["supplies"] as const) : []), ...(campaigns ? (["equipment"] as const) : [])];
+  const view = views.find((key) => key === params.view) ?? views[0];
+  if (!view) notFound();
+  const mayCheck = Boolean(assets?.canEverywhere("verify"));
+
   return (
-    <PageShell size="lg">
+    <PageShell size={ASSETS_SHELL_SIZE}>
+      <PhonePageMenu />
       <PageHeader
-        title="Count"
-        description="What is due, in one list. Each line opens the right kind of count."
+        title="Counts"
+        description={DESCRIPTION[view]}
         icon={ClipboardCheck}
         actions={
-          assets?.canEverywhere("manage_permissions") ? (
+          view === "due" && assets?.canEverywhere("manage_permissions") ? (
             <Button variant="outline" nativeButton={false} render={<Link href="/assets/access" />}>
               How often
+            </Button>
+          ) : view === "supplies" && counts ? (
+            <Button nativeButton={false} render={<Link href="/assets/inventory/stocktakes/quick" />}>
+              Quick count
+            </Button>
+          ) : view === "equipment" && mayCheck ? (
+            <Button nativeButton={false} render={<Link href="/assets/verifications/new" />}>
+              New check
             </Button>
           ) : undefined
         }
       />
-      <div className="mt-2 grid gap-4" data-testid="count-list">
-        {list.started.length > 0 ? (
-          <Card title="Started" testId="count-started">
-            {list.started.map((one) => (
-              <li key={one.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
-                <span className="min-w-0 flex-1 basis-44">
-                  <span className="block font-medium break-words text-heading">{one.title}</span>
-                  <span className="block text-sm text-muted-foreground">
-                    {one.done} of {one.total} done
-                  </span>
-                </span>
-                {one.waiting ? <Badge variant="info">Waiting for approval</Badge> : null}
-                <Button size="sm" variant="outline" className="max-md:h-10" nativeButton={false} aria-label={`${one.waiting ? "Open" : "Continue"} ${one.title}`} render={<Link href={one.href} />}>
-                  {one.waiting ? "Open" : "Continue"}
-                </Button>
-              </li>
-            ))}
-          </Card>
-        ) : null}
-        {list.due.length > 0 ? (
-          <Card title="Due now" testId="count-due">
-            {list.due.map((row, index) => (
-              <Row key={`${row.registerId}:${row.kind}`} row={row} primary={index === 0} />
-            ))}
-          </Card>
-        ) : (
-          <EmptyState variant="dashed" description="Nothing is due to be counted." />
-        )}
-        {list.later.length > 0 ? (
-          <Card title="Coming up" testId="count-later">
-            {list.later.map((row) => (
-              <Row key={`${row.registerId}:${row.kind}`} row={row} primary={false} />
-            ))}
-          </Card>
-        ) : null}
-      </div>
+      {views.length > 1 ? <WorkspaceEntityTabs ariaLabel="Counts" tabs={views.map((key) => ({ id: key, label: TAB[key], href: key === views[0] ? "/assets/count" : `/assets/count?view=${key}`, current: key === view }))} /> : null}
+      {view === "due" ? <DueView organizationId={organizationId} stock={stock} assets={assets} /> : null}
+      {view === "supplies" && stock ? <StockCountsView access={stock} register={params.register} /> : null}
+      {view === "equipment" ? <EquipmentChecksView canManage={mayCheck} params={params} /> : null}
     </PageShell>
+  );
+}
+
+async function DueView({ organizationId, stock, assets }: { organizationId: string; stock: InventoryAccess | null; assets: AssetAccess | null }) {
+  const list = await getCountList(organizationId, stock, assets);
+  return (
+    <div className="grid gap-4" data-testid="count-list">
+      {list.started.length > 0 ? (
+        <Card title="Started" testId="count-started">
+          {list.started.map((one) => (
+            <li key={one.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
+              <span className="min-w-0 flex-1 basis-44">
+                <span className="block font-medium break-words text-heading">{one.title}</span>
+                <span className="block text-sm text-muted-foreground">
+                  {one.done} of {one.total} done
+                </span>
+              </span>
+              {one.waiting ? <Badge variant="info">Waiting for approval</Badge> : null}
+              <Button size="sm" variant="outline" className="max-md:h-10" nativeButton={false} aria-label={`${one.waiting ? "Open" : "Continue"} ${one.title}`} render={<Link href={one.href} />}>
+                {one.waiting ? "Open" : "Continue"}
+              </Button>
+            </li>
+          ))}
+        </Card>
+      ) : null}
+      {list.due.length > 0 ? (
+        <Card title="Due now" testId="count-due">
+          {list.due.map((row, index) => (
+            <Row key={`${row.registerId}:${row.kind}`} row={row} primary={index === 0} />
+          ))}
+        </Card>
+      ) : (
+        <EmptyState variant="dashed" description="Nothing is due to be counted." />
+      )}
+      {list.later.length > 0 ? (
+        <Card title="Coming up" testId="count-later">
+          {list.later.map((row) => (
+            <Row key={`${row.registerId}:${row.kind}`} row={row} primary={false} />
+          ))}
+        </Card>
+      ) : null}
+    </div>
   );
 }

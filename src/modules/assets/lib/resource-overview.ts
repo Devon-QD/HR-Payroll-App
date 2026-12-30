@@ -46,7 +46,7 @@ export function assetsToLookAt(f: AssetFigures, today: string): { rows: LookRow[
   if (!f.warrantyEnded && !f.warrantyEnding) clear.push({ id: "warranty", label: "Warranties are current", href: "/assets" });
   if (f.missingDetails) rows.push({ id: "details", count: f.missingDetails, tone: "note", title: "Details are missing", detail: "Such as supplier, cost or serial number", action: "Fill in", href: "/assets/setup/missing" });
   else if (f.missingDetails === 0) clear.push({ id: "details", label: "No details missing", href: "/assets/setup/missing" });
-  if (f.neverCounted) rows.push({ id: "counted", count: f.neverCounted, tone: "note", title: "Never counted", detail: f.neverCounted === f.total ? "No verification has been done yet" : "Not seen in any verification", action: "Start one", href: "/assets/verifications" });
+  if (f.neverCounted) rows.push({ id: "counted", count: f.neverCounted, tone: "note", title: "Never counted", detail: f.neverCounted === f.total ? "No check has been done yet" : "Not seen in any check", action: "Start one", href: "/assets/count?view=equipment" });
   if (!f.inRepair) clear.push({ id: "repair", label: "Nothing in repair", href: "/assets" });
   if (f.available) clear.push({ id: "available", label: `${f.available} available to give out`, href: "/assets?status=AVAILABLE" });
   else if (f.total) clear.push({ id: "available", label: "Every asset has a holder", href: "/assets" });

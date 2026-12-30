@@ -63,7 +63,7 @@ function nullableText(formData: FormData, key: string): string | null {
 
 function revalidateVerificationPaths(campaignId?: string) {
   revalidatePath("/assets");
-  revalidatePath("/assets/verifications");
+  revalidatePath("/assets/count");
   revalidatePath("/assets/by-tag");
   if (campaignId) {
     revalidatePath(`/assets/verifications/${campaignId}`);

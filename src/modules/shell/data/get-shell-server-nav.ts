@@ -4,9 +4,10 @@ import { prisma } from "@/lib/prisma";
 import type { ShellServerNav } from "@/src/config/app-modules";
 import { canSubmitAssetDrafts } from "@/src/modules/assets/authz/asset-draft-access";
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
+import { resourceSetup } from "@/src/modules/assets/lib/setup-links";
 import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import { getStockAccess } from "@/src/modules/inventory/data/inventory-access";
-import { assetSections, assetSetupLinks } from "@/src/modules/assets/lib/asset-sections";
+import { assetSections } from "@/src/modules/assets/lib/asset-sections";
 import type { InventoryPermission } from "@/src/modules/inventory/lib/permissions";
 import type { AssetAccess } from "@/src/modules/assets/authz/asset-access";
 import { getAssetRegisters } from "@/src/modules/assets/data/get-asset-registers";
@@ -82,7 +83,9 @@ export const getShellServerNav = cache(
           hasAssets && access ? access : { can: () => false, canEverywhere: () => false, capabilities };
         assets = {
           sections: assetSections(navAccess),
-          setup: hasAssets && access ? assetSetupLinks(access) : [],
+          // Supplies are set up by role, never by register.
+          setup: resourceSetup(hasAssets ? access : null, (code) => capabilities.permissions.includes("inventory.view") && capabilities.permissions.includes(code)).length > 0,
+          counts: can("inventory.stocktake") || can("inventory.stocktake.approve") || Boolean(access && (access.can("edit") || access.can("verify") || access.canEverywhere("verify") || access.canEverywhere("view"))),
           canSubmitDrafts: hasAssets && access !== null && canSubmitAssetDrafts(access),
           hasAssets,
           ...(await countItems(hasAssets ? access : null, stock)),
@@ -91,8 +94,6 @@ export const getShellServerNav = cache(
                 receive: can("inventory.receive"),
                 issue: can("inventory.issue"),
                 transfer: can("inventory.transfer"),
-                stocktake: can("inventory.stocktake") || can("inventory.stocktake.approve"),
-                settings: can("inventory.settings"),
                 requests: true,
               }
             : null,

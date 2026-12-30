@@ -17,6 +17,8 @@ import { getPeopleHolding } from "@/src/modules/assets/data/get-people-holding";
 import { ASSETS_SHELL_SIZE } from "@/src/modules/assets/lib/assets-shell";
 import { assetHolderAssetsHref } from "@/src/modules/assets/lib/asset-holder";
 import { findPeople, itemsLine } from "@/src/modules/assets/lib/people-holding";
+import { REPORT_CATEGORY_PERMISSIONS } from "@/src/config/app-modules";
+import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { money } from "@/src/modules/inventory/components/inventory-ui";
 import { getInventoryAccess } from "@/src/modules/inventory/data/inventory-access";
 import { getStockConsumptionReport } from "@/src/modules/reports/data/get-stock-consumption";
@@ -36,7 +38,7 @@ type View = keyof typeof DESCRIPTION;
 
 /** Who has what, who answers for each department, and what each has used. */
 export default async function PeopleAndUsagePage({ searchParams }: { searchParams: Promise<{ view?: string; q?: string; selected?: string; period?: string }> }) {
-  const [asked, stock, params] = await Promise.all([getAssetAccess(), getInventoryAccess(), searchParams]);
+  const [asked, stock, capabilities, params] = await Promise.all([getAssetAccess(), getInventoryAccess(), getUserCapabilities(), searchParams]);
   const access = asked?.can("view") ? asked : null;
   const views: View[] = [...(access ? (["people", "departments"] as const) : []), ...(stock ? (["usage"] as const) : [])];
   const view = views.find((key) => key === params.view) ?? views[0];
@@ -46,7 +48,7 @@ export default async function PeopleAndUsagePage({ searchParams }: { searchParam
   return (
     <PageShell size={ASSETS_SHELL_SIZE}>
       <PhonePageMenu />
-      <PageHeader title="People and usage" description={DESCRIPTION[view]} icon={Users} />
+      <PageHeader title="People and usage" description={DESCRIPTION[view]} icon={Users} actions={capabilities?.canAny(...REPORT_CATEGORY_PERMISSIONS.assets) ? <Button variant="outline" nativeButton={false} render={<Link href="/reports?category=assets" />}>Reports</Button> : undefined} />
       {views.length > 1 ? <WorkspaceEntityTabs ariaLabel="People and usage" tabs={views.map((key) => ({ id: key, label: labels[key], href: key === views[0] ? "/assets/people" : `/assets/people?view=${key}`, current: key === view }))} /> : null}
       {view === "people" && access ? <PeopleView people={await getPeopleHolding(access)} query={params.q ?? ""} /> : null}
       {view === "departments" && access ? <DepartmentsView access={access} selected={params.selected} /> : null}

@@ -75,7 +75,7 @@ export default async function NewAssetPage({ searchParams }: { searchParams: Pro
     return (
       <PageShell>
         <PageHeader title="New asset" description="Add an asset to a register you manage." />
-        <HubEmptyState message="Your registers have no categories yet. Ask an administrator to add one under Asset setup, then come back." />
+        <HubEmptyState message="Your registers have no categories yet. Ask an administrator to add one under Setup, then come back." />
       </PageShell>
     );
   }

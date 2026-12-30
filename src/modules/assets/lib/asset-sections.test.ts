@@ -17,16 +17,16 @@ describe("asset sections", () => {
     expect(assetSections(access([])).map((s) => s.key)).toEqual(["overview", "register", "locations", "people", "activity"]);
   });
 
-  it("verification and setup follow organisation-wide rights", () => {
+  it("counts and setup follow what the person may do", () => {
     const keys = assetSections(access(["verify", "configure_categories"])).map((s) => s.key);
-    expect(keys).toEqual(["overview", "register", "locations", "people", "activity", "verification", "setup"]);
-    // Whole-register viewers may open the campaigns too, as the page allows.
-    expect(assetSections(access(["view"])).map((s) => s.key)).toContain("verification");
+    expect(keys).toEqual(["overview", "register", "locations", "people", "activity", "counts", "setup"]);
+    // Whoever sees the whole register may look at the checks; whoever edits some of it checks that part.
+    for (const right of ["view", "edit"]) expect(assetSections(access([right])).map((s) => s.key)).toContain("counts");
   });
 
-  it("setup opens on the first page the viewer may use", () => {
-    expect(assetSections(access(["manage_permissions"])).at(-1)).toMatchObject({ key: "setup", href: "/assets/access" });
-    expect(assetSections(access(["edit"])).at(-1)).toMatchObject({ key: "setup", href: "/assets/setup/classify" });
+  it("setup is one page, listing what the viewer may set up", () => {
+    expect(assetSections(access(["manage_permissions"])).at(-1)).toMatchObject({ key: "setup", href: "/assets/settings" });
+    expect(assetSections(access(["edit"])).at(-1)).toMatchObject({ key: "setup", href: "/assets/settings" });
     expect(assetSetupLinks(access(["configure_categories", "manage_permissions", "edit"])).map((l) => l.key)).toEqual([
       "groups",
       "lists",

@@ -661,7 +661,7 @@ export const REMOVAL_KINDS: Record<RemovableKind, RemovalKind> = {
       await tx.assetVerificationCampaign.deleteMany({ where: { id, organizationId } });
     },
     paths: ["/assets"],
-    after: "/assets/verifications",
+    after: "/assets/count?view=equipment",
   },
 
   // ---------------------------------------------------------------- employment configuration
