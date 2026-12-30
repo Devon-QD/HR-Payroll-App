@@ -1,5 +1,36 @@
 [
   {
+    "version": "v0.309.0",
+    "title": "People and usage, and Activity",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**People and usage** answers three questions on one page: who has what, who to ask about each department's equipment, and which departments, people and machines used the most supplies.",
+                "children": []
+              },
+              {
+                "text": "**Activity** lists everything that happened to equipment and supplies: given out, returned, moved, repaired, counted, received and used. Choose the days, search, or press one kind to see only that. It downloads to Excel.",
+                "children": []
+              },
+              {
+                "text": "**Stock movements** is a tab of Activity, with the same filters, notes to print and Excel as before.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-30",
+    "live": false
+  },
+  {
     "version": "v0.308.0",
     "title": "One side panel",
     "sections": [
