@@ -2402,63 +2402,19 @@ html:has([data-print-document]) [data-slot="button"].bg-card:hover {
 }
 
 /*
- * Page and tab transitions (View Transitions, set up by PageTransition and
- * RecordBodyTransition). The loading screen does not fade: that would run
- * just as the page appears, when people click. Subtle on purpose: the old view
- * fades out fast, the new one fades in and rises 10px (a tab 5px). Only
- * opacity and transform. Kept to about 0.2s: while a transition runs the
- * browser skips the animating page for clicks, so it must end quickly.
+ * Page and record tab changes (PageTransition, RecordBodyTransition): the new
+ * view fades in lightly. Opacity only, so nothing moves under the pointer and
+ * clicks work at once. It runs beside the page and never holds it back.
+ * Reduced motion switches it off (the [data-reduce-motion] rule above).
  */
-:root {
-  --motion-view-out: 110ms;
-  --motion-view-in: 220ms;
+.nx-page-enter {
+  animation: nx-page-fade-in 160ms ease-out backwards;
 }
 
-::view-transition {
-  pointer-events: none;
-}
-
-::view-transition-old(.nx-page-exit),
-::view-transition-old(.nx-tab-exit) {
-  animation: var(--motion-view-out) var(--motion-ease-exit) both nx-view-fade-out;
-}
-::view-transition-new(.nx-page-enter) {
-  animation: var(--motion-view-in) var(--motion-ease) both nx-view-rise-in;
-  --nx-view-rise: 10px;
-}
-::view-transition-new(.nx-tab-enter) {
-  animation: var(--motion-view-in) var(--motion-ease) both nx-view-rise-in;
-  --nx-view-rise: 5px;
-}
-/* Shared groups (header, sidebar) never move. */
-::view-transition-group(.nx-page-enter),
-::view-transition-group(.nx-page-exit),
-::view-transition-group(.nx-tab-enter),
-::view-transition-group(.nx-tab-exit) {
-  animation-duration: var(--motion-view-in);
-}
-
-@keyframes nx-view-fade-out {
-  to {
-    opacity: 0;
-  }
-}
-@keyframes nx-view-rise-in {
+@keyframes nx-page-fade-in {
   from {
-    opacity: 0;
-    transform: translateY(var(--nx-view-rise, 6px));
+    opacity: 0.4;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-:root[data-reduce-motion]::view-transition-old(*),
-:root[data-reduce-motion]::view-transition-new(*),
-:root[data-reduce-motion]::view-transition-group(*) {
-  animation-duration: 0s !important;
-  animation-delay: 0s !important;
 }
 
 /* Photo viewer trigger: an invisible button that fills an existing photo

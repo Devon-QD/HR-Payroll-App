@@ -1,33 +1,44 @@
 "use client";
 
-import { ViewTransition, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 import { pageTransitionKey } from "@/src/components/layout/page-transition-key";
 
+/** True once the key has changed: a full page load does not fade, a page change does. */
+function useMoved(key: string): boolean {
+  const [seen, setSeen] = useState({ key, moved: false });
+  if (seen.key === key) return seen.moved;
+  setSeen({ key, moved: true });
+  return true;
+}
+
 /**
- * Page changes cross-fade: the old page fades out quickly while the new one
- * fades in and rises a few pixels (browser View Transitions, driven by the
- * route change; see the nx-page-* rules in globals.css). The header and
+ * Page changes fade in lightly (nx-page-enter in globals.css). The header and
  * sidebar stay still. Refreshes and form results don't animate.
  *
+ * A plain CSS animation on purpose. A browser View Transition here faded the
+ * loading screen in, and React holds back the finished page until a running
+ * View Transition ends, so every page change waited about a quarter of a
+ * second after the server had answered.
+ *
  * Tabs inside one record share a key (pageTransitionKey), so the record
- * header stays put and only its body cross-fades (RecordBodyTransition).
- * Browsers without View Transitions just swap pages, as before; reduced
+ * header stays put and only its body fades (RecordBodyTransition). Reduced
  * motion turns all of it off.
  */
 export function PageTransition({ children }: { children: ReactNode }) {
-  const pathname = usePathname() ?? "/";
+  const key = pageTransitionKey(usePathname() ?? "/");
+  const moved = useMoved(key);
 
   return (
-    <ViewTransition key={pageTransitionKey(pathname)} enter="nx-page-enter" exit="nx-page-exit" update="none" default="none">
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</div>
-    </ViewTransition>
+    <div key={key} data-slot="page-transition" className={cn("flex min-h-0 min-w-0 flex-1 flex-col", moved && "nx-page-enter")}>
+      {children}
+    </div>
   );
 }
 
-/** The record body's own cross-fade: replays on every tab change. */
+/** The record body's own fade: replays on every tab change. */
 export function RecordBodyTransition({
   children,
   className,
@@ -38,12 +49,11 @@ export function RecordBodyTransition({
   slot?: string;
 }) {
   const pathname = usePathname() ?? "/";
+  const moved = useMoved(pathname);
 
   return (
-    <ViewTransition key={pathname} enter="nx-tab-enter" exit="nx-tab-exit" update="none" default="none">
-      <div data-slot={slot} className={cn(className)}>
-        {children}
-      </div>
-    </ViewTransition>
+    <div key={pathname} data-slot={slot} className={cn(className, moved && "nx-page-enter")}>
+      {children}
+    </div>
   );
 }
