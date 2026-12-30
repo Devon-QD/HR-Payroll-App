@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import { actIn, makeOrg, TODAY } from "./fixture";
-import { routeSteps } from "../services/earlier-route";
+import { routeSteps } from "./earlier-steps";
 import { supervisorOf } from "./supervisor";
 
 const boss = (o = makeOrg(), who = "ao1") => supervisorOf(o, `e-${who}`, TODAY);

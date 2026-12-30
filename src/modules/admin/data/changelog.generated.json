@@ -1,5 +1,56 @@
 [
   {
+    "version": "v0.312.0",
+    "title": "One page for approvals",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**One page for who approves what: Settings → Approvals.** Each kind of request has one policy, written as a sentence, such as \"The direct supervisor acknowledges, then the General Manager approves.\"",
+                "children": []
+              },
+              {
+                "text": "**The route follows the organisation chart.** Each person's own supervisor is found from where they stand, so two people with the same title can have different supervisors under one policy.",
+                "children": []
+              },
+              {
+                "text": "**See what it means before you save.** Every person's route is shown beside the policy, with their officers by name. A policy that would leave someone with nobody to decide is refused, and says why.",
+                "children": []
+              },
+              {
+                "text": "**Expense claims and requisitions use the same policies as leave.** Until you save a policy for them, they keep going where they go today.",
+                "children": []
+              },
+              {
+                "text": "**The right people are told automatically.** When a request is approved, the employee is told, and so are HR for leave, Payroll for claims and the Registry for requisitions.",
+                "children": []
+              },
+              {
+                "text": "**Supervisors in between can be told too.** It is a tick box on each policy.",
+                "children": []
+              },
+              {
+                "text": "**One list of exceptions.** Anyone who follows a different route is listed in one place, and can be put back on the policy there.",
+                "children": []
+              },
+              {
+                "text": "**Choose who decides for the person at the top.** It is under When someone is away.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-30",
+    "live": false
+  },
+  {
     "version": "v0.311.1",
     "title": "Faster page changes",
     "sections": [

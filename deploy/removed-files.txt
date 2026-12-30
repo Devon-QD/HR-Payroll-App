@@ -122,6 +122,9 @@ src/modules/appearance/lib/calendar-art.test.ts
 src/modules/appearance/lib/calendar-art.ts
 src/modules/appearance/lib/login-layout.test.ts
 src/modules/appearance/lib/login-layout.ts
+src/modules/approvals/components/approvals-explained.tsx
+src/modules/approvals/lib/approval-areas.test.ts
+src/modules/approvals/lib/approval-areas.ts
 src/modules/assets/components/asset-preview-custody-actions.tsx
 src/modules/assets/components/asset-register-aside.tsx
 src/modules/assets/components/asset-register-breakdown.tsx
