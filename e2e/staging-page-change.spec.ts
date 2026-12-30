@@ -53,10 +53,13 @@ test("a quick page skips the loading screen, a slow one still shows it", async (
   await expect(page.getByRole("heading", { level: 1, name: "Counts" })).toBeVisible({ timeout: 15_000 });
   const skeletons = page.locator('main [data-slot="skeleton"]');
 
-  await menu.getByRole("link", { name: /^Activity/ }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Activity" })).toBeVisible({ timeout: 15_000 });
+  // Setup is opened once first: the browser only knows a loading screen it has already fetched.
+  for (const name of ["Setup", "Activity"]) {
+    await menu.getByRole("link", { name: new RegExp(`^${name}`) }).click();
+    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible({ timeout: 15_000 });
+  }
 
-  // The answer for Setup is held for two seconds, as on a slow line.
+  // The answer for Setup is now held for two seconds, as on a slow line.
   await page.route(/\/assets\/settings/, async (route) => {
     const headers = route.request().headers();
     if (headers["next-router-prefetch"] || headers["next-router-segment-prefetch"]) return route.fallback();
