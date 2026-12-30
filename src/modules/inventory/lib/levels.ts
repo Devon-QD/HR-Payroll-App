@@ -163,3 +163,9 @@ export function quantityLabel(quantity: number, unit: { name: string; plural?: s
   const name = Math.abs(quantity) === 1 ? unit.name : (unit.plural ?? unit.name);
   return `${n} ${name.toLowerCase()}`;
 }
+
+/** "9 left", "3 reams left" or "None left": "9 each left" reads oddly. */
+export function leftLabel(available: number, unit: { name: string; plural?: string | null } | null): string {
+  if (available <= 0) return "None left";
+  return `${quantityLabel(available, unit?.name.trim().toLowerCase() === "each" ? null : unit)} left`;
+}
