@@ -504,6 +504,10 @@ export function managersOf(org: OrgSnapshot, requestType: string): string {
   return chain.includes("appraisal") ? "people.manage" : chain.includes("expense.claim") ? "payroll.manage" : chain.includes("registry.requisition") ? "registry.manage" : chain.includes("inventory.request") ? "inventory.issue" : "leave.manage";
 }
 export const MANAGER_CODES = ["leave.manage", "people.manage", "payroll.manage", "registry.manage", "inventory.issue"] as const;
+const MANAGERS: Record<string, string> = { "leave.manage": "HR", "people.manage": "HR", "payroll.manage": "Payroll", "registry.manage": "A Registry manager", "inventory.issue": "The stores officer" };
+export const managersName = (code: string): string | null => MANAGERS[code] ?? null;
+/** The same, inside a sentence: "a Registry manager", but "HR". */
+export const managersInText = (code: string): string | null => managersName(code)?.replace(/^(A|The) /, (w) => w.toLowerCase()) ?? null;
 
 /** Nobody stands above the person at the top, so the organisation names who decides for them. Never themselves. */
 function decidedAtTheTop(org: OrgSnapshot, stage: Stage, request: RequestContext, excluded: ReadonlySet<string>, trace: TraceStep[]): StageResolution | null {
@@ -540,7 +544,7 @@ function resolveOnLine(org: OrgSnapshot, stage: Stage, given: RequestContext, ex
   if (selector.kind === "CAPABILITY") {
     const holders = (org.capabilityHolders.get(selector.capabilityCode) ?? []).filter((id) => checkOfficer(org, id, request, barred).ok);
     trace.push({ step: "PRIMARY", officer: null, ok: holders.length > 0, note: holders.length ? `${holders.length} available with ${selector.capabilityCode}.` : `Nobody available has ${selector.capabilityCode}.` });
-    if (!holders.length) return none(stage, trace, `Nobody available has the ${selector.capabilityCode} permission.`);
+    if (!holders.length) return none(stage, trace, managersInText(selector.capabilityCode) ? `Nobody available can act as ${managersInText(selector.capabilityCode)}.` : `Nobody available has the ${selector.capabilityCode} permission.`);
     return {
       status: "RESOLVED",
       required: 1,

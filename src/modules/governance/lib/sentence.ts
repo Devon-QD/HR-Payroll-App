@@ -4,6 +4,7 @@
  * open requests and the Studio all keep working. A workflow a sentence cannot
  * say reads as null and stays with the Studio. Pure and client-safe.
  */
+import { managersName } from "./authority";
 import { asLinear, linearGraph } from "./graph";
 import { newStage } from "./graph-edit";
 import type { OrgSnapshot, Stage, StageSelector, WorkflowGraph } from "./model";
@@ -114,8 +115,6 @@ export function parseSentence(value: unknown): Sentence | null {
   return { steps, tellBetween: v.tellBetween === true, reminderDays: wait(v.reminderDays) };
 }
 
-const MANAGERS: Record<string, string> = { "leave.manage": "HR", "people.manage": "HR", "payroll.manage": "Payroll", "registry.manage": "A Registry manager", "inventory.issue": "The stores officer" };
-export const managersName = (code: string): string | null => MANAGERS[code] ?? null;
 /** "The direct supervisor", "The General Manager", "HR". */
 export function placeText(p: Place, org: Pick<OrgSnapshot, "positions"> | { positions: { get(id: string): { title: string } | undefined } }): string {
   switch (p.kind) {
@@ -124,7 +123,7 @@ export function placeText(p: Place, org: Pick<OrgSnapshot, "positions"> | { posi
     case "SENIOR": return "The senior manager";
     case "HEAD": return "The department head";
     case "POSITION": { const title = org.positions.get(p.positionId)?.title; return title ? `The ${title}` : "A position that no longer exists"; }
-    case "PERMISSION": return MANAGERS[p.code] ?? `Anyone with ${p.code}`;
+    case "PERMISSION": return managersName(p.code) ?? `Anyone with ${p.code}`;
   }
 }
 

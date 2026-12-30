@@ -1,6 +1,6 @@
 /** Who has a claim now, and who may see it, when it follows an approval policy. */
 import { prisma } from "@/lib/prisma";
-import { managersName } from "@/src/modules/governance/lib/sentence";
+import { managersName } from "@/src/modules/governance/lib/authority";
 import { hasPart, latestRound, routeView, waitingRequests, type RouteView } from "@/src/modules/governance/services/governed-requests";
 import { EXPENSE_CLAIM } from "@/src/modules/expenses/services/expense-subject";
 

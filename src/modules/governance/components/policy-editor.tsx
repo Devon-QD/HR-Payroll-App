@@ -10,7 +10,8 @@ import { Input } from "@/components/ui/input";
 import { CalmCard } from "@/src/components/record/detail";
 import { previewPolicyChange, savePolicyChange } from "@/src/modules/governance/actions/policies";
 import { useChange } from "@/src/modules/governance/components/use-change";
-import { EMPTY_SENTENCE, managersName, MAX_SENTENCE_STEPS, sentenceText, VERB_LABEL, type Place, type Sentence, type SentenceStep, type SentenceVerb } from "@/src/modules/governance/lib/sentence";
+import { managersInText, managersName } from "@/src/modules/governance/lib/authority";
+import { EMPTY_SENTENCE, MAX_SENTENCE_STEPS, sentenceText, VERB_LABEL, type Place, type Sentence, type SentenceStep, type SentenceVerb } from "@/src/modules/governance/lib/sentence";
 import type { PolicyPage, PolicyPreview } from "@/src/modules/governance/services/policies";
 
 const value = (p: Place) => (p.kind === "POSITION" ? `POSITION:${p.positionId}` : p.kind === "PERMISSION" ? `PERMISSION:${p.code}` : p.kind);
@@ -89,7 +90,7 @@ export function PolicyEditor({ page, canEdit }: { page: PolicyPage; canEdit: boo
             {s.steps.length < MAX_SENTENCE_STEPS ? <Button type="button" size="sm" variant="outline" onClick={() => edit({ ...s, steps: [...s.steps, { key: null, verb: "APPROVE", who: { kind: "PERMISSION", code: page.managers }, moveOnDays: null }] })}><Plus />Add a step</Button> : null}
             <label className="flex items-start gap-2"><input type="checkbox" className="mt-0.5" checked={s.tellBetween} onChange={(e) => edit({ ...s, tellBetween: e.target.checked })} /><span><span className="block font-medium">Tell everyone in between</span><span className="block text-muted-foreground">Supervisors between the first person and the approver see the request. They do not have to do anything.</span></span></label>
             <label className="flex flex-wrap items-center gap-2">Remind after <Input type="number" min={1} max={60} className="w-20" value={s.reminderDays ?? ""} placeholder="never" onChange={(e) => edit({ ...s, reminderDays: days(e.target.value) })} /> days without an answer</label>
-            <p className="text-muted-foreground">Once it is approved, the employee and {managersName(page.managers) ?? "the people who manage it"} are told automatically.</p>
+            <p className="text-muted-foreground">Once it is approved, the employee and {managersInText(page.managers) ?? "the people who manage it"} are told automatically.</p>
           </fieldset>
           {canEdit && !blocked ? (
             <div className="mt-5 space-y-3 border-t border-border pt-4 text-sm">

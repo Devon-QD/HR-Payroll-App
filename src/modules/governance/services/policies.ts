@@ -9,13 +9,13 @@ import { readLiveConfig } from "@/src/modules/approvals/services/policy-versions
 import { editableProcess } from "@/src/modules/approvals/lib/editable-policies";
 import { loadOrgSnapshot } from "@/src/modules/governance/data/load-snapshot";
 import { graphFromSteps } from "@/src/modules/governance/lib/earlier-steps";
-import { lineAbove, managersOf, toTell } from "@/src/modules/governance/lib/authority";
+import { lineAbove, managersName, managersOf, toTell } from "@/src/modules/governance/lib/authority";
 import { APPRAISAL_KIND_CODES, LEAVE_CATEGORY_CODES, OTHER_KIND_CODES, USUAL_FACTS } from "@/src/modules/governance/lib/contexts";
 import { baseFacts } from "@/src/modules/governance/lib/facts";
 import { dayFrom, dayNumber, isHumanAction, type OrgSnapshot, type WorkflowGraph } from "@/src/modules/governance/lib/model";
 import { approversOf, simulate, type Simulation } from "@/src/modules/governance/lib/plan";
 import { describeScope, resolveRule } from "@/src/modules/governance/lib/rules";
-import { graphOf, managersName, sentenceOf, sentenceText, VERB_LABEL, type Sentence, type SentenceVerb } from "@/src/modules/governance/lib/sentence";
+import { graphOf, sentenceOf, sentenceText, VERB_LABEL, type Sentence, type SentenceVerb } from "@/src/modules/governance/lib/sentence";
 import { endRules, setRules } from "@/src/modules/governance/services/authority-setup";
 import { applyChange, compareRoutes, loadForRoutes, strandedPeople, strandedRefusal, type PublishImpact, type RouteSummary } from "@/src/modules/governance/services/impact";
 import { getGovernancePolicy } from "@/src/modules/governance/services/policy";
