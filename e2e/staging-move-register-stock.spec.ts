@@ -177,7 +177,8 @@ test("toner goes under ICT, and someone given ICT reaches the toner only", async
 
   // The rest of the stock job, on their own stock: when to reorder, moving and correcting.
   await emp.goto(tonerUrl);
-  await expect(emp.getByRole("button", { name: "Move", exact: true }).filter({ visible: true }).first()).toBeVisible({ timeout: 15_000 });
+  // Move is offered once there is a second store room (staging has one); the side panel's test covers it.
+  await expect(emp.getByRole("button", { name: "Count", exact: true }).filter({ visible: true }).first()).toBeVisible({ timeout: 15_000 });
   await expect(emp.getByRole("button", { name: "Edit", exact: true }).filter({ visible: true })).toHaveCount(0);
   await emp.getByText("Set this item's levels").click();
   await emp.locator('input[name="reorderAt"]').filter({ visible: true }).first().fill("2");

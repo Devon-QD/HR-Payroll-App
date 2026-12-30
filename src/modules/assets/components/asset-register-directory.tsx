@@ -466,7 +466,7 @@ type ListRow = AssetRegisterRow | SupplyRow;
 const isSupply = (row: ListRow): row is SupplyRow => "supply" in row;
 
 /** What a supply says in each of the list's columns; empty where the column is about equipment. */
-function supplyCell(columnId: string, item: SupplyListItem, last: RegisterLastColumn): ReactNode {
+function supplyCell(columnId: string, item: SupplyListItem, last: RegisterLastColumn, narrow: boolean): ReactNode {
   const place = item.places.length === 0 ? null : item.places.length === 1 ? item.places[0].name : `${item.places.length} places`;
   const none = <span className="text-muted-foreground">—</span>;
   switch (columnId) {
@@ -474,7 +474,7 @@ function supplyCell(columnId: string, item: SupplyListItem, last: RegisterLastCo
       return (
         <div className="flex items-center gap-3">
           <ItemThumb itemId={item.id} photoFileId={item.photoFileId} name={item.name} size="sm" />
-          <div className="min-w-0 max-w-[15rem] xl:max-w-[17rem]">
+          <div className={cn("min-w-0", narrow ? "max-w-[7rem] 2xl:max-w-[13rem]" : "max-w-[15rem] xl:max-w-[17rem]")}>
             <span className="block truncate font-medium" title={item.name}>{item.name}</span>
             <p className="mt-0.5 truncate text-xs text-muted-foreground">
               <span className="font-mono">{item.sku}</span>
@@ -485,7 +485,7 @@ function supplyCell(columnId: string, item: SupplyListItem, last: RegisterLastCo
       );
     case "custodian":
       return (
-        <span className="block min-w-0 max-w-[13rem] xl:max-w-[15rem]">
+        <span className={cn("block min-w-0", narrow ? "max-w-[8.5rem] 2xl:max-w-[11rem]" : "max-w-[13rem] xl:max-w-[15rem]")}>
           <span className="font-medium tabular-nums">{leftLabel(item.available, item.unit)}</span>
           <LevelBar available={item.available} levels={item.levels} status={item.stock} className="mt-1 max-w-32" />
           {place || item.selfServe ? (
@@ -521,14 +521,14 @@ function supplyCell(columnId: string, item: SupplyListItem, last: RegisterLastCo
 }
 
 /** The equipment columns, also able to show a supply. */
-function listColumns(columns: DataTableColumn<AssetRegisterRow>[], part: ItemPart, last: RegisterLastColumn): DataTableColumn<ListRow>[] {
+function listColumns(columns: DataTableColumn<AssetRegisterRow>[], part: ItemPart, last: RegisterLastColumn, narrow: boolean): DataTableColumn<ListRow>[] {
   const header: Record<string, string> =
     part === "supplies" ? { asset: "Item", custodian: "How many", last: last === "register" ? "Register" : "Reorder" } : part === "all" ? { asset: "Item", custodian: "Who has it, or how many" } : {};
   return columns.map((column) => ({
     ...column,
     sortKey: undefined,
     header: header[column.id] ?? column.header,
-    cell: (row: ListRow) => (isSupply(row) ? supplyCell(column.id, row.supply, last) : column.cell(row)),
+    cell: (row: ListRow) => (isSupply(row) ? supplyCell(column.id, row.supply, last, narrow) : column.cell(row)),
   }));
 }
 
@@ -851,7 +851,7 @@ export function AssetRegisterDirectory({
           // Docked preview: the list scrolls sideways inside its own column instead.
           stickyHeader={showFilters && !selectedId}
           empty={empty ?? <HubEmptyState message="No assets match these filters." />}
-          columns={listColumns(registerColumns({ optional, linkAssignees, showEssReceiptBadges, showCounts: showFilters && part !== "supplies", narrow: Boolean(selectedId), lastColumn }), part, lastColumn)}
+          columns={listColumns(registerColumns({ optional, linkAssignees, showEssReceiptBadges, showCounts: showFilters && part !== "supplies", narrow: Boolean(selectedId), lastColumn }), part, lastColumn, Boolean(selectedId))}
           // While one asset is open beside the list, the tick boxes give way so all four columns fit.
           selection={
             bulk && !selectedId && part !== "supplies"

@@ -70,16 +70,48 @@ test("a supply is added, given out and counted without leaving the list", async 
   await expect(dialog).toHaveCount(0, { timeout: 20_000 });
   await expect(panel.locator("dd").first()).toHaveText(/^6 /);
 
-  if (await actions.getByRole("button", { name: "Move" }).count()) {
-    await actions.getByRole("button", { name: "Move" }).click();
-    await dialog.getByLabel("How many?").fill("2");
-    await dialog.getByLabel("Where is it going?").selectOption({ index: 1 });
-    await dialog.getByRole("button", { name: "Move" }).click();
-    await expect(dialog).toHaveCount(0, { timeout: 20_000 });
-    // Two places now, and just as much in all.
-    await expect(panel.getByText("2 places", { exact: true })).toBeVisible();
-    await expect(panel.locator("dd").first()).toHaveText(/^6 /);
-  }
+  // One store room: there is nowhere to move it to, so Move is not offered. With a second one it is.
+  await expect(actions.getByRole("button", { name: "Move" })).toHaveCount(0);
+  await page.goto("/assets/inventory/settings/stock-locations");
+  const add = page.locator("#stock-location-add");
+  const other = (await add.locator("option:not([value=''])").first().textContent())!.trim();
+  await expect(async () => {
+    await add.selectOption({ label: other });
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await expect(page.locator("main li").filter({ hasText: other })).toBeVisible({ timeout: 8_000 });
+  }).toPass({ timeout: 30_000 });
+
+  await page.goto(`/assets?item=${id}`);
+  await actions.getByRole("button", { name: "Move" }).click();
+  await dialog.getByLabel("How many?").fill("2");
+  await dialog.getByLabel("Where is it going?").selectOption({ label: other });
+  await shot(page, "move");
+  await dialog.getByRole("button", { name: "Move" }).click();
+  await expect(dialog).toHaveCount(0, { timeout: 20_000 });
+  // Two places now, and just as much in all.
+  await expect(panel.getByText("2 places", { exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(panel.locator("dd").first()).toHaveText(/^6 /);
+
+  // Move it back, then the second store room can be taken off again.
+  await actions.getByRole("button", { name: "Move" }).click();
+  await dialog.getByLabel("Where from?").selectOption({ label: `${other} (2)` });
+  await dialog.getByLabel("How many?").fill("2");
+  await dialog.getByLabel("Where is it going?").selectOption({ index: 1 });
+  await dialog.getByRole("button", { name: "Move" }).click();
+  await expect(dialog).toHaveCount(0, { timeout: 20_000 });
+  await expect(panel.getByText("2 places", { exact: true })).toHaveCount(0, { timeout: 20_000 });
+  await expect(panel.locator("dd").first()).toHaveText(/^6 /);
+  await page.goto("/assets/inventory/settings/stock-locations");
+  const row = page.locator("main li").filter({ hasText: other });
+  await expect(async () => {
+    await page.keyboard.press("Escape");
+    await row.getByRole("button", { name: /^More for / }).click({ timeout: 3_000 });
+    await page.getByRole("menuitem", { name: /^Remove/ }).click({ timeout: 3_000 });
+  }).toPass({ timeout: 20_000 });
+  await page.getByRole("alertdialog").or(page.getByRole("dialog")).getByRole("button", { name: "Remove", exact: true }).click();
+  await expect(row).toHaveCount(0, { timeout: 20_000 });
+  await page.goto(`/assets?item=${id}`);
+  await expect(panel.getByRole("heading", { name })).toBeVisible({ timeout: 30_000 });
   await shot(page, "supply");
 
   // Equipment opens the same panel: who has it, what to do, what happened.
