@@ -1,5 +1,44 @@
 [
   {
+    "version": "v0.311.0",
+    "title": "Vehicle mileage and service by distance",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Odometer** on every vehicle: type what it reads now. It cannot go down, and a mistyped one can be corrected on the vehicle's page, under Maintenance.",
+                "children": []
+              },
+              {
+                "text": "**Record service** asks for the odometer, and when the next one is due: after a distance or a time, whichever comes first.",
+                "children": []
+              },
+              {
+                "text": "**The side panel** shows the odometer and the next service, such as \"Due in 1,800 km\".",
+                "children": []
+              },
+              {
+                "text": "**Needs attention, Overview, Home and the bell** count a service as due soon from 500 km before, as well as by date.",
+                "children": []
+              },
+              {
+                "text": "**History and Activity** show each reading and what the odometer read at each service.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-30",
+    "live": false
+  },
+  {
     "version": "v0.310.0",
     "title": "Counts and Setup",
     "sections": [
