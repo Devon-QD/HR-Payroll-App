@@ -1,5 +1,36 @@
 [
   {
+    "version": "v0.311.1",
+    "title": "Faster page changes",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Moving between pages is quicker, in every area.** A finished page was held back until a fade and a loading screen had run their course. On the test copy, six Resources pages went from about 0.38 seconds to between 0.05 and 0.13.",
+                "children": []
+              },
+              {
+                "text": "**Quick pages no longer flash the grey loading screen.** It shows only when a page takes longer than a fifth of a second.",
+                "children": []
+              },
+              {
+                "text": "**A lighter fade.** The new page fades in as it appears. The old one no longer fades out, and nothing slides.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-30",
+    "live": false
+  },
+  {
     "version": "v0.311.0",
     "title": "Vehicle mileage and service by distance",
     "sections": [
