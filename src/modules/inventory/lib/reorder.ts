@@ -1,4 +1,4 @@
-import { quantityLabel, type StockStatus } from "@/src/modules/inventory/lib/levels";
+import { leftLabel, quantityLabel, type StockStatus } from "@/src/modules/inventory/lib/levels";
 import type { OrderAdvice } from "@/src/modules/inventory/lib/order-suggestion";
 
 /** Ordering low stock: what the overview says, and the requisition it starts. */
@@ -18,7 +18,7 @@ export type ReorderRow = {
 /** "None left · reorder at 5 · suggest 10". */
 export function reorderDetail(row: ReorderRow): string {
   return [
-    row.available <= 0 ? "None left" : `${quantityLabel(row.available, row.unit)} left`,
+    leftLabel(row.available, row.unit),
     row.levels?.reorderAt != null ? `reorder at ${row.levels.reorderAt}` : null,
     row.suggested ? `suggest ${row.suggested}` : null,
   ]
