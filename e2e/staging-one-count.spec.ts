@@ -38,7 +38,7 @@ test("one list says what to count, and each line opens the right count", async (
 
   const supplies = list.getByTestId("count-row").filter({ hasText: /ICT: supplies/ });
   await supplies.getByRole("button", { name: /^Start ICT/ }).click();
-  await page.waitForURL(/stocktakes\?register=/);
+  await page.waitForURL(/count\?view=supplies&register=/);
   const start = page.getByTestId("start-count");
   await expect(start.locator("#count-title")).toHaveValue(/^ICT count/, { timeout: 15_000 });
   expect(await start.locator('input[name="categoryIds"]:checked').count()).toBeGreaterThan(0);
