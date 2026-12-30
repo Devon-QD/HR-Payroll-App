@@ -171,6 +171,8 @@ const PATH_LABELS: Record<string, string> = {
   "/payroll/final-pay": "Leavers",
   "/assets/overview": "Overview",
   "/assets/attention": "Needs attention",
+  "/assets/people": "People and usage",
+  "/assets/activity": "Activity",
   "/assets/access": "Who manages what",
   "/assets/setup/missing": "Missing details",
   "/assets/inventory/settings/kits": "Starter kits",

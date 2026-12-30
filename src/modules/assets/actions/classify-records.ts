@@ -175,7 +175,7 @@ export async function confirmAssetDepartments(
 
   revalidatePath(CLASSIFY_PATH);
   revalidatePath("/assets");
-  revalidatePath("/assets/departments");
+  revalidatePath("/assets/people");
   return { status: "success", message: summary(done, assetIds.length - done, "asset") };
 }
 

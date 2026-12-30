@@ -75,7 +75,7 @@ export function AssetConsumablesCard({
       )}
       {spend && spend.issues > 0 ? (
         <p className="mt-3 text-xs">
-          <Link href={`/assets/inventory/movements?asset=${assetId}&type=ISSUE`} className="font-medium text-primary underline-offset-2 hover:underline">
+          <Link href={`/assets/activity?view=supplies&asset=${assetId}&type=ISSUE`} className="font-medium text-primary underline-offset-2 hover:underline">
             See every issue to it
           </Link>
         </p>

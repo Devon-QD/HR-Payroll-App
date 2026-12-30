@@ -144,7 +144,7 @@ export default async function InventoryItemPage({ params }: { params: Promise<{ 
             icon={History}
             meta={
               detail.hasMovements ? (
-                <Link href={`/assets/inventory/movements?item=${item.id}`} className="text-xs text-primary hover:underline">
+                <Link href={`/assets/activity?view=supplies&item=${item.id}`} className="text-xs text-primary hover:underline">
                   All movements
                 </Link>
               ) : null

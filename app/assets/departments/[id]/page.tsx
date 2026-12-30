@@ -46,7 +46,7 @@ export default async function AssetDepartmentPage({ params }: { params: Promise<
         <Link href={`/people/structure/departments/${node.id}`} className="underline">
           Department record in People
         </Link>
-        <Link href="/assets/departments" className="underline">
+        <Link href="/assets/people?view=departments" className="underline">
           All departments
         </Link>
       </div>

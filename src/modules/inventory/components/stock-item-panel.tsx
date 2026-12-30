@@ -59,7 +59,7 @@ export function StockItemPanel({ detail, actions, closeHref, access }: { detail:
         meta: `${movementDay(m.occurredAt)} · ${m.number}`,
         tone: m.sign > 0 ? "in" : m.sign < 0 ? "out" : "neutral",
       }))}
-      historyHref={detail.movements.length > LISTED ? `/assets/inventory/movements?item=${item.id}` : null}
+      historyHref={detail.movements.length > LISTED ? `/assets/activity?view=supplies&item=${item.id}` : null}
       details={[
         { label: "Register", value: item.categoryPath },
         ...(detail.reserved ? [{ label: "Reserved", value: `${quantityLabel(detail.reserved, unit)} for requests` }] : []),
