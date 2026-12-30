@@ -1,5 +1,36 @@
 [
   {
+    "version": "v0.310.0",
+    "title": "Counts and Setup",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Counts** is one page: what is due, every stock count, and every equipment check. Each line opens the right count.",
+                "children": []
+              },
+              {
+                "text": "**Setup** is one page: registers and who manages them, equipment, supplies, and records to complete. It lists only what the person may change.",
+                "children": []
+              },
+              {
+                "text": "**The Resources menu is eight links and your registers.** Overview, All items, Needs attention, Locations, People and usage, Activity, Counts and Setup.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-30",
+    "live": false
+  },
+  {
     "version": "v0.309.0",
     "title": "People and usage, and Activity",
     "sections": [
