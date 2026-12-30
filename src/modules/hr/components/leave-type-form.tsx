@@ -304,10 +304,10 @@ export function LeaveTypeForm({
             <p className="text-xs text-muted-foreground">
               {leaveTypeUsesPipelineLabel(category)}.{" "}
               <Link
-                href="/people/leave/workflow"
+                href="/settings/approvals"
                 className="font-medium underline underline-offset-2 hover:text-foreground"
               >
-                Configure pipelines
+                Who approves it
               </Link>
             </p>
           </div>

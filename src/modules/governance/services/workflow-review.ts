@@ -6,7 +6,8 @@
 import { NotificationSeverity, type ApprovalPolicyVersion } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { formatDisplayDate } from "@/src/lib/format";
-import type { OrgSnapshot, WorkflowGraph } from "@/src/modules/governance/lib/model";
+import { dayFrom, dayNumber, type OrgSnapshot, type WorkflowGraph } from "@/src/modules/governance/lib/model";
+import { setRules } from "@/src/modules/governance/services/authority-setup";
 import type { PublishImpact } from "@/src/modules/governance/services/impact";
 import { audit, changing, refuse, type Actor, type Result } from "@/src/modules/governance/services/shared";
 import { activate, asJson, checkGraph, templateKey } from "@/src/modules/governance/services/templates";
@@ -97,6 +98,12 @@ export async function decideVersion(actor: Actor, input: { versionId: string; ap
     return { ok: true as const, message: later ? `Approved. It takes over on ${formatDisplayDate(later)}.` : `Approved. Version ${row.version} is live for new requests. Requests already open keep their own version.`, name: template.name };
   });
   if (!decided.ok) return decided;
+  // Made on the Approvals page as the policy for one kind of request.
+  const kind = (found.impact as { thenUseFor?: string } | null)?.thenUseFor;
+  if (kind && input.approve) {
+    const used = await setRules(actor, [{ kind: "WORKFLOW", contextCode: kind, scopeType: "ORGANIZATION", scopeId: null, templateId, effectiveFrom: found.effectiveFrom && found.effectiveFrom > now ? found.effectiveFrom : dayFrom(dayNumber(now)), reason: "Set on the Approvals page" }]);
+    if (!used.ok) return refuse(`The workflow was approved, but it is not in use yet. ${used.message}`);
+  }
   await tell(templateId, [...authorsOf(found)].filter((id) => id !== actor.userId), input.approve ? "Your workflow was approved" : "Your workflow was declined", `Version ${found.version} of "${decided.name}".${note ? ` ${note}` : ""}`);
   return { ok: true, message: decided.message };
 }

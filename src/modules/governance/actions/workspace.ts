@@ -16,12 +16,12 @@ import { updatePositionReporting } from "@/src/modules/hr/actions/update-positio
 import { getGovernanceViewer } from "@/src/modules/governance/data/access";
 import { loadOrgSnapshot } from "@/src/modules/governance/data/load-snapshot";
 import { isCategory } from "@/src/modules/governance/lib/library";
-import { DUPLICATE_POLICIES, FALLBACK_STEPS, PENDING_POLICIES, SCOPE_TYPES, type GovernancePolicy, type ScopeType, type WorkflowGraph } from "@/src/modules/governance/lib/model";
+import { DUPLICATE_POLICIES, FALLBACK_STEPS, PENDING_POLICIES, SCOPE_TYPES, TOP_MANAGERS, type GovernancePolicy, type ScopeType, type WorkflowGraph } from "@/src/modules/governance/lib/model";
 import * as setup from "@/src/modules/governance/services/authority-setup";
 import { parseNoticeSettings, type NoticeSettings } from "@/src/modules/governance/lib/notices";
 import { getNoticeSettings, saveNoticeSettings } from "@/src/modules/governance/services/notices";
 import { recheckOpenWorkflows } from "@/src/modules/governance/services/engine";
-import { previewImpact, previewPublish, type PublishImpact, routesFor, simulateRequest, type Impact, type ProposedChange, type RouteSummary, type RouteView } from "@/src/modules/governance/services/impact";
+import { previewImpact, previewPublish, type PublishImpact, routesFor, rulesRefusal, simulateRequest, type Impact, type ProposedChange, type RouteSummary, type RouteView } from "@/src/modules/governance/services/impact";
 import { refreshLeaveCover } from "@/src/modules/governance/services/leave-checks";
 import { getGovernancePolicy, parseGovernancePolicy, saveGovernancePolicy } from "@/src/modules/governance/services/policy";
 import { audit, changing, refuse, type Actor, type Result } from "@/src/modules/governance/services/shared";
@@ -45,6 +45,7 @@ async function settle(organizationId: string, reason: string) {
   await recheckOpenWorkflows({ organizationId, reason });
   await refreshLeaveCover();
   revalidatePath("/governance", "layout");
+  revalidatePath("/settings/approvals", "layout");
   revalidatePath("/people/structure");
   revalidatePath("/people/leave/approvals");
 }
@@ -271,7 +272,11 @@ export async function saveGovernanceSettings(input: GovernancePolicy): Promise<R
   const gate = await actorFor("governance.manage");
   if (!gate.ok) return gate;
   if (!DUPLICATE_POLICIES.includes(input.duplicateOfficer) || !PENDING_POLICIES.includes(input.pendingOnChange) || !Array.isArray(input.fallback) || input.fallback.some((f) => !FALLBACK_STEPS.includes(f))) return refuse("Check the choices.");
-  const { actor } = gate;
+  const { actor } = gate, top = parseGovernancePolicy(input).topDecider;
+  if (top && top !== TOP_MANAGERS) {
+    const org = await loadOrgSnapshot(actor.organizationId), user = org.users.get(top);
+    if (!user?.isActive || org.employees.get(user.employeeId ?? "")?.isBoard) return refuse("Choose someone who can sign in to decide for the person at the top. Board members do not act on requests.");
+  }
   const result = await changing(actor.organizationId, async (tx) => {
     const before = await getGovernancePolicy(actor.organizationId, tx);
     // The leave cover limits have their own page (saveLeaveAwayLimit), so they are never changed from here.
@@ -296,7 +301,7 @@ export async function saveWorkflowNotices(input: NoticeSettings): Promise<Result
     await audit(tx, actor, { action: "UPDATE", entityType: "WorkflowNotices", entityId: actor.organizationId, description: "Changed which workflow notices are sent.", before, after });
     return { ok: true as const, message: "Saved." };
   });
-  revalidatePath("/governance/settings");
+  revalidatePath("/settings/approvals");
   return result;
 }
 
@@ -425,7 +430,9 @@ export async function submitWorkflow(input: { templateId: string; from: string |
   const gate = await actorFor("governance.manage", "governance.workflow.publish");
   if (!gate.ok) return gate;
   const { organizationId } = gate.actor, templateId = text(input.templateId), from = input.from ? day(input.from) : null;
-  const result = await review.submitDraft(gate.actor, { templateId, org: await loadOrgSnapshot(organizationId), effectiveFrom: from, expectedUpdatedAt: input.expectedUpdatedAt, impact: await savedImpact(organizationId, templateId, "DRAFT", from) });
+  const impact = await savedImpact(organizationId, templateId, "DRAFT", from);
+  if (impact?.refusal) return refuse(`Not sent. ${impact.refusal}`);
+  const result = await review.submitDraft(gate.actor, { templateId, org: await loadOrgSnapshot(organizationId), effectiveFrom: from, expectedUpdatedAt: input.expectedUpdatedAt, impact });
   if (result.ok) revalidatePath("/governance", "layout");
   return result;
 }
@@ -434,7 +441,9 @@ export async function decideWorkflow(input: { templateId: string; versionId: str
   const gate = await actorFor("governance.workflow.publish");
   if (!gate.ok) return gate;
   const { organizationId } = gate.actor;
-  const result = await review.decideVersion(gate.actor, { versionId: text(input.versionId), approve: input.approve === true, note: text(input.note, 1000), seen: text(input.seen), org: await loadOrgSnapshot(organizationId), impact: input.approve === true ? await savedImpact(organizationId, text(input.templateId), "SUBMITTED", null) : null });
+  const impact = input.approve === true ? await savedImpact(organizationId, text(input.templateId), "SUBMITTED", null) : null;
+  if (impact?.refusal) return refuse(`Not approved. ${impact.refusal} Decline it, so it can be corrected.`);
+  const result = await review.decideVersion(gate.actor, { versionId: text(input.versionId), approve: input.approve === true, note: text(input.note, 1000), seen: text(input.seen), org: await loadOrgSnapshot(organizationId), impact });
   if (!result.ok) return result;
   if (input.approve === true) await settle(organizationId, "A workflow was published.");
   else revalidatePath("/governance", "layout");
@@ -453,7 +462,9 @@ export async function publishWorkflow(input: { templateId: string; from: string 
   const gate = await actorFor("governance.workflow.publish");
   if (!gate.ok) return gate;
   const { organizationId } = gate.actor, templateId = text(input.templateId), from = input.from ? day(input.from) : null;
-  const result = await templates.publishDraft(gate.actor, { templateId, org: await loadOrgSnapshot(organizationId), effectiveFrom: from, expectedUpdatedAt: input.expectedUpdatedAt, impact: await savedImpact(organizationId, templateId, "DRAFT", from) });
+  const impact = await savedImpact(organizationId, templateId, "DRAFT", from);
+  if (impact?.refusal) return refuse(`Not published. ${impact.refusal}`);
+  const result = await templates.publishDraft(gate.actor, { templateId, org: await loadOrgSnapshot(organizationId), effectiveFrom: from, expectedUpdatedAt: input.expectedUpdatedAt, impact });
   if (result.ok) await settle(gate.actor.organizationId, "A workflow was published.");
   return result;
 }
@@ -472,7 +483,10 @@ export async function assignWorkflow(input: { templateId: string; contextCode: s
   if (!gate.ok) return gate;
   const from = day(input.from);
   if (!from || !SCOPE_TYPES.includes(input.scopeType)) return refuse("Check the date and who it applies to.");
-  const result = await setup.setRules(gate.actor, [{ kind: "WORKFLOW", contextCode: text(input.contextCode), scopeType: input.scopeType, scopeId: input.scopeId || null, templateId: text(input.templateId), isMandatory: input.mandatory === true, effectiveFrom: from, effectiveTo: input.to ? day(input.to) : null, reason: text(input.reason) }]);
+  const next = { kind: "WORKFLOW" as const, contextCode: text(input.contextCode), scopeType: input.scopeType, scopeId: input.scopeId || null, targetPositionId: null, targetUserId: null, templateId: text(input.templateId), isMandatory: input.mandatory === true };
+  const stopped = await rulesRefusal(gate.actor.organizationId, { kind: "RULES", rules: [next] });
+  if (stopped) return refuse(`Not saved. ${stopped}`);
+  const result = await setup.setRules(gate.actor, [{ ...next, effectiveFrom: from, effectiveTo: input.to ? day(input.to) : null, reason: text(input.reason) }]);
   if (result.ok) revalidatePath("/governance", "layout");
   return result;
 }

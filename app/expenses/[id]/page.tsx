@@ -13,6 +13,8 @@ import { formatDisplayDate, formatDisplayDateTime, formatMoney } from "@/src/lib
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
 import { CancelExpenseButton, DeleteExpenseButton, ExpenseDecisionForm } from "@/src/modules/expenses/components/expense-claim-actions";
 import { ExpenseClaimDrawer } from "@/src/modules/expenses/components/expense-claim-form";
+import { DecisionForm } from "@/src/modules/governance/components/decision-forms";
+import { GovernedRequestSection } from "@/src/modules/governance/components/governed-request-section";
 import { getExpenseClaim, getExpensesPage } from "@/src/modules/expenses/data/get-expenses";
 import { TONE_BADGE_VARIANT } from "@/src/lib/status-tone";
 import { canEmployeeEdit, EXPENSE_STATUS_LABEL, EXPENSE_STATUS_TONE } from "@/src/modules/expenses/lib/expense-claims";
@@ -36,7 +38,7 @@ export default async function ExpenseClaimPage({ params }: { params: Promise<{ i
     { label: "Amount", value: <span className="font-semibold tabular-nums">{formatMoney(claim.amount)}</span> },
     { label: "Date spent", value: formatDisplayDate(claim.incurredOn) },
     { label: "Sent", value: `${formatDisplayDateTime(claim.submittedAt)}${claim.sentByName ? ` by ${claim.sentByName}` : ""}` },
-    { label: "Approver", value: claim.approverName ?? "HR and payroll" },
+    ...(claim.route ? [] : [{ label: "Approver", value: claim.approverName ?? "HR and payroll" }]),
   ];
 
   return (
@@ -89,6 +91,9 @@ export default async function ExpenseClaimPage({ params }: { params: Promise<{ i
           {claim.paidAt ? <p className="text-sm font-medium text-success">Paid with the pay run posted {formatDisplayDate(claim.paidAt)}.</p> : null}
         </PageSection>
       ) : null}
+
+      {claim.route?.workflow.act ? <DecisionForm act={claim.route.workflow.act} /> : null}
+      {claim.route ? <GovernedRequestSection alsoTold="Payroll" workflow={claim.route.workflow} people={claim.route.people} /> : null}
 
       {claim.canDecide ? (
         <PageSection aria-labelledby="claim-approve" className="space-y-3">

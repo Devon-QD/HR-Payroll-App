@@ -61,6 +61,7 @@ export async function overlapping(tx: Tx, employeeId: string, exceptId: string, 
 export const leaveChangeSubject: WorkflowSubject = {
   subjectType: LEAVE_CHANGE,
   manageCapability: "leave.manage",
+  tellsManagers: true,
 
   async load(tx, id) {
     const c = await find(tx, id);

@@ -5,8 +5,8 @@
  */
 import { resolveStage, type Officer, type StageResolution, type TraceStep } from "./authority";
 import { contextChain } from "./rules";
-import { advance, finalOutcome, initialState, reopen, type Outcome } from "./graph";
-import type { GraphState, OrgSnapshot, RequestContext, Stage, WorkflowGraph } from "./model";
+import { advance, finalOutcome, initialState, reopen, stagesAhead, type Outcome } from "./graph";
+import type { GraphState, OrgSnapshot, RequestContext, Stage, StageAction, WorkflowGraph } from "./model";
 
 /** Someone who already has a part in this request. */
 export type Party = { userId: string; stageKey: string; decided: boolean };
@@ -14,7 +14,8 @@ export type Party = { userId: string; stageKey: string; decided: boolean };
 export type StagePlan =
   | { kind: "ASSIGN"; stage: Stage; officers: Officer[]; required: number; trace: TraceStep[]; duplicateOf: string | null }
   | { kind: "HOLD"; stage: Stage; reason: string; trace: TraceStep[] }
-  | { kind: "PASS_OVER"; stage: Stage; reason: string; trace: TraceStep[] }
+  /** `approver`: the one who approves this same request, so was not asked for a lesser part as well. */
+  | { kind: "PASS_OVER"; stage: Stage; reason: string; trace: TraceStep[]; approver?: Officer }
   /** The same officer already took the same action. Their earlier signature stands. */
   | { kind: "CONSOLIDATE"; stage: Stage; officer: Officer; earlierStageKey: string; trace: TraceStep[] }
   | { kind: "NOTIFY"; stage: Stage };
@@ -33,6 +34,26 @@ export function excludedFor(graph: WorkflowGraph, stage: Stage, parties: Party[]
 const APPRAISAL_PARTS: ReadonlySet<string> = new Set(["EVALUATE", "MODERATE", "PLAN", "ACKNOWLEDGE", "RECORD"]);
 const partOfOneJob = (org: OrgSnapshot, stage: Stage, request: RequestContext) => APPRAISAL_PARTS.has(stage.action) && contextChain(org.contexts, request.requestType).includes("appraisal");
 
+/** Parts that say nothing an approval does not say. Verifying, processing and the like are work of their own. */
+const LESSER: ReadonlySet<StageAction> = new Set(["ACKNOWLEDGE", "RECOMMEND", "REVIEW", "CONSULT"]);
+const isLesser = (stage: Stage) => LESSER.has(stage.action) && !stage.independent && !stage.needsNote && !stage.needsDocument && stage.decision.mode === "ANY";
+
+/** The one person who approves at each approval still to come. A group or a permission is nobody in particular. */
+function approvalsAhead(org: OrgSnapshot, graph: WorkflowGraph, stage: Stage, request: RequestContext): Officer[] {
+  return stagesAhead(graph, stage.key, request.facts).filter((s) => s.action === "APPROVE").flatMap((s) => {
+    const r = resolveStage(org, s, request);
+    return r.status === "RESOLVED" && r.officers.length === 1 && r.officers[0]!.userId ? r.officers : [];
+  });
+}
+
+/** Everyone this request goes to for approval, at any stage. */
+export function approversOf(org: OrgSnapshot, graph: WorkflowGraph, request: RequestContext): Set<string> {
+  return new Set(graph.stages.filter((s) => s.action === "APPROVE").flatMap((s) => {
+    const r = resolveStage(org, s, request);
+    return r.status === "RESOLVED" ? r.officers.flatMap((o) => o.userId ?? []) : [];
+  }));
+}
+
 export function planStage(org: OrgSnapshot, graph: WorkflowGraph, stage: Stage, request: RequestContext, parties: Party[], alsoExclude: ReadonlySet<string> = new Set()): StagePlan {
   if (stage.action === "NOTIFY") return { kind: "NOTIFY", stage };
   const excluded = new Set([...excludedFor(graph, stage, parties), ...alsoExclude]);
@@ -46,6 +67,16 @@ export function planStage(org: OrgSnapshot, graph: WorkflowGraph, stage: Stage, 
   if (first.status !== "RESOLVED" || first.officers.length !== 1) return asPlan(first, null);
   if (partOfOneJob(org, stage, request)) return asPlan(first, null);
   const officer = first.officers[0]!;
+  // One person, one step: whoever approves it is not first asked to acknowledge it.
+  if (org.policy.duplicateOfficer === "CONSOLIDATE" && first.atTop && !officer.userId && isLesser(stage)) {
+    // Whoever manages these decides for the person at the top, once.
+    const later = stagesAhead(graph, stage.key, request.facts).find((s) => s.action === "APPROVE" && resolveStage(org, s, request).status === "RESOLVED");
+    if (later) return { kind: "PASS_OVER", stage, reason: `Decided once, at "${later.name}".`, trace: first.trace };
+  }
+  if (org.policy.duplicateOfficer === "CONSOLIDATE" && officer.userId && isLesser(stage) && !contextChain(org.contexts, request.requestType).includes("appraisal")) {
+    const approver = approvalsAhead(org, graph, stage, request).find((o) => o.userId === officer.userId);
+    if (approver) return { kind: "PASS_OVER", stage, reason: `${approver.name} approves this request, so is asked once.`, trace: first.trace, approver };
+  }
   const earlier = parties.find((p) => p.userId === officer.userId && p.stageKey !== stage.key);
   if (!officer.userId || !earlier) return asPlan(first, null);
 
@@ -54,7 +85,7 @@ export function planStage(org: OrgSnapshot, graph: WorkflowGraph, stage: Stage, 
   if (policy === "DIFFERENT_OFFICER") {
     return asPlan(resolveStage(org, stage, request, new Set([...excluded, ...parties.filter((p) => p.stageKey !== stage.key).map((p) => p.userId)])), null);
   }
-  const same = parties.find((p) => p.decided && p.userId === officer.userId && stageOf(graph, p.stageKey)?.action === stage.action);
+  const same = parties.find((p) => p.decided && p.userId === officer.userId && (stageOf(graph, p.stageKey)?.action === stage.action || (isLesser(stage) && stageOf(graph, p.stageKey)?.action === "APPROVE")));
   // Two capacities are two signatures, so cover is never merged into it.
   if (policy === "CONSOLIDATE" && same && officer.onBehalfOf == null) return { kind: "CONSOLIDATE", stage, officer, earlierStageKey: same.stageKey, trace: first.trace };
   return asPlan(first, earlier.stageKey);

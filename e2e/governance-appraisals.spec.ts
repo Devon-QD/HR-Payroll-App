@@ -179,7 +179,7 @@ test("an appeal is decided by someone with no part in it", async ({ browser }) =
 
 test("settings offer the way back, and the queue fits a phone", async ({ browser }) => {
   const hr = await as(browser, "alicia");
-  await hr.goto("/governance/settings");
+  await hr.goto("/settings/approvals?tab=advanced");
   await expect(hr.getByTestId("activation-appraisals")).toContainText("New rounds then use the earlier process");
   await shot(hr, "settings");
   await hr.setViewportSize({ width: 390, height: 844 });

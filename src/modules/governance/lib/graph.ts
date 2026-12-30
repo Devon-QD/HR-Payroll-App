@@ -91,6 +91,7 @@ export function validateGraph(graph: WorkflowGraph): GraphIssue[] {
       const missing =
         (s.kind === "POSITION" && !s.positionId) || (s.kind === "EMPLOYEE" && !s.employeeId) || (s.kind === "USER" && !s.userId) ||
         (s.kind === "GROUP" && !s.groupId) || (s.kind === "CAPABILITY" && !s.capabilityCode) || (s.kind === "CHAIN" && s.positionIds.length === 0);
+      if (s.kind === "BETWEEN") error(`${stage.name}: the people in between are only told. Choose who acts.`, stage.key);
       if (missing) error(`${stage.name}: choose who acts.`, stage.key);
       if (s.kind === "SUBJECT" && !SUBJECT_ACTIONS.has(stage.action)) error(`${stage.name}: the employee can assess themselves, respond or acknowledge. They can never approve or decide their own request.`, stage.key);
       if (s.kind !== "SUBJECT" && ONLY_SUBJECT_ACTIONS.has(stage.action)) error(`${stage.name}: only the employee can do this. Choose the employee, or another action.`, stage.key);
@@ -154,6 +155,24 @@ export function stagesAfter(graph: WorkflowGraph, key: string): Set<string> {
   while (queue.length) {
     const at = queue.pop()!;
     for (const t of graph.transitions) if (t.from === at && t.to !== END && !found.has(t.to)) { found.add(t.to); queue.push(t.to); }
+  }
+  return found;
+}
+
+/** The stages this request will come to after this one, going by its own facts. */
+export function stagesAhead(graph: WorkflowGraph, key: string, facts: Facts): Stage[] {
+  const found: Stage[] = [], seen = new Set([key]), queue = [key];
+  while (queue.length) {
+    const at = queue.shift()!, out = graph.transitions.filter((t) => t.from === at);
+    const taken = out.filter((t) => !t.otherwise && conditionPasses(t.condition, facts));
+    const ways = taken.some((t) => t.condition) ? taken : [...taken, ...out.filter((t) => t.otherwise)];
+    for (const { to } of ways) {
+      const stage = graph.stages.find((s) => s.key === to);
+      if (!stage || seen.has(to)) continue;
+      seen.add(to);
+      queue.push(to);
+      if (conditionPasses(stage.condition, facts)) found.push(stage);
+    }
   }
   return found;
 }

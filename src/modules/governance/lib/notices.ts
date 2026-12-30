@@ -3,7 +3,7 @@
  * The organisation chooses here; each person chooses in their own notification
  * preferences. A notice somebody cannot do without is always shown in the app.
  */
-export const NOTICE_TOPICS = ["TASK_ASSIGNED", "TASK_REMINDER", "TASK_DUE", "TASK_MOVED", "HELD", "EMPLOYEE_OUTCOME", "EMPLOYEE_PROGRESS", "DISAGREEMENT", "COVERAGE_REQUEST", "COVERAGE_CHANGED"] as const;
+export const NOTICE_TOPICS = ["TASK_ASSIGNED", "TASK_REMINDER", "TASK_DUE", "TASK_MOVED", "HELD", "EMPLOYEE_OUTCOME", "EMPLOYEE_PROGRESS", "MANAGER_OUTCOME", "DISAGREEMENT", "COVERAGE_REQUEST", "COVERAGE_CHANGED"] as const;
 export type NoticeTopic = (typeof NOTICE_TOPICS)[number];
 
 export const NOTICES: { topic: NoticeTopic; label: string; about: string; /** Always shown in the app. */ always?: true }[] = [
@@ -14,6 +14,7 @@ export const NOTICES: { topic: NoticeTopic; label: string; about: string; /** Al
   { topic: "HELD", label: "Nobody can sign", about: "To the people who can choose an officer.", always: true },
   { topic: "EMPLOYEE_OUTCOME", label: "Final decision", about: "To the employee: approved, not approved, returned or cancelled.", always: true },
   { topic: "EMPLOYEE_PROGRESS", label: "Progress", about: "To the employee, and to others a stage is set to tell." },
+  { topic: "MANAGER_OUTCOME", label: "Request approved", about: "To HR for leave, Payroll for claims and the Registry for requisitions.", always: true },
   { topic: "DISAGREEMENT", label: "Appraisal disputes", about: "To HR when an employee disagrees with an appraisal or appeals it." },
   { topic: "COVERAGE_REQUEST", label: "Signing cover needed", about: "When an officer's leave leaves nobody to sign.", always: true },
   { topic: "COVERAGE_CHANGED", label: "Temporary signing authority", about: "When it is given, starts, is about to end or ends." },

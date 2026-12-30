@@ -4,7 +4,6 @@ import type { AuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { editableProcess, type RequisitionConfig } from "@/src/modules/approvals/lib/editable-policies";
 import { permissionHolders } from "@/src/modules/approvals/data/permission-holders";
 import { readLiveConfig } from "@/src/modules/approvals/services/policy-versions";
-import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { STANDING_RECEIPTS } from "@/src/modules/inventory/lib/order-receipt-where";
 import { createSystemNotification } from "@/src/modules/notifications/services/create-system-notification";
 import { canEditRecord, canSeeRecord, type RegistryViewer } from "@/src/modules/registry/data/registry-access";
@@ -19,10 +18,11 @@ import {
 } from "@/src/modules/registry/lib/registry-rules";
 import { ceilingBreaches, ceilingPolicy } from "@/src/modules/registry/services/registry-finance";
 import { REGISTRY_MODULE_KEY, RegistryError } from "@/src/modules/registry/services/registry-service";
-import { loadRoutingDirectory } from "@/src/modules/workflow/data/load-routing-directory";
-import { assigneeKindToRule } from "@/src/modules/workflow/leave/leave-definitions";
-import { resolveRoute } from "@/src/modules/workflow/lib/route-resolver";
-import type { WorkflowDefinitionStepSpec } from "@/src/modules/workflow/lib/engine-types";
+import { cancelWorkflow, startWorkflow, WorkflowRefusal } from "@/src/modules/governance/services/engine";
+import { hasPart, latestRound, nextRound, policyFor, routeView, waitingRequests, type RouteView } from "@/src/modules/governance/services/governed-requests";
+import { deliverSoon } from "@/src/modules/governance/services/outbox";
+import { logRequisition, REQUISITION, REQUISITION_REQUEST_TYPE } from "@/src/modules/registry/services/requisition-subject";
+import { resolveEarlierRoute } from "@/src/modules/governance/services/earlier-route";
 
 type Tx = Prisma.TransactionClient;
 type Meta = Partial<AuditRequestMetadata>;
@@ -179,20 +179,6 @@ async function loadForChange(tx: Tx, viewer: RegistryViewer, recordId: string) {
   return { record, requisition: record.requisition };
 }
 
-async function log(tx: Tx, organizationId: string, userId: string, meta: Meta, recordId: string, kind: string, action: string, message: string, reason?: string | null) {
-  await tx.registryRecordActivity.create({ data: { organizationId, recordId, kind, message, reason: reason ?? null, userId } });
-  await recordAuditEvent(tx, {
-    ...meta,
-    userId,
-    organizationId,
-    moduleKey: REGISTRY_MODULE_KEY,
-    action,
-    entityType: "RegistryRequisition",
-    entityId: recordId,
-    description: message,
-  });
-}
-
 /** Replaces the lines of a draft or returned requisition and recomputes its total. */
 export async function saveRequisitionLines(viewer: RegistryViewer, recordId: string, lines: LineInput[], meta: Meta): Promise<Prisma.Decimal> {
   return prisma.$transaction(async (tx) => {
@@ -219,8 +205,7 @@ export async function saveRequisitionLines(viewer: RegistryViewer, recordId: str
       });
     }
     await tx.registryRequisition.update({ where: { recordId }, data: { totalAmount: total } });
-    await log(
-      tx,
+    await logRequisition(tx,
       viewer.organizationId,
       viewer.userId,
       meta,
@@ -254,41 +239,18 @@ export async function planRoute(organizationId: string, requesterUserId: string 
     routeSource: "FALLBACK",
     note,
   });
-  const directory = requesterEmployeeId
-    ? await loadRoutingDirectory({
-        organizationId,
-        subjectEmployeeId: requesterEmployeeId,
-        workflowKey: REQUISITION_WORKFLOW_KEY,
-        capabilityCodes: steps.map((s) => s.capabilityCode).filter((c): c is string => Boolean(c)),
-      })
-    : null;
-  if (!directory) {
+  if (!requesterEmployeeId) {
     return steps.map((step, index) =>
       step.assigneeKind === "CAPABILITY" && step.capabilityCode
         ? { label: step.label || `Step ${index + 1}`, assigneeUserId: null, capabilityCode: step.capabilityCode, routeSource: "CAPABILITY_POOL", note: null }
         : pool(step.label || `Step ${index + 1}`, "No reporting line for the requester: any Registry manager can approve."),
     );
   }
-  const specs: WorkflowDefinitionStepSpec[] = steps.map((step, index) => ({
-    sequence: index + 1,
-    action: "APPROVE",
-    assigneeRule: assigneeKindToRule(step.assigneeKind),
-    positionId: step.assigneeKind === "POSITION" ? (step.positionId ?? null) : null,
-    capabilityCode: step.assigneeKind === "CAPABILITY" ? (step.capabilityCode ?? null) : null,
-    label: step.label ?? null,
-    reminderAfterHours: null,
-    escalateAfterHours: null,
-  }));
-  const route = resolveRoute(specs, directory);
-  if (!route.ok) return steps.map((step, index) => pool(step.label || `Step ${index + 1}`, route.message));
-  return route.steps.map((resolved, index) => {
-    const label = steps[index]?.label || resolved.label || `Step ${index + 1}`;
-    const note = resolved.notes.join(" ") || null;
-    if (resolved.assignee?.userId) {
-      if (resolved.assignee.userId === requesterUserId) return pool(label, "The route led back to the requester: any Registry manager can approve.");
-      return { label, assigneeUserId: resolved.assignee.userId, capabilityCode: null, routeSource: resolved.routeSource, note };
-    }
-    return { label, assigneeUserId: null, capabilityCode: resolved.capabilityCode ?? REQUISITION_FALLBACK_CAPABILITY, routeSource: resolved.routeSource, note };
+  const route = await resolveEarlierRoute(organizationId, { employeeId: requesterEmployeeId, requestType: "registry.requisition", steps, pool: REQUISITION_FALLBACK_CAPABILITY });
+  return route.map((step) => {
+    if (step.userId === requesterUserId && step.userId) return pool(step.label, "The route led back to the requester: any Registry manager can approve.");
+    if (step.source === "FALLBACK") return pool(step.label, step.note ?? "Nobody above the requester: any Registry manager can approve.");
+    return { label: step.label, assigneeUserId: step.userId, capabilityCode: step.capabilityCode, routeSource: step.source === "POOL" ? "CAPABILITY_POOL" : "REPORTING_LINE", note: step.note };
   });
 }
 
@@ -343,14 +305,17 @@ export async function submitRequisition(viewer: RegistryViewer, recordId: string
   });
   if (!head) throw new RegistryError("We couldn't find this requisition. It may have been deleted — refresh the page.");
   // Resolved outside the transaction (it reads the organisation's directory).
-  const plan = await planRoute(viewer.organizationId, head.requesterUserId, head.requesterEmployeeId);
+  const policy = head.requesterEmployeeId ? await policyFor(viewer.organizationId, head.requesterEmployeeId, REQUISITION_REQUEST_TYPE) : null;
+  if (policy && !policy.ok) throw new RegistryError(policy.message);
+  const definitionId = policy?.definitionId ?? null;
+  const plan = definitionId ? [] : await planRoute(viewer.organizationId, head.requesterUserId, head.requesterEmployeeId);
   const result = await prisma.$transaction(async (tx) => {
     const { record, requisition } = await loadForChange(tx, viewer, recordId);
     if (requisition.mode !== "DIGITAL") throw new RegistryError("A number-only requisition is approved on paper.");
     if (!EDITABLE_STATUSES.includes(coerceRequisitionStatus(requisition.status))) throw new RegistryError("It has already been submitted.");
     const lines = await tx.registryRequisitionLine.count({ where: { recordId } });
     if (lines === 0) throw new RegistryError("Add at least one line before submitting.");
-    if (plan.length === 0) throw new RegistryError("The approval route has no steps. Ask a Registry manager to set it in Settings → Approval routes.");
+    if (!definitionId && plan.length === 0) throw new RegistryError("The approval route has no steps. Ask a Registry manager to set it in Settings → Approvals.");
     const round = requisition.round + 1;
     const now = new Date();
     for (const [index, step] of plan.entries()) {
@@ -371,19 +336,22 @@ export async function submitRequisition(viewer: RegistryViewer, recordId: string
       });
     }
     await tx.registryRequisition.update({ where: { recordId }, data: { status: "SUBMITTED", round, submittedAt: now, decidedAt: null } });
-    await log(
-      tx,
+    await logRequisition(tx,
       viewer.organizationId,
       viewer.userId,
       meta,
       recordId,
       "REQUISITION_SUBMITTED",
       "SUBMIT_REQUISITION",
-      `${record.referenceNumber ?? "Draft"} submitted for approval (${plan.map((s) => s.label).join(" → ")})`,
+      `${record.referenceNumber ?? "Draft"} submitted for approval${plan.length ? ` (${plan.map((s) => s.label).join(" → ")})` : ""}`,
     );
+    if (definitionId) await startWorkflow(tx, { subjectType: REQUISITION, ...(await nextRound(tx, REQUISITION, recordId)), definitionId, startedByUserId: viewer.userId, now });
     return { record, requisition };
+  }, { maxWait: 10_000, timeout: 30_000 }).catch((error) => {
+    throw error instanceof WorkflowRefusal ? new RegistryError(error.message) : error;
   });
-  await notifyStep(viewer.organizationId, plan[0]!, head.requesterUserId, result.record, `${result.requisition.currency} ${result.requisition.totalAmount.toFixed(2)}`);
+  if (definitionId) await deliverSoon(viewer.organizationId);
+  else await notifyStep(viewer.organizationId, plan[0]!, head.requesterUserId, result.record, `${result.requisition.currency} ${result.requisition.totalAmount.toFixed(2)}`);
 }
 
 /** Who may act on a step: its person, or (for a pool) a holder of its permission; never the requester. */
@@ -453,14 +421,13 @@ export async function decideRequisition(
         }
         await tx.registryRequisition.update({ where: { recordId }, data: { status: "APPROVED", decidedAt: new Date() } });
       }
-      await log(tx, actor.organizationId, actor.userId, meta, recordId, "REQUISITION_APPROVED", "APPROVE_REQUISITION", `${ref}: ${pending.label} approved${next ? "" : " (fully approved)"}`, why || null);
+      await logRequisition(tx, actor.organizationId, actor.userId, meta, recordId, "REQUISITION_APPROVED", "APPROVE_REQUISITION", `${ref}: ${pending.label} approved${next ? "" : " (fully approved)"}`, why || null);
       return { status: (next ? "SUBMITTED" : "APPROVED") as RequisitionStatus, next };
     }
     await tx.registryApprovalStep.updateMany({ where: { recordId, round: pending.round, status: "WAITING" }, data: { status: "CANCELLED" } });
     const status: RequisitionStatus = decision === "REJECT" ? "REJECTED" : "RETURNED";
     await tx.registryRequisition.update({ where: { recordId }, data: { status, decidedAt: decision === "REJECT" ? new Date() : null } });
-    await log(
-      tx,
+    await logRequisition(tx,
       actor.organizationId,
       actor.userId,
       meta,
@@ -496,9 +463,11 @@ export async function cancelRequisition(viewer: RegistryViewer, recordId: string
     const { record, requisition } = await loadForChange(tx, viewer, recordId);
     const status = coerceRequisitionStatus(requisition.status);
     if (status === "APPROVED" || status === "REJECTED" || status === "CANCELLED") throw new RegistryError("It is already decided.");
+    const open = await latestRound(tx, REQUISITION, recordId);
+    if (open && !open.completedAt) await cancelWorkflow(tx, { subjectType: REQUISITION, subjectId: open.subjectId, actorUserId: viewer.userId, comment: why });
     await tx.registryApprovalStep.updateMany({ where: { recordId, status: { in: ["PENDING", "WAITING"] } }, data: { status: "CANCELLED" } });
     await tx.registryRequisition.update({ where: { recordId }, data: { status: "CANCELLED", decidedAt: new Date() } });
-    await log(tx, viewer.organizationId, viewer.userId, meta, recordId, "REQUISITION_CANCELLED", "CANCEL_REQUISITION", `${record.referenceNumber ?? "Draft"}: requisition cancelled`, why.slice(0, 1000));
+    await logRequisition(tx, viewer.organizationId, viewer.userId, meta, recordId, "REQUISITION_CANCELLED", "CANCEL_REQUISITION", `${record.referenceNumber ?? "Draft"}: requisition cancelled`, why.slice(0, 1000));
   });
 }
 
@@ -550,6 +519,10 @@ export type RequisitionDetail = {
     decidedAt: Date | null;
     comment: string | null;
   }[];
+  /** Its approval steps, when it follows a policy. */
+  route: RouteView | null;
+  /** Money it would go over, for whoever is deciding. */
+  over: string[];
   /** The viewer may decide the pending step now. */
   canDecide: boolean;
   /** The viewer is the requester or can edit the reference. */
@@ -592,9 +565,14 @@ export async function getRequisition(
   );
   const pending = record.approvalSteps.find((step) => step.status === "PENDING") ?? null;
   const canDecide = pending ? await mayActOnStep(actor.organizationId, actor.userId, pending, req.requesterUserId) : false;
+  const permissions = [...((await permissionHolders(actor.organizationId)).find((h) => h.id === actor.userId)?.codes ?? [])], asViewer = { ...actor, permissions };
   const seesRecord = viewer ? canSeeRecord(viewer, record) : false;
   const isRequester = req.requesterUserId === actor.userId;
-  if (!seesRecord && !onRoute && !canDecide && !isRequester) return null;
+  if (!seesRecord && !onRoute && !canDecide && !isRequester && !(await hasPart(asViewer, REQUISITION, recordId))) return null;
+  const latest = pending ? null : await latestRound(prisma, REQUISITION, recordId);
+  // Sent the earlier way since: that time through has unsigned steps or its own source.
+  const earlier = record.approvalSteps.some((s) => s.round === req.round && s.routeSource !== "POLICY");
+  const route = latest && !earlier ? await routeView(asViewer, REQUISITION, latest.subjectId, !isRequester && permissions.includes(REQUISITION_FALLBACK_CAPABILITY)) : null;
   const who = await names([req.requesterUserId, ...record.approvalSteps.flatMap((s) => [s.assigneeUserId, s.decidedByUserId])]);
   return {
     recordId: record.id,
@@ -636,6 +614,8 @@ export async function getRequisition(
       decidedAt: step.decidedAt,
       comment: step.comment,
     })),
+    route,
+    over: route?.workflow.act ? await ceilingBreaches(prisma, actor.organizationId, recordId) : [],
     canDecide,
     canChange: !record.legalHold && (isRequester || (viewer ? canEditRecord(viewer, record) : false)),
   };
@@ -666,8 +646,16 @@ export async function listApprovalsFor(actor: { userId: string; organizationId: 
     orderBy: { activatedAt: "asc" },
     take: 200,
   });
-  const who = await names(steps.map((s) => s.record.requisition?.requesterUserId ?? null));
-  return steps.map((step) => ({
+  const waiting = await waitingRequests({ ...actor, permissions: codes }, REQUISITION, "mine");
+  const records = waiting.length
+    ? await prisma.registryRecord.findMany({ where: { id: { in: waiting.map((w) => w.recordId) }, organizationId: actor.organizationId, deletedAt: null }, select: { id: true, referenceNumber: true, subject: true, requisition: { select: { requesterUserId: true, currency: true, totalAmount: true } } } })
+    : [];
+  const all = [
+    ...waiting.flatMap((w) => { const record = records.find((r) => r.id === w.recordId); return record ? [{ record, label: w.stageName, activatedAt: w.since as Date | null }] : []; }),
+    ...steps,
+  ].sort((a, b) => (a.activatedAt?.getTime() ?? 0) - (b.activatedAt?.getTime() ?? 0));
+  const who = await names(all.map((s) => s.record.requisition?.requesterUserId ?? null));
+  return all.map((step) => ({
     recordId: step.record.id,
     reference: step.record.referenceNumber ?? "Draft",
     subject: step.record.subject,

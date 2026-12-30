@@ -837,7 +837,7 @@ export async function signAppraisal(_previous: AppraisalFormState, formData: For
         ? { employeeAcknowledgedAt: now, employeeSignedName: typedName, employeeComments: comment }
         : { supervisorSignedAt: now, supervisorSignedName: typedName };
     if (stage === "HR_REVIEW") {
-      // Re-read the route now: Settings → Approval routes may have changed.
+      // Re-read the route now: Settings → Approvals may have changed.
       route = await resolveApprovalRoute(step.organizationId, step.facts.employeeId);
       data.approvalRoute = route as unknown as Prisma.InputJsonValue;
       data.gmApproverUserId = route.final.userId;

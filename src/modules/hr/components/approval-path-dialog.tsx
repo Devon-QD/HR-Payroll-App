@@ -139,7 +139,7 @@ export function ApprovalPathDialog({
             {initials(name)}
           </span>
           <span className="min-w-0">
-            <span className="block">Approval path</span>
+            <span className="block">Reports to and cover</span>
             <span className="block text-sm font-normal text-muted-foreground">
               {name} · {position.title}
             </span>
@@ -174,7 +174,7 @@ export function ApprovalPathDialog({
         <div className="flex gap-3">
           <StepDot tone="primary">1</StepDot>
           <div className="min-w-0 flex-1">
-            <p className="mb-1 text-xs text-muted-foreground">Approves</p>
+            <p className="mb-1 text-xs text-muted-foreground">{governed ? "Reports to" : "Approves"}</p>
             {changing && canManage ? (
               <select
                 aria-label={`Who ${name} reports to`}
@@ -194,7 +194,7 @@ export function ApprovalPathDialog({
                 <span className="min-w-0 flex-1 text-sm">
                   <span className="font-medium text-heading">{approver ? approver.name : "HR"}</span>
                   <span className="text-muted-foreground">
-                    {approver ? ` · ${approver.positionTitle}` : " · nobody above to approve"}
+                    {approver ? ` · ${approver.positionTitle}` : (governed ? " · nobody above them" : " · nobody above to approve")}
                   </span>
                 </span>
                 {canManage ? (
@@ -248,8 +248,8 @@ export function ApprovalPathDialog({
             <ShieldCheck className="size-3.5" />
           </StepDot>
           <div>
-            <p className="text-sm font-medium text-heading">{governed ? "Then the rest of the workflow" : "HR verifies"}</p>
-            <p className="text-xs text-muted-foreground">{governed ? "The steps come from this person's published workflow" : "Always the last step"}</p>
+            <p className="text-sm font-medium text-heading">{governed ? "Then the policy decides the rest" : "HR verifies"}</p>
+            <p className="text-xs text-muted-foreground">{governed ? "Settings → Approvals says who acknowledges and who approves" : "Always the last step"}</p>
           </div>
         </div>
 

@@ -4,26 +4,10 @@ import type { EditableProcess, PolicyConfig, RouteStep } from "@/src/modules/app
 import { loadCheckFacts } from "@/src/modules/approvals/services/policy-versions";
 import { resolveAppraisalSupervisor } from "@/src/modules/appraisals/services/appraisal-routing";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
-import { assigneeKindToRule } from "@/src/modules/workflow/leave/leave-definitions";
-import { loadRoutingDirectory } from "@/src/modules/workflow/data/load-routing-directory";
-import { resolveRoute } from "@/src/modules/workflow/lib/route-resolver";
-import type { WorkflowDefinitionStepSpec } from "@/src/modules/workflow/lib/engine-types";
+import { resolveEarlierRoute } from "@/src/modules/governance/services/earlier-route";
 
 export type SimulatedStep = { label: string; who: string; note: string | null };
 export type Simulation = { ok: true; employeeName: string; steps: SimulatedStep[] } | { ok: false; message: string };
-
-function toSpec(steps: RouteStep[], action: "APPROVE" | "ACKNOWLEDGE"): WorkflowDefinitionStepSpec[] {
-  return steps.map((step, index) => ({
-    sequence: index + 1,
-    action,
-    assigneeRule: assigneeKindToRule(step.assigneeKind),
-    positionId: step.assigneeKind === "POSITION" ? (step.positionId ?? null) : null,
-    capabilityCode: step.assigneeKind === "CAPABILITY" ? (step.capabilityCode ?? null) : null,
-    label: step.label ?? null,
-    reminderAfterHours: null,
-    escalateAfterHours: null,
-  }));
-}
 
 /**
  * Who each step would go to for this employee today, using the same routing
@@ -109,36 +93,14 @@ export async function simulateRoute(input: {
 
   const routeSteps = input.config.type === "leave" || input.config.type === "requisition" ? input.config.steps : [input.config.approver];
   const action = input.config.type === "leave" ? input.config.kind : "APPROVE";
-  const specs = toSpec(routeSteps, action);
-  const directory = await loadRoutingDirectory({
-    organizationId: input.organizationId,
-    subjectEmployeeId: employee.id,
-    workflowKey: input.config.type === "leave" ? "leave" : input.config.type === "requisition" ? "requisition" : "expense",
-    capabilityCodes: routeSteps.map((s) => s.capabilityCode).filter((c): c is string => Boolean(c)),
-  });
-  if (!directory) return { ok: false, message: "This person's reporting line could not be loaded." };
-  const route = resolveRoute(specs, directory);
-  if (!route.ok) return { ok: false, message: route.message };
-
-  const steps: SimulatedStep[] = route.steps.map((step, index) => {
-    const config = routeSteps[index]!;
-    const label = config.label || step.label || `Step ${index + 1}`;
-    if (!step.assignee) {
-      const fallback = step.routeSource === "HR_FALLBACK";
-      return {
-        label,
-        who: namesWith(step.capabilityCode),
-        note: fallback ? "Nobody at that level for this person: goes to HR, any of them can act." : "Any of them can act.",
-      };
-    }
-    const fallback = step.routeSource === "HR_FALLBACK" ? "Nobody above them: goes to HR." : null;
-    const notes = [fallback, ...step.notes].filter(Boolean).join(" ");
-    return {
-      label,
-      who: `${step.assignee.name ?? "Someone"}${step.assignee.positionTitle ? ` (${step.assignee.positionTitle})` : ""}`,
-      note: notes || null,
-    };
-  });
+  const requestType = input.config.type === "leave" ? `leave.${(input.process.category ?? "OTHER").toLowerCase()}` : input.config.type === "requisition" ? "registry.requisition" : "expense.claim";
+  const pool = input.config.type === "leave" ? "leave.manage" : input.config.type === "requisition" ? "registry.manage" : "payroll.manage";
+  const route = await resolveEarlierRoute(input.organizationId, { employeeId: employee.id, requestType, steps: routeSteps, action, pool });
+  const steps: SimulatedStep[] = route.map((step) => ({
+    label: step.label,
+    who: step.userId ? `${step.name}${step.positionTitle ? ` (${step.positionTitle})` : ""}` : namesWith(step.capabilityCode),
+    note: step.source === "FALLBACK" ? "Nobody above them can act, so any of these people can." : step.source === "POOL" ? "Any of them can act." : step.note,
+  }));
   if (input.config.type === "expense") steps.push({ label: "Payroll adds it to a pay run", who: namesWith("payroll.manage"), note: null });
   return { ok: true, employeeName, steps };
 }

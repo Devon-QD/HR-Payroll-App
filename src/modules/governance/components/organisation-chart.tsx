@@ -347,7 +347,7 @@ export function OrganisationChart({ workspace: w, canEditStructure, canEditRelat
         <div role="menu" style={{ left: menu.x, top: menu.y }} className="nx-acrylic absolute z-20 w-56 rounded-xl border border-border p-1 text-sm shadow-overlay" onPointerDown={(e) => e.stopPropagation()}>
           {([
             ["Details", () => pick(byId.get(menu.id)!)],
-            ...(seesGovernance && byId.get(menu.id)!.employeeId ? [["Approval route for vacation", () => showRoute(byId.get(menu.id)!.employeeId!, "leave.vacation")] as const, ["Relationships", () => router.push(`/governance/relationships?employee=${byId.get(menu.id)!.employeeId}`)] as const] : []),
+            ...(seesGovernance && byId.get(menu.id)!.employeeId ? [["Approval route for vacation", () => showRoute(byId.get(menu.id)!.employeeId!, "leave.vacation")] as const, ["Relationships", () => router.push(`/settings/approvals?tab=exceptions&employee=${byId.get(menu.id)!.employeeId}`)] as const] : []),
             ...(byId.get(menu.id)!.children ? [[byId.get(menu.id)!.collapsed ? "Expand" : "Collapse", () => toggle(menu.id)] as const] : []),
             ["Centre here", () => centre(byId.get(menu.id)!)],
           ] as (readonly [string, () => void])[]).map(([text, act]) => <button key={text} type="button" role="menuitem" className="block w-full rounded-md px-2.5 py-1.5 text-left hover:bg-muted focus-visible:bg-muted focus-visible:outline-none" onClick={() => { setMenu(null); act(); }}>{text}</button>)}
@@ -417,8 +417,8 @@ function CardDetail({ w, node, canMove, candidates, onMove, onRoute, allowTop, s
       ) : null}
       <div className="flex flex-wrap gap-2 border-t border-border pt-4">
         {person ? <Button nativeButton={false} size="sm" variant="outline" render={<Link href={`/people/employees/${person.id}`} />}>Open employee</Button> : null}
-        {person && seesGovernance && !person.isBoard ? <Button nativeButton={false} size="sm" variant="outline" render={<Link href={`/governance/relationships?employee=${person.id}`} />}>Relationships</Button> : null}
-        {person && seat ? <Button type="button" size="sm" variant="outline" onClick={() => openPath(person.id)}>Approval path</Button> : null}
+        {person && seesGovernance && !person.isBoard ? <Button nativeButton={false} size="sm" variant="outline" render={<Link href={`/settings/approvals?tab=exceptions&employee=${person.id}`} />}>Relationships</Button> : null}
+        {person && seat ? <Button type="button" size="sm" variant="outline" onClick={() => openPath(person.id)}>Reports to and cover</Button> : null}
         {seat ? <Button type="button" size="sm" variant="outline" onClick={() => openPosition(seat.id)}>Position details</Button> : null}
         {!person && node.id.startsWith("d:") ? <Button nativeButton={false} size="sm" variant="outline" render={<Link href={`/people/structure/departments/${node.departmentId}`} />}>Open department</Button> : null}
       </div>

@@ -18,6 +18,7 @@ import {
   type RequestContext,
   type Stage,
   type StageSelector,
+  TOP_MANAGERS,
 } from "./model";
 
 const MAX_HOPS = 50;
@@ -54,7 +55,7 @@ export type Officer = {
 
 export type TraceStep = { step: string; officer: string | null; ok: boolean; note: string };
 export type StageResolution =
-  | { status: "RESOLVED"; officers: Officer[]; required: number; trace: TraceStep[] }
+  | { status: "RESOLVED"; officers: Officer[]; required: number; trace: TraceStep[]; /** Nobody stands above the person, so this is who was chosen to decide for them. */ atTop?: true }
   /** Optional stage with nobody to act. */
   | { status: "PASSED_OVER"; trace: TraceStep[]; reason: string }
   | { status: "HELD"; trace: TraceStep[]; reason: string };
@@ -461,6 +462,13 @@ function withFallback(org: OrgSnapshot, primary: Primary, stage: Stage, need: Ne
   return null;
 }
 
+/** What stood in the way, in the order it was tried, so the person reading it knows what to correct. */
+export function whyNobody(trace: readonly TraceStep[]): string {
+  const said = trace.filter((t) => !t.ok).map((t) => (t.officer && !t.note.startsWith(t.officer.split(",")[0]!) ? `${t.officer}: ${t.note}` : t.note));
+  const first = [...new Set(said)].slice(0, 3);
+  return first.length ? `Nobody can act. ${first.join(" ")}` : "Nobody can act. No officer is set for this person.";
+}
+
 function none(stage: Stage, trace: TraceStep[], reason: string): StageResolution {
   return stage.mandatory ? { status: "HELD", trace, reason } : { status: "PASSED_OVER", trace, reason };
 }
@@ -470,6 +478,45 @@ function none(stage: Stage, trace: TraceStep[], reason: string): StageResolution
  * review, or a "different officer" policy).
  */
 export function resolveStage(org: OrgSnapshot, stage: Stage, given: RequestContext, excluded: ReadonlySet<string> = new Set()): StageResolution {
+  const found = resolveOnLine(org, stage, given, excluded);
+  if (found.status === "RESOLVED" || stage.selector.kind === "SUBJECT" || stage.selector.kind === "BETWEEN") return found;
+  return decidedAtTheTop(org, stage, atStage(given, stage), excluded, found.trace) ?? found;
+}
+
+/** Everyone above this person who has a name and is not on the Board, nearest first. */
+export function lineAbove(org: OrgSnapshot, request: RequestContext, contextCode = request.requestType): { userId: string | null; positionId: string | null; why: string }[] {
+  const found = officerOf(org, request.subjectEmployeeId, request.positionId ?? null, contextCode, request.asOf);
+  const line: Primary[] = [], seen = new Set<string>();
+  let p = found.status === "FOUND" ? skipGovernance(org, found.primary, request.asOf, []) : null;
+  while (p && line.length < MAX_HOPS && !seen.has(p.userId ?? p.positionId ?? "")) {
+    seen.add(p.userId ?? p.positionId ?? "");
+    line.push(p);
+    p = skipGovernance(org, superiorOf(org, p, request.asOf), request.asOf, []);
+  }
+  return line.filter((x) => x.userId !== org.employees.get(request.subjectEmployeeId)?.userId || !x.userId);
+}
+
+/** Requests that went to whoever manages them when nobody stood above, before a decider could be named. */
+const MANAGERS_BY_DEFAULT = new Set(["expense.claim", "registry.requisition"]);
+/** Whoever manages each kind of request. */
+export function managersOf(org: OrgSnapshot, requestType: string): string {
+  const chain = contextChain(org.contexts, requestType);
+  return chain.includes("appraisal") ? "people.manage" : chain.includes("expense.claim") ? "payroll.manage" : chain.includes("registry.requisition") ? "registry.manage" : chain.includes("inventory.request") ? "inventory.issue" : "leave.manage";
+}
+export const MANAGER_CODES = ["leave.manage", "people.manage", "payroll.manage", "registry.manage", "inventory.issue"] as const;
+
+/** Nobody stands above the person at the top, so the organisation names who decides for them. Never themselves. */
+function decidedAtTheTop(org: OrgSnapshot, stage: Stage, request: RequestContext, excluded: ReadonlySet<string>, trace: TraceStep[]): StageResolution | null {
+  const decider = org.policy.topDecider ?? (MANAGERS_BY_DEFAULT.has(request.requestType) ? TOP_MANAGERS : null);
+  if (!decider || officerOf(org, request.subjectEmployeeId, request.positionId ?? null, request.requestType, request.asOf).status === "CONFLICT") return null;
+  if (lineAbove(org, request).some((p) => p.userId)) return null;
+  const selector: StageSelector = decider === TOP_MANAGERS ? { kind: "CAPABILITY", capabilityCode: managersOf(org, request.requestType) } : { kind: "USER", userId: decider };
+  const r = resolveOnLine(org, { ...stage, selector }, request, excluded);
+  const why: TraceStep = { step: "PRIMARY", officer: null, ok: false, note: "Nobody stands above this person, so it goes to whoever was chosen to decide for them." };
+  return r.status === "RESOLVED" ? { ...r, atTop: true, trace: [why, ...r.trace] } : { ...r, trace: [...trace, why, ...r.trace] };
+}
+
+function resolveOnLine(org: OrgSnapshot, stage: Stage, given: RequestContext, excluded: ReadonlySet<string>): StageResolution {
   const request = atStage(given, stage);
   const trace: TraceStep[] = [];
   const need: Need = { action: stage.action as HumanAction, request };
@@ -483,10 +530,12 @@ export function resolveStage(org: OrgSnapshot, stage: Stage, given: RequestConte
     trace.push({ step: "PRIMARY", officer: subject?.name ?? null, ok: usable, note: usable ? "The employee the request is about." : reason });
     return usable ? { status: "RESOLVED", officers: [toOfficer(org, subject!.userId!, "EMPLOYEE", request.positionId)], required: 1, trace } : none(stage, trace, reason);
   }
+  // Only ever told. A published workflow cannot name them to act.
+  if (selector.kind === "BETWEEN") return none(stage, trace, "The people in between are only told.");
   const barred = new Set(excluded);
   if (stage.independent && request.initiatorUserId) barred.add(request.initiatorUserId);
   const single = (attempt: Attempt): StageResolution =>
-    attempt ? { status: "RESOLVED", officers: [attempt.officer], required: 1, trace } : none(stage, trace, "Nobody available has the authority to act.");
+    attempt ? { status: "RESOLVED", officers: [attempt.officer], required: 1, trace } : none(stage, trace, whyNobody(trace));
 
   if (selector.kind === "CAPABILITY") {
     const holders = (org.capabilityHolders.get(selector.capabilityCode) ?? []).filter((id) => checkOfficer(org, id, request, barred).ok);
@@ -564,8 +613,18 @@ export function resolveStage(org: OrgSnapshot, stage: Stage, given: RequestConte
     primary = skipGovernance(org, primary, at, trace);
   } else if (selector.kind === "DEPARTMENT_HEAD") {
     const { headId, department, departmentId } = headOf(org, request);
-    if (headId) primary = { userId: usersInSeat(org, headId)[0] ?? null, positionId: headId, contextCode: request.requestType, why: `Heads ${describeScope(org, "DEPARTMENT", department?.id ?? departmentId ?? null)}.` };
-    else trace.push({ step: "PRIMARY", officer: null, ok: false, note: "The department has no head." });
+    if (!headId) {
+      // A department without a head never stops a request: the reporting line has the answer.
+      const found = officerOf(org, request.subjectEmployeeId, request.positionId ?? null, request.requestType, at);
+      trace.push({ step: "PRIMARY", officer: null, ok: false, note: found.status === "FOUND" ? "The department has no head, so it goes to the person they report to." : `The department has no head. ${found.why}` });
+      if (found.status === "CONFLICT") return { status: "HELD", trace, reason: found.why };
+      if (found.status === "FOUND") { primary = skipGovernance(org, found.primary, at, trace); usesBackup = true; }
+    } else primary = { userId: usersInSeat(org, headId)[0] ?? null, positionId: headId, contextCode: request.requestType, why: `Heads ${describeScope(org, "DEPARTMENT", department?.id ?? departmentId ?? null)}.` };
+  } else if (selector.kind === "SENIOR") {
+    const line = lineAbove(org, request).filter((p) => p.userId || p.positionId);
+    const senior = line[Math.max(0, line.length - 2)];
+    if (senior) primary = { userId: senior.userId, positionId: senior.positionId, contextCode: request.requestType, why: line.length > 1 ? "The senior manager on this person's line." : "Reports straight to the top, so there is no senior manager between." };
+    else trace.push({ step: "PRIMARY", officer: null, ok: false, note: "Nobody stands above this person." });
   } else if (selector.kind === "POSITION") {
     const seat = org.positions.get(selector.positionId);
     if (seat) primary = { userId: usersInSeat(org, seat.id)[0] ?? null, positionId: seat.id, contextCode: request.requestType, why: "Named position." };
@@ -577,8 +636,24 @@ export function resolveStage(org: OrgSnapshot, stage: Stage, given: RequestConte
   return single(primary ? withFallback(org, primary, stage, need, barred, trace, usesBackup) : null);
 }
 
+/** Up the employee's line, from above their officer to below the approver. Nobody when the approver is not on that line. */
+export function peopleBetween(org: OrgSnapshot, request: RequestContext, approvers: ReadonlySet<string>): string[] {
+  const found = officerOf(org, request.subjectEmployeeId, request.positionId ?? null, request.requestType, request.asOf);
+  let p: Primary | null = found.status === "FOUND" ? found.primary : null;
+  if (!p || (p.userId && approvers.has(p.userId))) return [];
+  const between: string[] = [], seen = new Set<string>();
+  for (let hop = 0; hop < MAX_HOPS; hop += 1) {
+    seen.add(p.userId ?? p.positionId ?? "");
+    p = superiorOf(org, p, request.asOf);
+    if (!p || seen.has(p.userId ?? p.positionId ?? "")) return [];
+    if (p.userId && approvers.has(p.userId)) return between;
+    if (p.userId) between.push(p.userId);
+  }
+  return [];
+}
+
 /** Accounts to tell about a stage. Being told gives no part in the request, so being away or without authority does not matter. */
-export function toTell(org: OrgSnapshot, selectors: readonly StageSelector[], request: RequestContext): { userIds: string[]; capabilityCodes: string[] } {
+export function toTell(org: OrgSnapshot, selectors: readonly StageSelector[], request: RequestContext, /** Who approves it, so the people in between can be found. */ approvers: ReadonlySet<string> = new Set()): { userIds: string[]; capabilityCodes: string[] } {
   const userIds = new Set<string>(), capabilityCodes = new Set<string>();
   const subject = org.employees.get(request.subjectEmployeeId);
   for (const s of selectors) {
@@ -589,8 +664,11 @@ export function toTell(org: OrgSnapshot, selectors: readonly StageSelector[], re
     if (s.kind === "POSITION") for (const id of usersInSeat(org, s.positionId)) userIds.add(id);
     if (s.kind === "DEPARTMENT_HEAD") {
       const { headId } = headOf(org, request);
-      for (const id of usersInSeat(org, headId)) userIds.add(id);
+      const found = headId ? null : officerOf(org, subject?.id ?? null, request.positionId ?? null, request.requestType, request.asOf);
+      for (const id of headId ? usersInSeat(org, headId) : found?.status === "FOUND" && found.primary.userId ? [found.primary.userId] : []) userIds.add(id);
     }
+    if (s.kind === "SENIOR") { const line = lineAbove(org, request); userIds.add(line[Math.max(0, line.length - 2)]?.userId ?? ""); }
+    if (s.kind === "BETWEEN") for (const id of peopleBetween(org, request, approvers)) userIds.add(id);
     if (s.kind === "RELATIONSHIP") {
       const found = officerOf(org, subject?.id ?? null, request.positionId ?? null, s.contextCode ?? request.requestType, request.asOf);
       let p: Primary | null = found.status === "FOUND" ? found.primary : null;

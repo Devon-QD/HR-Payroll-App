@@ -58,6 +58,8 @@ const WITHOUT_ONE: Record<string, string> = {
   "leave.sick.classify": "Works without one",
   "leave.sick.exception": "Needs one before it can be asked for",
   "inventory.request": "Works without one",
+  "expense.claim": "Goes to the direct supervisor",
+  "registry.requisition": "Goes to the direct supervisor",
   "appraisal.appeal": "No appeals until it has one",
 };
 

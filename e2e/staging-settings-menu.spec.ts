@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "playwright/test";
+import { LEAVE_GOVERNED } from "./leave-mode";
 
 /**
  * Settings menu on STAGING: every link opens, pages that share a link have
@@ -47,14 +48,14 @@ const TAB_SETS: Record<string, string[]> = {
     "/administration/notifications/email/digest",
   ],
   "Leave year & holidays pages": ["/people/leave/holidays", "/people/leave/year"],
-  "Leave approval options pages": [
-    "/people/leave/workflow",
-    "/people/leave/workflow/routing",
-    "/people/leave/workflow/profiles",
-  ],
+  // Once leave follows the policies, these all lead to Approvals.
+  ...(LEAVE_GOVERNED ? {} : { "Leave approval options pages": ["/people/leave/workflow", "/people/leave/workflow/routing", "/people/leave/workflow/profiles"] }),
 };
 
 const MOVED: [string, RegExp][] = [
+  ["/governance/relationships", /\/settings\/approvals\?tab=exceptions$/],
+  ["/governance/settings", /\/settings\/approvals\?tab=away$/],
+  ...(LEAVE_GOVERNED ? [["/people/leave/workflow", /\/settings\/approvals$/], ["/people/leave/workflow/routing", /\/settings\/approvals$/]] as [string, RegExp][] : []),
   ["/settings/two-step-verification", /\/settings\/security/],
   ["/settings/deletion", /\/settings\/security/],
   ["/settings/changelog", /\/whats-new$/],
@@ -126,16 +127,17 @@ test("each setting is changed in one place", async ({ page }) => {
   await page.goto("/payroll/settings/ach");
   await expect(page.getByLabel("Enable FCB ACH salary file export")).toBeVisible({ timeout: SETTLE });
 
-  // Leave routes are shown, and changed in Approval routes.
-  await page.goto("/people/leave/workflow");
-  const routes = page.getByTestId("leave-routes");
-  await expect(routes.getByRole("listitem")).toHaveCount(4, { timeout: SETTLE });
-  await expect(page.getByRole("button", { name: "Save pipelines" })).toHaveCount(0);
-  await shot(page, "leave-approval-options");
-  // The route's own button: when Workflow Studio decides leave, a note with
-  // its link comes first.
-  await routes.getByRole("listitem").first().locator("a").click();
-  await page.waitForURL(/\/settings\/approvals\/leave-/, { timeout: SETTLE });
+  // Who approves leave is changed on the Approvals page.
+  await page.goto("/settings/approvals");
+  await expect(page.getByTestId("policy-cards")).toContainText("Vacation leave", { timeout: SETTLE });
+  await shot(page, "approvals");
+  if (!LEAVE_GOVERNED) {
+    await page.goto("/people/leave/workflow");
+    const routes = page.getByTestId("leave-routes");
+    await expect(routes.getByRole("listitem")).toHaveCount(4, { timeout: SETTLE });
+    await routes.getByRole("listitem").first().locator("a").click();
+    await page.waitForURL(/\/settings\/approvals\/leave/, { timeout: SETTLE });
+  }
 
   // Stored values with their own page are links, not boxes to type in.
   await page.goto("/administration/settings");
@@ -194,7 +196,7 @@ test("use-or-lose alerts, the daily digest and leave cover limits save", async (
   await limit.fill("7");
   await page.getByRole("button", { name: "Save limits" }).click();
   await expect(page.getByText("Leave limits saved.")).toBeVisible({ timeout: SETTLE });
-  await page.goto("/governance/settings");
+  await page.goto("/settings/approvals?tab=away");
   await page.getByRole("button", { name: "Save policy" }).click();
   await expect(page.getByText("Saved.", { exact: true })).toBeVisible({ timeout: SETTLE });
   await page.goto("/people/leave/cover");

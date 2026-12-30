@@ -35,6 +35,7 @@ export async function daysTaken(tx: Tx, r: { employeeId: string; leaveTypeId: st
 export const leaveSubject: WorkflowSubject = {
   subjectType: "LeaveRequest",
   manageCapability: "leave.manage",
+  tellsManagers: true,
 
   async load(tx, id) {
     const r = await tx.leaveRequest.findUnique({

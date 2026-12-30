@@ -27,9 +27,13 @@ import {
 import { deleteReceiptFile, storeReceiptFile } from "@/src/modules/expenses/lib/store-receipt";
 import { isPayRunEditable } from "@/src/modules/payroll/lib/pay-run-lifecycle";
 import { rebuildDraftPayslipFromLineItems } from "@/src/modules/payroll/services/recalculate-draft-pay-run";
-import { loadRoutingDirectory } from "@/src/modules/workflow/data/load-routing-directory";
-import { isBoardWorkforce, resolveRoute } from "@/src/modules/workflow/lib/route-resolver";
-import { assigneeKindToRule } from "@/src/modules/workflow/leave/leave-definitions";
+import { cancelWorkflow, startWorkflow, WorkflowRefusal } from "@/src/modules/governance/services/engine";
+import { latestRound, nextRound, policyFor } from "@/src/modules/governance/services/governed-requests";
+import { deliverSoon } from "@/src/modules/governance/services/outbox";
+import { EXPENSE_CLAIM, EXPENSE_REQUEST_TYPE } from "@/src/modules/expenses/services/expense-subject";
+import { onPolicy } from "@/src/modules/expenses/data/claim-route";
+import { resolveEarlierRoute } from "@/src/modules/governance/services/earlier-route";
+import { isBoardWorkforce } from "@/src/modules/workflow/lib/route-resolver";
 import { editableProcess, type ExpenseConfig } from "@/src/modules/approvals/lib/editable-policies";
 import { readLiveConfig } from "@/src/modules/approvals/services/policy-versions";
 
@@ -37,8 +41,6 @@ const CLAIM_CHANGED_ELSEWHERE =
   "Someone else changed this claim while you were working. Refresh the page and try again.";
 
 export type ExpenseFormState = { status: "idle" | "error" | "success"; message: string; errors?: string[] };
-
-const EXPENSE_WORKFLOW_KEY = "expense";
 
 function text(formData: FormData, key: string): string {
   const value = formData.get(key);
@@ -64,35 +66,18 @@ async function session(...permissions: string[]) {
   return { ok: true as const, actor: actor.actor, organizationId, admin };
 }
 
-/** Who approves this employee's claims: their approval path (one step). */
+/** Who approves this employee's claims while they have no policy of their own (Settings → Approvals): their supervisor. */
 async function resolveApprover(organizationId: string, employeeId: string) {
-  const directory = await loadRoutingDirectory({
-    organizationId,
-    subjectEmployeeId: employeeId,
-    workflowKey: EXPENSE_WORKFLOW_KEY,
-  });
-  if (!directory) return { approverUserId: null, note: "Sent to HR." };
-  // The approver step comes from Settings → Approval routes (default: supervisor).
   const config = (await readLiveConfig(organizationId, editableProcess("expense:claim")!)) as ExpenseConfig;
-  const step = config.approver;
-  const route = resolveRoute(
-    [
-      {
-        sequence: 1,
-        action: "APPROVE",
-        assigneeRule: assigneeKindToRule(step.assigneeKind),
-        positionId: step.assigneeKind === "POSITION" ? (step.positionId ?? null) : null,
-        capabilityCode: step.assigneeKind === "CAPABILITY" ? (step.capabilityCode ?? null) : null,
-        label: step.label ?? "Approver",
-      },
-    ],
-    directory,
-  );
-  if (!route.ok || !route.steps[0]?.assignee?.userId) {
-    return { approverUserId: null, note: "No approver found: sent to HR and payroll." };
-  }
-  const resolved = route.steps[0];
-  return { approverUserId: resolved.assignee!.userId, note: resolved.notes.join(" ") || null };
+  const [step] = await resolveEarlierRoute(organizationId, { employeeId, requestType: "expense.claim", steps: [config.approver], pool: "payroll.manage" });
+  if (!step?.userId) return { approverUserId: null, note: "No approver found: sent to HR and payroll." };
+  return { approverUserId: step.userId, note: step.note };
+}
+
+/** Stops a route that is still waiting. */
+async function stopRoute(tx: Prisma.TransactionClient, claimId: string, actorUserId: string, comment: string | null) {
+  const open = await latestRound(tx, EXPENSE_CLAIM, claimId);
+  if (open && !open.completedAt) await cancelWorkflow(tx, { subjectType: EXPENSE_CLAIM, subjectId: open.subjectId, actorUserId, comment });
 }
 
 /** Submit a new claim, or resubmit one that was returned (with `claimId`). */
@@ -152,7 +137,11 @@ export async function submitExpenseClaim(_previous: ExpenseFormState, formData: 
     }
   }
 
-  const approver = await resolveApprover(who.organizationId, employee.id);
+  const policy = await policyFor(who.organizationId, employee.id, EXPENSE_REQUEST_TYPE);
+  if (!policy.ok) return { status: "error", message: policy.message };
+  const { definitionId } = policy;
+  // On a policy, the engine holds who has it now.
+  const approver = definitionId ? { approverUserId: null, note: null } : await resolveApprover(who.organizationId, employee.id);
   const metadata = await getAuditRequestMetadata(formData);
   const data = {
     categoryId: category!.id,
@@ -175,10 +164,12 @@ export async function submitExpenseClaim(_previous: ExpenseFormState, formData: 
       : {}),
   };
 
-  const saved = await prisma.$transaction(async (tx) => {
+  const send = () => prisma.$transaction(async (tx) => {
     let row;
     if (existing) {
-      row = await tx.expenseClaim.update({ where: { id: existing.id }, data });
+      // Still waiting on an earlier route: that one stops, and this one starts.
+      await stopRoute(tx, existing.id, who.actor.userId, "Sent again with changes.");
+      row = await tx.expenseClaim.update({ where: { id: existing.id }, data: { ...data, ...(definitionId ? { decisionNote: null } : {}) } });
     } else {
       const numbers = await tx.expenseClaim.findMany({
         where: { organizationId: who.organizationId },
@@ -204,8 +195,17 @@ export async function submitExpenseClaim(_previous: ExpenseFormState, formData: 
       description: `${existing ? "Resubmitted" : "Submitted"} expense claim ${row.claimNumber} (${amount.toFixed(2)}).`,
       ...metadata,
     });
+    if (definitionId) await startWorkflow(tx, { subjectType: EXPENSE_CLAIM, ...(await nextRound(tx, EXPENSE_CLAIM, row.id)), definitionId, startedByUserId: who.actor.userId });
     return row;
-  });
+  }, { maxWait: 10_000, timeout: 30_000 });
+  let saved;
+  try {
+    saved = await send();
+  } catch (error) {
+    if (error instanceof WorkflowRefusal) return { status: "error", message: error.message };
+    throw error;
+  }
+  if (definitionId) await deliverSoon(who.organizationId);
   if (receipt && existing?.receiptStorageKey) await deleteReceiptFile(existing.receiptStorageKey);
 
   if (approver.approverUserId) {
@@ -236,6 +236,7 @@ export async function cancelExpenseClaim(_previous: ExpenseFormState, formData: 
   }
   const metadata = await getAuditRequestMetadata(formData);
   await prisma.$transaction(async (tx) => {
+    await stopRoute(tx, claim.id, who.actor.userId, null);
     await tx.expenseClaim.update({ where: { id: claim.id }, data: { status: "CANCELLED", decidedAt: new Date() } });
     await recordAuditEvent(tx, {
       userId: who.actor.userId,
@@ -267,6 +268,7 @@ export async function decideExpenseClaim(_previous: ExpenseFormState, formData: 
     include: { employee: { select: { firstName: true, lastName: true, user: { select: { id: true } } } } },
   });
   if (!claim || claim.status !== "SUBMITTED") return { status: "error", message: "This claim is not waiting for approval." };
+  if (await onPolicy(claim)) return { status: "error", message: "This claim follows its approval policy. Decide it from its approval steps." };
   if (!canDecideClaim(claim, { userId: who.actor.userId, employeeId: who.actor.employeeId, admin: who.admin })) {
     return { status: "error", message: "This claim is waiting for someone else to approve it, not you." };
   }
@@ -497,6 +499,7 @@ export async function deleteExpenseClaim(_previous: ExpenseFormState, formData: 
   const metadata = await getAuditRequestMetadata(formData);
   try {
     await prisma.$transaction(async (tx) => {
+      await stopRoute(tx, claim.id, who.actor.userId, reason);
       const updated = await tx.expenseClaim.updateMany({
         where: { id: claim.id, status: claim.status },
         data: { status: "DELETED", deletedAt: new Date(), deletedByUserId: who.actor.userId, deleteReason: reason },

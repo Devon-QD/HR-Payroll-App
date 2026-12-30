@@ -19,7 +19,7 @@ const STATUS: Record<GovernedStage["status"], { label: string; variant: "success
 };
 
 /** Stages, signatures, who holds each one and why, then the history. */
-export function GovernedRequestSection({ workflow, people, title = "Approval route", intro = null }: { workflow: GovernedRequest; people: { id: string; name: string }[]; title?: string; /** Shown above the stages, e.g. links to a corrected request. */ intro?: ReactNode }) {
+export function GovernedRequestSection({ workflow, people, title = "Approval route", intro = null, alsoTold }: { /** Who is told of an approval besides the employee, e.g. HR. */ alsoTold?: string; workflow: GovernedRequest; people: { id: string; name: string }[]; title?: string; /** Shown above the stages, e.g. links to a corrected request. */ intro?: ReactNode }) {
   return (
     <>
       <CalmCard icon={GitBranch} title={title} meta={<span className="text-xs text-muted-foreground">{workflow.workflowName}{workflow.version ? ` · version ${workflow.version}` : ""}</span>}>
@@ -75,7 +75,7 @@ export function GovernedRequestSection({ workflow, people, title = "Approval rou
           <li className="flex gap-3">
             <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-success/40 bg-success-bg text-success"><Bell className="size-3.5" aria-hidden /></span>
             <div className="pt-0.5">
-              <p className="text-sm font-medium">Employee told</p>
+              <p className="text-sm font-medium">{alsoTold ? `Employee and ${alsoTold} told` : "Employee told"}</p>
               <p className="text-xs text-muted-foreground">{workflow.employeeNotified ? formatDisplayDateTime(workflow.employeeNotified.at) : "Automatic after the last stage"}</p>
             </div>
           </li>

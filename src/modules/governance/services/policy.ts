@@ -23,6 +23,7 @@ export function parseGovernancePolicy(value: unknown): GovernancePolicy {
     enforceStaffing: flag("enforceStaffing"),
     approveReportingChanges: flag("approveReportingChanges"),
     approveWorkflowChanges: flag("approveWorkflowChanges"),
+    topDecider: typeof v.topDecider === "string" && v.topDecider ? v.topDecider.slice(0, 100) : null,
   };
 }
 

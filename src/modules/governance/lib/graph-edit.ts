@@ -125,5 +125,5 @@ export const STARTERS: { id: string; name: string; about: string; /** Offered fo
     named("Employee response", "RESPOND", { kind: "SUBJECT" }), named("Final approval", "APPROVE", next), named("Employee acknowledgement", "ACKNOWLEDGE", { kind: "SUBJECT" }),
   ]) },
   { id: "appraisal_both", only: "appraisal", name: "Both rate, then agree", about: "The employee and the supervisor rate separately. A disagreement gets a second look. Both sign, HR reviews and the next officer approves.", graph: () => appraisalGraph() },
-  { id: "notice", name: "Notice only", about: "The department head is told. Nobody signs.", graph: () => line([named("Tell the department head", "NOTIFY", { kind: "DEPARTMENT_HEAD" }, { alsoTell: [{ kind: "DEPARTMENT_HEAD" }] })]) },
+  { id: "notice", name: "Notice only", about: "The person they report to is told. Nobody signs.", graph: () => line([named("Tell their supervisor", "NOTIFY", officer, { alsoTell: [officer] })]) },
 ];

@@ -16,7 +16,7 @@ export function StudioList({ library, canEdit, canPublish, inUse }: { library: L
   const filter = useLibraryFilter(workflows);
   return (
     <div className="space-y-6">
-      {inUse ? null : <p className="rounded-xl border border-info/40 bg-info-bg p-3 text-sm" data-testid="studio-not-in-use">Leave still uses the earlier approval route. Published workflows start working when leave is switched over in <Link href="/governance/settings" className="font-medium underline underline-offset-2">Approval policy</Link>.</p>}
+      {inUse ? null : <p className="rounded-xl border border-info/40 bg-info-bg p-3 text-sm" data-testid="studio-not-in-use">Leave still uses the earlier approval route. Published workflows start working when leave is switched over in <Link href="/settings/approvals?tab=advanced" className="font-medium underline underline-offset-2">Settings → Approvals</Link>.</p>}
       {workflows.length ? <div className="flex flex-wrap items-center gap-2"><div className="flex min-w-0 flex-1 basis-64 flex-wrap gap-2 sm:max-w-xl">{filter.fields}</div>{canEdit ? <div className="ml-auto"><NewWorkflow /></div> : null}</div> : null}
       {workflows.length ? CATEGORIES.map((c) => {
         const rows = filter.rows.filter((w) => w.categories.includes(c.id)), mine = kinds.filter((k) => k.category === c.id);

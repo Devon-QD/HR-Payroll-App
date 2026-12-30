@@ -4,6 +4,8 @@ import { absenceNoticeSubject } from "@/src/modules/governance/services/absence-
 import { leaveChangeSubject } from "@/src/modules/governance/services/leave-change-subject";
 import { leaveSubject } from "@/src/modules/governance/services/leave-subject";
 import { inventoryRequestSubject } from "@/src/modules/inventory/services/request-subject";
+import { expenseSubject } from "@/src/modules/expenses/services/expense-subject";
+import { requisitionSubject } from "@/src/modules/registry/services/requisition-subject";
 import { appealSubject, appraisalSubject } from "@/src/modules/appraisals/services/appraisal-subject";
 import { sickDecisionSubject } from "@/src/modules/hr/services/sick-decision-subject";
 
@@ -49,6 +51,8 @@ export interface WorkflowSubject {
   subjectType: string;
   /** Permission that may reassign its requests by hand. */
   manageCapability: string;
+  /** Those people are also told each time one is approved or recorded. */
+  tellsManagers?: true;
   load(tx: Db, id: string): Promise<SubjectInfo | null>;
   /** Facts that take counting, only for the tests this workflow makes. Worked out once, when it starts. */
   measure?(tx: Tx, id: string, tests: readonly ConditionTest[]): Promise<Facts>;
@@ -70,7 +74,7 @@ export interface WorkflowSubject {
   project?(tx: Tx, id: string, tasks: WorkflowTask[], graph: WorkflowGraph): Promise<void>;
 }
 
-const SUBJECTS: Record<string, WorkflowSubject> = { [leaveSubject.subjectType]: leaveSubject, [leaveChangeSubject.subjectType]: leaveChangeSubject, [absenceNoticeSubject.subjectType]: absenceNoticeSubject, [inventoryRequestSubject.subjectType]: inventoryRequestSubject, [sickDecisionSubject.subjectType]: sickDecisionSubject, [appraisalSubject.subjectType]: appraisalSubject, [appealSubject.subjectType]: appealSubject };
+const SUBJECTS: Record<string, WorkflowSubject> = { [leaveSubject.subjectType]: leaveSubject, [leaveChangeSubject.subjectType]: leaveChangeSubject, [absenceNoticeSubject.subjectType]: absenceNoticeSubject, [inventoryRequestSubject.subjectType]: inventoryRequestSubject, [sickDecisionSubject.subjectType]: sickDecisionSubject, [appraisalSubject.subjectType]: appraisalSubject, [appealSubject.subjectType]: appealSubject, [expenseSubject.subjectType]: expenseSubject, [requisitionSubject.subjectType]: requisitionSubject };
 
 /** The kinds of request someone with these permissions may name an officer for. */
 export const managedSubjectTypes = (permissions: readonly string[]): string[] => Object.values(SUBJECTS).filter((s) => permissions.includes(s.manageCapability)).map((s) => s.subjectType);

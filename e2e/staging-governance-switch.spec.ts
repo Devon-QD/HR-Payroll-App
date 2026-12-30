@@ -102,7 +102,7 @@ test("a request opened before the switch", async ({ browser }) => {
 
 test("workflows are made, every route compared, and leave switched", async ({ browser }) => {
   const page = await as(browser, ADMIN);
-  await page.goto("/governance/settings");
+  await page.goto("/settings/approvals?tab=advanced");
   const panel = page.getByTestId("activation");
   await panel.getByRole("button", { name: "Make workflows" }).click();
   await expect(panel).toContainText("Change them in Workflow Studio", { timeout: SETTLE });
@@ -139,17 +139,15 @@ test("workflows are made, every route compared, and leave switched", async ({ br
   await page.context().close();
 });
 
-test("the settings pages say Workflow Studio decides leave now", async ({ browser }) => {
+test("Approvals is the one page for who approves leave now", async ({ browser }) => {
   const page = await as(browser, ADMIN);
-  for (const path of ["/settings/approvals", "/settings/approvals/leave-vacation", "/people/leave/workflow"]) {
+  await page.goto("/settings/approvals");
+  await expect(page.getByTestId("policy-leave.vacation")).toBeVisible({ timeout: SETTLE });
+  await shot(page, "settings-approvals");
+  for (const path of ["/people/leave/workflow", "/people/leave/workflow/routing", "/people/leave/workflow/profiles"]) {
     await page.goto(path);
-    await expect(main(page).getByText(/New leave follows the published workflow/).first()).toBeVisible({ timeout: SETTLE });
-    await expect(main(page).locator('a[href="/governance/studio"]').first()).toBeVisible();
-    await shot(page, path.slice(1).replaceAll("/", "-"));
+    await expect(page, path).toHaveURL(/\/settings\/approvals$/, { timeout: SETTLE });
   }
-  await expect(page.getByTestId("leave-routes").getByText("View", { exact: false }).first()).toBeVisible();
-  await page.goto("/people/leave/workflow/routing");
-  await expect(main(page).locator('a[href="/governance/relationships"]').first()).toBeVisible({ timeout: SETTLE });
   await page.goto("/people/leave/cover");
   await expect(page.getByTestId("leave-away-limit")).toBeVisible({ timeout: SETTLE });
   await expect(main(page).getByText(/nothing here\s+stops or warns/)).toHaveCount(0);
@@ -193,7 +191,7 @@ test("switching back leaves open requests where they are", async ({ browser }) =
   const employee = await as(browser, EMPLOYEE);
   open = await apply(employee, 2);
   const page = await as(browser, ADMIN);
-  await page.goto("/governance/settings");
+  await page.goto("/settings/approvals?tab=advanced");
   const panel = page.getByTestId("activation");
   await panel.getByLabel("Reason").fill("End of the staging trial");
   await panel.getByRole("button", { name: "Go back to the earlier process" }).click();

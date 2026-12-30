@@ -8,11 +8,11 @@ import { Button } from "@/components/ui/button";
 import { CalmCard } from "@/src/components/record/detail";
 import { saveGovernanceSettings } from "@/src/modules/governance/actions/workspace";
 import { useChange } from "@/src/modules/governance/components/use-change";
-import { FALLBACK_STEPS, type FallbackStep, type GovernancePolicy } from "@/src/modules/governance/lib/model";
+import { FALLBACK_STEPS, TOP_MANAGERS, type FallbackStep, type GovernancePolicy } from "@/src/modules/governance/lib/model";
 
 export const STEP_LABEL: Record<FallbackStep, string> = { PRIMARY: "The officer themselves", TEMPORARY: "Temporary signing authority", ALTERNATE: "Standing alternate", EQUIVALENT: "Manager at the same level", SUPERIOR: "Next officer up the line" };
 
-export function PolicyForm({ policy, canEdit }: { policy: GovernancePolicy; canEdit: boolean }) {
+export function PolicyForm({ policy, canEdit, people, atTop }: { policy: GovernancePolicy; canEdit: boolean; /** Who may be chosen to decide for the person at the top. */ people: { id: string; name: string }[]; /** Staff with nobody above them. */ atTop: string[] }) {
   const [p, set] = useState(policy);
   const change = useChange();
   const move = (i: number, by: number) => { const next = [...p.fallback]; [next[i], next[i + by]] = [next[i + by]!, next[i]!]; set({ ...p, fallback: next }); };
@@ -21,6 +21,15 @@ export function PolicyForm({ policy, canEdit }: { policy: GovernancePolicy; canE
   );
   return (
     <fieldset disabled={!canEdit || change.pending} className="grid gap-5 lg:grid-cols-2">
+      <CalmCard title="Who decides for the person at the top" className="lg:col-span-2" data-testid="top-decider"><div className="space-y-2 text-sm">
+        <p className="text-muted-foreground">{atTop.length ? `${atTop.join(", ")} ${atTop.length === 1 ? "has" : "have"} nobody above them who can sign in, so their own requests need someone chosen here.` : "Everyone has someone above them now. This is used if that changes."}</p>
+        <select aria-label="Who decides for the person at the top" className="w-full max-w-md" value={p.topDecider ?? ""} onChange={(e) => set({ ...p, topDecider: e.target.value || null })}>
+          <option value="">Nobody chosen, so the request waits</option>
+          <option value={TOP_MANAGERS}>HR, or whoever manages that kind of request</option>
+          <optgroup label="One person">{people.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</optgroup>
+        </select>
+        <p className="text-muted-foreground">Nobody can ever approve their own request.</p>
+      </div></CalmCard>
       <CalmCard title="When the officer cannot sign">
         <p className="mb-3 text-sm text-muted-foreground">Tried in this order. If nobody can sign, the request is held and an officer is alerted. It is never approved by itself.</p>
         <ol className="space-y-2">{p.fallback.map((s, i) => <li key={s} className="flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm"><span className="w-5 tabular-nums text-muted-foreground">{i + 1}</span><span className="flex-1">{STEP_LABEL[s]}</span>{s !== "PRIMARY" ? <><Button type="button" size="icon-sm" variant="ghost" aria-label={`Move ${STEP_LABEL[s]} up`} disabled={i <= 1} onClick={() => move(i, -1)}><ArrowUp /></Button><Button type="button" size="icon-sm" variant="ghost" aria-label={`Move ${STEP_LABEL[s]} down`} disabled={i === p.fallback.length - 1} onClick={() => move(i, 1)}><ArrowDown /></Button><Button type="button" size="sm" variant="ghost" onClick={() => set({ ...p, fallback: p.fallback.filter((x) => x !== s) })}>Remove</Button></> : null}</li>)}</ol>

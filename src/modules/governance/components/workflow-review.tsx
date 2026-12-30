@@ -19,6 +19,13 @@ export function PublishEffect({ impact }: { impact: PublishImpact }) {
     <div className="space-y-2" data-testid="publish-effect">
       <p>{impact.uses.length === 0 ? "Nobody uses this workflow yet. Give it to a kind of request under Rules." : `Used for: ${impact.uses.join(", ")}.${impact.covered ? ` It handles leave for ${impact.covered} ${impact.covered === 1 ? "person" : "people"}.` : ""}`}</p>
       {impact.uses.length ? <ImpactReport impact={{ changes: impact.changes, people: impact.people, waiting: 0 }} /> : null}
+      {impact.stranded?.length ? (
+        <div role="alert" className="rounded-lg border border-destructive/40 bg-destructive-bg p-3 text-destructive">
+          <p className="font-medium">{impact.refusal ? "This can't be published yet: nobody could sign for these people." : "Better than before, but nobody could sign for these people yet."}</p>
+          <ul className="mt-1 list-disc pl-5">{impact.stranded.slice(0, 8).map((s) => <li key={`${s.employeeId}${s.requestType}`}>{s.employee}, {s.requestType}. {s.reason}</li>)}</ul>
+          {impact.stranded.length > 8 ? <p className="mt-1">And {impact.stranded.length - 8} more.</p> : null}
+        </div>
+      ) : null}
       {impact.waiting ? <p>{impact.waiting} open {impact.waiting === 1 ? "request keeps" : "requests keep"} the version {impact.waiting === 1 ? "it" : "they"} started with.</p> : null}
     </div>
   );

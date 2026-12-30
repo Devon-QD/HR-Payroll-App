@@ -199,8 +199,14 @@ test("HR confirms; the request is approved and the timeline shows every step", a
   await page.goto(firstRequestUrl);
   await expect(page.locator("main")).toContainText(/Resubmitted as/);
   await shot(page, "leave-timeline-returned");
-  await page.goto("/people/leave/workflow/routing");
-  await expect(page.getByRole("heading", { name: "Workflow engine" }).last()).toBeVisible();
+  if (LEAVE_GOVERNED) {
+    // Approvals is the one page for this now.
+    await page.goto("/people/leave/workflow/routing");
+    await expect(page).toHaveURL(/\/settings\/approvals$/);
+  } else {
+    await page.goto("/people/leave/workflow/routing");
+    await expect(page.getByRole("heading", { name: "Workflow engine" }).last()).toBeVisible();
+  }
   await shot(page, "routing-settings");
   await page.context().close();
 });

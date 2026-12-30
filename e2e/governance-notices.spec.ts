@@ -16,9 +16,9 @@ const shot = async (page: Page, name: string) => { if (SHOTS) { await page.waitF
 const fits = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
 let leaveId = "";
 
-test("the notices are chosen in Approval policy, and wrong figures are refused", async ({ browser }) => {
+test("the notices are chosen in Approvals, and wrong figures are refused", async ({ browser }) => {
   const alicia = await as(browser, "alicia");
-  await alicia.goto("/governance/settings");
+  await alicia.goto("/settings/approvals?tab=away");
   const form = alicia.getByTestId("notice-settings");
   await expect(form.getByText("Always").first()).toBeVisible();
   await form.getByLabel("Warn before a deadline (hours)").fill("900");
@@ -76,7 +76,7 @@ test("on a phone, by keyboard, and with reduced motion", async ({ browser }) => 
 
   const alicia = await as(browser, "alicia");
   await alicia.emulateMedia({ reducedMotion: "reduce" });
-  await alicia.goto("/governance/settings");
+  await alicia.goto("/settings/approvals?tab=away");
   const email = alicia.getByTestId("notice-settings").getByRole("checkbox").first();
   await email.focus();
   const before = await email.isChecked();
@@ -85,7 +85,7 @@ test("on a phone, by keyboard, and with reduced motion", async ({ browser }) => 
   await alicia.keyboard.press("Tab");
   await expect(email).not.toBeFocused();
 
-  for (const path of ["/governance/settings", "/people/structure", "/governance/studio"]) {
+  for (const path of ["/settings/approvals?tab=away", "/people/structure", "/governance/studio"]) {
     await alicia.goto(path);
     await expect(alicia.locator("main h1").first()).toBeVisible();
     // Nothing keeps moving for someone who asked for less motion.

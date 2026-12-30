@@ -1,3 +1,5 @@
+import { claimRoute, claimsOnPolicy, hadPartInClaim } from "@/src/modules/expenses/data/claim-route";
+import type { RouteView } from "@/src/modules/governance/services/governed-requests";
 import { isRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { prisma } from "@/lib/prisma";
 import { todayIsoDate } from "@/src/lib/today";
@@ -125,6 +127,7 @@ export async function getExpensesPage(capabilities: UserCapabilities): Promise<E
       })
     : null;
 
+  const policy = await claimsOnPolicy({ userId: capabilities.userId, organizationId, permissions: capabilities.permissions });
   const [categories, mine, toApprove, waiting, recent] = await Promise.all([
     getExpenseCategories(organizationId),
     employee
@@ -134,7 +137,8 @@ export async function getExpensesPage(capabilities: UserCapabilities): Promise<E
       where: {
         organizationId,
         status: "SUBMITTED",
-        ...(isAdmin ? {} : { approverUserId: capabilities.userId }),
+        // On a policy only the officer it is with decides; HR and payroll see it under recent claims.
+        OR: [{ id: { in: [...policy.mine] } }, { id: { notIn: [...policy.who.keys()] }, ...(isAdmin ? {} : { approverUserId: capabilities.userId }) }],
         ...(capabilities.employeeId ? { employeeId: { not: capabilities.employeeId } } : {}),
       },
       orderBy: { submittedAt: "asc" },
@@ -149,15 +153,16 @@ export async function getExpensesPage(capabilities: UserCapabilities): Promise<E
   ]);
 
   const names = await userNames(organizationId, [...mine, ...toApprove, ...waiting, ...recent].map((c) => c.approverUserId));
+  const row = (c: ClaimRecord) => ({ ...toRow(c, names), ...(policy.who.has(c.id) ? { approverName: policy.who.get(c.id)! } : {}) });
   return {
     today: todayIsoDate(),
     isAdmin,
     isStaff: Boolean(employee),
     categories,
-    mine: mine.map((c) => toRow(c, names)),
-    toApprove: toApprove.map((c) => toRow(c, names)),
-    waitingForPayroll: waiting.map((c) => toRow(c, names)),
-    recent: recent.map((c) => toRow(c, names)),
+    mine: mine.map(row),
+    toApprove: toApprove.map(row),
+    waitingForPayroll: waiting.map(row),
+    recent: recent.map(row),
   };
 }
 
@@ -174,6 +179,8 @@ export type ExpenseClaimDetail = ExpenseClaimRow & {
   canDecide: boolean;
   isOwn: boolean;
   canDelete: boolean;
+  /** Its approval steps, when it follows a policy. */
+  route: RouteView | null;
 };
 
 export async function getExpenseClaim(id: string, capabilities: UserCapabilities): Promise<ExpenseClaimDetail | null> {
@@ -197,7 +204,9 @@ export async function getExpenseClaim(id: string, capabilities: UserCapabilities
   if (!claim || claim.status === "DELETED") return null;
   const isAdmin = EXPENSE_ADMIN_PERMISSIONS.some((code) => capabilities.permissions.includes(code));
   const viewer = { userId: capabilities.userId, employeeId: capabilities.employeeId, admin: isAdmin };
-  if (!canViewClaim(claim, viewer)) return null;
+  const who = { userId: capabilities.userId, organizationId, permissions: capabilities.permissions }, own = claim.employeeId === capabilities.employeeId;
+  if (!canViewClaim(claim, viewer) && !(await hadPartInClaim(who, id))) return null;
+  const route = await claimRoute(who, claim, own);
   const names = await userNames(organizationId, [claim.approverUserId, claim.decidedByUserId, claim.createdByUserId]);
   return {
     ...toRow(claim, names),
@@ -210,7 +219,8 @@ export async function getExpenseClaim(id: string, capabilities: UserCapabilities
     payRunId: claim.payRunId,
     paidAt: claim.paidAt?.toISOString() ?? null,
     receiptFileName: claim.receiptFileName,
-    canDecide: claim.status === "SUBMITTED" && canDecideClaim(claim, viewer),
+    route,
+    canDecide: !route && claim.status === "SUBMITTED" && canDecideClaim(claim, viewer),
     isOwn: claim.employeeId === capabilities.employeeId,
     canDelete:
       canDeleteClaim(claim.status as ExpenseStatus, { own: claim.employeeId === capabilities.employeeId, admin: isAdmin }) &&

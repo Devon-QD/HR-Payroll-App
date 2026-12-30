@@ -21,8 +21,8 @@ import {
 import { CONTRACT_WORKFLOW_SETTING_CODE, parseContractWorkflowSettings } from "@/src/modules/hr/lib/contract-workflow-settings";
 import type { LeaveCategoryPipeline, LeaveCategoryPipelineKey } from "@/src/modules/hr/lib/leave-category-pipeline";
 import { LEAVE_WORKFLOW_SETTING_CODE, parseLeaveWorkflowSettings } from "@/src/modules/hr/lib/leave-workflow-settings";
-import { resolveRoute } from "@/src/modules/workflow/lib/route-resolver";
-import { loadRoutingDirectory } from "@/src/modules/workflow/data/load-routing-directory";
+import { loadOrgSnapshot } from "@/src/modules/governance/data/load-snapshot";
+import { supervisorOf } from "@/src/modules/governance/lib/supervisor";
 import { parseWorkflowEngineSettings, WORKFLOW_ENGINE_SETTING_CODE } from "@/src/modules/workflow/lib/workflow-engine-settings";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
@@ -277,7 +277,7 @@ export async function getApprovalPolicies(): Promise<ApprovalPoliciesPage | null
     ...extra,
   });
   const ach = waiting(achWaiting);
-  // Pay runs and payment files follow their editable route (Settings → Approval routes).
+  // Pay runs and payment files follow their editable route (Settings → Approvals).
   const [runRoute, batchRoute, runRow, batchRow, td4Route, td4Row, td4Waiting] = await Promise.all([
     readLiveConfig(organizationId, editableProcess("payroll:run")!) as Promise<PayrollConfig>,
     readLiveConfig(organizationId, editableProcess("payroll:payment_batch")!) as Promise<PayrollConfig>,
@@ -423,11 +423,11 @@ export async function getApprovalPolicies(): Promise<ApprovalPoliciesPage | null
     },
   );
 
-  // Registry requisitions (R3b): route from Settings → Approval routes.
+  // Registry requisitions (R3b): route from Settings → Approvals.
   const [requisitionRow, requisitionRoute, requisitionWaiting] = await Promise.all([
     setting(organizationId, REQUISITION_WORKFLOW_SETTING_CODE),
     readLiveConfig(organizationId, editableProcess("registry:requisition")!) as Promise<RequisitionConfig>,
-    prisma.registryApprovalStep.aggregate({ where: { organizationId, status: "PENDING" }, _count: { _all: true }, _min: { activatedAt: true } }),
+    prisma.registryRequisition.aggregate({ where: { organizationId, status: "SUBMITTED", record: { deletedAt: null } }, _count: { _all: true }, _min: { submittedAt: true } }),
   ]);
   policies.push({
     key: "registry:requisition",
@@ -456,7 +456,7 @@ export async function getApprovalPolicies(): Promise<ApprovalPoliciesPage | null
     editHref: null,
     editLabel: null,
     pending: requisitionWaiting._count._all,
-    oldestPendingAt: iso(requisitionWaiting._min.activatedAt),
+    oldestPendingAt: iso(requisitionWaiting._min.submittedAt),
     lastChangedAt: iso(requisitionRow?.updatedAt),
   });
 
@@ -516,34 +516,26 @@ export async function getApprovalPolicies(): Promise<ApprovalPoliciesPage | null
       title: "Leave routes run in shadow",
       detail: "The workflow engine works out routes beside the older routing but doesn't act on them yet.",
       policyKey: null,
-      fixHref: "/people/leave/workflow/routing",
-      fixLabel: "Leave approval routing",
+      fixHref: "/settings/approvals?tab=advanced",
+      fixLabel: "Open",
     });
   }
 
   // Staff with nobody above them for the first step (falls back to HR).
   const noApprover: { id: string; name: string }[] = [];
+  const org = await loadOrgSnapshot(organizationId);
   for (const person of staff) {
-    const directory = await loadRoutingDirectory({ organizationId, subjectEmployeeId: person.id, workflowKey: "leave" });
-    if (!directory) continue;
-    const route = resolveRoute(
-      [{ sequence: 1, action: "APPROVE", assigneeRule: "REPORTING_LINE", positionId: null, capabilityCode: null, label: "Approver" }],
-      directory,
-    );
-    const step = route.ok ? route.steps[0] : null;
-    if (!step?.assignee?.userId || step.routeSource === "HR_FALLBACK") {
-      noApprover.push({ id: person.id, name: `${person.preferredName || person.firstName} ${person.lastName}` });
-    }
+    if ("why" in supervisorOf(org, person.id, new Date())) noApprover.push({ id: person.id, name: `${person.preferredName || person.firstName} ${person.lastName}` });
   }
   if (noApprover.length) {
     findings.push({
       id: "people:no-approver",
       severity: noApprover.length > 2 ? "warning" : "info",
       title: `${noApprover.length} ${noApprover.length === 1 ? "person has" : "people have"} nobody above them to approve`,
-      detail: `Their leave and expense claims go straight to HR: ${noApprover.map((p) => p.name).join(", ")}.`,
+      detail: `${noApprover.map((p) => p.name).join(", ")}. Choose who decides for them under When someone is away.`,
       policyKey: null,
-      fixHref: "/people/structure",
-      fixLabel: "Organization",
+      fixHref: "/settings/approvals?tab=away",
+      fixLabel: "Choose",
     });
   }
 

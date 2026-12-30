@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { todayIsoDate } from "@/src/lib/today";
 import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { listChangeSets, listLineHistory } from "@/src/modules/governance/data/change-sets";
 import { getGovernanceViewer } from "@/src/modules/governance/data/access";
 import { currentLineDates } from "@/src/modules/governance/data/lines-on";
-import { loadRouteCheckOptions } from "@/src/modules/governance/data/route-check";
 import { loadWorkspace } from "@/src/modules/governance/data/workspace";
 import { forOrganisationPage } from "@/src/modules/governance/lib/organisation-page";
 import { isGovernanceLive } from "@/src/modules/governance/services/upkeep";
@@ -33,8 +32,10 @@ export default async function PeopleStructurePage({ searchParams }: { searchPara
   if (!viewer.canView) await requirePeopleDirectoryAccess();
   const [params, organizationId] = await Promise.all([searchParams, requireSessionOrganizationId()]);
 
+  // Checking a route moved to Settings → Approvals.
+  if (params.tab === "route" && viewer.canView) redirect(`/settings/approvals?tab=people${one(params.employee) ? `&employee=${encodeURIComponent(params.employee!)}` : ""}`);
   const wanted = parseOrganizationTab(one(params.tab) ?? undefined);
-  const tab = (wanted === "changes" && !viewer.canManagePeople) || (wanted === "route" && !viewer.canView) ? "chart" : wanted;
+  const tab = wanted === "changes" && !viewer.canManagePeople ? "chart" : wanted;
   // Only the chart shows another day.
   const asked = tab === "chart" ? one(params.asOf) : null;
   // Another day: gone by, as recorded, or to come, with the changes agreed for it.
@@ -51,10 +52,9 @@ export default async function PeopleStructurePage({ searchParams }: { searchPara
     tab === "assignments" && (viewer.canManagePeople || viewer.canView) ? currentLineDates(organizationId) : null,
   ]);
   if (!chartData) notFound();
-  const [leaveRoutingPreview, jobDescriptions, routeCheck] = await Promise.all([
+  const [leaveRoutingPreview, jobDescriptions] = await Promise.all([
     position && !governed ? getLeaveRoutingPreviewForPosition(position) : null,
     getCurrentJobDescriptionFiles(departments.flatMap((d) => d.positions.map((p) => p.id))),
-    tab === "route" ? loadRouteCheckOptions(organizationId, [...workspace.contexts, ...workspace.moreContexts]) : null,
   ]);
 
   return (
@@ -70,8 +70,7 @@ export default async function PeopleStructurePage({ searchParams }: { searchPara
       changeSets={changeSets}
       lineHistory={{ positionId: position, rows: lineHistory }}
       lineDates={lineDates}
-      routeCheck={routeCheck}
-      initial={{ tab, view: one(params.view) ?? "people", focus: one(params.focus), position, department: one(params.department), change: one(params.change), employee: one(params.employee) }}
+      initial={{ tab, view: one(params.view) ?? "people", focus: one(params.focus), position, department: one(params.department), change: one(params.change) }}
       hierarchyHealth={buildOrganizationHierarchyHealth(chartData)}
       coverDirectory={coverDirectory ?? EMPTY_COVER_DIRECTORY}
       leaveRoutingPreview={leaveRoutingPreview}

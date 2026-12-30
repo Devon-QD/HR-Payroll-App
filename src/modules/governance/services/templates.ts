@@ -44,6 +44,8 @@ function parseSelector(v: unknown): StageSelector | null {
     case "RELATIONSHIP": return { kind: "RELATIONSHIP", contextCode: str(s.contextCode), level: Math.min(20, Math.max(1, Math.round(Number(s.level) || 1))) };
     case "AUTHORITY": return { kind: "AUTHORITY", contextCode: str(s.contextCode) };
     case "DEPARTMENT_HEAD": return { kind: "DEPARTMENT_HEAD" };
+    case "BETWEEN": return { kind: "BETWEEN" };
+    case "SENIOR": return { kind: "SENIOR" };
     case "SUBJECT": return { kind: "SUBJECT" };
     case "POSITION": return str(s.positionId) ? { kind: "POSITION", positionId: str(s.positionId)! } : null;
     case "EMPLOYEE": return str(s.employeeId) ? { kind: "EMPLOYEE", employeeId: str(s.employeeId)! } : null;

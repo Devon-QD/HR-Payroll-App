@@ -492,10 +492,10 @@ export const APP_MODULES: readonly AppModuleDefinition[] = [
         label: "Governance",
         items: [
           { id: "governance-people", label: "People and access", href: "/governance/people", icon: Users, anyOf: GOVERNANCE_VIEW, hideForBoard: true },
-          { id: "governance-relationships", label: "Relationships", href: "/governance/relationships", icon: Waypoints, anyOf: GOVERNANCE_VIEW, hideForBoard: true },
-          { id: "governance-authority", label: "Authority", href: "/governance/authority", icon: ShieldCheck, anyOf: GOVERNANCE_VIEW, hideForBoard: true },
+          { id: "governance-approvals", label: "Approvals", href: "/settings/approvals", icon: Waypoints, anyOf: GOVERNANCE_VIEW, hideForBoard: true },
+          { id: "governance-authority", label: "Signing authority", href: "/governance/authority", icon: ShieldCheck, anyOf: GOVERNANCE_VIEW, hideForBoard: true },
           { id: "governance-studio", label: "Workflow Studio", href: "/governance/studio", icon: Workflow, anyOf: GOVERNANCE_VIEW, hideForBoard: true },
-          { id: "governance-exceptions", label: "Exceptions", href: "/governance/exceptions", icon: TriangleAlert, anyOf: [...GOVERNANCE_VIEW, "leave.manage", "people.manage", "inventory.issue"], hideForBoard: true },
+          { id: "governance-exceptions", label: "Requests on hold", href: "/governance/exceptions", icon: TriangleAlert, anyOf: [...GOVERNANCE_VIEW, "leave.manage", "people.manage", "inventory.issue"], hideForBoard: true },
         ],
       },
       {

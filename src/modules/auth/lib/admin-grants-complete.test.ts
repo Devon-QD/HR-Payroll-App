@@ -21,6 +21,7 @@ const SCAN_ROOTS = ["src", "app", "lib", "components", "proxy.ts"];
  * not permissions (DomainSetting codes, email template keys).
  */
 const NON_PERMISSION_KEYS = new Set([
+    "registry.requisition", // a kind of request in Approvals
   "contracts.workflow",
   "leave.calendar_visibility",
   "leave.forfeiture",

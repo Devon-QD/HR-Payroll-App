@@ -10,6 +10,7 @@ import {
   lastReminderDays,
   type ExpiringDocument,
 } from "@/src/modules/hr/data/get-expiring-documents";
+import { loadOrgSnapshot } from "@/src/modules/governance/data/load-snapshot";
 import { resolveEmployeeSupervisor } from "@/src/modules/hr/data/resolve-employee-supervisor";
 import {
   addIsoDays,
@@ -84,10 +85,11 @@ export async function notifyExpiringDocuments() {
     }
 
     if (settings.manager) {
+      const org = await loadOrgSnapshot(organizationId);
       const last = await lastReminderDays(documents.map((document) => document.id), DOCUMENT_MANAGER_REMINDER_TYPE);
       for (const document of documents) {
         if (!isReminderOwed(document.expiryDate, today, settings, last.get(document.id) ?? null)) continue;
-        const supervisor = await resolveEmployeeSupervisor(document.employeeId);
+        const supervisor = await resolveEmployeeSupervisor(document.employeeId, org);
         if (!supervisor?.supervisorUserId || supervisor.supervisorEmployeeId === document.employeeId) continue;
         await createSystemNotification({
           id: `document-expiry-manager:${document.kind}:${document.id}:${document.expiryDate}:${today}`,

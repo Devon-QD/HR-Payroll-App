@@ -35,7 +35,6 @@ import {
   Percent,
   Receipt,
   RefreshCw,
-  Route,
   Scale,
   Settings2,
   ShieldCheck,
@@ -47,7 +46,6 @@ import {
   UserPlus,
   Users,
   Wallet,
-  Waypoints,
   Workflow,
 } from "lucide-react";
 
@@ -120,7 +118,7 @@ const EXPENSE_ADMIN = ["payroll.manage", "people.manage"] as const;
 export const LEAVE_COVER_VIEW = ["leave.manage", "people.manage", "governance.manage"] as const;
 const CONTRACTS_MANAGE = ["contracts.manage", "people.manage"] as const;
 /** Same as the guard on /settings/approvals. */
-export const APPROVAL_POLICIES_VIEW = ["administration.view", "people.manage"] as const;
+export const APPROVALS_VIEW = ["administration.view", "people.manage", ...GOVERNANCE_VIEW] as const;
 
 /**
  * Settings hub catalog. Items keep their existing routes; the hub only
@@ -355,12 +353,12 @@ export const settingsGroups: readonly SettingsGroup[] = [
     description: "Who approves, signs and acknowledges what, across the app.",
     items: [
       {
-        label: "Approval routes",
+        label: "Approvals",
         description:
-          "Every approval and sign-off route in one place, with health checks for gaps and risks.",
+          "Who approves each kind of request, a check for every person, exceptions, and what happens when someone is away.",
         href: "/settings/approvals",
         icon: ShieldCheck,
-        anyOf: APPROVAL_POLICIES_VIEW,
+        anyOf: APPROVALS_VIEW,
       },
       {
         label: "Contract approval",
@@ -369,36 +367,7 @@ export const settingsGroups: readonly SettingsGroup[] = [
         href: "/settings/approvals/contract-employment",
         icon: Workflow,
         anyOf: CONTRACTS_MANAGE,
-        hideIfAny: APPROVAL_POLICIES_VIEW,
-      },
-      {
-        label: "Leave approval options",
-        description:
-          "Reminders and escalation, alternative chains for some people, and use-or-lose alerts.",
-        href: "/people/leave/workflow",
-        icon: Route,
-        anyOf: LEAVE_MANAGE,
-        tabs: [
-          { label: "Routes & alerts", href: "/people/leave/workflow" },
-          { label: "Reminders & escalation", href: "/people/leave/workflow/routing" },
-          { label: "Alternative chains", href: "/people/leave/workflow/profiles" },
-        ],
-      },
-      {
-        label: "Workflow Studio",
-        description:
-          "Design the route a request takes, test it, then publish it.",
-        href: "/governance/studio",
-        icon: Workflow,
-        anyOf: GOVERNANCE_VIEW,
-      },
-      {
-        label: "Who approves for whom",
-        description:
-          "The officer each person answers to, and exceptions for one person.",
-        href: "/governance/relationships",
-        icon: Waypoints,
-        anyOf: GOVERNANCE_VIEW,
+        hideIfAny: APPROVALS_VIEW,
       },
       {
         label: "Signing authority",
@@ -406,14 +375,6 @@ export const settingsGroups: readonly SettingsGroup[] = [
           "Who may sign what, up to which limit, and who covers for them.",
         href: "/governance/authority",
         icon: Scale,
-        anyOf: GOVERNANCE_VIEW,
-      },
-      {
-        label: "Approval policy",
-        description:
-          "What happens when an officer is away, has two stages, or the structure changes.",
-        href: "/governance/settings",
-        icon: Settings2,
         anyOf: GOVERNANCE_VIEW,
       },
     ],

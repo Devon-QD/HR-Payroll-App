@@ -81,6 +81,10 @@ export type StageSelector =
   /** The officer for a relationship. contextCode null = the request's own type. Level 2 = that officer's own officer. */
   | { kind: "RELATIONSHIP"; contextCode: string | null; level: number }
   | { kind: "DEPARTMENT_HEAD" }
+  /** Everyone on the employee's line above their officer and below whoever approves. Only for telling people. */
+  | { kind: "BETWEEN" }
+  /** The last person on the employee's line below the top of the organisation. */
+  | { kind: "SENIOR" }
   | { kind: "POSITION"; positionId: string }
   | { kind: "EMPLOYEE"; employeeId: string }
   | { kind: "USER"; userId: string }
@@ -293,7 +297,13 @@ export type GovernancePolicy = {
   approveReportingChanges: boolean;
   /** A second person checks a workflow before it is published. */
   approveWorkflowChanges: boolean;
+  /**
+   * Who decides for someone with nobody above them: an account, or MANAGERS
+   * for anyone who manages that kind of request. Null = the request is held.
+   */
+  topDecider: string | null;
 };
+export const TOP_MANAGERS = "MANAGERS";
 
 export const DEFAULT_POLICY: GovernancePolicy = {
   requireExplicitAuthority: false,
@@ -307,6 +317,7 @@ export const DEFAULT_POLICY: GovernancePolicy = {
   enforceStaffing: false,
   approveReportingChanges: false,
   approveWorkflowChanges: false,
+  topDecider: null,
 };
 
 export type OrgSnapshot = {

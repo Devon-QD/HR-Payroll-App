@@ -26,7 +26,7 @@ export function PendingLeaveChange({ leaveRequestId, change, people, mayWithdraw
           {mayWithdraw ? <WithdrawChangeButton leaveRequestId={leaveRequestId} /> : null}
         </div>
       </CalmCard>
-      {change.workflow ? <GovernedRequestSection workflow={change.workflow} people={people} title="Route for this change" /> : null}
+      {change.workflow ? <GovernedRequestSection alsoTold="HR" workflow={change.workflow} people={people} title="Route for this change" /> : null}
     </section>
   );
 }

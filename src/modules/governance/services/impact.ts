@@ -2,11 +2,11 @@
 import { prisma } from "@/lib/prisma";
 import { todayIsoDate } from "@/src/lib/today";
 import { loadOrgSnapshot } from "@/src/modules/governance/data/load-snapshot";
-import { fieldsFor, appraisalKinds, leaveKinds, USUAL_FACTS } from "@/src/modules/governance/lib/contexts";
+import { fieldsFor, appraisalKinds, leaveKinds, otherKinds, USUAL_FACTS } from "@/src/modules/governance/lib/contexts";
 import { checkedConditions, type CheckedCondition } from "@/src/modules/governance/lib/explain";
 import { baseFacts } from "@/src/modules/governance/lib/facts";
 import { testsOf } from "@/src/modules/governance/lib/graph";
-import { CAPACITY_LABEL } from "@/src/modules/governance/lib/authority";
+import { CAPACITY_LABEL, MANAGER_CODES } from "@/src/modules/governance/lib/authority";
 import { ACTION_LABEL, dayFrom, dayNumber, type Facts, type OrgSnapshot, type Rule, type WorkflowGraph } from "@/src/modules/governance/lib/model";
 import { simulate, type Simulation } from "@/src/modules/governance/lib/plan";
 import { checkLines, plannedBy, withLines, type PlannedLine } from "@/src/modules/governance/lib/change-set";
@@ -45,7 +45,7 @@ const asksLeaveType = (published: PublishedTemplates) => [...published.values()]
 
 export function compareRoutes(before: OrgSnapshot, after: OrgSnapshot, published: PublishedTemplates, at: Date, publishedAfter: PublishedTemplates = published): Impact["changes"] {
   const changes: Impact["changes"] = [];
-  const kinds = [...new Set([...leaveKinds(before, asksLeaveType(published) || asksLeaveType(publishedAfter)), ...leaveKinds(after), ...appraisalKinds(before), ...appraisalKinds(after)])];
+  const kinds = [...new Set([...leaveKinds(before, asksLeaveType(published) || asksLeaveType(publishedAfter)), ...leaveKinds(after), ...appraisalKinds(before), ...appraisalKinds(after), ...otherKinds(before), ...otherKinds(after)])];
   const route = (org: OrgSnapshot, workflows: PublishedTemplates, employeeId: string, requestType: string) => {
     const w = chooseWorkflow(org, workflows, employeeId, requestType, at);
     if (w.status !== "FOUND") return { text: w.message, held: true };
@@ -61,6 +61,44 @@ export function compareRoutes(before: OrgSnapshot, after: OrgSnapshot, published
     }
   }
   return changes;
+}
+
+/** Someone whose request nobody could sign, even with everyone at work. */
+export type Stranded = { employeeId: string; employee: string; requestType: string; reason: string };
+
+/** `templateId`: only where that workflow is the one used. Absences are left out: they pass, and cover is arranged for them. */
+export function strandedPeople(org: OrgSnapshot, published: PublishedTemplates, at: Date, templateId?: string): Stranded[] {
+  const out: Stranded[] = [], kinds = [...leaveKinds(org, asksLeaveType(published)), ...appraisalKinds(org), ...otherKinds(org)];
+  for (const e of org.employees.values()) {
+    if (e.isBoard || !["ACTIVE", "ON_LEAVE"].includes(e.status)) continue;
+    for (const requestType of kinds) {
+      const w = chooseWorkflow(org, published, e.id, requestType, at);
+      if (w.status !== "FOUND" || (templateId && w.templateId !== templateId)) continue;
+      const known = { requestType, subjectEmployeeId: e.id, days: 5, amount: null, asOf: at, ignoreAway: true };
+      const stuck = simulate(org, w.graph, { ...known, facts: { ...baseFacts(org, known), ...USUAL_FACTS } }).stages.find((s) => s.kind === "HOLD");
+      if (stuck?.kind === "HOLD") out.push({ employeeId: e.id, employee: e.name, requestType: org.contexts.get(requestType)?.name ?? requestType, reason: stuck.reason });
+    }
+  }
+  return out;
+}
+
+/**
+ * Why this may not go live, or null. It may when it only helps: the same
+ * people were stuck already, and now fewer are.
+ */
+export function strandedRefusal(after: readonly Stranded[], before: readonly Stranded[]): string | null {
+  if (!after.length) return null;
+  const key = (s: Stranded) => `${s.employeeId}|${s.requestType}`, was = new Set(before.map(key));
+  if (after.length < before.length && after.every((s) => was.has(key(s)))) return null;
+  const people = [...new Set(after.map((s) => s.employee))];
+  const names = people.length > 3 ? `${people.slice(0, 3).join(", ")} and ${people.length - 3} more` : people.join(", ");
+  return `Nobody could sign for ${names}. ${after[0]!.requestType}: ${after[0]!.reason}`;
+}
+
+/** The same check for a rule that gives people another workflow or officer. */
+export async function rulesRefusal(organizationId: string, change: Extract<ProposedChange, { kind: "RULES" }>): Promise<string | null> {
+  const { org, published } = await loadForRoutes(organizationId), at = dayFrom(dayNumber(new Date()));
+  return strandedRefusal(strandedPeople(applyChange(org, change), published, at), strandedPeople(org, published, at));
 }
 
 export async function previewImpact(organizationId: string, change: ProposedChange): Promise<Impact> {
@@ -111,7 +149,7 @@ export function describeSimulation(graph: WorkflowGraph, s: Simulation): RouteVi
       note: "reason" in p ? p.reason : p.kind === "CONSOLIDATE" ? `${p.officer.name} already signed this at an earlier stage. That signature is used.` : null,
       officers: "officers" in p || "officer" in p ? ("officers" in p ? p.officers : [p.officer]).map((o) => ({ userId: o.userId, name: o.name, positionTitle: o.positionTitle, positionId: o.positionId, capacity: o.capacity, capacityLabel: CAPACITY_LABEL[o.capacity], onBehalfOf: o.onBehalfOf?.name ?? null, reference: o.authorityReference })) : [],
       trace: "trace" in p ? p.trace : [],
-      ...(p.onward && p.stage.escalateAfterHours != null ? { onward: { hours: p.stage.escalateAfterHours, to: p.onward.kind === "ASSIGN" ? p.onward.officers.slice(0, Math.max(p.onward.required, 1)).map((o) => o.name).join(" and ") : null } } : {}),
+      ...(p.onward && p.stage.escalateAfterHours != null ? { onward: { hours: p.stage.escalateAfterHours, to: p.onward.kind === "ASSIGN" ? p.onward.officers.slice(0, Math.max(p.onward.required, 1)).map((o) => o.name).join(" and ") : p.onward.kind === "PASS_OVER" ? (p.onward.approver?.name ?? null) : null } } : {}),
     })),
     ...graph.stages.filter((x) => s.skippedStageKeys.includes(x.key)).map((x): RouteView["stages"][number] => ({ key: x.key, name: x.name, action: ACTION_LABEL[x.action], result: "NOT_NEEDED", round: 0, required: 0, note: "Its condition is not met for this request.", officers: [], trace: [] })),
   ];
@@ -123,6 +161,11 @@ export type PublishImpact = Pick<Impact, "changes" | "people" | "waiting"> & {
   covered: number;
   /** Kinds of request it is chosen for. Leave routes can be compared person by person. */
   uses: string[];
+  /** People nobody could sign for. `refusal` says why that stops it. */
+  stranded: Stranded[];
+  refusal: string | null;
+  /** The kind of request it becomes the policy for once someone has checked it. */
+  thenUseFor?: string;
 };
 
 export async function previewPublish(organizationId: string, templateId: string, graph: WorkflowGraph, on?: Date | null): Promise<PublishImpact> {
@@ -133,16 +176,17 @@ export async function previewPublish(organizationId: string, templateId: string,
   const now = published.get(templateId);
   const after: PublishedTemplates = new Map([...published, [templateId, { definitionId: now?.definitionId ?? "", name: now?.name ?? "", version: null, graph }]]);
   const changes = compareRoutes(org, org, published, at, after);
-  const kinds = [...leaveKinds(org), ...appraisalKinds(org)];
+  const stranded = strandedPeople(org, after, at, templateId);
+  const kinds = [...leaveKinds(org), ...appraisalKinds(org), ...otherKinds(org)];
   const covered = [...org.employees.values()].filter((e) => !e.isBoard && ["ACTIVE", "ON_LEAVE"].includes(e.status) && kinds.some((k) => { const w = chooseWorkflow(org, after, e.id, k, at); return w.status === "FOUND" && w.templateId === templateId; }));
   const definitions = await prisma.workflowDefinition.findMany({ where: { organizationId, sourceType: "TEMPLATE", sourceKey: templateId }, select: { id: true } });
   const waiting = await prisma.workflowInstance.count({ where: { organizationId, engineVersion: 2, status: { in: ["ACTIVE", "HELD"] }, definitionId: { in: definitions.map((d) => d.id) } } });
   const uses = [...new Set(org.rules.filter((r) => r.kind === "WORKFLOW" && r.templateId === templateId && !r.endedAt && (!r.effectiveTo || r.effectiveTo >= at)).map((r) => org.contexts.get(r.contextCode)?.name ?? r.contextCode))];
-  return { changes: changes.slice(0, 200), people: new Set(changes.map((c) => c.employeeId)).size, waiting, covered: covered.length, uses };
+  return { changes: changes.slice(0, 200), people: new Set(changes.map((c) => c.employeeId)).size, waiting, covered: covered.length, uses, stranded: stranded.slice(0, 100), refusal: strandedRefusal(stranded, strandedPeople(org, published, at, templateId)) };
 }
 
 /** Stages signed by anyone with a permission need its holders loaded, or they look as if nobody could sign. */
-const permissionsNamed = (graphs: readonly WorkflowGraph[]) => graphs.flatMap((g) => g.stages.flatMap((s) => (s.selector.kind === "CAPABILITY" ? [s.selector.capabilityCode] : [])));
+const permissionsNamed = (graphs: readonly WorkflowGraph[]) => [...MANAGER_CODES, ...graphs.flatMap((g) => g.stages.flatMap((s) => (s.selector.kind === "CAPABILITY" ? [s.selector.capabilityCode] : [])))];
 
 /** Everything needed to work out routes on the published workflows. */
 export async function loadForRoutes(organizationId: string, asOf?: Date | null) {

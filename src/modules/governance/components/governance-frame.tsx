@@ -7,19 +7,18 @@ import { WorkspaceEntityTabs } from "@/src/components/layout/workspace-entity-ta
 
 const TABS = [
   { id: "people", label: "People and access" },
-  { id: "relationships", label: "Relationships" },
-  { id: "authority", label: "Authority" },
+  { id: "authority", label: "Signing authority" },
   { id: "studio", label: "Workflow Studio" },
-  { id: "exceptions", label: "Exceptions" },
+  { id: "exceptions", label: "Requests on hold" },
 ] as const;
 
 /** Header and tabs shared by the governance pages. */
-export function GovernanceFrame({ area, title, description, actions, children, limited = false }: { area: (typeof TABS)[number]["id"] | "settings"; title: string; description: string; actions?: ReactNode; children: ReactNode; /** Officers who only arrange cover see no other page. */ limited?: boolean }) {
+export function GovernanceFrame({ area, title, description, actions, children, limited = false }: { area: (typeof TABS)[number]["id"]; title: string; description: string; actions?: ReactNode; children: ReactNode; /** Officers who only arrange cover see no other page. */ limited?: boolean }) {
   return (
     <PageShell size="xl">
       <PageHeader title={title} description={description} icon={Workflow} actions={actions} />
       {limited ? null : (
-        <WorkspaceEntityTabs shellDuplicate ariaLabel="Governance" tabs={TABS.map((t) => ({ ...t, href: `/governance/${t.id}`, current: t.id === area }))} moreItems={[{ id: "settings", label: "Approval policy", href: "/governance/settings", current: area === "settings" }]} />
+        <WorkspaceEntityTabs shellDuplicate ariaLabel="Governance" tabs={TABS.map((t) => ({ ...t, href: `/governance/${t.id}`, current: t.id === area }))} />
       )}
       {children}
     </PageShell>

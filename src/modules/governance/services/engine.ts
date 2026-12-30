@@ -11,7 +11,8 @@ import { atStage, checkActor, checkOfficer, seatsOf, toTell, type Capacity, type
 import { baseFacts } from "@/src/modules/governance/lib/facts";
 import { stagesAfter, testsOf, type Outcome } from "@/src/modules/governance/lib/graph";
 import { ACTION_LABEL, REJECTING_ACTIONS, type Facts, type GraphState, type HumanAction, type OrgSnapshot, type RequestContext, type Stage, type WorkflowGraph } from "@/src/modules/governance/lib/model";
-import { excludedFor, planStage, reopenOn, runOn, type Party, type RunResult, type StagePlan } from "@/src/modules/governance/lib/plan";
+import { approversOf, excludedFor, planStage, reopenOn, runOn, type Party, type RunResult, type StagePlan } from "@/src/modules/governance/lib/plan";
+import { recordOf } from "@/src/modules/governance/lib/rounds";
 import { signatureStatement, type DecisionWord } from "@/src/modules/governance/lib/statement";
 import { deliverSoon, enqueue, type OutboxMessage } from "@/src/modules/governance/services/outbox";
 import { workflowSubject, type EmployeeMessage, type SubjectInfo, type Tx, type WorkflowOutcome, type WorkflowSubject } from "@/src/modules/governance/services/subjects";
@@ -100,7 +101,7 @@ function tellOfficer(run: Run, task: WorkflowTask, stage: Stage, officer: Office
     moduleKey: run.info.moduleKey,
     actionUrl: run.info.actionUrl,
     relatedType: run.instance.subjectType,
-    relatedId: run.instance.subjectId,
+    relatedId: recordOf(run.instance.subjectId),
     userIds: officer.userId ? [officer.userId] : [],
     capabilityCode: officer.userId ? null : officer.capabilityCode,
     excludeUserIds: run.info.employeeUserId && !own ? [run.info.employeeUserId] : [],
@@ -113,12 +114,12 @@ const pass = (run: Run, stage: Stage) => { const since = run.state.since?.[stage
 /** The others a stage is set to tell. Its notes are not included. */
 function tellOthers(run: Run, stage: Stage, what: string) {
   if (!stage.alsoTell?.length) return;
-  const { userIds, capabilityCodes } = toTell(run.org, stage.alsoTell, run.request);
+  const { userIds, capabilityCodes } = toTell(run.org, stage.alsoTell, run.request, approversOf(run.org, run.graph, run.request));
   const label = run.info.othersLabel ?? run.info.label;
   const base = {
     topic: "EMPLOYEE_PROGRESS" as const, title: `For your information: ${label}`, message: `${run.info.employeeName}, ${label}, ${run.info.detail}. ${what} You don't need to do anything.`,
     // Being told does not open the request itself.
-    moduleKey: run.info.moduleKey, actionUrl: "/notifications", relatedType: run.instance.subjectType, relatedId: run.instance.subjectId, excludeUserIds: [run.info.employeeUserId, run.actorUserId].filter((id): id is string => id != null),
+    moduleKey: run.info.moduleKey, actionUrl: "/notifications", relatedType: run.instance.subjectType, relatedId: recordOf(run.instance.subjectId), excludeUserIds: [run.info.employeeUserId, run.actorUserId].filter((id): id is string => id != null),
   };
   const key = `instance:${run.instance.id}:stage:${stage.key}${pass(run, stage)}:others`;
   if (userIds.length) run.messages.push({ ...base, eventKey: key, userIds });
@@ -133,7 +134,7 @@ function tellEmployee(run: Run, key: string, topic: "EMPLOYEE_OUTCOME" | "EMPLOY
     moduleKey: run.info.moduleKey,
     actionUrl: run.info.actionUrl,
     relatedType: run.instance.subjectType,
-    relatedId: run.instance.subjectId,
+    relatedId: recordOf(run.instance.subjectId),
     userIds: run.info.employeeUserId ? [run.info.employeeUserId] : [],
     instanceId: run.instance.id,
   });
@@ -154,7 +155,7 @@ async function assign(run: Run, plan: Extract<StagePlan, { kind: "ASSIGN" }>, wh
     // The one who had it is told, so they stop looking for it.
     if (task.status === "PENDING" && task.assigneeUserId && task.assigneeUserId !== run.actorUserId && !wanted.some((o) => o.userId === task.assigneeUserId)) run.messages.push({
       eventKey: `task:${task.id}:moved`, topic: "TASK_MOVED", title: `No longer with you: ${run.info.label}`, message: `${run.info.employeeName}, ${run.info.label}, ${run.info.detail}, has gone to someone else at "${plan.stage.name}". You don't need to do anything.`,
-      moduleKey: run.info.moduleKey, actionUrl: "/notifications", relatedType: run.instance.subjectType, relatedId: run.instance.subjectId, userIds: [task.assigneeUserId],
+      moduleKey: run.info.moduleKey, actionUrl: "/notifications", relatedType: run.instance.subjectType, relatedId: recordOf(run.instance.subjectId), userIds: [task.assigneeUserId],
     });
   }
   for (const officer of wanted) {
@@ -193,7 +194,7 @@ async function hold(run: Run, plan: Extract<StagePlan, { kind: "HOLD" }>) {
     moduleKey: run.info.moduleKey,
     actionUrl: run.info.actionUrl,
     relatedType: run.instance.subjectType,
-    relatedId: run.instance.subjectId,
+    relatedId: recordOf(run.instance.subjectId),
     userIds: [],
     capabilityCode: run.subject.manageCapability,
     excludeUserIds: run.info.employeeUserId ? [run.info.employeeUserId] : [],
@@ -230,6 +231,21 @@ async function savePlan(run: Run, plan: StagePlan, why: string | null = null) {
 
 const INSTANCE_STATUS = { APPROVED: "COMPLETED", ACKNOWLEDGED: "COMPLETED", NOTIFIED: "COMPLETED", REJECTED: "REJECTED", RETURNED: "RETURNED", CANCELLED: "CANCELLED" } as const;
 
+/** HR hears of every approval without being given a part in it. Whoever decided already knows. */
+function tellManagers(run: Run, outcome: "APPROVED" | "ACKNOWLEDGED") {
+  const word = outcome === "APPROVED" ? "approved" : "recorded";
+  const by = run.actorUserId ? run.org.users.get(run.actorUserId)?.name : null;
+  run.messages.push({
+    eventKey: `instance:${run.instance.id}:outcome:managers`,
+    topic: "MANAGER_OUTCOME",
+    title: `${outcome === "APPROVED" ? "Approved" : "Recorded"}: ${run.info.label}`,
+    message: `${run.info.employeeName}, ${run.info.label}, ${run.info.detail}, was ${word}${by ? ` by ${by}` : ""}. You don't need to do anything.`,
+    moduleKey: run.info.moduleKey, actionUrl: run.info.actionUrl, relatedType: run.instance.subjectType, relatedId: recordOf(run.instance.subjectId),
+    userIds: [], capabilityCode: run.subject.manageCapability,
+    excludeUserIds: [run.info.employeeUserId, run.actorUserId].filter((id): id is string => id != null),
+  });
+}
+
 /** Close the workflow: stop open tasks, apply the effect, tell the employee. */
 async function finish(run: Run, outcome: WorkflowOutcome, comment: string | null) {
   for (const t of run.tasks.filter((t) => (OPEN_TASKS as readonly string[]).includes(t.status))) await setTask(run, t, { status: "CANCELLED", decidedAt: run.now });
@@ -240,6 +256,7 @@ async function finish(run: Run, outcome: WorkflowOutcome, comment: string | null
   const message = await run.subject.apply(run.tx, run.instance.subjectId, { outcome, actorUserId: run.actorUserId, comment, now: run.now });
   // Always sent. It is part of the engine, not a stage someone can remove.
   tellEmployee(run, "outcome", "EMPLOYEE_OUTCOME", message);
+  if (run.subject.tellsManagers && (outcome === "APPROVED" || outcome === "ACKNOWLEDGED")) tellManagers(run, outcome);
   await event(run, outcome === "CANCELLED" ? "CANCELLED" : "COMPLETED", { comment, data: { outcome } });
   await save(run, outcome);
 }
@@ -429,7 +446,7 @@ export async function decideTask(input: DecideInput): Promise<DecideResult> {
       await event(run, word === "REJECT" ? "REJECTED" : word === "RETURN" ? "RETURNED" : word === "SEND_BACK" ? "SENT_BACK" : "DECIDED", { taskId: task.id, comment, data: { decision: word, statement, ...(back ? { to: back.name } : {}) } });
       await tx.auditEvent.create({
         data: {
-          organizationId: run.instance.organizationId, userId: actor.id, moduleKey: run.info.moduleKey, action: word, entityType: run.instance.subjectType, entityId: run.instance.subjectId,
+          organizationId: run.instance.organizationId, userId: actor.id, moduleKey: run.info.moduleKey, action: word, entityType: run.instance.subjectType, entityId: recordOf(run.instance.subjectId),
           description: `${statement} ${run.info.label}, ${run.info.employeeName}. Stage: ${stage.name}.${back ? ` Back to: ${back.name}.` : ""}`,
           oldValues: { taskStatus: "PENDING", revision: run.instance.revision },
           newValues: { decision: word, comment, capacity: allowed.capacity, onBehalfOfUserId: onBehalfOf?.userId ?? null, authorityReference: allowed.authorityReference, workflowVersion: run.instance.workflowVersion },
@@ -487,7 +504,7 @@ export async function cancelWorkflow(tx: Tx, input: { subjectType: string; subje
   const officers = [...new Set(run.tasks.filter((t) => t.status === "PENDING" || t.status === "COMPLETED").flatMap((t) => t.decidedByUserId ?? t.assigneeUserId ?? []))].filter((id) => id !== input.actorUserId && id !== run.info.employeeUserId);
   for (const t of run.tasks.filter((t) => (OPEN_TASKS as readonly string[]).includes(t.status))) await setTask(run, t, { status: "CANCELLED", decidedAt: run.now });
   run.state = { ...run.state, ended: true };
-  if (officers.length) run.messages.push({ eventKey: `instance:${run.instance.id}:cancelled:officers`, topic: "TASK_MOVED", title: `${wasOpen ? "Withdrawn" : "Cancelled"}: ${run.info.label}`, message: `${run.info.employeeName}, ${run.info.label}, ${run.info.detail}, was ${wasOpen ? "withdrawn" : "cancelled"}.${input.comment ? ` Reason: ${input.comment}` : ""}`, moduleKey: run.info.moduleKey, actionUrl: run.info.actionUrl, relatedType: run.instance.subjectType, relatedId: run.instance.subjectId, userIds: officers });
+  if (officers.length) run.messages.push({ eventKey: `instance:${run.instance.id}:cancelled:officers`, topic: "TASK_MOVED", title: `${wasOpen ? "Withdrawn" : "Cancelled"}: ${run.info.label}`, message: `${run.info.employeeName}, ${run.info.label}, ${run.info.detail}, was ${wasOpen ? "withdrawn" : "cancelled"}.${input.comment ? ` Reason: ${input.comment}` : ""}`, moduleKey: run.info.moduleKey, actionUrl: run.info.actionUrl, relatedType: run.instance.subjectType, relatedId: recordOf(run.instance.subjectId), userIds: officers });
   tellEmployee(run, "cancelled", "EMPLOYEE_OUTCOME", input.message ?? { title: "Request cancelled", message: `Your ${run.info.label}, ${run.info.detail}, was cancelled.${input.comment ? ` Reason: ${input.comment}` : ""}`, severity: "INFORMATION" });
   await event(run, "CANCELLED", { comment: input.comment, data: { afterOutcome: !wasOpen } });
   // A finished approval stays on record as approved; only the event is added.
@@ -522,7 +539,7 @@ export async function assignByHand(input: { taskId: string; organizationId: stri
       explanation: json({ trace: [{ step: "MANUAL", officer: officer.name, ok: true, note: `Assigned by ${run.org.users.get(input.actorUserId)?.name ?? "an administrator"}: ${reason}` }], required: (task.explanation as Explanation | null)?.required ?? 1, onBehalfOf } satisfies Explanation),
     });
     await event(run, "ASSIGNED_BY_HAND", { taskId: created.id, comment: reason, data: { from: before?.id ?? null, to: officer.id } });
-    await tx.auditEvent.create({ data: { organizationId: input.organizationId, userId: input.actorUserId, moduleKey: run.info.moduleKey, action: "REASSIGN", entityType: run.instance.subjectType, entityId: run.instance.subjectId, description: `Assigned "${stage.name}" of ${run.info.label} to ${officer.name} by hand. ${reason}`, oldValues: { assigneeUserId: before?.id ?? null }, newValues: { assigneeUserId: officer.id, reason } } });
+    await tx.auditEvent.create({ data: { organizationId: input.organizationId, userId: input.actorUserId, moduleKey: run.info.moduleKey, action: "REASSIGN", entityType: run.instance.subjectType, entityId: recordOf(run.instance.subjectId), description: `Assigned "${stage.name}" of ${run.info.label} to ${officer.name} by hand. ${reason}`, oldValues: { assigneeUserId: before?.id ?? null }, newValues: { assigneeUserId: officer.id, reason } } });
     tellOfficer(run, created, stage, { userId: officer.id, employeeId: officer.employeeId, positionId: null, name: officer.name, positionTitle: null, capacity: "MANUAL", capabilityCode: null, onBehalfOf: null, coverageId: null, authorityReference: null });
     await save(run, null);
     return { ok: true, message: `Assigned to ${officer.name}.` };
@@ -560,8 +577,12 @@ export async function recheckWorkflow(instanceId: string, options: { reason?: st
         if (onward.kind === "ASSIGN") {
           await savePlan(run, onward, `No answer within ${stage.escalateAfterHours} hours.`);
           for (const t of run.tasks.filter((t) => t.stageKey === stage.key && t.status === "PENDING")) await setTask(run, t, { escalatedAt: run.now });
+        } else if (onward.kind === "PASS_OVER" && onward.approver) {
+          // Next up is whoever approves it anyway, so it moves on. The record says this part was not done.
+          await savePlan(run, { ...onward, reason: `No answer within ${stage.escalateAfterHours} hours. It went on to ${onward.approver.name}, who approves it.` });
+          finished.push({ key: stage.key, status: "SKIPPED" });
         } else for (const t of pending) await setTask(run, t, { escalatedAt: run.now });
-        await event(run, "ESCALATED", { comment: `No answer within ${stage.escalateAfterHours} hours.`, data: { moved: onward.kind === "ASSIGN" } });
+        await event(run, "ESCALATED", { comment: `No answer within ${stage.escalateAfterHours} hours.`, data: { moved: onward.kind === "ASSIGN" || Boolean(onward.kind === "PASS_OVER" && onward.approver) } });
         continue;
       }
       if (usable && !options.force && pending.some((t) => t.escalatedAt)) continue;

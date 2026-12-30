@@ -76,7 +76,7 @@ export function EngineSettingsForm({
     >
       {settings.leaveMode === "GOVERNANCE" ? (
         <p className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm">
-          New leave requests use the workflows in Governance. Change that in Governance, Approval policy. The reminders
+          New leave requests follow the policies in Settings → Approvals. The reminders
           below are for requests that started before the switch.
         </p>
       ) : (

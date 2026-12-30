@@ -744,6 +744,7 @@ export function LeaveRequestDetailView({
 
       {governed ? (
         <GovernedRequestSection
+          alsoTold="HR"
           workflow={governed}
           people={governedContext?.people ?? []}
           intro={correctionLinks ? <LeaveCorrectionLinksText links={correctionLinks} /> : null}

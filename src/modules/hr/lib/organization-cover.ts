@@ -11,10 +11,10 @@ import type { OrganizationChartPosition } from "@/src/modules/hr/data/get-organi
 import { isGovernanceChartGroup } from "@/src/modules/hr/lib/position-chart-group";
 
 /** Organization page views. */
-export type OrganizationTab = "chart" | "structure" | "assignments" | "route" | "changes" | "attention";
+export type OrganizationTab = "chart" | "structure" | "assignments" | "changes" | "attention";
 
 export function parseOrganizationTab(value: string | undefined): OrganizationTab {
-  return value === "structure" || value === "assignments" || value === "route" || value === "changes" || value === "attention" ? value : "chart";
+  return value === "structure" || value === "assignments" || value === "changes" || value === "attention" ? value : "chart";
 }
 
 export type CoverPerson = {

@@ -62,9 +62,9 @@ export async function proposeSickDecision(actor: Actor, input: ProposeDecisionIn
   if (!outside && (await isGovernanceLive(actor.organizationId))) {
     const [org, published] = await Promise.all([loadOrgSnapshot(actor.organizationId), loadPublished(actor.organizationId)]);
     workflow = ownWorkflow(org, published, context.sickCase.employeeId, requestType, now);
-    if (workflow && workflow.status !== "FOUND") return refuse(`${workflow.message} Fix it in Approval policy.`);
+    if (workflow && workflow.status !== "FOUND") return refuse(`${workflow.message} Fix it in Settings → Approvals.`);
   }
-  if (kind === "EXCEPTION" && !workflow) return refuse("Decisions outside the policy need a workflow. Choose one for “Sick leave exceptions” in Approval policy first.");
+  if (kind === "EXCEPTION" && !workflow) return refuse("Decisions outside the policy need a workflow. Choose one for “Sick leave exceptions” in Settings → Approvals first.");
 
   let result: { decisionId: string; applied: boolean };
   try {

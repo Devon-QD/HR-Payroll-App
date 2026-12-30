@@ -62,7 +62,7 @@ async function routeCheck(
       code === DEFAULT_PAYROLL_APPROVER[processKey]
         ? canApprovePayroll([...actor.permissions], code as Parameters<typeof canApprovePayroll>[1])
         : actor.permissions.includes(code);
-    return allowed ? { ok: true } : { ok: false, message: `This ${thing} is approved by people with ${code} (Settings → Approval routes).` };
+    return allowed ? { ok: true } : { ok: false, message: `This ${thing} is approved by people with ${code} (Settings → Approvals).` };
   }
   const assignment = actor.employeeId
     ? await prisma.employeeAssignment.findFirst({
@@ -74,7 +74,7 @@ async function routeCheck(
   const position = step.positionId
     ? await prisma.position.findUnique({ where: { id: step.positionId }, select: { title: true } })
     : null;
-  return { ok: false, message: `This ${thing} is approved by the ${position?.title ?? "named position"} (Settings → Approval routes).` };
+  return { ok: false, message: `This ${thing} is approved by the ${position?.title ?? "named position"} (Settings → Approvals).` };
 }
 
 /** Whether this person is on the configured approval route (permission or position). */
@@ -141,7 +141,7 @@ export async function checkPayrollApprover(input: {
   if (!mayApproveAsChecker({ actorUserId: input.actor.userId, preparerUserIds: input.preparerUserIds, separateFromPreparer: config.separateFromPreparer })) {
     return {
       ok: false,
-      message: `You prepared this ${thingName(input.processKey)}, so someone else must approve it (two-person rule, Settings → Approval routes).`,
+      message: `You prepared this ${thingName(input.processKey)}, so someone else must approve it (two-person rule, Settings → Approvals).`,
     };
   }
   return { ok: true, twoPerson: config.separateFromPreparer };

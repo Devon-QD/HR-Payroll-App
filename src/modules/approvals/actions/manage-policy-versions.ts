@@ -8,7 +8,7 @@ import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-sc
 import { editableProcess, parseConfig, type EditableProcess } from "@/src/modules/approvals/lib/editable-policies";
 import { activateVersion, discardDraft, saveDraft } from "@/src/modules/approvals/services/policy-versions";
 import { simulateRoute, type Simulation } from "@/src/modules/approvals/services/simulate-route";
-import { APPROVAL_POLICIES_VIEW } from "@/src/config/settings-nav.config";
+import { APPROVALS_VIEW } from "@/src/config/settings-nav.config";
 
 export type PolicyFormState = { status: "idle" | "error" | "success"; message: string; errors?: string[] };
 
@@ -96,7 +96,7 @@ export async function activatePolicyVersion(_previous: PolicyFormState, formData
 export async function simulatePolicyRoute(processKey: string, configJson: string, employeeId: string): Promise<Simulation> {
   const process = editableProcess(processKey);
   if (!process) return { ok: false, message: "Unknown process." };
-  const actor = await requireActor(...APPROVAL_POLICIES_VIEW, ...process.editPermissions);
+  const actor = await requireActor(...APPROVALS_VIEW, ...process.editPermissions);
   if (!actor.ok) return { ok: false, message: actor.message };
   const organizationId = await getSessionOrganizationId();
   if (!organizationId) return { ok: false, message: "We couldn't tell which organisation you belong to. Sign out, sign in again, and try once more. If it keeps happening, ask an administrator to check your account." };

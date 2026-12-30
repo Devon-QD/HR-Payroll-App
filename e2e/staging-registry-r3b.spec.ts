@@ -2,7 +2,7 @@ import { expect, test, type Browser, type Page } from "playwright/test";
 
 /**
  * Records & Governance R3b on STAGING (staging data only; never production):
- *  - the Requisition route is edited in Settings → Approval policies (HR pool)
+ *  - the Requisition route is edited in Settings → Approvals (Registry managers)
  *  - a requisition reference with lines is submitted for approval
  *  - HR finds it in To do, opens it without any Registry role and approves it
  * Screenshots of the new screens go to E2E_BASELINE_DIR when set.
@@ -44,20 +44,16 @@ async function chooseOption(page: Page, selector: string, text: string) {
   await select.selectOption(value!);
 }
 
-test("the admin routes requisitions to HR in Approval policies", async ({ browser }) => {
+test("the admin sends requisitions to the Registry managers in Approvals", async ({ browser }) => {
   const page = await signIn(browser, ADMIN);
-  await page.goto("/settings/approvals");
-  await page.getByTestId("approval-policies").getByRole("button", { name: "Requisition", exact: true }).click();
-  await page.getByTestId("edit-policy-route").click();
-  await page.waitForURL(/\/settings\/approvals\/registry-requisition$/, { timeout: SETTLE });
-  await page.getByLabel("Step 1: who").selectOption("CAPABILITY");
-  await page.getByLabel("Step 1: permission").selectOption("leave.manage");
-  await page.getByPlaceholder("e.g. GM signs off vacation over 10 days").fill(`E2E ${RUN}: requisitions go to HR`);
-  await page.getByTestId("save-policy-draft").click();
-  await expect(page.getByTestId("activate-policy")).toBeVisible({ timeout: SETTLE });
+  await page.goto("/settings/approvals/registry.requisition");
+  await expect(page.getByTestId("policy-editor")).toBeVisible({ timeout: SETTLE });
+  await page.getByLabel("First", { exact: true }).selectOption("PERMISSION:registry.manage");
+  await page.getByLabel("Why it is changing (optional)").fill(`E2E ${RUN}: requisitions go to the managers`);
   await shot(page, "route");
-  await page.getByTestId("activate-policy").click();
-  await expect(page.getByText(/is now active/).first()).toBeVisible({ timeout: SETTLE });
+  const save = page.getByRole("button", { name: /^(Save|Send)/ });
+  if (await save.isEnabled({ timeout: SETTLE }).catch(() => false)) await save.click();
+  await expect(page.getByTestId("policy-sentence")).toContainText("approve", { timeout: SETTLE });
 });
 
 test("the admin raises a requisition with lines and submits it", async ({ browser }) => {
@@ -98,9 +94,9 @@ test("the admin raises a requisition with lines and submits it", async ({ browse
   await expect(page.getByTestId("requisition-total")).toContainText("9301.00", { timeout: SETTLE });
   await page.getByRole("button", { name: "Submit for approval" }).click();
   await expect(page.getByTestId("requisition-status")).toHaveText("Awaiting approval", { timeout: SETTLE });
-  await expect(page.getByTestId("requisition-route")).toContainText("Any of: HR");
+  await expect(page.getByTestId("governed-stages")).toBeVisible();
   // The requester cannot approve their own.
-  await expect(page.getByTestId("requisition-decision")).toHaveCount(0);
+  await expect(page.getByTestId("governed-decision")).toHaveCount(0);
   await shot(page, "submitted");
 });
 
@@ -112,11 +108,11 @@ test("HR finds it in To do and approves it", async ({ browser }) => {
   await expect(item).toBeVisible({ timeout: SETTLE });
   await page.goto(`/registry/approvals/${recordId}`);
   await expect(page.getByTestId("requisition-lines")).toContainText("Laptop bag", { timeout: SETTLE });
-  const decision = page.getByTestId("requisition-decision");
-  await decision.locator('textarea[name="comment"]').fill("Within budget");
-  await decision.getByRole("button", { name: "Approve" }).click();
+  const decision = page.getByTestId("governed-decision");
+  await decision.locator("textarea").first().fill("Within budget");
+  await decision.getByRole("button", { name: /^approve/i }).click();
   await expect(page.getByTestId("requisition-status")).toHaveText("Approved", { timeout: SETTLE });
-  await expect(page.getByTestId("requisition-route")).toContainText("Within budget");
+  await expect(page.getByTestId("governed-stages")).toContainText("Within budget");
   await shot(page, "approved");
   await page.goto("/notifications");
   await expect(page.locator(`[data-item-key^="requisition:${recordId}:"]`).filter({ visible: true })).toHaveCount(0);

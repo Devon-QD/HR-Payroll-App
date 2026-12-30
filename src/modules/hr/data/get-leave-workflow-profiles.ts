@@ -1,3 +1,4 @@
+import { isGovernanceLive } from "@/src/modules/governance/services/upkeep";
 import { prisma } from "@/lib/prisma";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import {
@@ -111,7 +112,8 @@ export async function listActiveLeaveWorkflowProfileOptions(
   organizationId?: string,
 ): Promise<LeaveWorkflowProfileOption[]> {
   const orgId = organizationId ?? (await getSessionOrganizationId());
-  if (!orgId) {
+  // Once leave follows the policies, a different route is an exception in Settings → Approvals.
+  if (!orgId || (await isGovernanceLive(orgId))) {
     return [];
   }
 
@@ -146,7 +148,7 @@ export async function getPositionLeaveWorkflowAssignment(
   positionId: string,
 ): Promise<PositionLeaveWorkflowAssignment | null> {
   const organizationId = await getSessionOrganizationId();
-  if (!organizationId) {
+  if (!organizationId || (await isGovernanceLive(organizationId))) {
     return null;
   }
 
@@ -202,7 +204,7 @@ export async function getEmployeeLeaveWorkflowAssignment(
   employeeId: string,
 ): Promise<EmployeeLeaveWorkflowAssignment | null> {
   const organizationId = await getSessionOrganizationId();
-  if (!organizationId) {
+  if (!organizationId || (await isGovernanceLive(organizationId))) {
     return null;
   }
 

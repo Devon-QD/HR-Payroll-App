@@ -16,8 +16,10 @@ type Options = StudioData["options"];
 export type Mode = "quick" | "custom" | "advanced";
 
 const KINDS: { kind: StageSelector["kind"]; label: string; modes: (Mode | "tell")[] }[] = [
-  { kind: "RELATIONSHIP", label: "Officer by relationship", modes: ["quick", "custom", "advanced", "tell"] },
+  { kind: "RELATIONSHIP", label: "The person they report to, or above", modes: ["quick", "custom", "advanced", "tell"] },
   { kind: "DEPARTMENT_HEAD", label: "Department head", modes: ["quick", "custom", "advanced", "tell"] },
+  { kind: "SENIOR", label: "The senior manager on their line", modes: ["quick", "custom", "advanced", "tell"] },
+  { kind: "BETWEEN", label: "Everyone between their supervisor and the approver", modes: ["tell"] },
   { kind: "POSITION", label: "A position", modes: ["quick", "custom", "advanced", "tell"] },
   { kind: "CAPABILITY", label: "Anyone with a permission", modes: ["quick", "custom", "advanced", "tell"] },
   { kind: "GROUP", label: "A group or committee", modes: ["custom", "advanced", "tell"] },
@@ -31,6 +33,7 @@ const blank = (kind: StageSelector["kind"], o: Options): StageSelector => {
     case "RELATIONSHIP": return { kind, contextCode: null, level: 1 };
     case "AUTHORITY": return { kind, contextCode: null };
     case "DEPARTMENT_HEAD": return { kind };
+    case "SENIOR": case "BETWEEN": return { kind };
     case "SUBJECT": return { kind };
     case "POSITION": return { kind, positionId: o.positions[0]?.id ?? "" };
     case "EMPLOYEE": return { kind, employeeId: "" };
@@ -48,6 +51,8 @@ export function selectorText(s: StageSelector, o: Options): string {
     case "RELATIONSHIP": return `${ctx(s.contextCode)}${s.level > 1 ? `, ${s.level - 1} level${s.level > 2 ? "s" : ""} up` : ""}`;
     case "AUTHORITY": return "First officer up the line with signing authority";
     case "DEPARTMENT_HEAD": return "Department head";
+    case "SENIOR": return "Senior manager";
+    case "BETWEEN": return "Everyone in between";
     case "SUBJECT": return "The employee";
     case "POSITION": return o.positions.find((p) => p.id === s.positionId)?.name ?? "Choose a position";
     case "EMPLOYEE": return "A named employee";
@@ -98,7 +103,7 @@ function AlsoTell({ selectors, options, employees, label, hint, onChange }: { se
           <Button type="button" size="icon-sm" variant="ghost" aria-label="Do not tell them" onClick={() => onChange(selectors.filter((_, j) => j !== i))}><Trash2 /></Button>
         </div>
       ))}
-      {selectors.length < 10 ? <Button type="button" size="sm" variant="outline" onClick={() => onChange([...selectors, { kind: "DEPARTMENT_HEAD" }])}><Plus />Tell someone</Button> : null}
+      {selectors.length < 10 ? <Button type="button" size="sm" variant="outline" onClick={() => onChange([...selectors, { kind: "RELATIONSHIP", contextCode: null, level: 1 }])}><Plus />Tell someone</Button> : null}
     </fieldset>
   );
 }

@@ -152,7 +152,7 @@ export async function approvePayRunPaymentBatch(
   if (!actor.ok) {
     return { status: "error", message: actor.message };
   }
-  // Who may approve (and maker-checker) comes from Settings → Approval routes.
+  // Who may approve (and maker-checker) comes from Settings → Approvals.
 
   // Step-up: ACH batch approval needs MFA within the last 15 minutes.
   const stepUp = await requireRecentMfa();

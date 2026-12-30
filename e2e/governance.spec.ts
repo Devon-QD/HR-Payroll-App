@@ -311,7 +311,7 @@ test("a chart move is reviewed first, and a circle is refused", async ({ browser
   await page.getByRole("button", { name: /^(Save change|Change it now)$/ }).click();
   await expect(review).toBeHidden();
   // The table shows what the chart saved.
-  await page.goto("/governance/relationships");
+  await page.goto("/settings/approvals?tab=exceptions");
   await expect(page.getByRole("row").filter({ hasText: "Carla Baptiste" })).toContainText("Alicia Thompson");
 
   // The position panel does not offer anyone below. The person's card does, and the review refuses it.
@@ -370,7 +370,7 @@ test("one Organisation page: chart, positions, what needs attention, and printin
   // The chart has it too. A person's card leads to their approval path.
   await page.goto("/people/structure");
   await page.getByRole("button", { name: /^Maya James/ }).click();
-  await page.getByRole("button", { name: "Approval path", exact: true }).click();
+  await page.getByRole("button", { name: "Reports to and cover", exact: true }).click();
   await expect(page.getByTestId("approval-path")).toContainText("Maya applies for leave");
   await page.getByRole("button", { name: "Cancel" }).click();
 
@@ -402,13 +402,13 @@ test("the staff directory alone shows the structure and nothing about signing", 
   await page.getByRole("button", { name: /^Maya James/ }).click();
   const card = page.getByRole("dialog");
   await expect(card).toContainText("Accounts Officer");
-  for (const word of ["Sign-in", "Approval routes", "Relationships", "New officer"]) await expect(card).not.toContainText(word);
+  for (const word of ["Sign-in", "Approvals", "Relationships", "New officer"]) await expect(card).not.toContainText(word);
   await shot(page, "organisation-directory");
 });
 
 test("a matrix exception is saved, shown and reset", async ({ browser }) => {
   const page = await as(browser, "alicia");
-  await page.goto("/governance/relationships");
+  await page.goto("/settings/approvals?tab=exceptions");
   const cell = page.getByRole("row").filter({ hasText: "Kofi George" }).getByRole("cell").nth(3);
   await expect(cell).toContainText("Rita Alleyne");
   await cell.getByRole("button").click();
@@ -511,7 +511,7 @@ test("on a phone the route is a list, and a step is changed in place", async ({ 
 test("the pages fit a phone", async ({ browser }) => {
   const page = await as(browser, "alicia");
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const path of ["/people/structure", "/people/structure?tab=structure", "/people/structure?tab=attention", "/governance/people", "/governance/relationships", "/governance/authority", "/governance/settings", "/governance/studio"]) {
+  for (const path of ["/people/structure", "/people/structure?tab=structure", "/people/structure?tab=attention", "/governance/people", "/settings/approvals", "/settings/approvals?tab=people", "/settings/approvals?tab=exceptions", "/settings/approvals?tab=away", "/settings/approvals?tab=advanced", "/settings/approvals/leave.vacation", "/governance/authority", "/governance/studio"]) {
     await page.goto(path);
     await expect(main(page).locator("h1").first()).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0);

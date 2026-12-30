@@ -78,7 +78,7 @@ export function preparedItText(names: readonly string[]): string {
   const who = approverNames(names);
   return who
     ? `You prepared this run, so ${who} can approve it`
-    : "You prepared this run, and nobody else can approve it yet. Choose who can in Settings, Approval routes.";
+    : "You prepared this run, and nobody else can approve it yet. Choose who can in Settings, Approvals.";
 }
 
 /** One line under the next step of an open run: who does what from here. */

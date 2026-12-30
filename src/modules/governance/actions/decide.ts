@@ -31,6 +31,13 @@ async function subjectOf(taskId: string, organizationId: string): Promise<{ noti
   return prisma.leaveChangeRequest.findUnique({ where: { id: row.instance.subjectId }, select: { leaveRequestId: true } });
 }
 
+/** The request's own page and the lists it is on. */
+function refreshPath(path: string) {
+  revalidatePath(path);
+  if (path.startsWith("/expenses/")) for (const p of ["/me/expenses", "/payroll/expenses"]) revalidatePath(p);
+  if (path.startsWith("/registry/")) revalidatePath("/registry", "layout");
+}
+
 function refreshNotice(id: string) {
   revalidatePath(`/people/leave/absences/${id}`);
   revalidatePath("/people/leave/absences");
@@ -60,7 +67,7 @@ export async function decideGovernedTask(_previous: DecisionState, form: FormDat
     return { status: "success", message: result.message };
   } else if (row && "path" in row) {
     await deliverSoon(user.organizationId);
-    revalidatePath(row.path);
+    refreshPath(row.path);
   } else if (row) {
     if (result.outcome) await afterLeaveChange({ organizationId: user.organizationId, leaveRequestId: row.leaveRequestId, actorUserId: user.id, awayChanged: result.outcome === "APPROVED" || result.outcome === "ACKNOWLEDGED" });
     revalidatePath(`/people/leave/${row.leaveRequestId}`);
@@ -84,7 +91,7 @@ export async function assignGovernedTask(_previous: DecisionState, form: FormDat
   const row = await subjectOf(taskId, user.organizationId);
   if (row && "noticeId" in row) refreshNotice(row.noticeId);
   else if (row && "stockRequestId" in row) revalidatePath(`/assets/inventory/requests/${row.stockRequestId}`);
-  else if (row && "path" in row) revalidatePath(row.path);
+  else if (row && "path" in row) refreshPath(row.path);
   else if (row) revalidatePath(`/people/leave/${row.leaveRequestId}`);
   revalidatePath("/people/leave/approvals");
   revalidatePath("/governance/exceptions");

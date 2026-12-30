@@ -14,7 +14,8 @@ export function toRequisitionView(detail: RequisitionDetail): RequisitionView {
     supplier: detail.supplier,
     budgetCode: detail.budgetCode,
     lines: detail.lines,
-    steps: detail.steps.map((step) => ({
+    // The approval steps of a policy are shown by their own section; only earlier rounds are listed here.
+    steps: detail.steps.filter((step) => !detail.route || step.round !== detail.round).map((step) => ({
       id: step.id,
       round: step.round,
       sequence: step.sequence,

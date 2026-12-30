@@ -84,7 +84,7 @@ export function findProblems(org: OrgSnapshot, at: Date): Workspace["problems"] 
   }
   const tops = [...org.positions.values()].filter((p) => p.isActive && !p.isGovernance && !p.reportsToPositionId && p.holderIds.length);
   if (tops.length > 1) for (const p of tops.filter((t) => ![...org.positions.values()].some((x) => x.reportsToPositionId === t.id))) out.push({ kind: "NO_LINE", text: `${p.title} has no reporting line.`, href: `/people/structure?focus=${p.id}` });
-  for (const rules of findRuleConflicts(org.rules.filter((r) => r.contextCode !== "conflict_of_interest"), at)) out.push({ kind: "RULES", text: `Two rules of the same strength for ${describeScope(org, rules[0]!.scopeType, rules[0]!.scopeId)} (${org.contexts.get(rules[0]!.contextCode)?.name ?? rules[0]!.contextCode}).`, href: "/governance/relationships" });
+  for (const rules of findRuleConflicts(org.rules.filter((r) => r.contextCode !== "conflict_of_interest"), at)) out.push({ kind: "RULES", text: `Two rules of the same strength for ${describeScope(org, rules[0]!.scopeType, rules[0]!.scopeId)} (${org.contexts.get(rules[0]!.contextCode)?.name ?? rules[0]!.contextCode}).`, href: "/settings/approvals?tab=exceptions" });
   for (const e of org.employees.values()) if (!e.isBoard && e.status === "ACTIVE" && !e.positionId) out.push({ kind: "NO_POSITION", text: `${e.name} has no position.`, href: `/people/employees/${e.id}` });
   return out;
 }

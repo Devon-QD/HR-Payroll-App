@@ -43,7 +43,7 @@ describe("who does what", () => {
   };
   it("tells the preparer who approves, and that they can then post it", () => {
     expect(line({}, { userId: "maker" })).toBe("You prepared this run, so Maya Chen can approve it. After that, you can post it.");
-    expect(line({}, { userId: "maker" }, { names: [] })).toBe("You prepared this run, and nobody else can approve it yet. Choose who can in Settings, Approval routes.");
+    expect(line({}, { userId: "maker" }, { names: [] })).toBe("You prepared this run, and nobody else can approve it yet. Choose who can in Settings, Approvals.");
   });
   it("tells an approver, and warns what calculating would cost", () => {
     expect(line({}, {}, { calculatingGivesItUp: true })).toContain("If you calculate it yourself, you can no longer approve it.");

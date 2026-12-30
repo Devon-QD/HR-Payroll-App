@@ -34,7 +34,7 @@ export type HandoverKind = (typeof HANDOVER_KINDS)[number];
 type Spec = { label: string; href: string; link: string; /** Any one of these lets someone move it here. Null = only on its own page. */ permission: string[] | null };
 const SPEC: Record<HandoverKind, Spec> = {
   approvals: { label: "Requests waiting for them", href: "/governance", link: "Organisation & Governance", permission: ["leave.manage"] },
-  rules: { label: "Approval rules that name them", href: "/governance/relationships", link: "Relationships", permission: ["governance.manage"] },
+  rules: { label: "Approval rules that name them", href: "/settings/approvals?tab=exceptions", link: "Exceptions", permission: ["governance.manage"] },
   authorities: { label: "Signing authorities", href: "/governance/authority", link: "Signing authority", permission: ["governance.authority.manage"] },
   groups: { label: "Groups they sit on", href: "/governance/authority", link: "Signing authority", permission: ["governance.authority.manage"] },
   backups: { label: "People they are the backup approver for", href: "/people/structure", link: "Organization", permission: ["people.manage"] },

@@ -77,8 +77,8 @@ describe("settings hub catalog", () => {
 });
 
 describe("filterSettingsGroups", () => {
-  it("shows Leave and its approval routes to a leave manager", () => {
-    expect(groupIds(["leave.manage"])).toEqual(["leave", "workflows", "system"]);
+  it("shows Leave to a leave manager", () => {
+    expect(groupIds(["leave.manage"])).toEqual(["leave", "system"]);
   });
 
   it("shows payroll and banking to payroll viewers", () => {
@@ -108,10 +108,8 @@ describe("settings that used to sit elsewhere", () => {
     filterSettingsGroups({ ...viewer(permissions), assetsEnabled }).flatMap((group) => group.items.map((item) => item.href));
 
   it("offers approvals set-up to people who hold a governance permission", () => {
-    expect(hrefs(["governance.view"])).toEqual(
-      expect.arrayContaining(["/governance/studio", "/governance/relationships", "/governance/authority", "/governance/settings"]),
-    );
-    expect(hrefs(["leave.manage"])).not.toContain("/governance/studio");
+    expect(hrefs(["governance.view"])).toEqual(expect.arrayContaining(["/settings/approvals", "/governance/authority"]));
+    expect(hrefs(["leave.manage"])).not.toContain("/settings/approvals");
   });
 
   it("offers asset set-up to asset managers, only while assets are switched on", () => {
@@ -174,7 +172,7 @@ describe("matchSettingsItem", () => {
     expect(label("/people/leave/year")).toBe("Leave year & holidays");
     expect(label("/administration/access/users/abc")).toBe("Users & roles");
     expect(label("/administration/access/review")).toBe("Access review");
-    expect(label("/settings/approvals/leave-sick")).toBe("Approval routes");
+    expect(label("/settings/approvals/leave-sick")).toBe("Approvals");
     expect(label("/payroll/settings/expense-categories")).toBe("Expense categories");
     expect(label("/appraisals/templates/abc")).toBe("Appraisal templates");
     expect(label("/assets/setup/classify")).toBe("Asset groups & categories");
@@ -193,7 +191,7 @@ describe("matchSettingsItem", () => {
 });
 
 describe("merged settings pages", () => {
-  it("offers contract approval on its own only to people without Approval routes", () => {
+  it("offers contract approval on its own only to people without Approvals", () => {
     const hrefs = (permissions: string[]) =>
       filterSettingsGroups(viewer(permissions)).flatMap((group) => group.items.map((item) => item.href));
     expect(hrefs(["contracts.manage"])).toContain("/settings/approvals/contract-employment");

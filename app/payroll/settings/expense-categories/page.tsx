@@ -19,7 +19,7 @@ export default async function ExpenseCategoriesPage() {
   return (
     <SettingsSectionChrome
       title="Expense categories"
-      description="What people can claim for, the limit per claim, and when a receipt is needed. Who approves claims is in Approval routes."
+      description="What people can claim for, the limit per claim, and when a receipt is needed. Who approves claims is in Approvals."
     >
       <ExpenseCategories categories={categories} />
     </SettingsSectionChrome>

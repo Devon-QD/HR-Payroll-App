@@ -28,6 +28,8 @@ export const DEFAULT_CONTEXTS: readonly (ContextType & { description: string })[
   { code: "assets", name: "Asset authorisation", parentCode: "administrative", description: "" },
   { code: "procurement", name: "Procurement", parentCode: "administrative", description: "" },
   { code: "inventory.request", name: "Stock requests", parentCode: "administrative", description: "Asking for items from stock (toner, stationery, parts). Without a workflow, whoever issues stock decides." },
+  { code: "expense.claim", name: "Expense claims", parentCode: "administrative", description: "Money an employee spent and asks to have back." },
+  { code: "registry.requisition", name: "Requisitions", parentCode: "administrative", description: "Asking for something to be bought." },
   { code: "finance", name: "Financial authorisation", parentCode: "administrative", description: "" },
   { code: "conflict_of_interest", name: "Conflict of interest", parentCode: null, description: "The named officer may never act on this person's requests." },
 ];
@@ -99,6 +101,13 @@ export function appraisalKinds(org: Pick<OrgSnapshot, "rules">): string[] {
   const named = new Set(org.rules.filter((r) => !r.endedAt && r.kind === "WORKFLOW").map((r) => r.contextCode));
   const own = APPRAISAL_KIND_CODES.filter((c) => named.has(c));
   return own.length ? [...new Set(["appraisal", ...own])] : [];
+}
+/** Requests outside leave and appraisals that run on a policy. */
+export const OTHER_KIND_CODES = ["expense.claim", "registry.requisition", "inventory.request"] as const;
+/** Those with a policy of their own. */
+export function otherKinds(org: Pick<OrgSnapshot, "rules">): string[] {
+  const named = new Set(org.rules.filter((r) => !r.endedAt && r.kind === "WORKFLOW").map((r) => r.contextCode));
+  return OTHER_KIND_CODES.filter((c) => named.has(c));
 }
 export const LEAVE_CATEGORY_CODES = ["leave.vacation", "leave.sick", "leave.personal", "leave.other"] as const;
 

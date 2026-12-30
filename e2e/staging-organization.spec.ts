@@ -105,6 +105,8 @@ test("set and remove a person's backup approver", async ({ page }) => {
 
   const dialog = page.getByTestId("approval-path");
   await expect(dialog).toBeVisible({ timeout: SETTLE_MS });
+  // "Maya James applies for leave" names the person whose cover this is.
+  const person = (await dialog.getByText(/applies for leave$/).innerText()).replace(/ applies for leave$/, "");
   const select = dialog.getByRole("combobox", { name: /is away, goes to/ });
   const options = await select.locator("option").allInnerTexts();
   const choice = options.find((label) => label && !label.startsWith("Not set"));
@@ -113,31 +115,27 @@ test("set and remove a person's backup approver", async ({ page }) => {
   const backupName = choice!.split(" · ")[0]!;
   if (LEAVE_GOVERNED) {
     // Workflow Studio decides the rest of the route, so the dialog says so instead of listing it.
-    await expect(dialog).toContainText("Then the rest of the workflow");
+    await expect(dialog).toContainText("Then the policy decides the rest");
     await expect(dialog.getByTestId("approval-path-route")).toHaveCount(0);
   } else {
     await expect(dialog.getByTestId("approval-path-route")).toContainText(backupName);
   }
   await shot(page, "org-approval-path");
   await page.getByRole("button", { name: "Save path" }).click();
-  await expect(page.getByText(/Approval path saved/)).toBeVisible({ timeout: SETTLE_MS });
+  await expect(page.getByText(/Reporting line and cover saved/)).toBeVisible({ timeout: SETTLE_MS });
 
-  // Shown read-only on the routing settings page.
-  await page.goto("/people/leave/workflow/routing");
-  await expect(page.getByRole("table", { name: "Backup approvers" })).toContainText(backupName, { timeout: SETTLE_MS });
-
-  // Remove it again: the person is first in the Backup approvers table.
-  const employee = (await page.getByRole("table", { name: "Backup approvers" }).locator("tbody tr").first().locator("td").first().innerText()).trim();
+  // Remove it again.
+  const employee = person;
   await page.goto("/people/structure");
   const search = page.getByLabel("Find on the chart").filter({ visible: true }).first();
   await search.fill(employee.split(" ")[0]!);
   await search.press("Enter");
-  await page.getByRole("button", { name: "Approval path", exact: true }).click();
+  await page.getByRole("button", { name: "Reports to and cover", exact: true }).click();
   const again = page.getByTestId("approval-path");
   await expect(again).toBeVisible({ timeout: SETTLE_MS });
   await again.getByRole("combobox", { name: /is away, goes to/ }).selectOption({ value: "" });
   await page.getByRole("button", { name: "Save path" }).click();
-  await expect(page.getByText(/Approval path saved/)).toBeVisible({ timeout: SETTLE_MS });
+  await expect(page.getByText(/Reporting line and cover saved/)).toBeVisible({ timeout: SETTLE_MS });
 });
 
 test("old links land on the Organization page", async ({ page }) => {

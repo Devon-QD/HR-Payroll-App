@@ -1,11 +1,8 @@
 import "server-only";
 
-import { editableProcess, type AppraisalConfig, type RouteStep } from "@/src/modules/approvals/lib/editable-policies";
+import { editableProcess, type AppraisalConfig } from "@/src/modules/approvals/lib/editable-policies";
 import { readLiveConfig } from "@/src/modules/approvals/services/policy-versions";
-import { loadRoutingDirectory } from "@/src/modules/workflow/data/load-routing-directory";
-import { resolveRoute } from "@/src/modules/workflow/lib/route-resolver";
-import { assigneeKindToRule } from "@/src/modules/workflow/leave/leave-definitions";
-import type { RoutingDirectory, WorkflowDefinitionStepSpec } from "@/src/modules/workflow/lib/engine-types";
+import { resolveEarlierRoute } from "@/src/modules/governance/services/earlier-route";
 
 export const APPRAISAL_WORKFLOW_KEY = "appraisal";
 
@@ -15,39 +12,14 @@ export type ResolvedPerson = { userId: string; name: string | null; positionTitl
 export type ApprovalRouteStep = { label: string; userId: string | null; name: string | null; capabilityCode: string | null };
 export type ApprovalRoute = { hr: ApprovalRouteStep; final: ApprovalRouteStep };
 
-function spec(step: RouteStep, sequence: number): WorkflowDefinitionStepSpec {
-  return {
-    sequence,
-    action: "APPROVE",
-    assigneeRule: assigneeKindToRule(step.assigneeKind),
-    positionId: step.assigneeKind === "POSITION" ? (step.positionId ?? null) : null,
-    capabilityCode: step.assigneeKind === "CAPABILITY" ? (step.capabilityCode ?? null) : null,
-    label: step.label ?? null,
-    reminderAfterHours: null,
-    escalateAfterHours: null,
-  };
-}
-
 /**
- * Appraisals go to the actual supervisor, not to a backup or away cover:
- * the directory without delegations, absences or the subject's backup.
- */
-function withoutCover(directory: RoutingDirectory): RoutingDirectory {
-  return { ...directory, delegations: [], unavailableUserIds: new Set(), subjectBackupUserId: null };
-}
-
-/**
- * The supervising officer from the reporting line (the same approval path as
- * leave, without away cover). Null when nobody with a login is above them;
- * HR then sets one on the appraisal.
+ * The supervising officer, whether or not they are away: an appraisal belongs to
+ * the actual supervisor, not to cover. Null when nobody with a login is above
+ * them; HR then sets one on the appraisal.
  */
 export async function resolveAppraisalSupervisor(organizationId: string, employeeId: string): Promise<ResolvedPerson | null> {
-  const directory = await loadRoutingDirectory({ organizationId, subjectEmployeeId: employeeId, workflowKey: APPRAISAL_WORKFLOW_KEY });
-  if (!directory) return null;
-  const route = resolveRoute([spec({ assigneeKind: "IMMEDIATE_SUPERVISOR", label: "Supervisor" }, 1)], withoutCover(directory));
-  const step = route.ok ? route.steps[0] : null;
-  if (!step?.assignee?.userId || step.routeSource === "HR_FALLBACK") return null;
-  return { userId: step.assignee.userId, name: step.assignee.name, positionTitle: step.assignee.positionTitle };
+  const [step] = await resolveEarlierRoute(organizationId, { employeeId, requestType: "appraisal", steps: [{ assigneeKind: "IMMEDIATE_SUPERVISOR", label: "Supervisor" }], pool: "people.manage", ignoreAway: true });
+  return step?.userId ? { userId: step.userId, name: step.name, positionTitle: step.positionTitle } : null;
 }
 
 export async function readAppraisalConfig(organizationId: string): Promise<AppraisalConfig> {
@@ -62,26 +34,11 @@ export async function readAppraisalConfig(organizationId: string): Promise<Appra
 export async function resolveApprovalRoute(organizationId: string, employeeId: string): Promise<ApprovalRoute> {
   const config = await readAppraisalConfig(organizationId);
   const steps = [config.hrReviewer, config.finalApprover];
-  const directory = await loadRoutingDirectory({
-    organizationId,
-    subjectEmployeeId: employeeId,
-    workflowKey: APPRAISAL_WORKFLOW_KEY,
-    capabilityCodes: steps.map((s) => s.capabilityCode).filter((c): c is string => Boolean(c)),
-  });
-  const fallback = (step: RouteStep, label: string): ApprovalRouteStep => ({
-    label: step.label || label,
-    userId: null,
-    name: null,
-    capabilityCode: step.capabilityCode ?? "people.manage",
-  });
-  if (!directory) return { hr: fallback(config.hrReviewer, "HR"), final: fallback(config.finalApprover, "General Manager") };
-  const resolved = steps.map((step, index) => {
-    const label = step.label || (index === 0 ? "HR" : "General Manager");
-    const route = resolveRoute([spec(step, index + 1)], directory);
-    const r = route.ok ? route.steps[0] : null;
-    if (r?.assignee?.userId) return { label, userId: r.assignee.userId, name: r.assignee.name, capabilityCode: null };
-    return { label, userId: null, name: null, capabilityCode: r?.capabilityCode ?? step.capabilityCode ?? "people.manage" };
-  });
+  const routed = await resolveEarlierRoute(organizationId, { employeeId, requestType: "appraisal", steps, pool: "people.manage" });
+  const resolved = routed.map((r, index): ApprovalRouteStep => ({
+    label: steps[index]!.label || (index === 0 ? "HR" : "General Manager"),
+    userId: r.userId, name: r.name, capabilityCode: r.userId ? null : (r.source === "FALLBACK" ? (steps[index]!.capabilityCode ?? "people.manage") : r.capabilityCode),
+  }));
   return { hr: resolved[0]!, final: resolved[1]! };
 }
 

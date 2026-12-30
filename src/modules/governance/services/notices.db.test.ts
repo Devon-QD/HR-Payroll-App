@@ -52,6 +52,39 @@ describe.skipIf(!process.env.HR_TEST_DATABASE_URL)("workflow notices (database)"
     expect(await t.deliver()).toEqual([]);
   }, 60_000);
 
+  it("tells the employee and HR when it is approved, but not whoever approved it", async () => {
+    const t = await ready({ key: "a" });
+    const id = await t.start("ao1");
+    await t.deliver();
+    const decide = async (subjectId: string, who: Who, decision: "COMPLETE" | "REJECT") => {
+      const task = await prisma.workflowTask.findFirstOrThrow({ where: { status: "PENDING", instance: { subjectId } }, include: { instance: true } });
+      return engine.decideTask({ taskId: task.id, organizationId: t.o.organizationId, actorUserId: t.o.user[who], decision, comment: "Seen.", expectedRevision: task.instance.revision } as Parameters<typeof engine.decideTask>[0]);
+    };
+    // A decision delivers its own notices.
+    sent.all.length = 0;
+    expect(await decide(id, "sup", "COMPLETE")).toMatchObject({ ok: true, outcome: "APPROVED" });
+    const told = [...sent.all];
+    expect(told.map((m) => m.recipients.map((r) => r.userId))).toEqual(expect.arrayContaining([[t.o.user.ao1], [t.o.user.adm]]));
+    expect(told).toHaveLength(2);
+    expect(told.find((m) => m.recipients[0]!.userId === t.o.user.adm)).toMatchObject({ title: expect.stringContaining("Approved"), message: expect.stringContaining("Ana One") });
+    // A refusal is the employee's own news.
+    const second = await t.start("ao2");
+    await t.deliver();
+    sent.all.length = 0;
+    await decide(second, "fin", "REJECT");
+    expect(sent.all.map((m) => m.recipients.map((r) => r.userId))).toEqual([[t.o.user.ao2]]);
+  }, 60_000);
+
+  it("moves on when the supervisor does not acknowledge in time and the approver is next", async () => {
+    const o = await makeDbOrg(prisma);
+    const definition = await o.publish([stage({ key: "ack", action: "ACKNOWLEDGE", escalateAfterHours: 24 }), stage({ key: "ok", selector: { kind: "POSITION", positionId: o.seat.gm } })]);
+    const leave = await o.leave("ao2");
+    await prisma.$transaction((tx) => engine.startWorkflow(tx, { subjectType: "LeaveRequest", subjectId: leave.id, definitionId: definition.id, startedByUserId: o.user.ao2, now: NOW }));
+    await engine.recheckOpenWorkflows({ organizationId: o.organizationId, now: later(25) });
+    const tasks = await prisma.workflowTask.findMany({ where: { instance: { subjectId: leave.id } }, orderBy: { sequence: "asc" }, select: { stageKey: true, status: true, assigneeUserId: true } });
+    expect(tasks).toEqual([{ stageKey: "ack", status: "CANCELLED", assigneeUserId: o.user.fin }, { stageKey: "ack", status: "SKIPPED", assigneeUserId: null }, { stageKey: "ok", status: "PENDING", assigneeUserId: o.user.gm }]);
+  }, 60_000);
+
   it("warns once before a deadline, however often the check runs", async () => {
     const t = await ready({ key: "a", escalateAfterHours: 72 });
     await t.start("ao1");

@@ -113,7 +113,7 @@ function HolderRow({
         </div>
         <Button type="button" size="sm" variant="outline" onClick={onOpenPath}>
           <Route />
-          Approval path
+          Reports to and cover
         </Button>
       </div>
       {governed ? null : <ol className="mt-2 flex flex-wrap items-center gap-1 text-xs text-muted-foreground" aria-label="Leave goes to">
@@ -153,7 +153,7 @@ export type OrganizationPositionDetailsProps = {
 
 /**
  * One position: its usual line, and each person in it with their own
- * approval path (opened in the Approval path window).
+ * reporting line and cover (opened in the Reports to and cover window).
  */
 export function OrganizationPositionDetails({
   position,

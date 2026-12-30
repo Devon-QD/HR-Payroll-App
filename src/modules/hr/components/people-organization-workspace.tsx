@@ -2,10 +2,9 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, ArrowRightLeft, BriefcaseBusiness, Building2, ListTree, Network, Plus, Route, ShieldCheck, Table2, UserX, type LucideIcon } from "lucide-react";
+import { AlertTriangle, ArrowRightLeft, BriefcaseBusiness, Building2, ListTree, Network, Plus, ShieldCheck, Table2, UserX, type LucideIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { Drawer } from "@/src/components/app/overlays/drawer";
 import { HubMetricGrid, HubMetricTile } from "@/src/components/layout/hub-ui";
@@ -16,10 +15,8 @@ import { LineChangeDialog } from "@/src/modules/governance/components/line-chang
 import { LineHistory } from "@/src/modules/governance/components/line-history";
 import { OrganisationChart } from "@/src/modules/governance/components/organisation-chart";
 import { PositionExtras } from "@/src/modules/governance/components/position-extras";
-import { RouteCheck } from "@/src/modules/governance/components/route-check";
 import { StructureWorkspace } from "@/src/modules/governance/components/structure-workspace";
 import type { ChangeSetView, LineHistoryRow } from "@/src/modules/governance/data/change-sets";
-import type { RouteCheckOptions } from "@/src/modules/governance/data/route-check";
 import type { Workspace } from "@/src/modules/governance/data/workspace";
 import type { LineDates } from "@/src/modules/governance/lib/assignments";
 import { ApprovalPathDialog } from "@/src/modules/hr/components/approval-path-dialog";
@@ -56,8 +53,7 @@ export type PeopleOrganizationWorkspaceProps = {
   /** When each line began. Read only for the assignments tab. */
   lineDates: LineDates | null;
   /** What can be checked. Read only for the route check tab. */
-  routeCheck: RouteCheckOptions | null;
-  initial: { tab: OrganizationTab; view: string; focus: string | null; position: string | null; department: string | null; change: string | null; employee: string | null };
+  initial: { tab: OrganizationTab; view: string; focus: string | null; position: string | null; department: string | null; change: string | null };
   hierarchyHealth: OrganizationHierarchyHealth;
   coverDirectory: CoverDirectory;
   leaveRoutingPreview: LeaveRoutingPreview | null;
@@ -69,7 +65,6 @@ const TABS: { value: OrganizationTab; label: string; icon: LucideIcon }[] = [
   { value: "chart", label: "Chart", icon: Network },
   { value: "structure", label: "Departments and positions", icon: ListTree },
   { value: "assignments", label: "Assignments", icon: Table2 },
-  { value: "route", label: "Route check", icon: Route },
   { value: "changes", label: "Changes", icon: ArrowRightLeft },
   { value: "attention", label: "Needs attention", icon: AlertTriangle },
 ];
@@ -77,7 +72,7 @@ const TABS: { value: OrganizationTab; label: string; icon: LucideIcon }[] = [
 type PositionForm = { departmentId?: string; positionId?: string };
 
 /** The one page for the structure: the chart, the departments and positions, and what needs fixing. */
-export function PeopleOrganizationWorkspace({ workspace: w, departments, chartData, canManage, seesGovernance, canEditRelationships, governed, day, changeSets, lineHistory, lineDates, routeCheck, initial, hierarchyHealth, coverDirectory, leaveRoutingPreview, jobDescriptions }: PeopleOrganizationWorkspaceProps) {
+export function PeopleOrganizationWorkspace({ workspace: w, departments, chartData, canManage, seesGovernance, canEditRelationships, governed, day, changeSets, lineHistory, lineDates, initial, hierarchyHealth, coverDirectory, leaveRoutingPreview, jobDescriptions }: PeopleOrganizationWorkspaceProps) {
   const router = useRouter();
   const positions = useMemo(() => flattenOrganizationPositions(chartData), [chartData]);
   const [tab, setTab] = useState<OrganizationTab>(initial.tab);
@@ -88,7 +83,6 @@ export function PeopleOrganizationWorkspace({ workspace: w, departments, chartDa
   const [assignId, setAssignId] = useState<string | null>(null);
   const [departmentForm, setDepartmentForm] = useState<{ id: string | null } | null>(null);
   const [positionForm, setPositionForm] = useState<PositionForm | null>(null);
-  const [routeFor, setRouteFor] = useState(initial.employee);
   const [line, setLine] = useState<{ positionId: string; managerId: string | null } | null>(null);
 
   /** Keeps the chart's own choices (view, date) in the address. */
@@ -107,9 +101,7 @@ export function PeopleOrganizationWorkspace({ workspace: w, departments, chartDa
     address({ tab: "changes", change: id });
   }
   function checkRoute(employeeId: string) {
-    setRouteFor(employeeId);
-    setTab("route");
-    address({ tab: "route", employee: employeeId });
+    router.push(`/settings/approvals?tab=people&employee=${employeeId}`);
   }
   function openPosition(id: string) {
     // A Board seat, or one in a department not in use, has only its own page.
@@ -187,7 +179,7 @@ export function PeopleOrganizationWorkspace({ workspace: w, departments, chartDa
       />
 
       <div role="tablist" aria-label="Organisation views" className="inline-flex max-w-full flex-wrap gap-1 self-start rounded-lg border border-border/70 bg-muted/30 p-1">
-        {TABS.filter((t) => (t.value !== "changes" || canManage) && (t.value !== "route" || seesGovernance)).map(({ value, label, icon: Icon }) => (
+        {TABS.filter((t) => t.value !== "changes" || canManage).map(({ value, label, icon: Icon }) => (
           <button
             key={value}
             type="button"
@@ -229,10 +221,6 @@ export function PeopleOrganizationWorkspace({ workspace: w, departments, chartDa
       ) : tab === "assignments" ? (
         <div role="tabpanel" aria-label="Assignments">
           <AssignmentsTable workspace={w} dates={lineDates} gaps={gaps} drafts={myDrafts} canEdit={canManage} seesGovernance={seesGovernance} openPosition={openPosition} openChange={openChange} checkRoute={checkRoute} />
-        </div>
-      ) : tab === "route" ? (
-        <div role="tabpanel" aria-label="Route check">
-          {routeCheck ? <RouteCheck key={routeFor} workspace={w} options={routeCheck} employee={routeFor} inUse={governed} /> : <Skeleton className="h-64 w-full" />}
         </div>
       ) : (
         <HubMetricGrid columns={5}>

@@ -17,7 +17,7 @@ export default async function AuthorityPage({ searchParams }: { searchParams: Pr
   const view = await loadAuthorityView(viewer);
   if (!viewer.canView && view.needs.length === 0 && view.covers.length === 0) notFound();
   return (
-    <GovernanceFrame area="authority" limited={!viewer.canView} actions={viewer.canView ? <Button nativeButton={false} size="sm" variant="outline" render={<Link href="/governance/settings" />}>Approval policy</Button> : null} title="Authority" description="Who may sign, for whom, and who signs while they are away.">
+    <GovernanceFrame area="authority" limited={!viewer.canView} actions={viewer.canView ? <Button nativeButton={false} size="sm" variant="outline" render={<Link href="/settings/approvals?tab=away" />}>When someone is away</Button> : null} title="Signing authority" description="Who may sign, for whom, and who signs while they are away.">
       <AuthorityWorkspace view={view} canManage={viewer.canManageAuthority} canArrange={viewer.canManageAuthority} full={viewer.canView} openNeed={params.cover ?? null} openTab={params.tab === "authorities" || params.tab === "groups" ? params.tab : "cover"} />
     </GovernanceFrame>
   );

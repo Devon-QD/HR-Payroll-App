@@ -127,6 +127,7 @@ export async function saveWorkflowEngineSettings(
   });
 
   revalidatePath(ROUTING_PATH);
+  revalidatePath("/settings/approvals", "layout");
   return {
     status: "success",
     message:
@@ -168,5 +169,6 @@ export async function revokeApproverOverride(
     formData,
   });
   revalidatePath(ROUTING_PATH);
+  revalidatePath("/settings/approvals", "layout");
   return { status: "success", message: "Override ended." };
 }

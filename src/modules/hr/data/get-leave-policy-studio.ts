@@ -166,7 +166,7 @@ const SECTIONS: Record<StudioSectionKey, (ask: Ask) => Promise<StudioContent>> =
   },
 
   async approvals({ organizationId, seesRoutes }) {
-    const options = { label: "Leave approval options", href: "/people/leave/workflow" };
+    const options = { label: "Approvals", href: "/settings/approvals" };
     if (!seesRoutes) return { links: [options], empty: "Approval workflows are kept in Workflow Studio. You need permission to view approvals to see them here.", rows: [] };
     const routes = (await listRules(organizationId, "WORKFLOW")).filter((row) => row.contextCode === "leave" || row.contextCode.startsWith("leave."));
     return {

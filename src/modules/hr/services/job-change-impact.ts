@@ -114,7 +114,7 @@ export function reportingImpact(before: OrgSnapshot, after: OrgSnapshot, employe
 export function approvalImpact(changes: ReturnType<typeof compareRoutes>, employeeId: string): Said {
   const people = new Set(changes.map((c) => c.employeeId));
   const stuck = changes.filter((c) => c.worse);
-  const link = { href: "/governance/relationships", link: "Relationships" };
+  const link = { href: "/settings/approvals?tab=people", link: "Check people" };
   if (!changes.length) return { state: "SAME", text: "Leave requests go to the same people as now.", ...link };
   const others = people.size - (people.has(employeeId) ? 1 : 0);
   return {

@@ -7,6 +7,7 @@ import { CalmCard } from "@/src/components/record/detail";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { RequisitionPanel } from "@/src/modules/registry/components/requisition-panel";
+import { RequisitionRoute } from "@/src/modules/registry/components/requisition-route";
 import { getOrderContext } from "@/src/modules/inventory/data/get-order-context";
 import { getRegistryViewer, hasWorkspaceAccess } from "@/src/modules/registry/data/registry-access";
 import { toRequisitionView } from "@/src/modules/registry/data/requisition-view";
@@ -46,6 +47,7 @@ export default async function RequisitionApprovalPage({ params }: { params: Prom
       <CalmCard title="Requisition">
         <RequisitionPanel view={toRequisitionView(detail)} {...orderContext} />
       </CalmCard>
+      <RequisitionRoute detail={detail} />
     </PageShell>
   );
 }

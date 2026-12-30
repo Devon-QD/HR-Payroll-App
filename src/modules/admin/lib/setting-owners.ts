@@ -8,7 +8,7 @@ export type SettingOwner = { label: string; href: string };
 
 const APPEARANCE: SettingOwner = { label: "Branding & sign-in page", href: "/administration/appearance" };
 const SECURITY: SettingOwner = { label: "Security switches", href: "/settings/security" };
-const APPROVALS: SettingOwner = { label: "Approval routes", href: "/settings/approvals" };
+const APPROVALS: SettingOwner = { label: "Approvals", href: "/settings/approvals" };
 
 const SETTING_OWNERS: Readonly<Record<string, SettingOwner>> = {
   "organization.logo": APPEARANCE,
@@ -23,17 +23,17 @@ const SETTING_OWNERS: Readonly<Record<string, SettingOwner>> = {
   "identity.mfa_required": SECURITY,
   "security.mfa": SECURITY,
   "records.deletion": SECURITY,
-  "appraisal.workflow": { label: "Approval routes → Performance appraisal", href: "/settings/approvals/people-appraisal" },
-  "approval_policy.payment_batch": { label: "Approval routes → Salary payment file", href: "/settings/approvals/payroll-payment_batch" },
-  "approval_policy.payroll_run": { label: "Approval routes → Pay run", href: "/settings/approvals/payroll-run" },
-  "approval_policy.td4": { label: "Approval routes → TD4 certificates", href: "/settings/approvals/payroll-td4" },
-  "contracts.workflow": { label: "Approval routes → Employment contract", href: "/settings/approvals/contract-employment" },
-  "expense.workflow": { label: "Approval routes → Expense claim", href: "/settings/approvals/expense-claim" },
-  "registry.requisition_workflow": { label: "Approval routes → Requisition", href: "/settings/approvals/registry-requisition" },
+  "appraisal.workflow": { label: "Approvals → Performance appraisal", href: "/settings/approvals/people-appraisal" },
+  "approval_policy.payment_batch": { label: "Approvals → Salary payment file", href: "/settings/approvals/payroll-payment_batch" },
+  "approval_policy.payroll_run": { label: "Approvals → Pay run", href: "/settings/approvals/payroll-run" },
+  "approval_policy.td4": { label: "Approvals → TD4 certificates", href: "/settings/approvals/payroll-td4" },
+  "contracts.workflow": { label: "Approvals → Employment contract", href: "/settings/approvals/contract-employment" },
+  "expense.workflow": { label: "Approvals → Expense claim", href: "/settings/approvals/expense-claim" },
+  "registry.requisition_workflow": { label: "Approvals → Requisition", href: "/settings/approvals/registry-requisition" },
   "leave.workflow": APPROVALS,
-  "workflow.governance": { label: "Approval policy", href: "/governance/settings" },
-  "workflow.notices": { label: "Approval policy", href: "/governance/settings" },
-  "workflow.engine": { label: "Reminders & escalation", href: "/people/leave/workflow/routing" },
+  "workflow.governance": APPROVALS,
+  "workflow.notices": APPROVALS,
+  "workflow.engine": APPROVALS,
   "leave.forfeiture": { label: "Leave rules", href: "/people/leave/rules" },
   "leave.rules": { label: "Leave rules", href: "/people/leave/rules" },
   "leave.calendar_visibility": { label: "Who sees whose leave", href: "/people/leave/visibility" },

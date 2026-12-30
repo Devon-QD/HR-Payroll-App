@@ -165,11 +165,11 @@ export async function saveApprovalPath(
   await recheckAfterStructureChange(organizationId);
   revalidatePath("/people/structure");
   revalidatePath(`/people/employees/${assignment.employeeId}`);
-  revalidatePath("/people/leave/workflow/routing");
+  revalidatePath("/settings/approvals", "layout");
   return {
     status: "success",
     message: teamCount
-      ? `Approval path saved for ${assignment.employee.firstName} and ${teamCount} ${teamCount === 1 ? "other" : "others"}.`
-      : `Approval path saved for ${assignment.employee.firstName}.`,
+      ? `Reporting line and cover saved for ${assignment.employee.firstName} and ${teamCount} ${teamCount === 1 ? "other" : "others"}.`
+      : `Reporting line and cover saved for ${assignment.employee.firstName}.`,
   };
 }

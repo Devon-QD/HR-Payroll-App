@@ -33,7 +33,7 @@ test("prepare, compare, switch on and go back", async ({ page, browser }) => {
   // Somebody applies before the switch. That request must finish where it began.
   const maya = await signIn(browser, "maya");
   const early = await applyForLeave(maya, 6);
-  await page.goto("/governance/settings");
+  await page.goto("/settings/approvals?tab=advanced");
   const panel = page.getByTestId("activation");
   const on = panel.getByRole("button", { name: "Use for new leave requests" });
   await expect(on).toBeDisabled();
@@ -47,7 +47,7 @@ test("prepare, compare, switch on and go back", async ({ page, browser }) => {
   await expect(page.getByTestId("studio-not-in-use")).toBeVisible();
   await expect(page.locator("main")).toContainText("Published, version 1");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/gov-studio-before.png` });
-  await page.goto("/governance/settings");
+  await page.goto("/settings/approvals?tab=advanced");
   await panel.getByRole("button", { name: "Compare", exact: true }).click();
   await expect(panel).toContainText(/\d+ of 48 routes are exactly the same/);
   await panel.getByLabel("Reason").fill("Trial on fictional data");
@@ -73,7 +73,7 @@ test("prepare, compare, switch on and go back", async ({ page, browser }) => {
   await page.goto("/governance/studio");
   await expect(page.locator("main")).toContainText("Live, version 1");
   await expect(page.getByTestId("studio-not-in-use")).toHaveCount(0);
-  await page.goto("/governance/settings");
+  await page.goto("/settings/approvals?tab=advanced");
   await panel.getByLabel("Reason").fill("End of the trial");
   await panel.getByRole("button", { name: "Go back to the earlier process" }).click();
   await expect(page.getByText("Move leave to these workflows")).toBeVisible();

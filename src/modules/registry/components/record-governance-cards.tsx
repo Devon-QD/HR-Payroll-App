@@ -12,6 +12,7 @@ import { formatDisplayDate } from "@/src/lib/format";
 import { EditDetailsDialog, RecordActionsPanel, RecordReplyDialog } from "@/src/modules/registry/components/registry-governance-ui";
 import { RequisitionPanel } from "@/src/modules/registry/components/requisition-panel";
 import { getOrderContext } from "@/src/modules/inventory/data/get-order-context";
+import { RequisitionRoute } from "@/src/modules/registry/components/requisition-route";
 import { toRequisitionView } from "@/src/modules/registry/data/requisition-view";
 import { getRequisition } from "@/src/modules/registry/services/registry-requisitions";
 import type { KindFieldValues } from "@/src/modules/registry/components/registry-kind-fields";
@@ -263,6 +264,7 @@ export async function RecordGovernanceCards({
     const requisition = await getRequisition(viewer, recordId, viewer);
     const orderContext = requisition ? await getOrderContext(requisition) : null;
     details = (
+      <>
       <CalmCard icon={ClipboardCheck} title="Requisition">
         {requisition ? (
           <RequisitionPanel view={toRequisitionView(requisition)} {...orderContext} />
@@ -270,6 +272,8 @@ export async function RecordGovernanceCards({
           <p className="text-sm text-muted-foreground">No requisition details: this reference was issued before its type became a requisition.</p>
         )}
       </CalmCard>
+      {requisition ? <RequisitionRoute detail={requisition} /> : null}
+      </>
     );
   } else if (kind === "DECISION") {
     const row = governance.decision;

@@ -48,7 +48,7 @@ export async function compareAppraisalsNow(): Promise<{ ok: true; comparison: Co
 export async function switchAppraisalEngine(input: { to: "GOVERNANCE" | "EARLIER"; acceptDifferences: boolean; reason: string }): Promise<Result> {
   const gate = await publisher();
   if (!gate.ok) return gate;
-  const fresh = await requireRecentMfa({ next: "/governance/settings" });
+  const fresh = await requireRecentMfa({ next: "/settings/approvals?tab=advanced" });
   if (!fresh.ok) return refuse(fresh.message);
   if (input?.to !== "GOVERNANCE" && input?.to !== "EARLIER") return refuse("Choose which process to use.");
   const result = await switchAppraisals(gate.actor, { to: input.to, acceptDifferences: input.acceptDifferences === true, reason: typeof input.reason === "string" ? input.reason : "" });
@@ -60,7 +60,7 @@ export async function switchAppraisalEngine(input: { to: "GOVERNANCE" | "EARLIER
 export async function switchLeaveEngine(input: { to: "GOVERNANCE" | "AUTHORITATIVE"; acceptDifferences: boolean; reason: string }): Promise<Result> {
   const gate = await publisher();
   if (!gate.ok) return gate;
-  const fresh = await requireRecentMfa({ next: "/governance/settings" });
+  const fresh = await requireRecentMfa({ next: "/settings/approvals?tab=advanced" });
   if (!fresh.ok) return refuse(fresh.message);
   if (input?.to !== "GOVERNANCE" && input?.to !== "AUTHORITATIVE") return refuse("Choose which process to use.");
   const result = await switchEngine(gate.actor, { to: input.to, acceptDifferences: input.acceptDifferences === true, reason: typeof input.reason === "string" ? input.reason : "" });

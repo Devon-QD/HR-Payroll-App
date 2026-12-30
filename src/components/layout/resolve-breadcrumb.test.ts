@@ -204,7 +204,7 @@ describe("people leave route breadcrumbs", () => {
     ]);
     expect(labels("/people/leave/workflow")).toEqual([
       "Settings",
-      "Leave approval options",
+      "Earlier leave settings",
     ]);
     expect(labels("/people/leave/types")).toEqual([
       "Settings",
@@ -217,7 +217,7 @@ describe("people leave route breadcrumbs", () => {
     ]);
     expect(labels("/people/leave/workflow/profiles")).toEqual([
       "Settings",
-      "Leave approval options",
+      "Earlier leave settings",
       "Alternative chains",
     ]);
   });

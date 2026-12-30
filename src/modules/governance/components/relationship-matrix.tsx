@@ -127,21 +127,6 @@ export function RelationshipMatrix({ workspace: w, rules, canEdit, employee }: {
         {rows.length === 0 ? <p className="p-6 text-center text-sm text-muted-foreground">Nobody matches.</p> : null}
       </div>
 
-      {rules.length ? (
-        <section className="space-y-2">
-          <h2 className="font-semibold text-heading">Rules in force</h2>
-          <ul className="divide-y divide-border rounded-xl border border-border bg-card text-sm">
-            {rules.map((r) => (
-              <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
-                <span className="font-medium">{r.context}</span><span>{r.scope}</span><span className="text-muted-foreground">goes to</span><span>{r.target}</span>
-                {r.mandatory ? <Badge variant="warning">Mandatory</Badge> : null}
-                <span className="text-xs text-muted-foreground">From {r.from}{r.to ? ` to ${r.to}` : ""}{r.reason ? ` · ${r.reason}` : ""}</span>
-                {canEdit ? <Button type="button" size="sm" variant="ghost" className="ml-auto" disabled={change.pending} onClick={() => change.run(() => resetRelationships([r.id]))}><RotateCcw />End</Button> : null}
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
       {change.error && !editing && !review ? <p role="alert" className="text-sm text-destructive">{change.error}</p> : null}
 
       <Drawer open={cell != null && !editing} onOpenChange={(o) => { if (!o) setCell(null); }} title={person?.name} description={[title(person?.positionId ?? null)?.title, title(person?.positionId ?? null)?.code].filter(Boolean).join(" · ")}>
