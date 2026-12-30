@@ -34,7 +34,13 @@ const phone = async (page: Page, name: string) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${name} fits a phone`).toBe(true);
   await page.setViewportSize({ width: 1440, height: 1000 });
 };
+/** A paste before the page is ready does nothing, so paste until the first cell has something. */
 const paste = (page: Page, label: string, rows: string[][]) =>
+  expect(async () => {
+    await pasteOnce(page, label, rows);
+    await expect(page.getByLabel(label, { exact: true })).not.toHaveValue("", { timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
+const pasteOnce = (page: Page, label: string, rows: string[][]) =>
   page.getByLabel(label, { exact: true }).evaluate((box, text) => {
     const data = new DataTransfer();
     data.setData("text/plain", text);
