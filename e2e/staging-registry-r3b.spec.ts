@@ -1,5 +1,7 @@
 import { expect, test, type Browser, type Page } from "playwright/test";
 
+import { sendRequisitionsToHr } from "./requisition-policy";
+
 /**
  * Records & Governance R3b on STAGING (staging data only; never production):
  *  - the Requisition route is edited in Settings → Approvals (the HR officer)
@@ -46,15 +48,7 @@ async function chooseOption(page: Page, selector: string, text: string) {
 
 test("the admin sends requisitions to the HR officer in Approvals", async ({ browser }) => {
   const page = await signIn(browser, ADMIN);
-  await page.goto("/settings/approvals/registry.requisition");
-  await expect(page.getByTestId("policy-editor")).toBeVisible({ timeout: SETTLE });
-  // One named officer, so the person who raises it is never the only one who could decide.
-  const who = page.getByTestId("policy-editor").locator("ol > li select").first();
-  await who.selectOption((await who.locator("option").filter({ hasText: /^Senior Human Resource Officer/ }).first().getAttribute("value"))!);
-  await page.getByLabel("Why it is changing (optional)").fill(`E2E ${RUN}: requisitions go to the HR officer`);
-  await shot(page, "route");
-  await page.getByRole("button", { name: "Save and use now" }).click();
-  await expect(page.getByText(/^Saved\. New requests follow it now/).first()).toBeVisible({ timeout: SETTLE });
+  await sendRequisitionsToHr(page, `E2E ${RUN}: requisitions go to the HR officer`, () => shot(page, "route"));
   await expect(page.getByTestId("policy-sentence")).toContainText("approve", { timeout: SETTLE });
 });
 

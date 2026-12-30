@@ -116,8 +116,10 @@ test("bulk selection prints labels, and an admin deletes an asset permanently", 
   await expect(labels.getByTestId("asset-label").filter({ visible: true })).toHaveCount(2);
   await labels.close();
 
-  // Delete the last asset on the page.
+  // Delete the last asset someone holds: later specs need the free ones, and staging can have only one.
   await bar.getByRole("button", { name: "Clear" }).click();
+  await page.goto("/assets?status=ASSIGNED");
+  await expect(boxes.last()).toBeVisible({ timeout: 30_000 });
   const total = async () => Number((await page.getByRole("heading", { name: /^Items \(\d+\)$/ }).first().textContent())?.match(/\d+/)?.[0]);
   const before = await total();
   const last = boxes.last();

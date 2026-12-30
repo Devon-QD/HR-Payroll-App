@@ -53,15 +53,14 @@ test("Settings is searched by what is on a page", async ({ page }) => {
   await page.waitForURL(/\/people\/leave\/rules/, { timeout: SETTLE });
 });
 
-test("approvals are explained on one page, and Workflow Studio opens on Quick", async ({ page }) => {
+test("approvals are set on one page, and Workflow Studio opens on Quick", async ({ page }) => {
   test.setTimeout(90_000);
   await signIn(page, ADMIN);
   await page.goto("/settings/approvals");
-  const card = page.getByTestId("approvals-explained");
-  await expect(card).toContainText("Who may sign, and who covers for them?", { timeout: SETTLE });
-  await expect(card).toBeVisible({ timeout: SETTLE });
+  await expect(page.getByTestId("policy-cards")).toContainText("Vacation leave", { timeout: SETTLE });
   await shot(page, "approvals");
-  await card.getByRole("link", { name: /Change the steps a leave request goes through/ }).click();
+  await page.goto("/settings/approvals?tab=advanced");
+  await page.locator("main").getByRole("link", { name: /^Workflow Studio/ }).click();
   await page.waitForURL(/\/governance\/studio/, { timeout: SETTLE });
   const workflow = page.locator('a[href^="/governance/studio/"]').first();
   if ((await workflow.count()) === 0) return;

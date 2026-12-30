@@ -1,5 +1,7 @@
 import { expect, test, type Browser, type Page } from "playwright/test";
 
+import { sendRequisitionsToHr } from "./requisition-policy";
+
 /**
  * On order on STAGING: a requisition names a stock item and a laptop, someone
  * else approves it, part of it is received, the rest is closed. The stock it
@@ -40,16 +42,7 @@ test("order a stock item and a laptop, receive part, and close the rest", async 
   const page = await signIn(browser, ADMIN);
 
   // Requisitions go to HR, so someone other than the admin can approve this one.
-  await page.goto("/settings/approvals");
-  await page.getByTestId("approval-policies").getByRole("button", { name: "Requisition", exact: true }).click();
-  await page.getByTestId("edit-policy-route").click();
-  await page.waitForURL(/registry-requisition$/, { timeout: SETTLE });
-  await page.getByLabel("Step 1: who").selectOption("CAPABILITY");
-  await page.getByLabel("Step 1: permission").selectOption("leave.manage");
-  await page.getByPlaceholder("e.g. GM signs off vacation over 10 days").fill(`E2E ${RUN}: orders go to HR`);
-  await page.getByTestId("save-policy-draft").click();
-  await page.getByTestId("activate-policy").click({ timeout: SETTLE });
-  await expect(page.getByText(/is now active/).first()).toBeVisible({ timeout: SETTLE });
+  await sendRequisitionsToHr(page, `E2E ${RUN}: orders go to HR`);
 
   await page.goto("/settings/registry/types/new");
   await page.locator('input[name="name"]').first().fill(`E2E Order ${RUN}`);
@@ -90,7 +83,7 @@ test("order a stock item and a laptop, receive part, and close the rest", async 
 
   const hr = await signIn(browser, APPROVER);
   await hr.goto(`/registry/approvals/${recordId}`);
-  await hr.getByTestId("requisition-decision").getByRole("button", { name: "Approve" }).click();
+  await hr.getByTestId("governed-decision").getByRole("button", { name: /^approve/i }).click();
   await expect(hr.getByTestId("requisition-status")).toHaveText("Approved", { timeout: SETTLE });
   await hr.context().close();
 
