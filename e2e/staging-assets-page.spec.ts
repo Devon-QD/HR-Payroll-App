@@ -61,19 +61,12 @@ test("tabs and counts, then an asset opens over the list and closes", async ({ p
   const panel = page.getByTestId("asset-preview").filter({ visible: true }).first();
   await expect(panel).toBeVisible();
   await expect(panel.getByText("Open record")).toBeVisible();
-  // Cards: custody and details always; a count is either shown or flagged as pending.
-  await expect(panel.getByTestId("asset-preview-custody")).toContainText("Holder");
+  // Who has it is always in view; serial, purchase and count are folded under More details.
+  await expect(panel.getByTestId("asset-preview-custody")).toContainText("Who has it");
   await expect(panel.getByTestId("asset-preview-details")).toContainText("Serial");
-  await expect(panel).toContainText(/Last verified|Verification pending/);
+  await expect(panel).toContainText(/Last counted/);
   await expect(panel.getByRole("button", { name: "QR label" })).toBeVisible();
-  // The admin can change custody from the panel; the menu offers move and return.
-  const custody = panel.getByTestId("asset-preview-return-or-move");
-  if (await custody.count()) {
-    await custody.click();
-    await expect(page.getByRole("menuitem", { name: "Move to someone else" })).toBeVisible();
-    await expect(page.getByRole("menuitem", { name: "Return to stock" })).toBeVisible();
-    await page.keyboard.press("Escape");
-  }
+  await expect(panel.getByTestId("asset-actions").getByRole("button").first()).toBeVisible();
   // Docked, not floating: the panel starts right of the table, which narrows to its core columns.
   const list = page.getByTestId("asset-register-main");
   const [listBox, panelBox] = await Promise.all([list.boundingBox(), panel.boundingBox()]);
@@ -89,7 +82,7 @@ test("tabs and counts, then an asset opens over the list and closes", async ({ p
   }
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/assets-page-preview.png` });
 
-  await panel.getByLabel("Close preview").click();
+  await panel.getByRole("link", { name: "Close", exact: true }).click();
   await expect(page).not.toHaveURL(/asset=/);
   await expect(page.getByTestId("asset-preview")).toHaveCount(0);
 });

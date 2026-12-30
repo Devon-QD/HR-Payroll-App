@@ -31,7 +31,8 @@ import { getAssetPreview } from "@/src/modules/assets/data/get-asset-preview";
 import { getAssetRegisters, NO_REGISTER } from "@/src/modules/assets/data/get-asset-registers";
 import { getAssetRegister, listAssetRegisterNames, REGISTER_PAGE_SIZE, type AssetRegisterData } from "@/src/modules/assets/data/get-assets";
 import { getClassificationCounts } from "@/src/modules/assets/data/get-classification";
-import { listNotSeenIds } from "@/src/modules/assets/data/get-last-seen";
+import { getResourceHistory } from "@/src/modules/assets/data/get-resource-history";
+import { listNotSeenIds, loadLastSeen } from "@/src/modules/assets/data/get-last-seen";
 import { getRegisterGroups } from "@/src/modules/assets/data/get-register-groups";
 import { getSupplyList } from "@/src/modules/assets/data/get-register-supplies";
 import { resolveRegisterTreeFilters } from "@/src/modules/assets/data/register-tree-filters";
@@ -50,6 +51,7 @@ import { IssueShortcut } from "@/src/modules/inventory/components/issue-shortcut
 import { StockGettingStarted } from "@/src/modules/inventory/components/stock-getting-started";
 import { StockItemPanel } from "@/src/modules/inventory/components/stock-item-panel";
 import { categoryChain, getItemDetail, listStockLocations, listUnits } from "@/src/modules/inventory/data/get-inventory";
+import { getItemActions } from "@/src/modules/inventory/data/get-item-actions";
 import { getStockAccess, inventoryNavAccess } from "@/src/modules/inventory/data/inventory-access";
 
 export const metadata: Metadata = { title: "All items" };
@@ -194,7 +196,12 @@ export default async function AllItemsPage({ searchParams }: { searchParams: Sea
     assetId && access ? getAssetPreview(assetId) : null,
     itemId && stock ? getItemDetail(organizationId, itemId, stock.within("inventory.view")) : null,
   ]);
-  const actions = preview && access ? await getAssetActions(access, preview.id) : null;
+  const [actions, seen, happened, itemActions] = await Promise.all([
+    preview && access ? getAssetActions(access, preview.id) : null,
+    preview ? loadLastSeen([preview.id]) : null,
+    preview && access ? getResourceHistory(organizationId, { assetId: preview.id }, { assets: access.where("view"), stock: stock?.within("inventory.view"), take: 6 }) : null,
+    picked && stock ? getItemActions(stock, picked) : null,
+  ]);
 
   const listFilters = {
     query: params.query,
@@ -377,9 +384,9 @@ export default async function AllItemsPage({ searchParams }: { searchParams: Sea
         }
         preview={
           preview && access ? (
-            <AssetPreviewPanel asset={preview} closeHref={closeHref} canManage={access.can("edit")} actions={actions} returnTo={withPanel("asset", preview.id)} />
-          ) : picked && stock ? (
-            <StockItemPanel detail={picked} closeHref={closeHref} access={stock} />
+            <AssetPreviewPanel asset={preview} closeHref={closeHref} canManage={actions?.can.move ?? false} canMarkSeen={actions?.canMarkSeen ?? false} actions={actions} events={happened?.events ?? []} lastSeen={seen?.get(preview.id) ?? null} returnTo={withPanel("asset", preview.id)} />
+          ) : picked && stock && itemActions ? (
+            <StockItemPanel detail={picked} actions={itemActions} closeHref={closeHref} access={stock} />
           ) : null
         }
       />

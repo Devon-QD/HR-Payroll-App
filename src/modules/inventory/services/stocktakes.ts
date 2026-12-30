@@ -5,7 +5,7 @@ import { APP_TIME_ZONE } from "@/src/lib/today";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { formatNumber } from "@/src/modules/inventory/lib/ledger-rules";
 import { fromMilli, toMilli } from "@/src/modules/inventory/lib/quantity";
-import { isVarianceReason, postingLines, scopesOverlap, staleLines, submitProblems, type CountLine } from "@/src/modules/inventory/lib/stocktakes";
+import { isVarianceReason, postingLines, scopesOverlap, staleLines, submitProblems, type CountLine, type VarianceReason } from "@/src/modules/inventory/lib/stocktakes";
 import { SELF_SERVE_RECIPIENT, selfServeCategoryIds } from "@/src/modules/inventory/lib/issue-style";
 import { isWithin, type Within } from "@/src/modules/inventory/lib/stock-registers";
 import { averageCosts } from "@/src/modules/inventory/services/costing";
@@ -404,7 +404,15 @@ export type QuickCountEntry = { itemId: string; seen: number; left: number };
  * What is left of the things staff just take: one save, no second person.
  * Kept as a count like any other. Fewer than before is what was used.
  */
-export async function saveQuickCount(actor: Actor, input: { locationId: string; entries: QuickCountEntry[] }): Promise<{ id: string; number: string; counted: number; used: number; more: number }> {
+export async function saveQuickCount(
+  actor: Actor,
+  input: {
+    locationId: string;
+    entries: QuickCountEntry[];
+    /** Given by someone who may correct stock: any item without batches, and why it differs. */
+    correct?: { reason: VarianceReason | null };
+  },
+): Promise<{ id: string; number: string; counted: number; used: number; more: number }> {
   const entries = [...new Map(input.entries.map((e) => [e.itemId, e])).values()];
   if (entries.length === 0) throw new InventoryRefusal("Type how many are left of at least one item.");
   if (entries.length > 500) throw new InventoryRefusal("Up to 500 items at a time.");
@@ -434,13 +442,16 @@ export async function saveQuickCount(actor: Actor, input: { locationId: string; 
         const item = byId.get(e.itemId);
         if (!item) throw new InventoryRefusal("We couldn't find one of these items. It may have been deleted — refresh the page.");
         if (!isWithin(actor.within ?? null, item.categoryId)) throw new InventoryRefusal(`Your register does not look after ${item.name}.`);
-        if (!selfServe.has(item.categoryId) || item.tracksBatches || item._count.compatibility > 0) throw new InventoryRefusal(`${item.name} needs a full count. Use Start a count.`);
+        const taken = selfServe.has(item.categoryId) && item._count.compatibility === 0;
+        if (item.tracksBatches || (!taken && !input.correct)) throw new InventoryRefusal(`${item.name} needs a full count. Use Start a count.`);
         if (!Number.isInteger(e.left) || e.left < 0) throw new InventoryRefusal(`${item.name}: enter zero or more.`);
         if (!item.baseUnit.allowsFraction && e.left % 1000 !== 0) throw new InventoryRefusal(`${item.name} is counted in whole ${item.baseUnit.name.toLowerCase()}.`);
         const onHand = current.get(lineKey({ itemId: e.itemId, locationId: input.locationId, batchId: null })) ?? 0;
         if (onHand !== e.seen) throw new InventoryRefusal(`Stock of ${item.name} changed while you were counting. Refresh the page and check it again.`);
         const v = e.left - onHand;
-        return { id: e.itemId, itemId: e.itemId, locationId: input.locationId, batchId: null, expected: onHand, counted: e.left, reason: v === 0 ? null : v < 0 ? "USED" : "MISCOUNT" };
+        const why = taken ? null : (input.correct?.reason ?? null);
+        if (v !== 0 && !taken && !why) throw new InventoryRefusal(`Say why the count of ${item.name} is different.`);
+        return { id: e.itemId, itemId: e.itemId, locationId: input.locationId, batchId: null, expected: onHand, counted: e.left, reason: v === 0 ? null : (why ?? (v < 0 ? "USED" : "MISCOUNT")) };
       });
       const number = await nextCountNumber(tx, org);
       const title = `Quick count, ${place.location.name}`.slice(0, 120);

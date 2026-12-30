@@ -22,10 +22,12 @@ export type HistoryLimit = {
   stock: Within | undefined;
   /** May see what this asset cost (asset pages only). */
   showsCost?: boolean;
+  /** Newest of each kind to read, for a short list. */
+  take?: number;
 };
 
 /** Newest of each kind read; the page says so when there may be more. */
-const TAKE = 200;
+const MOST = 200;
 
 const day = (at: Date) => (isDateOnly(at) ? at.toISOString().slice(0, 10) : isoDateInTimeZone(at));
 const said = (...parts: (string | null | undefined | false)[]) => parts.filter(Boolean).join(" · ") || null;
@@ -41,6 +43,7 @@ const OBSERVED: Record<string, string> = { OK: "Counted, as recorded", MISSING: 
  * reads what each part already keeps, so nothing is stored twice.
  */
 export async function getResourceHistory(organizationId: string, of: HistoryOf, limit: HistoryLimit): Promise<{ events: HistoryEvent[]; more: boolean }> {
+  const TAKE = limit.take ?? MOST;
   const one = "assetId" in of ? of.assetId : null;
   const who = "employeeId" in of ? of.employeeId : null;
   const where = "locationIds" in of ? [...of.locationIds] : null;

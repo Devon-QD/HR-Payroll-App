@@ -170,7 +170,7 @@ export default async function AssetDetailPage({
         places={places}
         lastSeen={seen.get(asset.id) ?? null}
         retirement={disposal ? <AssetRetirement asset={asset} disposal={disposal} showsMoney={access.canOn("view_cost", asset)} /> : null}
-        canMarkSeen={(canManage || access.canOn("verify", asset)) && !["RETIRED", "LOST", "STOLEN"].includes(asset.status)}
+        canMarkSeen={actions?.canMarkSeen ?? false}
         hasClassifications={classificationOptions.some((option) => option.isActive)}
         comments={
           <>

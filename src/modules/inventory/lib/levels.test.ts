@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { levelsError, quantityLabel, resolveLevels, stockStatus, suggestedOrder, worstStatus, type PolicyRow } from "./levels";
+import { leftLabel, levelsError, quantityLabel, resolveLevels, stockStatus, suggestedOrder, worstStatus, type PolicyRow } from "./levels";
 
 const p = (over: Partial<PolicyRow>): PolicyRow => ({
   categoryId: null,
@@ -79,5 +79,8 @@ it("checks levels are in order", () => {
 it("labels quantities with their unit", () => {
   expect(quantityLabel(1, { name: "Ream", plural: "Reams" })).toBe("1 ream");
   expect(quantityLabel(12, { name: "Each" })).toBe("12 each");
+  expect(leftLabel(9, { name: "Each" })).toBe("9 left");
+  expect(leftLabel(3, { name: "Ream", plural: "Reams" })).toBe("3 reams left");
+  expect(leftLabel(0, { name: "Each" })).toBe("None left");
   expect(quantityLabel(2.5, { name: "Litre", plural: "Litres" })).toBe("2.5 litres");
 });
