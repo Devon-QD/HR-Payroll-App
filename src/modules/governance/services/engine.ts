@@ -36,7 +36,7 @@ type Run = {
   request: RequestContext;
   subject: WorkflowSubject;
   info: SubjectInfo;
-  instance: { id: string; organizationId: string; subjectId: string; subjectType: string; revision: number; workflowName: string; workflowVersion: number | null };
+  instance: { id: string; organizationId: string; subjectId: string; subjectType: string; revision: number; workflowName: string; workflowVersion: number | null; /** Null while it is open. */ outcome: string | null };
   state: GraphState;
   tasks: WorkflowTask[];
   messages: OutboxMessage[];
@@ -337,7 +337,7 @@ export async function startWorkflow(
   });
   const run: Run = {
     tx, now, org, graph, request, subject, info, state: result.state, tasks: [], messages: [], actorUserId: input.startedByUserId,
-    instance: { id: instance.id, organizationId: info.organizationId, subjectId: input.subjectId, subjectType: input.subjectType, revision: 0, workflowName: definition.name, workflowVersion: definition.templateVersion },
+    instance: { id: instance.id, organizationId: info.organizationId, subjectId: input.subjectId, subjectType: input.subjectType, revision: 0, workflowName: definition.name, workflowVersion: definition.templateVersion, outcome: null },
   };
   await event(run, input.resubmissionOfSubjectId ? "RESUBMITTED" : "STARTED", { data: { workflow: definition.name, version: definition.templateVersion, requestType: info.requestType, resubmissionOfSubjectId: input.resubmissionOfSubjectId ?? null } });
   await carryOn(run, result);
@@ -365,7 +365,7 @@ async function open(tx: Tx, instanceId: string, actorUserId: string | null, now:
     state: stored.state,
     tasks: instance.tasks,
     messages: [],
-    instance: { id: instance.id, organizationId: instance.organizationId, subjectId: instance.subjectId, subjectType: instance.subjectType, revision: instance.revision, workflowName: instance.definition.name, workflowVersion: instance.definition.templateVersion },
+    instance: { id: instance.id, organizationId: instance.organizationId, subjectId: instance.subjectId, subjectType: instance.subjectType, revision: instance.revision, workflowName: instance.definition.name, workflowVersion: instance.definition.templateVersion, outcome: instance.outcome },
   };
 }
 
@@ -504,7 +504,18 @@ export async function cancelWorkflow(tx: Tx, input: { subjectType: string; subje
   const officers = [...new Set(run.tasks.filter((t) => t.status === "PENDING" || t.status === "COMPLETED").flatMap((t) => t.decidedByUserId ?? t.assigneeUserId ?? []))].filter((id) => id !== input.actorUserId && id !== run.info.employeeUserId);
   for (const t of run.tasks.filter((t) => (OPEN_TASKS as readonly string[]).includes(t.status))) await setTask(run, t, { status: "CANCELLED", decidedAt: run.now });
   run.state = { ...run.state, ended: true };
-  if (officers.length) run.messages.push({ eventKey: `instance:${run.instance.id}:cancelled:officers`, topic: "TASK_MOVED", title: `${wasOpen ? "Withdrawn" : "Cancelled"}: ${run.info.label}`, message: `${run.info.employeeName}, ${run.info.label}, ${run.info.detail}, was ${wasOpen ? "withdrawn" : "cancelled"}.${input.comment ? ` Reason: ${input.comment}` : ""}`, moduleKey: run.info.moduleKey, actionUrl: run.info.actionUrl, relatedType: run.instance.subjectType, relatedId: recordOf(run.instance.subjectId), userIds: officers });
+  // Whoever heard it was approved hears that it no longer stands. One notice each, also for HR staff who signed it.
+  const managersKnew = Boolean(run.subject.tellsManagers) && !wasOpen && (run.instance.outcome === "APPROVED" || run.instance.outcome === "ACKNOWLEDGED");
+  if (officers.length || managersKnew) run.messages.push({
+    eventKey: `instance:${run.instance.id}:cancelled:officers`,
+    topic: managersKnew ? "MANAGER_OUTCOME" : "TASK_MOVED",
+    title: `${wasOpen ? "Withdrawn" : "Cancelled"}: ${run.info.label}`,
+    message: `${run.info.employeeName}, ${run.info.label}, ${run.info.detail}, was ${wasOpen ? "withdrawn" : "cancelled"}.${input.comment ? ` Reason: ${input.comment}` : ""}`,
+    moduleKey: run.info.moduleKey, actionUrl: run.info.actionUrl, relatedType: run.instance.subjectType, relatedId: recordOf(run.instance.subjectId),
+    userIds: officers,
+    capabilityCode: managersKnew ? run.subject.manageCapability : null,
+    excludeUserIds: [run.info.employeeUserId, input.actorUserId].filter((id): id is string => id != null),
+  });
   tellEmployee(run, "cancelled", "EMPLOYEE_OUTCOME", input.message ?? { title: "Request cancelled", message: `Your ${run.info.label}, ${run.info.detail}, was cancelled.${input.comment ? ` Reason: ${input.comment}` : ""}`, severity: "INFORMATION" });
   await event(run, "CANCELLED", { comment: input.comment, data: { afterOutcome: !wasOpen } });
   // A finished approval stays on record as approved; only the event is added.

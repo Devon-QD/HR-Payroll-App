@@ -75,6 +75,38 @@ describe.skipIf(!process.env.HR_TEST_DATABASE_URL)("workflow notices (database)"
     expect(sent.all.map((m) => m.recipients.map((r) => r.userId))).toEqual([[t.o.user.ao2]]);
   }, 60_000);
 
+  it("tells everyone who heard of an approval when it is cancelled, once each", async () => {
+    const t = await ready({ key: "a" });
+    const decide = async (subjectId: string, who: Who, decision: "COMPLETE" | "REJECT") => {
+      const task = await prisma.workflowTask.findFirstOrThrow({ where: { status: "PENDING", instance: { subjectId } }, include: { instance: true } });
+      return engine.decideTask({ taskId: task.id, organizationId: t.o.organizationId, actorUserId: t.o.user[who], decision, comment: "Seen.", expectedRevision: task.instance.revision } as Parameters<typeof engine.decideTask>[0]);
+    };
+    const cancel = async (subjectId: string, who: Who) => {
+      await t.deliver();
+      await prisma.$transaction((tx) => engine.cancelWorkflow(tx, { subjectType: "LeaveRequest", subjectId, actorUserId: t.o.user[who], comment: "Plans changed" }));
+      return (await t.deliver()).map((m) => ({ title: m.title.split(":")[0], to: m.recipients.map((r) => r.userId).sort() }));
+    };
+    const both = [t.o.user.sup, t.o.user.adm].sort();
+
+    // Approved, then cancelled by the employee: the supervisor and HR, in one notice.
+    const approved = await t.start("ao1");
+    expect(await decide(approved, "sup", "COMPLETE")).toMatchObject({ outcome: "APPROVED" });
+    const told = await cancel(approved, "ao1");
+    expect(told.filter((m) => m.title === "Cancelled")).toEqual([{ title: "Cancelled", to: both }]);
+
+    // Cancelled by HR: not told of their own action.
+    const byHr = await t.start("ao1", "2027-02-01", "2027-02-03");
+    expect(await decide(byHr, "sup", "COMPLETE")).toMatchObject({ outcome: "APPROVED" });
+    expect((await cancel(byHr, "adm")).filter((m) => m.title === "Cancelled")).toEqual([{ title: "Cancelled", to: [t.o.user.sup] }]);
+
+    // Withdrawn before a decision, or never approved: HR heard nothing, so hears nothing now.
+    const open = await t.start("ao1", "2027-03-01", "2027-03-03");
+    expect((await cancel(open, "ao1")).filter((m) => m.title === "Withdrawn")).toEqual([{ title: "Withdrawn", to: [t.o.user.sup] }]);
+    const refused = await t.start("ao1", "2027-04-05", "2027-04-07");
+    await decide(refused, "sup", "REJECT");
+    expect((await cancel(refused, "ao1")).flatMap((m) => m.to)).not.toContain(t.o.user.adm);
+  }, 60_000);
+
   it("moves on when the supervisor does not acknowledge in time and the approver is next", async () => {
     const o = await makeDbOrg(prisma);
     const definition = await o.publish([stage({ key: "ack", action: "ACKNOWLEDGE", escalateAfterHours: 24 }), stage({ key: "ok", selector: { kind: "POSITION", positionId: o.seat.gm } })]);
