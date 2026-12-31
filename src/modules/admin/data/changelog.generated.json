@@ -1,5 +1,32 @@
 [
   {
+    "version": "v0.312.1",
+    "title": "HR hears when approved leave is cancelled",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**HR is told when approved leave is cancelled.** HR already heard of every approval. Now everyone who was told about the approval also hears that it no longer stands.",
+                "children": []
+              },
+              {
+                "text": "**One notice each.** An officer who signed the request and also works in HR gets a single notice, and whoever cancels the leave is not told of their own action.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-31",
+    "live": false
+  },
+  {
     "version": "v0.312.0",
     "title": "One page for approvals",
     "sections": [
